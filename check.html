@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>final check</title>
+<style>
+  body { margin:0; background:#111827; color:#e5e7eb; font-family:sans-serif; display:flex; gap:20px; padding:12px; align-items:flex-start; }
+  .box { background:#0b1120; padding:8px; border-radius:8px; }
+  .lbl { font-size:12px; color:#93c5fd; margin-bottom:4px; }
+  iframe { border:1px solid #374151; background:#fff; display:block; }
+  pre { color:#a7f3d0; font-size:12px; white-space:pre-wrap; max-width:340px; }
+</style>
+</head>
+<body>
+  <div class="box"><div class="lbl">mobile 390x844</div><iframe id="m" width="390" height="844"></iframe></div>
+  <div class="box"><div class="lbl">desktop 1280x800</div><iframe id="d" width="1280" height="800"></iframe></div>
+  <pre id="result">loading…</pre>
+<script>
+(function () {
+  var collector = '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push("error: "+(e.message||e.type))});window.addEventListener("unhandledrejection",function(e){window.__errs.push("unhandledrejection")});<\/script>';
+  fetch('./index.html').then(function (r) { return r.text(); }).then(function (html) {
+    var doc = html.replace('<head>', '<head>' + collector);
+    document.getElementById('m').srcdoc = doc;
+    document.getElementById('d').srcdoc = doc;
+    setTimeout(function () {
+      var out = [];
+      [['m', 'mobile'], ['d', 'desktop']].forEach(function (pair) {
+        var f = document.getElementById(pair[0]);
+        var win = f.contentWindow, d = f.contentDocument;
+        var de = d.documentElement;
+        out.push(pair[1] + ': client=' + de.clientWidth + ' scroll=' + de.scrollWidth +
+          ' body=' + d.body.scrollWidth +
+          ' cards=' + d.querySelectorAll('#mkList .mk-item').length +
+          ' count=' + (d.getElementById('mkCountLabel') || {}).textContent +
+          ' status=' + (d.getElementById('mkDbStatus') || {}).textContent +
+          ' kr=' + !!(win.OPTICIAN_MARKINGS_KR && win.OPTICIAN_MARKINGS_KR.r) +
+          ' errors=' + JSON.stringify(win.__errs || ['no-collector']));
+      });
+      document.getElementById('result').textContent = out.join('\n');
+    }, 3500);
+  });
+})();
+</script>
+</body>
+</html>
