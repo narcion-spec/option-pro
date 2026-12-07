@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>안경사전용앱</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #eef2f6;
+    --border: #dce3ec;
+    --text: #0f172a;
+    --text-2: #475569;
+    --text-3: #64748b;
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+    --accent-text: #0369a1;
+    --teal: #0d9488;
+    --teal-soft: #ccfbf1;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --ok: #16a34a;
+    --ok-soft: #dcfce7;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --text-3: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-text: #7dd3fc;
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.14);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    max-width: 920px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 12px 14px calc(24px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .brand-badge {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--teal));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--text-3);
+    margin: 0;
+  }
+  .reset-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 9px 2px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--accent-text);
+    box-shadow: var(--shadow);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .grid-2 > * { min-width: 0; }
+  @media (min-width: 720px) {
+    .grid-2 { grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .card + .card { margin-top: 12px; }
+  @media (min-width: 720px) {
+    .col-right .card:first-child { margin-top: 0; }
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-title small {
+    font-weight: 600;
+    font-size: 11.5px;
+    color: var(--text-3);
+  }
+
+  /* Presets */
+  .preset-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
+  .preset-row::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .chip.active {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+
+  /* Steppers & Inputs */
+  .field { margin-bottom: 11px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+  }
+  .field-label { font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+  .field-val {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent-text);
+  }
+
+  .stepper {
+    display: grid;
+    grid-template-columns: 42px 1fr 42px;
+    gap: 6px;
+    align-items: center;
+  }
+  .step-btn {
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .step-btn:active { transform: scale(0.96); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .num-input {
+    width: 100%;
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    padding: 0 8px;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Stat boxes */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stats-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .stat {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 10px;
+    min-width: 0;
+  }
+  .stat-k { font-size: 11px; color: var(--text-3); font-weight: 600; }
+  .stat-v {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 2px;
+    color: var(--text);
+  }
+  .stat-v.accent { color: var(--accent-text); }
+  .stat-v.teal { color: var(--teal); }
+  .stat-v.danger { color: var(--danger); }
+  .stat-s { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .badge-ok { background: var(--ok-soft); color: var(--ok); }
+  .badge-warn { background: var(--amber-soft); color: var(--amber); }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); }
+  .badge-info { background: var(--accent-soft); color: var(--accent-text); }
+
+  /* SVG Box */
+  .svg-wrap {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    overflow: hidden;
+  }
+  .svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Index Comparison Bars */
+  .idx-list { display: flex; flex-direction: column; gap: 7px; }
+  .idx-row {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 9px 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .idx-row.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .idx-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .idx-nums {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+  .bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--teal), var(--accent));
+  }
+  .idx-row.selected .bar-fill {
+    background: linear-gradient(90deg, var(--accent), #2563eb);
+  }
+  .idx-sub {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-3);
+    margin-top: 4px;
+    font-family: var(--font-mono);
+  }
+
+  /* Blank Size Grid */
+  .blank-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .blank-pill {
+    border-radius: 9px;
+    padding: 8px 6px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+  }
+  .blank-pill.pass { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .blank-pill.tight { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+  .blank-pill.fail { background: var(--surface-2); color: var(--text-3); opacity: 0.65; }
+
+  /* Vision Preview */
+  .vision-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .vision-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    background: var(--surface-2);
+    text-align: center;
+    overflow: hidden;
+  }
+  .vision-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-3);
+    margin-bottom: 6px;
+  }
+  .vision-chart {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--text);
+    padding: 8px 4px;
+    background: var(--surface);
+    border-radius: 8px;
+    user-select: none;
+  }
+  .note {
+    font-size: 11.5px;
+    color: var(--text-3);
+    margin-top: 8px;
+    line-height: 1.45;
+  }
+
+  /* Recommendation & Rim Exposure & Size Table */
+  .rec-box {
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 12px;
+  }
+  .rec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .rec-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--accent-text);
+  }
+  .rec-desc {
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.45;
+  }
+  .rim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .rim-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .rim-name { font-size: 12px; font-weight: 700; color: var(--text-2); }
+  .rim-val {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 800;
+    margin: 3px 0;
+  }
+  .rim-sub { font-size: 11px; color: var(--text-3); }
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .cmp-table th {
+    text-align: left;
+    font-size: 11px;
+    color: var(--text-3);
+    font-weight: 700;
+    padding: 6px 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cmp-table td {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .cmp-table tr:last-child td { border-bottom: none; }
+  .cmp-table tr.cur-row {
+    background: var(--accent-soft);
+    font-weight: 800;
+  }
+  .cmp-table th.num, .cmp-table td.num { text-align: right; }
+  .svg-smooth * { transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+  .vision-chart { transition: filter 0.25s ease; }
+  .hero-mbs {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    margin-bottom: 10px;
+  }
+  .hero-mbs-num {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent-text);
+  }
+
+  /* Marking Search */
+  .mk-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .mk-search-input {
+    width: 100%;
+    padding: 11px 38px 11px 13px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    outline: none;
+  }
+  .mk-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .mk-search-input:focus { border-color: var(--accent); background: var(--surface); }
+  .mk-clear-btn {
+    position: absolute;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: var(--border);
+    color: var(--text-2);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .mk-clear-btn.show { display: flex; }
+  .mk-meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-2);
+    margin: 6px 0 10px;
+  }
+  .mk-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mk-item {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+  .mk-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .mk-brand {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    letter-spacing: 0.02em;
+    margin-bottom: 3px;
+  }
+  .mk-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .mk-idx-badge {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .mk-codes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .mk-code-box {
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 6px 8px;
+    min-width: 0;
+  }
+  .mk-code-lbl {
+    font-size: 10px;
+    color: var(--text-2);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .mk-code-val {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-all;
+  }
+  .mk-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-2);
+  }
+  .mk-spec-tag {
+    background: var(--surface-2);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .mk-more-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">Rx</div>
+      <div>
+        <h1 class="brand-title">안경사전용앱</h1>
+        <p class="brand-sub">근시 시뮬레이터 · 블랭크 · 렌즈 두께 · 표면 곡률 · 마킹 검색</p>
+      </div>
+    </div>
+    <button class="reset-btn" id="btnResetAll">초기화</button>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="myopia">👁️ 근시</button>
+    <button class="tab-btn" data-tab="blank">⭕ 블랭크</button>
+    <button class="tab-btn" data-tab="thickness">📏 두께</button>
+    <button class="tab-btn" data-tab="curve">📐 곡률</button>
+    <button class="tab-btn" data-tab="marking">🔍 마킹</button>
+  </nav>
+
+  <!-- TAB 1: MYOPIA SIMULATOR -->
+  <section class="panel active" id="panel-myopia">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">근시 진행 조건 <small>상담용 시뮬레이션</small></div>
+        <div class="preset-row" id="myopiaPresets">
+          <button class="chip" data-age="8" data-sph="-1.50" data-rate="0.75">초등 저학년 (-1.50)</button>
+          <button class="chip" data-age="11" data-sph="-2.75" data-rate="0.75">초등 고학년 (-2.75)</button>
+          <button class="chip" data-age="14" data-sph="-4.25" data-rate="0.50">중학생 (-4.25)</button>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">현재 나이</span>
+            <span class="field-val" id="mAgeVal">10세</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-m="age" data-d="-1">−</button>
+            <input type="range" id="mAge" min="5" max="17" step="1" value="10">
+            <button class="step-btn" data-m="age" data-d="1">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">현재 근시 도수 (SPH)</span>
+            <span class="field-val" id="mSphVal">-2.00 D</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-m="sph" data-d="0.25">−</button>
+            <input type="range" id="mSph" min="-10.00" max="-0.25" step="0.25" value="-2.00">
+            <button class="step-btn" data-m="sph" data-d="-0.25">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">연간 진행 속도 (미관리 시)</span>
+            <span class="field-val" id="mRateVal">-0.75 D/년</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-m="rate" data-d="-0.10">−</button>
+            <input type="range" id="mRate" min="0.25" max="1.25" step="0.05" value="0.75">
+            <button class="step-btn" data-m="rate" data-d="0.10">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">근시억제 관리 효과</span>
+            <span class="field-val" id="mCtrlVal">55% 억제</span>
+          </div>
+          <div class="preset-row" id="ctrlPresets" style="margin-bottom:6px;">
+            <button class="chip" data-ctrl="50">아트로핀 (50%)</button>
+            <button class="chip active" data-ctrl="55">드림렌즈 (55%)</button>
+            <button class="chip" data-ctrl="60">근시억제안경 (60%)</button>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-m="ctrl" data-d="-5">−</button>
+            <input type="range" id="mCtrl" min="20" max="75" step="5" value="55">
+            <button class="step-btn" data-m="ctrl" data-d="5">+</button>
+          </div>
+        </div>
+        <p class="note">성장기 후반(15세 이후)에는 진행 속도가 자연 완만해지는 감쇠 모델을 적용한 상담 참고치입니다.</p>
+      </div>
+
+      <div class="col-right">
+        <div class="card">
+          <div class="card-title">
+            <span>만 18세 예상 도수 비교</span>
+            <span class="badge" id="mRiskBadge">고도근시 주의</span>
+          </div>
+          <div class="stats stats-3">
+            <div class="stat">
+              <div class="stat-k">일반 관리 시</div>
+              <div class="stat-v danger" id="mFinalPlain">-6.35 D</div>
+              <div class="stat-s">고도근시 기준 -6.00D</div>
+            </div>
+            <div class="stat">
+              <div class="stat-k">억제 관리 시</div>
+              <div class="stat-v teal" id="mFinalCtrl">-3.95 D</div>
+              <div class="stat-s" id="mCtrlLabel">55% 억제 적용</div>
+            </div>
+            <div class="stat">
+              <div class="stat-k">예상 절감 도수</div>
+              <div class="stat-v accent" id="mSavedVal">2.40 D</div>
+              <div class="stat-s">약 9~10단계 차이</div>
+            </div>
+          </div>
+
+          <div class="svg-wrap">
+            <svg id="myopiaChart" viewBox="0 0 460 210" aria-label="근시 진행 그래프"></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>원거리 흐림 체감 비교</span>
+            <div class="preset-row" id="visSceneRow" style="margin:0;">
+              <button class="chip active" data-scene="chart">시력표</button>
+              <button class="chip" data-scene="board">칠판</button>
+              <button class="chip" data-scene="sign">표지판</button>
+            </div>
+          </div>
+          <div class="vision-split">
+            <div class="vision-box">
+              <div class="vision-label" id="visLabelNow">현재 (-2.00 D)</div>
+              <div class="vision-chart" id="visBoxNow"></div>
+            </div>
+            <div class="vision-box">
+              <div class="vision-label" id="visLabelFuture">18세 미관리 (-6.35 D)</div>
+              <div class="vision-chart" id="visBoxFuture"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BLANK SIZE CALCULATOR -->
+  <section class="panel" id="panel-blank">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">테 · 눈 치수 입력 <small>mm 단위</small></div>
+        <div class="preset-row" id="blankPresets">
+          <button class="chip" data-pd="64" data-a="50" data-dbl="18" data-ed="52">표준 50□18</button>
+          <button class="chip" data-pd="62" data-a="54" data-dbl="20" data-ed="58">오버사이즈 54□20</button>
+          <button class="chip" data-pd="58" data-a="52" data-dbl="18" data-ed="56">좁은 PD (58mm)</button>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">동공간 거리 (양안 PD)</span>
+            <span class="field-val" id="bPdVal">64.0 mm</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-b="pd" data-d="-0.5">−</button>
+            <input type="range" id="bPd" min="50" max="76" step="0.5" value="64">
+            <button class="step-btn" data-b="pd" data-d="0.5">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">렌즈 가로폭 (A)</span>
+            <span class="field-val" id="bAVal">52.0 mm</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-b="a" data-d="-1">−</button>
+            <input type="range" id="bA" min="38" max="64" step="0.5" value="52">
+            <button class="step-btn" data-b="a" data-d="1">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">브릿지 (DBL)</span>
+            <span class="field-val" id="bDblVal">18.0 mm</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-b="dbl" data-d="-1">−</button>
+            <input type="range" id="bDbl" min="14" max="26" step="0.5" value="18">
+            <button class="step-btn" data-b="dbl" data-d="1">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">최장 길이 (ED, 대각선)</span>
+            <span class="field-val" id="bEdVal">66.0 mm</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-b="ed" data-d="-1">−</button>
+            <input type="range" id="bEd" min="40" max="76" step="0.5" value="66">
+            <button class="step-btn" data-b="ed" data-d="1">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">가공 여유분</span>
+            <span class="field-val" id="bMarginVal">2.0 mm</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-b="margin" data-d="-0.5">−</button>
+            <input type="range" id="bMargin" min="0" max="4" step="0.5" value="2">
+            <button class="step-btn" data-b="margin" data-d="0.5">+</button>
+          </div>
+        </div>
+        <p class="note">공식: 최소 직경(MBS) = ED + |A + DBL − PD| + 가공 여유분</p>
+      </div>
+
+      <div class="col-right">
+        <div class="card">
+          <div class="card-title">
+            <span>최소 직경(블랭크) 계산 결과</span>
+            <span class="badge badge-info" id="bDecentDir">코쪽 편심</span>
+          </div>
+          <div class="hero-mbs">
+            <div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--text-2);">필요 최소 렌즈 직경</div>
+              <div class="hero-mbs-num" id="bMbsVal">74.0 mm</div>
+            </div>
+            <div style="text-align:right;">
+              <span class="badge badge-ok" id="bRecBlank">Ø75mm 생지 추천</span>
+              <div style="font-size:11px;color:var(--text-3);margin-top:4px;" id="bMbsSub">여유 2.0mm 포함</div>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <div class="stat-k">테 PD (FPD)</div>
+              <div class="stat-v" id="bFpdVal">70.0 mm</div>
+              <div class="stat-s">A + DBL</div>
+            </div>
+            <div class="stat">
+              <div class="stat-k">단안 편심량 (d)</div>
+              <div class="stat-v teal" id="bDecentVal">3.0 mm</div>
+              <div class="stat-s" id="bDecentTot">양안 합 6.0mm</div>
+            </div>
+          </div>
+
+          <div class="svg-wrap svg-smooth">
+            <svg id="blankSvg" viewBox="0 0 460 185" aria-label="블랭크 직경 도식">
+              <circle id="bSvgBlank" cx="230" cy="92" r="68" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 3"/>
+              <rect id="bSvgFrame" x="178" y="54" width="104" height="76" rx="18" fill="none" stroke="var(--text)" stroke-width="2.4"/>
+              <line id="bSvgAxis" x1="230" y1="46" x2="230" y2="138" stroke="var(--text-3)" stroke-width="1" stroke-dasharray="2 2"/>
+              <line id="bSvgDecentLine" x1="230" y1="92" x2="230" y2="92" stroke="var(--teal)" stroke-width="2"/>
+              <circle id="bSvgOc" cx="230" cy="92" r="4.5" fill="var(--teal)"/>
+              <text id="bSvgOcText" x="238" y="86" font-size="10.5" fill="var(--teal)" font-weight="700">동공/OC</text>
+              <text id="bSvgTopText" x="230" y="18" text-anchor="middle" font-size="11" fill="var(--accent-text)" font-weight="700"></text>
+              <text id="bSvgBotText" x="14" y="175" font-size="10" fill="var(--text-3)"></text>
+            </svg>
+          </div>
+
+          <div class="blank-grid" id="blankGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LENS THICKNESS CALCULATOR -->
+  <section class="panel" id="panel-thickness">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">처방 · 테 입력 <small>구면 · 난시 · 축 · 테</small></div>
+        <div class="preset-row" id="thickPresets">
+          <button class="chip" data-sph="-3.00" data-cyl="-0.50" data-axis="180" data-pd="64" data-a="50" data-dbl="18">중등도 -3.00</button>
+          <button class="chip" data-sph="-6.00" data-cyl="-1.25" data-axis="180" data-pd="64" data-a="50" data-dbl="18">고도 -6.00</button>
+          <button class="chip" data-sph="-9.50" data-cyl="-2.00" data-axis="175" data-pd="62" data-a="48" data-dbl="18">초고도 -9.50</button>
+          <button class="chip" data-sph="+3.50" data-cyl="-0.75" data-axis="90" data-pd="64" data-a="48" data-dbl="18">원시 +3.50</button>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">구면 도수 (SPH)</span>
+            <span class="field-val" id="tSphVal">-6.00 D</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-t="sph" data-d="-0.25">−</button>
+            <input type="range" id="tSph" min="-15.00" max="8.00" step="0.25" value="-6.00">
+            <button class="step-btn" data-t="sph" data-d="0.25">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">난시 도수 (CYL)</span>
+            <span class="field-val" id="tCylVal">-1.25 D</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-t="cyl" data-d="-0.25">−</button>
+            <input type="range" id="tCyl" min="-6.00" max="0.00" step="0.25" value="-1.25">
+            <button class="step-btn" data-t="cyl" data-d="0.25">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">난시 축 (AXIS)</span>
+            <span class="field-val" id="tAxisVal">180°</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-t="axis" data-d="-5">−</button>
+            <input type="range" id="tAxis" min="0" max="180" step="5" value="180">
+            <button class="step-btn" data-t="axis" data-d="5">+</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <div class="field-head"><span class="field-label">프레임 형태</span></div>
+          <div class="preset-row" id="frameTypeRow" style="margin-bottom:0;">
+            <button class="chip active" data-ftype="normal">일반 안경테</button>
+            <button class="chip" data-ftype="goggle">고글형(고커브)</button>
+            <button class="chip" data-ftype="flat">플랫바(저커브)</button>
+          </div>
+        </div>
+
+        <div class="row-3" style="margin-top:10px;">
+          <div class="field">
+            <div class="field-head"><span class="field-label">PD (mm)</span></div>
+            <input class="num-input" type="number" id="tPd" min="50" max="76" step="0.5" value="64">
+          </div>
+          <div class="field">
+            <div class="field-head"><span class="field-label">렌즈폭 A</span></div>
+            <input class="num-input" type="number" id="tA" min="38" max="64" step="0.5" value="50">
+          </div>
+          <div class="field">
+            <div class="field-head"><span class="field-label">브릿지 DBL</span></div>
+            <input class="num-input" type="number" id="tDbl" min="14" max="26" step="0.5" value="18">
+          </div>
+        </div>
+        <p class="note">수평 경선 굴절력(SPH + CYL·sin²θ)과 단안 편심 d=(A+DBL−PD)/2 기준 사지타(sag) 근사치입니다.</p>
+      </div>
+
+      <div class="col-right">
+        <div class="rec-box" id="tRecBox">
+          <div class="rec-head">
+            <span class="rec-title" id="tRecTitle">추천 1.67 · 양면비구면 (DAS)</span>
+            <span class="badge badge-info" id="tRecSe">SE -6.63 D · 최대 -7.25 D</span>
+          </div>
+          <div class="rec-desc" id="tRecDesc">고도 근시 구간으로 1.67 초고굴절과 주변부 왜곡을 줄이는 양면비구면 설계가 균형이 좋습니다.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>수평 단면도 & 두께 요약</span>
+            <span class="badge badge-info" id="tSelectedIdxBadge">굴절률 1.67 선택</span>
+          </div>
+          <div class="stats stats-3">
+            <div class="stat">
+              <div class="stat-k">중심 두께</div>
+              <div class="stat-v" id="tCenterVal">1.0 mm</div>
+              <div class="stat-s" id="tHorizPower">수평 -6.00 D</div>
+            </div>
+            <div class="stat">
+              <div class="stat-k">코쪽 가장자리</div>
+              <div class="stat-v" id="tNasalVal">3.7 mm</div>
+              <div class="stat-s" id="tNasalR">반경 23.0 mm</div>
+            </div>
+            <div class="stat">
+              <div class="stat-k">귀쪽 가장자리</div>
+              <div class="stat-v accent" id="tTempVal">4.7 mm</div>
+              <div class="stat-s" id="tTempR">반경 27.0 mm</div>
+            </div>
+          </div>
+
+          <div class="svg-wrap">
+            <svg id="thickSvg" viewBox="0 0 460 155" aria-label="렌즈 수평 단면도"></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">굴절률별 두께 비교 <small>줄을 누르면 단면도가 바뀌어요</small></div>
+          <div class="idx-list" id="idxList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>안경 옆모습 · 테 장착 두께</span>
+            <div class="preset-row" id="rimTabRow" style="margin:0;">
+              <button class="chip active" data-rim="acetate">뿔테 (4.2mm)</button>
+              <button class="chip" data-rim="metal">메탈테 (1.3mm)</button>
+            </div>
+          </div>
+          <div class="svg-wrap" style="margin-bottom:10px;">
+            <svg id="rimPreviewSvg" viewBox="0 0 460 150" aria-label="안경 옆모습 및 림 장착 단면"></svg>
+          </div>
+          <div class="rim-grid" id="rimGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">같은 PD · 테 크기(A)별 두께 변화 <small id="sizeCmpSub">PD 64mm · DBL 18mm 기준</small></div>
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th>렌즈폭(A)</th>
+                <th class="num">FPD</th>
+                <th class="num">편심(d)</th>
+                <th class="num">최대 두께</th>
+              </tr>
+            </thead>
+            <tbody id="sizeCmpBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SURFACE CURVE CALCULATOR -->
+  <section class="panel" id="panel-curve">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">표면 곡률 · 면 도수 변환 <small>F = (n−1)×1000 / r</small></div>
+        <div class="preset-row" id="curveModeRow">
+          <button class="chip active" data-cmode="r2f">곡률 반경(mm) → 면 도수(D)</button>
+          <button class="chip" data-cmode="f2r">면 도수(D) → 곡률 반경(mm)</button>
+        </div>
+
+        <div class="field" id="cRadiusField">
+          <div class="field-head">
+            <span class="field-label">곡률 반경 (r)</span>
+            <span class="field-val" id="cRadiusVal">100.0 mm</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-c="radius" data-d="-5">−</button>
+            <input type="range" id="cRadius" min="35" max="300" step="1" value="100">
+            <button class="step-btn" data-c="radius" data-d="5">+</button>
+          </div>
+        </div>
+
+        <div class="field" id="cPowerField" style="display:none;">
+          <div class="field-head">
+            <span class="field-label">목표 면 도수 (F)</span>
+            <span class="field-val" id="cPowerVal">+5.30 D</span>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" data-c="power" data-d="-0.25">−</button>
+            <input type="range" id="cPower" min="0.50" max="15.00" step="0.25" value="5.25">
+            <button class="step-btn" data-c="power" data-d="0.25">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">렌즈 재질 · 굴절률 (n)</span>
+            <span class="field-val" id="cIndexVal">1.60 MR-8 (1.597)</span>
+          </div>
+          <div class="preset-row" id="cIndexRow" style="margin-bottom:0;">
+            <button class="chip" data-cn="1.498" data-cname="CR-39">CR-39 (1.50)</button>
+            <button class="chip" data-cn="1.530" data-cname="트라이벡스">트라이벡스 (1.53)</button>
+            <button class="chip" data-cn="1.556" data-cname="1.56 중굴절">1.56</button>
+            <button class="chip" data-cn="1.586" data-cname="폴리카보네이트">PC (1.59)</button>
+            <button class="chip active" data-cn="1.597" data-cname="1.60 MR-8">1.60 MR-8</button>
+            <button class="chip" data-cn="1.665" data-cname="1.67 초고굴절">1.67</button>
+            <button class="chip" data-cn="1.738" data-cname="1.74 초고굴절">1.74</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:12px;">
+          <div class="field-head">
+            <span class="field-label">렌즈 시계(1.530 기준) 환산</span>
+            <span class="field-val" id="cClockVal">+5.30 D</span>
+          </div>
+          <p class="note" style="margin-top:2px;">일반 렌즈 시계는 n₀=1.530 기준이므로, 굴절률 <strong id="cClockN">1.60</strong> 렌즈는 시계 눈금에 보정 계수(<span id="cClockRatio">1.132×</span>)를 곱해야 실제 면 도수가 됩니다.</p>
+        </div>
+      </div>
+
+      <div class="col-right">
+        <div class="card">
+          <div class="card-title">변환 결과 <small id="cModeBadge">r → F 계산</small></div>
+          <div class="stats stats-3">
+            <div class="stat">
+              <div class="stat-k">실제 면 도수</div>
+              <div class="stat-v accent" id="cOutPower">+6.00 D</div>
+              <div class="stat-s" id="cOutSubN">굴절률 1.600 기준</div>
+            </div>
+            <div class="stat">
+              <div class="stat-k">곡률 반경 (r)</div>
+              <div class="stat-v teal" id="cOutRadius">100.0 mm</div>
+              <div class="stat-s">표면 커브 반지름</div>
+            </div>
+            <div class="stat">
+              <div class="stat-k">렌즈 시계 눈금</div>
+              <div class="stat-v" id="cOutClock">+5.30 D</div>
+              <div class="stat-s">n₀ = 1.530 기준</div>
+            </div>
+          </div>
+
+          <div class="svg-wrap svg-smooth">
+            <svg id="curveSvg" viewBox="0 0 460 140" aria-label="표면 곡률 단면">
+              <line x1="30" y1="110" x2="430" y2="110" stroke="var(--border)" stroke-dasharray="3 3"/>
+              <path id="cSvgArc" d="M 80 110 Q 230 60 380 110" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+              <text id="cSvgText" x="230" y="24" text-anchor="middle" font-size="11.5" fill="var(--accent-text)" font-weight="800">곡률 반경 r = 100.0mm · 면 도수 +6.00 D</text>
+              <text x="230" y="130" text-anchor="middle" font-size="10" fill="var(--text-3)">반경(r)이 작을수록 커브가 가파르고 면 도수가 커집니다</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">재질별 동일 곡률 비교 <small>같은 커브(r)일 때 재질별 면 도수 차이</small></div>
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th>재질 (실굴절률)</th>
+                <th class="num">실제 면 도수</th>
+                <th class="num">시계 보정비</th>
+              </tr>
+            </thead>
+            <tbody id="curveCmpBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: MARKING SEARCH -->
+  <section class="panel" id="panel-marking">
+    <div class="grid-2">
+      <div>
+        <div class="card" style="margin-bottom:12px;">
+          <div class="card-title">누진 렌즈 마킹(각인) 검색 <small id="mkDbStatus">불러오는 중...</small></div>
+          <div class="mk-search-wrap">
+            <input type="text" id="mkQuery" class="mk-search-input" placeholder="비측 각인 코드 또는 렌즈명 (예: *P, VP, Varilux)">
+            <button type="button" id="mkClearBtn" class="mk-clear-btn" aria-label="검색어 지우기">×</button>
+          </div>
+          <div class="field-label" style="margin-bottom:6px;">제조사 필터</div>
+          <div class="mk-chips-wrap" id="mkBrandChips">
+            <button class="chip active" data-brand="ALL">전체</button>
+          </div>
+          <div class="field-label" style="margin:6px 0;">굴절률 필터</div>
+          <div class="mk-chips-wrap" id="mkIdxChips">
+            <button class="chip active" data-idx="ALL">전체</button>
+            <button class="chip" data-idx="1.50">1.50</button>
+            <button class="chip" data-idx="1.56-1.60">1.56~1.60</button>
+            <button class="chip" data-idx="1.67">1.67</button>
+            <button class="chip" data-idx="1.74">1.74</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">각인 위치 확인법 <small>Clic-Optic 기준</small></div>
+          <div class="svg-box" style="padding:10px;">
+            <svg viewBox="0 0 320 110" aria-label="누진렌즈 각인 위치 안내" style="width:100%;height:auto;display:block;">
+              <ellipse cx="160" cy="55" rx="115" ry="44" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.35"/>
+              <line x1="36" y1="55" x2="284" y2="55" stroke="currentColor" stroke-dasharray="3 3" opacity="0.25"/>
+              <circle cx="82" cy="55" r="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="82" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent-text)">비측</text>
+              <text x="82" y="83" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">Nasal (주 검색)</text>
+              <circle cx="160" cy="55" r="11" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.7"/>
+              <text x="160" y="59" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">축</text>
+              <text x="160" y="83" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">Axial (브랜드)</text>
+              <circle cx="238" cy="55" r="14" fill="var(--surface-2)" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+              <text x="238" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">이측</text>
+              <text x="238" y="83" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">Temporal (보조)</text>
+            </svg>
+          </div>
+          <p style="font-size:11px;color:var(--text-2);line-height:1.45;margin-top:8px;">어두운 배경에 빛을 비스듬히 비추면 코 쪽(비측) 각인 코드가 보입니다. 헷갈리는 문자는 별칭(이중 판독)까지 함께 검색됩니다.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">검색 결과 <small id="mkCountLabel">0건</small></div>
+        <div class="mk-meta-bar">
+          <span id="mkCoverageNote">비측 코드·별칭·렌즈명으로 실시간 검색</span>
+        </div>
+        <div id="mkList" class="mk-list"></div>
+        <button type="button" id="mkMoreBtn" class="mk-more-btn" style="display:none;">더 보기</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="markings.js"></script>
+<script>
+(function() {
+  const LS = {
+    tab: 'opt_tab',
+    mAge: 'opt_m_age', mSph: 'opt_m_sph', mRate: 'opt_m_rate', mCtrl: 'opt_m_ctrl',
+    bPd: 'opt_b_pd', bA: 'opt_b_a', bDbl: 'opt_b_dbl', bEd: 'opt_b_ed', bMargin: 'opt_b_margin',
+    tSph: 'opt_t_sph', tCyl: 'opt_t_cyl', tAxis: 'opt_t_axis',
+    tPd: 'opt_t_pd', tA: 'opt_t_a', tDbl: 'opt_t_dbl', tIdx: 'opt_t_idx', tFtype: 'opt_t_ftype', tRim: 'opt_t_rim',
+    cMode: 'opt_c_mode', cRadius: 'opt_c_radius', cPower: 'opt_c_power', cN: 'opt_c_n'
+  };
+
+  function getNum(key, fallback) {
+    const v = localStorage.getItem(key);
+    if (v === null) return fallback;
+    const n = parseFloat(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+  function saveVal(key, val) {
+    localStorage.setItem(key, String(val));
+  }
+  function fmtD(n) {
+    return (n > 0 ? '+' : '') + n.toFixed(2) + ' D';
+  }
+
+  // Tab handling
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  function setTab(name, persist) {
+    tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+    if (persist) saveVal(LS.tab, name);
+  }
+  tabBtns.forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab, true)));
+  setTab(localStorage.getItem(LS.tab) || 'myopia', false);
+
+  // ---------------- TAB 1: MYOPIA SIMULATOR ----------------
+  const mAge = document.getElementById('mAge');
+  const mSph = document.getElementById('mSph');
+  const mRate = document.getElementById('mRate');
+  const mCtrl = document.getElementById('mCtrl');
+
+  mAge.value = getNum(LS.mAge, 10);
+  mSph.value = getNum(LS.mSph, -2.00);
+  mRate.value = getNum(LS.mRate, 0.75);
+  mCtrl.value = getNum(LS.mCtrl, 55);
+
+  function renderMyopia() {
+    const age = parseInt(mAge.value, 10);
+    const sph = parseFloat(mSph.value);
+    const rate = parseFloat(mRate.value);
+    const ctrl = parseInt(mCtrl.value, 10);
+
+    document.getElementById('mAgeVal').textContent = age + '세';
+    document.getElementById('mSphVal').textContent = fmtD(sph);
+    document.getElementById('mRateVal').textContent = '-' + rate.toFixed(2) + ' D/년';
+    document.getElementById('mCtrlVal').textContent = ctrl + '% 억제';
+    document.getElementById('mCtrlLabel').textContent = ctrl + '% 억제 적용';
+
+    const years = Math.max(1, 18 - age);
+    const ages = [];
+    const plain = [];
+    const managed = [];
+    let p = sph, m = sph;
+    for (let y = 0; y <= years; y++) {
+      const curAge = age + y;
+      ages.push(curAge);
+      plain.push(p);
+      managed.push(m);
+      // Natural deceleration after age 14
+      const factor = curAge >= 16 ? 0.35 : (curAge >= 14 ? 0.65 : 1.0);
+      const step = rate * factor;
+      p -= step;
+      m -= step * (1 - ctrl / 100);
+    }
+    const finalPlain = plain[plain.length - 1];
+    const finalCtrl = managed[managed.length - 1];
+    const saved = Math.abs(finalPlain - finalCtrl);
+
+    document.getElementById('mFinalPlain').textContent = fmtD(finalPlain);
+    document.getElementById('mFinalCtrl').textContent = fmtD(finalCtrl);
+    document.getElementById('mSavedVal').textContent = saved.toFixed(2) + ' D';
+
+    const badge = document.getElementById('mRiskBadge');
+    if (finalPlain <= -6.0) {
+      badge.className = 'badge badge-danger';
+      badge.textContent = finalCtrl > -6.0 ? '관리 시 고도근시 회피 가능' : '고도근시(-6D+) 진입 위험';
+    } else if (finalPlain <= -4.0) {
+      badge.className = 'badge badge-warn';
+      badge.textContent = '중등도~고도 진행 주의';
+    } else {
+      badge.className = 'badge badge-ok';
+      badge.textContent = '안정 범위 예상';
+    }
+
+    // SVG Chart
+    const svg = document.getElementById('myopiaChart');
+    const W = 460, H = 210, padL = 44, padR = 18, padT = 18, padB = 28;
+    const minY = Math.min(-7.5, Math.floor(finalPlain - 0.5));
+    const maxY = 0;
+    const xPos = (i) => padL + (i / Math.max(1, ages.length - 1)) * (W - padL - padR);
+    const yPos = (d) => padT + ((maxY - d) / (maxY - minY)) * (H - padT - padB);
+
+    let grid = '';
+    for (let d = 0; d >= minY; d -= 2) {
+      const y = yPos(d);
+      grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+      grid += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--text-3)" font-family="var(--font-mono)">${d}D</text>`;
+    }
+    const y6 = yPos(-6);
+    if (minY <= -6) {
+      grid += `<line x1="${padL}" y1="${y6}" x2="${W - padR}" y2="${y6}" stroke="var(--danger)" stroke-width="1" stroke-dasharray="5 3" opacity="0.7"/>`;
+      grid += `<text x="${W - padR}" y="${y6 - 4}" text-anchor="end" font-size="9.5" fill="var(--danger)" font-weight="700">고도근시 (-6.00D)</text>`;
+    }
+
+    const ptsPlain = plain.map((v, i) => `${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(' ');
+    const ptsCtrl = managed.map((v, i) => `${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(' ');
+    const xLabels = ages.map((a, i) => (i === 0 || i === ages.length - 1 || a % 2 === 0)
+      ? `<text x="${xPos(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--text-3)" font-family="var(--font-mono)">${a}세</text>`
+      : '').join('');
+
+    svg.innerHTML = `
+      ${grid}
+      ${xLabels}
+      <polyline fill="none" stroke="var(--danger)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${ptsPlain}"/>
+      <polyline fill="none" stroke="var(--teal)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${ptsCtrl}"/>
+      <circle cx="${xPos(ages.length - 1)}" cy="${yPos(finalPlain)}" r="4.5" fill="var(--danger)"/>
+      <circle cx="${xPos(ages.length - 1)}" cy="${yPos(finalCtrl)}" r="4.5" fill="var(--teal)"/>
+      <rect x="${padL + 6}" y="6" width="10" height="3" fill="var(--danger)" rx="1"/>
+      <text x="${padL + 20}" y="11" font-size="10.5" fill="var(--text-2)" font-weight="700">일반 (${finalPlain.toFixed(2)}D)</text>
+      <rect x="${padL + 115}" y="6" width="10" height="3" fill="var(--teal)" rx="1"/>
+      <text x="${padL + 129}" y="11" font-size="10.5" fill="var(--text-2)" font-weight="700">억제 관리 (${finalCtrl.toFixed(2)}D)</text>
+    `;
+
+    // Vision blur preview with scene selector
+    const SCENES = {
+      chart: '<div style="font-size:18px">E F P</div><div style="font-size:13px;margin-top:3px">T O Z L P</div><div style="font-size:10px;margin-top:3px">안경원 0.8 1.0</div>',
+      board: '<div style="font-size:15px">오늘의 수업</div><div style="font-size:12px;margin-top:4px">y = ax² + bx + c</div><div style="font-size:10px;margin-top:3px">내일 쪽지시험</div>',
+      sign: '<div style="font-size:16px">강남역 2번출구</div><div style="font-size:12px;margin-top:4px">← 시청 · 삼성역 →</div><div style="font-size:10px;margin-top:3px">300m 앞</div>'
+    };
+    const sceneHtml = SCENES[window._visScene || 'chart'];
+    const blurNow = Math.min(6, Math.abs(sph) * 0.45).toFixed(1);
+    const blurFut = Math.min(8, Math.abs(finalPlain) * 0.55).toFixed(1);
+    document.getElementById('visLabelNow').textContent = `현재 (${sph.toFixed(2)} D)`;
+    document.getElementById('visLabelFuture').textContent = `18세 미관리 (${finalPlain.toFixed(2)} D)`;
+    const vn = document.getElementById('visBoxNow');
+    const vf = document.getElementById('visBoxFuture');
+    vn.innerHTML = sceneHtml;
+    vf.innerHTML = sceneHtml;
+    vn.style.filter = `blur(${blurNow}px)`;
+    vf.style.filter = `blur(${blurFut}px)`;
+  }
+
+  document.querySelectorAll('#ctrlPresets .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      mCtrl.value = c.dataset.ctrl;
+      saveVal(LS.mCtrl, mCtrl.value);
+      document.querySelectorAll('#ctrlPresets .chip').forEach(x => x.classList.toggle('active', x === c));
+      renderMyopia();
+    });
+  });
+  document.querySelectorAll('#visSceneRow .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      window._visScene = c.dataset.scene;
+      document.querySelectorAll('#visSceneRow .chip').forEach(x => x.classList.toggle('active', x === c));
+      renderMyopia();
+    });
+  });
+
+  [ [mAge, LS.mAge], [mSph, LS.mSph], [mRate, LS.mRate], [mCtrl, LS.mCtrl] ].forEach(([el, k]) => {
+    el.addEventListener('input', () => { saveVal(k, el.value); renderMyopia(); });
+  });
+  document.querySelectorAll('[data-m]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const map = { age: [mAge, LS.mAge], sph: [mSph, LS.mSph], rate: [mRate, LS.mRate], ctrl: [mCtrl, LS.mCtrl] };
+      const [el, k] = map[btn.dataset.m];
+      const next = Math.min(parseFloat(el.max), Math.max(parseFloat(el.min), parseFloat(el.value) + parseFloat(btn.dataset.d)));
+      el.value = next.toFixed(2).replace(/\.00$/, '');
+      saveVal(k, el.value);
+      renderMyopia();
+    });
+  });
+  document.querySelectorAll('#myopiaPresets .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      mAge.value = c.dataset.age; mSph.value = c.dataset.sph; mRate.value = c.dataset.rate;
+      saveVal(LS.mAge, mAge.value); saveVal(LS.mSph, mSph.value); saveVal(LS.mRate, mRate.value);
+      renderMyopia();
+    });
+  });
+  renderMyopia();
+
+  // ---------------- TAB 2: BLANK SIZE CALCULATOR ----------------
+  const bPd = document.getElementById('bPd');
+  const bA = document.getElementById('bA');
+  const bDbl = document.getElementById('bDbl');
+  const bEd = document.getElementById('bEd');
+  const bMargin = document.getElementById('bMargin');
+
+  bPd.value = getNum(LS.bPd, 64);
+  bA.value = getNum(LS.bA, 52);
+  bDbl.value = getNum(LS.bDbl, 18);
+  bEd.value = getNum(LS.bEd, 66);
+  bMargin.value = getNum(LS.bMargin, 2);
+
+  function renderBlank() {
+    const pd = parseFloat(bPd.value);
+    const a = parseFloat(bA.value);
+    const dbl = parseFloat(bDbl.value);
+    const ed = parseFloat(bEd.value);
+    const margin = parseFloat(bMargin.value);
+
+    document.getElementById('bPdVal').textContent = pd.toFixed(1) + ' mm';
+    document.getElementById('bAVal').textContent = a.toFixed(1) + ' mm';
+    document.getElementById('bDblVal').textContent = dbl.toFixed(1) + ' mm';
+    document.getElementById('bEdVal').textContent = ed.toFixed(1) + ' mm';
+    document.getElementById('bMarginVal').textContent = margin.toFixed(1) + ' mm';
+
+    const fpd = a + dbl;
+    const diff = fpd - pd;
+    const decMono = Math.abs(diff) / 2;
+    const mbs = ed + Math.abs(diff) + margin;
+
+    document.getElementById('bMbsVal').textContent = mbs.toFixed(1) + ' mm';
+    document.getElementById('bMbsSub').textContent = `여유 ${margin.toFixed(1)}mm 포함`;
+    document.getElementById('bFpdVal').textContent = fpd.toFixed(1) + ' mm';
+    document.getElementById('bDecentVal').textContent = decMono.toFixed(1) + ' mm';
+    document.getElementById('bDecentTot').textContent = `양안 합 ${Math.abs(diff).toFixed(1)}mm`;
+
+    const sizes = [55, 60, 65, 70, 75, 80];
+    const recSize = sizes.find(s => s >= mbs) || 80;
+    const recBadge = document.getElementById('bRecBlank');
+    recBadge.textContent = recSize >= 80 && mbs > 80 ? '특주(80mm+) 필요' : `Ø${recSize}mm 생지 추천`;
+    recBadge.className = mbs > 75 ? 'badge badge-warn' : 'badge badge-ok';
+
+    const dirEl = document.getElementById('bDecentDir');
+    if (Math.abs(diff) < 0.1) {
+      dirEl.textContent = '무편심 (정중앙)';
+      dirEl.className = 'badge badge-ok';
+    } else if (diff > 0) {
+      dirEl.textContent = '코쪽(내측) 편심';
+      dirEl.className = 'badge badge-info';
+    } else {
+      dirEl.textContent = '귀쪽(외측) 편심';
+      dirEl.className = 'badge badge-warn';
+    }
+
+    // Blank availability grid
+    document.getElementById('blankGrid').innerHTML = sizes.map(s => {
+      const rem = s - mbs;
+      if (rem >= 2) return `<div class="blank-pill pass">Ø${s}mm 가능 (+${rem.toFixed(1)})</div>`;
+      if (rem >= 0) return `<div class="blank-pill tight">Ø${s}mm 빠듯 (+${rem.toFixed(1)})</div>`;
+      return `<div class="blank-pill fail">Ø${s}mm 불가 (${rem.toFixed(1)})</div>`;
+    }).join('');
+
+    // Smooth persistent SVG update
+    const cx = 230, cy = 92;
+    const scale = 1.9;
+    const frameW = a * scale;
+    const frameH = (a * 0.76) * scale;
+    const shiftX = (diff > 0 ? -decMono : decMono) * scale;
+    const frameCenterX = cx - shiftX;
+
+    document.getElementById('bSvgBlank').setAttribute('r', (mbs / 2 * scale).toFixed(1));
+    const fr = document.getElementById('bSvgFrame');
+    fr.setAttribute('x', (frameCenterX - frameW / 2).toFixed(1));
+    fr.setAttribute('y', (cy - frameH / 2).toFixed(1));
+    fr.setAttribute('width', frameW.toFixed(1));
+    fr.setAttribute('height', frameH.toFixed(1));
+
+    const ax = document.getElementById('bSvgAxis');
+    ax.setAttribute('x1', frameCenterX.toFixed(1));
+    ax.setAttribute('x2', frameCenterX.toFixed(1));
+    ax.setAttribute('y1', (cy - frameH / 2 - 8).toFixed(1));
+    ax.setAttribute('y2', (cy + frameH / 2 + 8).toFixed(1));
+
+    const dl = document.getElementById('bSvgDecentLine');
+    dl.setAttribute('x1', frameCenterX.toFixed(1));
+    dl.setAttribute('x2', cx);
+    document.getElementById('bSvgTopText').textContent = `필요 최소 생지 Ø${mbs.toFixed(1)} mm (편심 ${decMono.toFixed(1)}mm)`;
+    document.getElementById('bSvgBotText').textContent = `점선 원: 최소 생지 · 실선: 안경테 (A=${a}mm, ED=${ed}mm)`;
+  }
+
+  [ [bPd, LS.bPd], [bA, LS.bA], [bDbl, LS.bDbl], [bEd, LS.bEd], [bMargin, LS.bMargin] ].forEach(([el, k]) => {
+    el.addEventListener('input', () => { saveVal(k, el.value); renderBlank(); });
+  });
+  document.querySelectorAll('[data-b]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const map = { pd: [bPd, LS.bPd], a: [bA, LS.bA], dbl: [bDbl, LS.bDbl], ed: [bEd, LS.bEd], margin: [bMargin, LS.bMargin] };
+      const [el, k] = map[btn.dataset.b];
+      const next = Math.min(parseFloat(el.max), Math.max(parseFloat(el.min), parseFloat(el.value) + parseFloat(btn.dataset.d)));
+      el.value = next.toFixed(1);
+      saveVal(k, el.value);
+      renderBlank();
+    });
+  });
+  document.querySelectorAll('#blankPresets .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      bPd.value = c.dataset.pd; bA.value = c.dataset.a; bDbl.value = c.dataset.dbl; bEd.value = c.dataset.ed;
+      saveVal(LS.bPd, bPd.value); saveVal(LS.bA, bA.value); saveVal(LS.bDbl, bDbl.value); saveVal(LS.bEd, bEd.value);
+      renderBlank();
+    });
+  });
+  renderBlank();
+
+  // ---------------- TAB 3: LENS THICKNESS CALCULATOR ----------------
+  const tSph = document.getElementById('tSph');
+  const tCyl = document.getElementById('tCyl');
+  const tAxis = document.getElementById('tAxis');
+  const tPd = document.getElementById('tPd');
+  const tA = document.getElementById('tA');
+  const tDbl = document.getElementById('tDbl');
+
+  tSph.value = getNum(LS.tSph, -6.00);
+  tCyl.value = getNum(LS.tCyl, -1.25);
+  tAxis.value = getNum(LS.tAxis, 180);
+  tPd.value = getNum(LS.tPd, 64);
+  tA.value = getNum(LS.tA, 50);
+  tDbl.value = getNum(LS.tDbl, 18);
+  let selectedIdx = localStorage.getItem(LS.tIdx) || '1.67';
+  let selectedFtype = localStorage.getItem(LS.tFtype) || 'normal';
+  let selectedRim = localStorage.getItem(LS.tRim) || 'acetate';
+
+  document.querySelectorAll('#rimTabRow .chip').forEach(ch => {
+    ch.classList.toggle('active', ch.dataset.rim === selectedRim);
+    ch.addEventListener('click', () => {
+      selectedRim = ch.dataset.rim;
+      saveVal(LS.tRim, selectedRim);
+      document.querySelectorAll('#rimTabRow .chip').forEach(x => x.classList.toggle('active', x === ch));
+      renderThickness();
+    });
+  });
+
+  document.querySelectorAll('#frameTypeRow .chip').forEach(ch => {
+    ch.classList.toggle('active', ch.dataset.ftype === selectedFtype);
+    ch.addEventListener('click', () => {
+      selectedFtype = ch.dataset.ftype;
+      saveVal(LS.tFtype, selectedFtype);
+      document.querySelectorAll('#frameTypeRow .chip').forEach(x => x.classList.toggle('active', x === ch));
+      renderThickness();
+    });
+  });
+
+  const INDICES = [
+    { label: '1.50', n: 1.498, tag: 'CR-39 · 아베 58' },
+    { label: '1.53', n: 1.530, tag: '트라이벡스 · 아베 45' },
+    { label: '1.56', n: 1.556, tag: '중굴절 · 아베 37' },
+    { label: '1.59', n: 1.586, tag: '폴리카보네이트(PC) · 아베 30' },
+    { label: '1.60', n: 1.597, tag: 'MR-8 고굴절 · 아베 41' },
+    { label: '1.67', n: 1.665, tag: '초고굴절 · 아베 32' },
+    { label: '1.74', n: 1.738, tag: '특수 초고굴절 · 아베 33' }
+  ];
+
+  function calcThickness(sph, cyl, axisDeg, pd, a, dbl, n) {
+    const rad = (axisDeg * Math.PI) / 180;
+    const dHoriz = sph + cyl * Math.sin(rad) * Math.sin(rad);
+    const fpd = a + dbl;
+    const d = (fpd - pd) / 2; // positive -> OC shifted nasally -> temporal radius larger
+    const rNasal = Math.max(5, a / 2 - d);
+    const rTemp = Math.max(5, a / 2 + d);
+
+    const sagN = (Math.abs(dHoriz) * rNasal * rNasal) / (2000 * (n - 1));
+    const sagT = (Math.abs(dHoriz) * rTemp * rTemp) / (2000 * (n - 1));
+
+    let center, nasal, temp;
+    if (dHoriz <= 0) {
+      // Myopia: thin center (1.0mm), thicker edges
+      center = 1.0;
+      nasal = center + sagN;
+      temp = center + sagT;
+    } else {
+      // Hyperopia: thin thinnest edge (1.2mm), thicker center
+      const maxSag = Math.max(sagN, sagT);
+      center = 1.2 + maxSag;
+      nasal = center - sagN;
+      temp = center - sagT;
+    }
+    return { dHoriz, rNasal, rTemp, center, nasal, temp, maxThick: Math.max(center, nasal, temp) };
+  }
+
+  function renderThickness() {
+    const sph = parseFloat(tSph.value);
+    const cyl = parseFloat(tCyl.value);
+    const axis = parseInt(tAxis.value, 10);
+    const pd = parseFloat(tPd.value) || 64;
+    const a = parseFloat(tA.value) || 50;
+    const dbl = parseFloat(tDbl.value) || 18;
+
+    document.getElementById('tSphVal').textContent = fmtD(sph);
+    document.getElementById('tCylVal').textContent = fmtD(cyl);
+    document.getElementById('tAxisVal').textContent = axis + '°';
+    document.getElementById('tSelectedIdxBadge').textContent = `굴절률 ${selectedIdx} 선택`;
+
+    const baseRes = calcThickness(sph, cyl, axis, pd, a, dbl, INDICES[0].n);
+    const results = INDICES.map(item => ({
+      ...item,
+      res: calcThickness(sph, cyl, axis, pd, a, dbl, item.n)
+    }));
+    const active = results.find(r => r.label === selectedIdx) || results[3];
+
+    // Recommendation logic (load = |SE| * maxR / 25)
+    const se = sph + cyl / 2;
+    const maxPower = Math.abs(sph) + (sph < 0 ? Math.abs(cyl) : 0);
+    const maxR = Math.max(active.res.rNasal, active.res.rTemp);
+    const load = Math.abs(se) * (maxR / 25);
+    let recIdx = '1.56', recDesign = '구면 / 단면 비구면 (AS)', recNote = '저·중등도 도수라 1.56~1.60으로 충분하며 가성비가 좋습니다.';
+    if (sph >= 0) {
+      if (load >= 4.5) { recIdx = '1.67'; recDesign = '양면비구면 (DAS)'; recNote = '원시 고도수 구간이라 중심 두께와 배율 왜곡을 줄이는 1.67 비구면/DAS가 유리합니다.'; }
+      else if (load >= 2.5) { recIdx = '1.60'; recDesign = '단면 비구면 (AS)'; recNote = '원시 중등도 구간으로 1.60 비구면이 두께·광학 균형이 좋습니다.'; }
+    } else {
+      if (load >= 8.5) { recIdx = '1.74'; recDesign = '양면비구면 / 프리폼 (DAS·Freeform)'; recNote = '초고도 근시 또는 큰 테 조합입니다. 1.74 양면비구면으로 가장자리 두께와 축소 왜곡을 줄이는 것을 권장합니다.'; }
+      else if (load >= 5.0) { recIdx = '1.67'; recDesign = '양면비구면 (DAS)'; recNote = '고도 근시 구간으로 1.67 초고굴절 + 양면비구면 조합이 두께·가성비 균형이 가장 좋습니다.'; }
+      else if (load >= 2.5) { recIdx = '1.60'; recDesign = '단면 비구면 (AS)'; recNote = '중등도 근시 구간으로 1.60 비구면이면 림 노출 없이 깔끔합니다.'; }
+    }
+    if (selectedFtype === 'goggle') {
+      recDesign = '고커브 전용 프리폼 (8커브 보정)';
+      recNote += ' · 고글형 고커브 테는 일반 렌즈 가공 시 어지럼증·외곽 두께가 커지므로 커브 보정 프리폼 설계가 필수입니다.';
+    } else if (selectedFtype === 'flat') {
+      recNote += ' · 플랫바 저커브 테는 측면 림 깊이가 얕아 두께 노출에 특히 유의해야 합니다.';
+    }
+    document.getElementById('tRecTitle').textContent = `추천 ${recIdx} · ${recDesign}`;
+    document.getElementById('tRecSe').textContent = `SE ${fmtD(se)} · 최대 ${maxPower.toFixed(2)}D`;
+    document.getElementById('tRecDesc').textContent = recNote;
+
+    document.getElementById('tCenterVal').textContent = active.res.center.toFixed(1) + ' mm';
+    document.getElementById('tHorizPower').textContent = `수평 ${fmtD(active.res.dHoriz)}`;
+    document.getElementById('tNasalVal').textContent = active.res.nasal.toFixed(1) + ' mm';
+    document.getElementById('tNasalR').textContent = `반경 ${active.res.rNasal.toFixed(1)} mm`;
+    document.getElementById('tTempVal').textContent = active.res.temp.toFixed(1) + ' mm';
+    document.getElementById('tTempR').textContent = `반경 ${active.res.rTemp.toFixed(1)} mm`;
+
+    // Index comparison bars
+    const maxOverall = Math.max(1, baseRes.maxThick);
+    document.getElementById('idxList').innerHTML = results.map(item => {
+      const pct = Math.min(100, (item.res.maxThick / maxOverall) * 100);
+      const savePct = item.label === '1.50' ? 0 : Math.max(0, (1 - item.res.maxThick / baseRes.maxThick) * 100);
+      return `
+        <div class="idx-row ${item.label === active.label ? 'selected' : ''}" data-pick-idx="${item.label}">
+          <div class="idx-top">
+            <span>굴절률 ${item.label} <small style="color:var(--text-3);font-weight:600">(${item.tag})</small></span>
+            <span class="idx-nums">최대 ${item.res.maxThick.toFixed(1)} mm</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%"></div></div>
+          <div class="idx-sub">
+            <span>코 ${item.res.nasal.toFixed(1)} · 중심 ${item.res.center.toFixed(1)} · 귀 ${item.res.temp.toFixed(1)} mm</span>
+            <span>${item.label === '1.50' ? '기준' : `1.50 대비 -${savePct.toFixed(0)}%`}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.querySelectorAll('[data-pick-idx]').forEach(row => {
+      row.addEventListener('click', () => {
+        selectedIdx = row.dataset.pickIdx;
+        saveVal(LS.tIdx, selectedIdx);
+        renderThickness();
+      });
+    });
+
+    // Horizontal cross-section SVG
+    const svg = document.getElementById('thickSvg');
+    const W = 460, H = 155, leftX = 50, rightX = 410, cy = 78;
+    const totalW = rightX - leftX;
+    const ocX = leftX + (active.res.rNasal / (active.res.rNasal + active.res.rTemp)) * totalW;
+    const pxPerMm = 7.0;
+    const halfN = Math.min(48, (active.res.nasal / 2) * pxPerMm);
+    const halfC = Math.min(48, (active.res.center / 2) * pxPerMm);
+    const halfT = Math.min(48, (active.res.temp / 2) * pxPerMm);
+
+    const pathD = `
+      M ${leftX} ${(cy - halfN).toFixed(1)}
+      Q ${ocX.toFixed(1)} ${(cy - halfC).toFixed(1)} ${rightX} ${(cy - halfT).toFixed(1)}
+      L ${rightX} ${(cy + halfT).toFixed(1)}
+      Q ${ocX.toFixed(1)} ${(cy + halfC).toFixed(1)} ${leftX} ${(cy + halfN).toFixed(1)}
+      Z
+    `;
+    const rimMetal = (1.3 / 2) * pxPerMm;
+    const rimAcetate = (4.2 / 2) * pxPerMm;
+
+    svg.innerHTML = `
+      <line x1="${leftX}" y1="${cy}" x2="${rightX}" y2="${cy}" stroke="var(--border)" stroke-dasharray="3 3"/>
+      <path d="${pathD}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>
+      <line x1="${ocX.toFixed(1)}" y1="24" x2="${ocX.toFixed(1)}" y2="132" stroke="var(--teal)" stroke-width="1.4" stroke-dasharray="3 3"/>
+      <rect x="${rightX - 2}" y="${(cy - rimAcetate).toFixed(1)}" width="6" height="${(rimAcetate * 2).toFixed(1)}" rx="2" fill="var(--text-3)" opacity="0.45"/>
+      <rect x="${rightX - 1}" y="${(cy - rimMetal).toFixed(1)}" width="4" height="${(rimMetal * 2).toFixed(1)}" rx="1" fill="var(--amber)"/>
+      <text x="${leftX}" y="18" font-size="10.5" fill="var(--text-2)" font-weight="700">코쪽 ${active.res.nasal.toFixed(1)}mm</text>
+      <text x="${ocX.toFixed(1)}" y="18" text-anchor="middle" font-size="10.5" fill="var(--teal)" font-weight="700">OC (${active.res.center.toFixed(1)}mm)</text>
+      <text x="${rightX}" y="18" text-anchor="end" font-size="10.5" fill="var(--accent-text)" font-weight="700">귀쪽 ${active.res.temp.toFixed(1)}mm</text>
+      <text x="14" y="146" font-size="10" fill="var(--text-3)">회색 바: 뿔테(4.2mm) · 주황 바: 메탈테(1.3mm) 림 두께 참고선</text>
+    `;
+
+    // Rim exposure comparison (Acetate 4.2mm vs Metal 1.3mm) + Side-profile SVG
+    const expAcetate = Math.max(0, active.res.maxThick - 4.2);
+    const expMetal = Math.max(0, active.res.maxThick - 1.3);
+    const isAc = selectedRim === 'acetate';
+    const rimThick = isAc ? 4.2 : 1.3;
+    const expCur = isAc ? expAcetate : expMetal;
+    const rimColor = isAc ? '#334155' : '#94a3b8';
+    const rimStroke = isAc ? '#1e293b' : '#64748b';
+
+    const rSvg = document.getElementById('rimPreviewSvg');
+    const rScale = 12.0; // px per mm for thickness
+    const rCy = 78;
+    const lensW = Math.min(92, active.res.maxThick * rScale);
+    const rimW = rimThick * rScale;
+    const lensX = 120 - lensW / 2;
+    const rimX = 120 - rimW / 2;
+    const lensH = 92;
+
+    rSvg.innerHTML = `
+      <!-- Front/Back protruding lens -->
+      <rect x="${lensX.toFixed(1)}" y="${rCy - lensH / 2}" width="${lensW.toFixed(1)}" height="${lensH}" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+      <!-- Frame Rim -->
+      <rect x="${rimX.toFixed(1)}" y="${rCy - lensH / 2 - 4}" width="${rimW.toFixed(1)}" height="10" rx="2" fill="${rimColor}" stroke="${rimStroke}" stroke-width="1"/>
+      <rect x="${rimX.toFixed(1)}" y="${rCy + lensH / 2 - 6}" width="${rimW.toFixed(1)}" height="10" rx="2" fill="${rimColor}" stroke="${rimStroke}" stroke-width="1"/>
+      <!-- Temple arm going right -->
+      <path d="M ${(rimX + rimW).toFixed(1)} ${rCy - 8} L 340 ${rCy - 8} Q 368 ${rCy - 8} 378 ${rCy + 20}" fill="none" stroke="${rimColor}" stroke-width="${isAc ? 8 : 3.5}" stroke-linecap="round"/>
+      <!-- Labels -->
+      <text x="20" y="22" font-size="11.5" fill="var(--text)" font-weight="800">${isAc ? '뿔테 (림 4.2mm)' : '메탈테 (림 1.3mm)'} · 굴절률 ${active.label}</text>
+      <text x="120" y="140" text-anchor="middle" font-size="10.5" fill="var(--accent-text)" font-weight="700">최대 두께 ${active.res.maxThick.toFixed(1)}mm (림 밖 노출 ${expCur.toFixed(1)}mm)</text>
+      <text x="245" y="${rCy - 20}" font-size="11" fill="var(--text-2)" font-weight="700">${expCur <= 0.4 ? '✓ 림 안으로 쏙 들어감' : `앞·뒤 각 ${(expCur / 2).toFixed(2)}mm 돌출`}</text>
+      <text x="245" y="${rCy + 38}" font-size="10.5" fill="var(--text-3)">안경다리(템플) 측면에서 본 렌즈 두께</text>
+    `;
+
+    document.getElementById('rimGrid').innerHTML = `
+      <div class="rim-card" style="${isAc ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
+        <div class="rim-name">일반 뿔테 (림 4.2mm)</div>
+        <div class="rim-val" style="color:${expAcetate <= 0.8 ? 'var(--ok)' : 'var(--amber)'}">${expAcetate.toFixed(1)} mm 노출</div>
+        <div class="rim-sub">${expAcetate <= 0.4 ? '림이 두께를 거의 가려 줍니다' : '앞·뒤 각 ' + (expAcetate / 2).toFixed(2) + 'mm 돌출'}</div>
+      </div>
+      <div class="rim-card" style="${!isAc ? 'border-color:var(--accent);background:var(--accent-soft);' : ''}">
+        <div class="rim-name">얇은 메탈테 (림 1.3mm)</div>
+        <div class="rim-val" style="color:${expMetal <= 2.0 ? 'var(--teal)' : 'var(--danger)'}">${expMetal.toFixed(1)} mm 노출</div>
+        <div class="rim-sub">앞·뒤 각 ${(expMetal / 2).toFixed(2)}mm 측면 노출</div>
+      </div>
+    `;
+
+    // Frame size comparison table (44, 48, 50, 52, 56mm)
+    const sizes = Array.from(new Set([44, 48, 50, 52, 56, a])).sort((x, y) => x - y);
+    document.getElementById('sizeCmpSub').textContent = `PD ${pd}mm · DBL ${dbl}mm · 굴절률 ${active.label}`;
+    document.getElementById('sizeCmpBody').innerHTML = sizes.map(sz => {
+      const fpdS = sz + dbl;
+      const dS = (fpdS - pd) / 2;
+      const rS = calcThickness(sph, cyl, axis, pd, sz, dbl, active.n);
+      const isCur = Math.abs(sz - a) < 0.01;
+      return `
+        <tr class="${isCur ? 'cur-row' : ''}">
+          <td>${sz} mm${isCur ? ' (현재)' : ''}</td>
+          <td class="num">${fpdS.toFixed(1)}</td>
+          <td class="num">${dS >= 0 ? '+' : ''}${dS.toFixed(1)}</td>
+          <td class="num">${rS.maxThick.toFixed(1)} mm</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  [ [tSph, LS.tSph], [tCyl, LS.tCyl], [tAxis, LS.tAxis], [tPd, LS.tPd], [tA, LS.tA], [tDbl, LS.tDbl] ].forEach(([el, k]) => {
+    el.addEventListener('input', () => { saveVal(k, el.value); renderThickness(); });
+  });
+  document.querySelectorAll('[data-t]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const map = { sph: [tSph, LS.tSph], cyl: [tCyl, LS.tCyl], axis: [tAxis, LS.tAxis] };
+      const [el, k] = map[btn.dataset.t];
+      const next = Math.min(parseFloat(el.max), Math.max(parseFloat(el.min), parseFloat(el.value) + parseFloat(btn.dataset.d)));
+      el.value = btn.dataset.t === 'axis' ? Math.round(next) : next.toFixed(2);
+      saveVal(k, el.value);
+      renderThickness();
+    });
+  });
+  document.querySelectorAll('#thickPresets .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      tSph.value = c.dataset.sph; tCyl.value = c.dataset.cyl; tAxis.value = c.dataset.axis;
+      tPd.value = c.dataset.pd; tA.value = c.dataset.a; tDbl.value = c.dataset.dbl;
+      saveVal(LS.tSph, tSph.value); saveVal(LS.tCyl, tCyl.value); saveVal(LS.tAxis, tAxis.value);
+      saveVal(LS.tPd, tPd.value); saveVal(LS.tA, tA.value); saveVal(LS.tDbl, tDbl.value);
+      renderThickness();
+    });
+  });
+  renderThickness();
+
+  // Global reset
+  document.getElementById('btnResetAll').addEventListener('click', () => {
+    Object.values(LS).forEach(k => localStorage.removeItem(k));
+    mAge.value = 10; mSph.value = -2.00; mRate.value = 0.75; mCtrl.value = 55;
+    bPd.value = 64; bA.value = 52; bDbl.value = 18; bEd.value = 56; bMargin.value = 2;
+    tSph.value = -6.00; tCyl.value = -1.25; tAxis.value = 180;
+    tPd.value = 64; tA.value = 50; tDbl.value = 18; selectedIdx = '1.67';
+    renderMyopia(); renderBlank(); renderThickness();
+  });
+
+  // ---------------- TAB 4: SURFACE CURVE CALCULATOR ----------------
+  const cRadius = document.getElementById('cRadius');
+  const cPower = document.getElementById('cPower');
+  const MATERIALS = [
+    { name: 'CR-39', n: 1.498, abbe: 58 },
+    { name: '트라이벡스', n: 1.530, abbe: 45 },
+    { name: '1.56 중굴절', n: 1.556, abbe: 37 },
+    { name: '폴리카보네이트(PC)', n: 1.586, abbe: 30 },
+    { name: '1.60 MR-8', n: 1.597, abbe: 41 },
+    { name: '1.67 초고굴절', n: 1.665, abbe: 32 },
+    { name: '1.74 초고굴절', n: 1.738, abbe: 33 }
+  ];
+  let cMode = localStorage.getItem(LS.cMode) || 'r2f';
+  let cN = getNum(LS.cN, 1.597);
+  cRadius.value = getNum(LS.cRadius, 100);
+  cPower.value = getNum(LS.cPower, 5.25);
+
+  function setCurveMode(mode) {
+    cMode = mode;
+    saveVal(LS.cMode, mode);
+    document.querySelectorAll('#curveModeRow .chip').forEach(x => x.classList.toggle('active', x.dataset.cmode === mode));
+    document.getElementById('cRadiusField').style.display = mode === 'r2f' ? '' : 'none';
+    document.getElementById('cPowerField').style.display = mode === 'f2r' ? '' : 'none';
+    document.getElementById('cModeBadge').textContent = mode === 'r2f' ? 'r → F 계산' : 'F → r 계산';
+    renderCurve();
+  }
+
+  document.querySelectorAll('#curveModeRow .chip').forEach(ch => {
+    ch.addEventListener('click', () => setCurveMode(ch.dataset.cmode));
+  });
+  document.querySelectorAll('#cIndexRow .chip').forEach(ch => {
+    ch.classList.toggle('active', Math.abs(parseFloat(ch.dataset.cn) - cN) < 0.002);
+    ch.addEventListener('click', () => {
+      cN = parseFloat(ch.dataset.cn);
+      saveVal(LS.cN, cN);
+      document.querySelectorAll('#cIndexRow .chip').forEach(x => x.classList.toggle('active', x === ch));
+      renderCurve();
+    });
+  });
+
+  function renderCurve() {
+    let r, f;
+    if (cMode === 'r2f') {
+      r = parseFloat(cRadius.value);
+      f = ((cN - 1) * 1000) / r;
+    } else {
+      f = parseFloat(cPower.value);
+      r = ((cN - 1) * 1000) / Math.max(0.25, f);
+    }
+    const clockF = (0.530 * 1000) / r;
+    const ratio = (cN - 1) / 0.530;
+    const mat = MATERIALS.find(m => Math.abs(m.n - cN) < 0.002) || { name: cN.toFixed(3), n: cN };
+
+    document.getElementById('cRadiusVal').textContent = r.toFixed(1) + ' mm';
+    document.getElementById('cPowerVal').textContent = '+' + f.toFixed(2) + ' D';
+    document.getElementById('cIndexVal').textContent = `${mat.name} (${cN.toFixed(3)})`;
+    document.getElementById('cClockVal').textContent = '+' + clockF.toFixed(2) + ' D';
+    document.getElementById('cClockN').textContent = `${mat.name}(${cN.toFixed(3)})`;
+    document.getElementById('cClockRatio').textContent = ratio.toFixed(3) + '×';
+
+    document.getElementById('cOutPower').textContent = '+' + f.toFixed(2) + ' D';
+    document.getElementById('cOutSubN').textContent = `${mat.name} (${cN.toFixed(3)})`;
+    document.getElementById('cOutRadius').textContent = r.toFixed(1) + ' mm';
+    document.getElementById('cOutClock').textContent = '+' + clockF.toFixed(2) + ' D';
+
+    // Curve SVG arc (smaller r -> steeper arch)
+    const sagPx = Math.min(72, Math.max(10, 4200 / r));
+    document.getElementById('cSvgArc').setAttribute('d', `M 80 110 Q 230 ${(110 - sagPx).toFixed(1)} 380 110`);
+    document.getElementById('cSvgText').textContent = `${mat.name} · r = ${r.toFixed(1)}mm · 면 도수 +${f.toFixed(2)} D`;
+
+    document.getElementById('curveCmpBody').innerHTML = MATERIALS.map(m => {
+      const fn = ((m.n - 1) * 1000) / r;
+      const rn = (m.n - 1) / 0.530;
+      const isCur = Math.abs(m.n - cN) < 0.002;
+      return `
+        <tr class="${isCur ? 'cur-row' : ''}">
+          <td>${m.name} (${m.n.toFixed(3)})${isCur ? ' · 선택' : ''}</td>
+          <td class="num">+${fn.toFixed(2)} D</td>
+          <td class="num">${rn.toFixed(3)}×</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  cRadius.addEventListener('input', () => { saveVal(LS.cRadius, cRadius.value); renderCurve(); });
+  cPower.addEventListener('input', () => { saveVal(LS.cPower, cPower.value); renderCurve(); });
+  document.querySelectorAll('[data-c]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isR = btn.dataset.c === 'radius';
+      const el = isR ? cRadius : cPower;
+      const k = isR ? LS.cRadius : LS.cPower;
+      const next = Math.min(parseFloat(el.max), Math.max(parseFloat(el.min), parseFloat(el.value) + parseFloat(btn.dataset.d)));
+      el.value = isR ? Math.round(next) : next.toFixed(2);
+      saveVal(k, el.value);
+      renderCurve();
+    });
+  });
+  setCurveMode(cMode);
+
+  // ---------------- TAB 5: MARKING SEARCH ----------------
+  const mkQueryEl = document.getElementById('mkQuery');
+  const mkClearBtn = document.getElementById('mkClearBtn');
+  const mkBrandChips = document.getElementById('mkBrandChips');
+  const mkIdxChips = document.getElementById('mkIdxChips');
+  const mkListEl = document.getElementById('mkList');
+  const mkCountLabel = document.getElementById('mkCountLabel');
+  const mkDbStatus = document.getElementById('mkDbStatus');
+  const mkMoreBtn = document.getElementById('mkMoreBtn');
+
+  let mkData = [];
+  let mkBrand = 'ALL';
+  let mkIdx = 'ALL';
+  let mkLimit = 40;
+
+  function escHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function matchIndexFilter(idxStr, filter) {
+    if (filter === 'ALL') return true;
+    const n = parseFloat(idxStr);
+    if (!Number.isFinite(n)) return false;
+    if (filter === '1.50') return n <= 1.535;
+    if (filter === '1.56-1.60') return n > 1.535 && n <= 1.62;
+    if (filter === '1.67') return n > 1.62 && n <= 1.70;
+    if (filter === '1.74') return n > 1.70;
+    return true;
+  }
+
+  function formatNasal(item) {
+    if (Array.isArray(item.ns) && item.ns.length) return item.ns.join(' / ');
+    return item.nl ? '로고형' : '—';
+  }
+
+  function formatAxial(item) {
+    if (Array.isArray(item.ax) && item.ax.length) return item.ax.join(' / ');
+    return item.al ? '심볼/로고' : '—';
+  }
+
+  function formatTemporal(item) {
+    return item.tp || '—';
+  }
+
+  function renderMarkings() {
+    const q = (mkQueryEl.value || '').trim().toLowerCase();
+    mkClearBtn.classList.toggle('show', q.length > 0);
+
+    if (!mkData.length) {
+      mkListEl.innerHTML = '<div style="font-size:13px;color:var(--text-2);padding:12px 0;">마킹 데이터가 없습니다.</div>';
+      mkMoreBtn.style.display = 'none';
+      return;
+    }
+
+    const filtered = mkData.filter(item => {
+      if (mkBrand !== 'ALL' && item.b !== mkBrand) return false;
+      if (!matchIndexFilter(item.i, mkIdx)) return false;
+      if (!q) return true;
+      if ((item.n || '').toLowerCase().includes(q)) return true;
+      if ((item.b || '').toLowerCase().includes(q)) return true;
+      if (Array.isArray(item.k) && item.k.some(k => String(k).toLowerCase().includes(q))) return true;
+      if (item.tp && String(item.tp).toLowerCase().includes(q)) return true;
+      if (Array.isArray(item.ax) && item.ax.some(a => String(a).toLowerCase().includes(q))) return true;
+      return false;
+    });
+
+    mkCountLabel.textContent = `${filtered.length}건`;
+    if (!filtered.length) {
+      mkListEl.innerHTML = '<div style="font-size:13px;color:var(--text-2);padding:16px 4px;text-align:center;">일치하는 마킹이 없어요.<br>비측 코드 일부나 브랜드 필터를 바꿔 보세요.</div>';
+      mkMoreBtn.style.display = 'none';
+      return;
+    }
+
+    const shown = filtered.slice(0, mkLimit);
+    mkListEl.innerHTML = shown.map(item => {
+      const nasalTxt = formatNasal(item);
+      const axialTxt = formatAxial(item);
+      const tempTxt = formatTemporal(item);
+      const fitTxt = item.f ? `피팅 ${item.f}mm` : '피팅 —';
+      return `
+        <div class="mk-item">
+          <div class="mk-item-top">
+            <div>
+              <span class="mk-brand">${escHtml(item.b)}</span>
+              <div class="mk-name">${escHtml(item.n)}</div>
+            </div>
+            <span class="mk-idx-badge">${escHtml(item.i || '—')}</span>
+          </div>
+          <div class="mk-codes">
+            <div class="mk-code-box">
+              <div class="mk-code-lbl">비측(Nasal)</div>
+              <div class="mk-code-val">${escHtml(nasalTxt)}</div>
+            </div>
+            <div class="mk-code-box">
+              <div class="mk-code-lbl">중심(Axial)</div>
+              <div class="mk-code-val">${escHtml(axialTxt)}</div>
+            </div>
+            <div class="mk-code-box">
+              <div class="mk-code-lbl">이측(Temp)</div>
+              <div class="mk-code-val">${escHtml(tempTxt)}</div>
+            </div>
+          </div>
+          <div class="mk-specs">
+            <span class="mk-spec-tag">${escHtml(item.m || '재질 —')}</span>
+            <span class="mk-spec-tag">${escHtml(fitTxt)}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (filtered.length > mkLimit) {
+      mkMoreBtn.style.display = 'block';
+      mkMoreBtn.textContent = `더 보기 (${shown.length} / ${filtered.length}건)`;
+    } else {
+      mkMoreBtn.style.display = 'none';
+    }
+  }
+
+  mkQueryEl.addEventListener('input', () => { mkLimit = 40; renderMarkings(); });
+  mkClearBtn.addEventListener('click', () => { mkQueryEl.value = ''; mkLimit = 40; renderMarkings(); mkQueryEl.focus(); });
+  mkMoreBtn.addEventListener('click', () => { mkLimit += 40; renderMarkings(); });
+
+  mkIdxChips.addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    mkIdxChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    mkIdx = btn.dataset.idx;
+    mkLimit = 40;
+    renderMarkings();
+  });
+
+  mkBrandChips.addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn) return;
+    mkBrandChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    mkBrand = btn.dataset.brand;
+    mkLimit = 40;
+    renderMarkings();
+  });
+
+  if (Array.isArray(window.OPTICIAN_MARKINGS)) {
+    mkData = window.OPTICIAN_MARKINGS;
+    const brandCounts = {};
+    mkData.forEach(m => { brandCounts[m.b] = (brandCounts[m.b] || 0) + 1; });
+    const brands = Object.keys(brandCounts).sort((a, b) => brandCounts[b] - brandCounts[a]);
+    mkBrandChips.innerHTML = `<button class="chip active" data-brand="ALL">전체 (${mkData.length})</button>` +
+      brands.map(b => `<button class="chip" data-brand="${escHtml(b)}">${escHtml(b)} (${brandCounts[b]})</button>`).join('');
+    mkDbStatus.textContent = `${mkData.length}종 · ${brands.length}개 브랜드`;
+    renderMarkings();
+  } else {
+    mkDbStatus.textContent = '로드 실패';
+  }
+})();
+</script>
+</body>
+</html>
