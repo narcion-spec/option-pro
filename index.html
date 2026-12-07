@@ -124,6 +124,7 @@
 
   /* Tabs */
   .tabs {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 4px;
@@ -133,7 +134,23 @@
     margin-bottom: 14px;
     border: 1px solid var(--border);
   }
+  .tab-pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 1px;
+    width: 1px;
+    border-radius: 9px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tab-pill.no-anim { transition: none; }
   .tab-btn {
+    position: relative;
+    z-index: 1;
     border: none;
     background: transparent;
     color: var(--text-2);
@@ -143,15 +160,15 @@
     padding: 9px 2px;
     border-radius: 9px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: color 0.18s ease;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .tab-btn.active {
-    background: var(--surface);
+    background: transparent;
     color: var(--accent-text);
-    box-shadow: var(--shadow);
+    box-shadow: none;
   }
 
   .panel { display: none; }
@@ -224,7 +241,7 @@
   }
 
   /* Steppers & Inputs */
-  .field { margin-bottom: 11px; }
+  .field { position: relative; margin-bottom: 11px; }
   .field:last-child { margin-bottom: 0; }
   .field-head {
     display: flex;
@@ -752,6 +769,269 @@
     cursor: pointer;
   }
 
+  /* Slider value bubble */
+  .range-bubble {
+    position: absolute;
+    z-index: 6;
+    padding: 4px 9px;
+    border-radius: 9px;
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, 7px) scale(0.9) rotate(var(--tilt, 0deg));
+    transform-origin: 50% 100%;
+    transition: opacity 150ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .range-bubble.show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1) rotate(var(--tilt, -3deg));
+  }
+  .range-bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 2px;
+    background: var(--text);
+    transform: rotate(45deg);
+  }
+  input[type="range"] { -webkit-appearance: none; appearance: none; height: 30px; background: transparent; }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent) var(--fill, 50%), var(--border) var(--fill, 50%));
+  }
+  input[type="range"]::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border);
+  }
+  input[type="range"]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--accent); }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2.5px solid var(--accent);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2.5px solid var(--accent);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    cursor: pointer;
+  }
+
+  /* Marking cards — expandable detail */
+  .mk-item {
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mk-item.expanded {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+  }
+  .mk-item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .mk-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .mk-caret {
+    font-size: 12px;
+    line-height: 1;
+    color: var(--text-3);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mk-item.expanded .mk-caret { transform: rotate(180deg); }
+  .mk-detail {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  }
+  .mk-item.expanded .mk-detail {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .mk-detail-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .mk-detail-body {
+    padding-top: 9px;
+    margin-top: 9px;
+    border-top: 1px dashed var(--border);
+  }
+  .mk-detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 12px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .mk-detail-row:last-of-type { border-bottom: none; }
+  .mk-detail-row span { color: var(--text-3); font-weight: 600; flex-shrink: 0; }
+  .mk-detail-row b {
+    font-family: var(--font-mono);
+    color: var(--text);
+    font-weight: 800;
+    text-align: right;
+    word-break: break-word;
+  }
+  .mk-detail-note {
+    font-size: 11px;
+    color: var(--text-2);
+    line-height: 1.5;
+    margin: 7px 0 0;
+  }
+  .mk-copy-btn {
+    width: 100%;
+    margin-top: 9px;
+    height: 38px;
+    border: none;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .mk-copy-btn:active { transform: scale(0.975); filter: brightness(0.94); }
+  .mk-copy-box {
+    width: 100%;
+    min-height: 56px;
+    margin-top: 7px;
+    padding: 8px 9px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+  }
+  .mk-copy-box:focus { border-color: var(--accent); }
+
+  /* Empty search result */
+  .mk-empty {
+    padding: 26px 12px 22px;
+    text-align: center;
+  }
+  .mk-empty-icon {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 11px;
+    border-radius: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    color: var(--text-3);
+  }
+  .mk-empty-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .mk-empty-sub {
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.55;
+    margin-bottom: 14px;
+    word-break: keep-all;
+  }
+  .mk-empty-reset {
+    border: none;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 10px 16px;
+    cursor: pointer;
+  }
+  .mk-empty-reset:active { transform: scale(0.97); }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    pointer-events: none;
+  }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    box-shadow: 0 8px 26px rgba(15, 23, 42, 0.26);
+    animation: toast-in 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    text-align: center;
+    word-break: keep-all;
+  }
+  .toast.out { animation: toast-out 220ms ease forwards; }
+  .toast-ico { font-size: 14px; line-height: 1; }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(12px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes toast-out {
+    to { opacity: 0; transform: translateY(8px) scale(0.96); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tab-pill, .mk-detail, .mk-caret, .range-bubble, .toast,
+    .mk-item, input[type="range"]::-webkit-slider-thumb { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -768,6 +1048,7 @@
   </header>
 
   <nav class="tabs" role="tablist">
+    <span class="tab-pill no-anim" id="tabPill" aria-hidden="true"></span>
     <button class="tab-btn active" data-tab="myopia">👁️ 근시</button>
     <button class="tab-btn" data-tab="blank">⭕ 블랭크</button>
     <button class="tab-btn" data-tab="thickness">📏 두께</button>
@@ -1335,6 +1616,7 @@
 </div>
 
 <script src="markings-v2.js"></script>
+<div class="toast-wrap" id="toastWrap" role="status" aria-live="polite"></div>
 <script>
 (function() {
   const LS = {
@@ -1362,13 +1644,123 @@
   // Tab handling
   const tabBtns = document.querySelectorAll('.tab-btn');
   const panels = document.querySelectorAll('.panel');
+  const tabsEl = document.querySelector('.tabs');
+  const tabPill = document.getElementById('tabPill');
+
+  function positionTabPill(animate) {
+    const active = tabsEl.querySelector('.tab-btn.active');
+    if (!active) return;
+    if (!animate) tabPill.classList.add('no-anim');
+    const tr = tabsEl.getBoundingClientRect();
+    const br = active.getBoundingClientRect();
+    tabPill.style.width = br.width + 'px';
+    tabPill.style.height = br.height + 'px';
+    tabPill.style.transform = `translate(${(br.left - tr.left).toFixed(2)}px, ${(br.top - tr.top).toFixed(2)}px)`;
+    if (!animate) {
+      void tabPill.offsetWidth;
+      requestAnimationFrame(() => tabPill.classList.remove('no-anim'));
+    }
+  }
+
   function setTab(name, persist) {
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
     if (persist) saveVal(LS.tab, name);
+    positionTabPill(true);
   }
   tabBtns.forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab, true)));
   setTab(localStorage.getItem(LS.tab) || 'myopia', false);
+  window.addEventListener('resize', () => positionTabPill(false));
+  window.addEventListener('load', () => positionTabPill(false));
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => positionTabPill(false));
+  }
+
+  // Toast notifications
+  const toastWrap = document.getElementById('toastWrap');
+  function showToast(message, icon) {
+    if (!toastWrap) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    if (icon) {
+      const ic = document.createElement('span');
+      ic.className = 'toast-ico';
+      ic.textContent = icon;
+      el.appendChild(ic);
+    }
+    const tx = document.createElement('span');
+    tx.textContent = message;
+    el.appendChild(tx);
+    toastWrap.appendChild(el);
+    setTimeout(() => {
+      el.classList.add('out');
+      setTimeout(() => el.remove(), 240);
+    }, 2000);
+  }
+
+  // Slider fill + tilting value bubble
+  function updateRangeFill(range) {
+    const min = parseFloat(range.min);
+    const max = parseFloat(range.max);
+    const v = parseFloat(range.value);
+    const pct = max > min ? ((v - min) / (max - min)) * 100 : 0;
+    range.style.setProperty('--fill', Math.max(0, Math.min(100, pct)).toFixed(2) + '%');
+  }
+
+  function setupRangeBubbles() {
+    document.querySelectorAll('input[type="range"]').forEach(range => {
+      const field = range.closest('.field');
+      updateRangeFill(range);
+      if (!field) return;
+      const bubble = document.createElement('div');
+      bubble.className = 'range-bubble';
+      bubble.setAttribute('aria-hidden', 'true');
+      field.appendChild(bubble);
+      let hideTimer = null;
+      let lastVal = parseFloat(range.value);
+
+      const place = () => {
+        const min = parseFloat(range.min);
+        const max = parseFloat(range.max);
+        const v = parseFloat(range.value);
+        const pct = max > min ? (v - min) / (max - min) : 0;
+        const label = field.querySelector('.field-val');
+        bubble.textContent = label ? label.textContent : range.value;
+        const thumb = 18;
+        const x = range.offsetLeft + thumb / 2 + Math.max(0, range.offsetWidth - thumb) * pct;
+        const bw = bubble.offsetWidth || 64;
+        const left = Math.min(Math.max(x, bw / 2 + 2), field.clientWidth - bw / 2 - 2);
+        bubble.style.left = left.toFixed(1) + 'px';
+        bubble.style.top = Math.max(0, range.offsetTop - 31) + 'px';
+      };
+      const show = () => {
+        clearTimeout(hideTimer);
+        place();
+        bubble.classList.add('show');
+      };
+      const hide = (delay) => {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => bubble.classList.remove('show'), delay == null ? 1200 : delay);
+      };
+
+      range.addEventListener('input', () => {
+        const v = parseFloat(range.value);
+        const tilt = v > lastVal ? 4 : (v < lastVal ? -4 : 0);
+        lastVal = v;
+        bubble.style.setProperty('--tilt', tilt + 'deg');
+        updateRangeFill(range);
+        show();
+        hide(1500);
+      });
+      range.addEventListener('pointerdown', show);
+      range.addEventListener('touchstart', show, { passive: true });
+      range.addEventListener('focus', show);
+      range.addEventListener('pointerup', () => hide(900));
+      range.addEventListener('pointercancel', () => hide(400));
+      range.addEventListener('touchend', () => hide(900));
+      range.addEventListener('blur', () => hide(300));
+    });
+  }
 
   // ---------------- TAB 1: MYOPIA SIMULATOR ----------------
   const mAge = document.getElementById('mAge');
@@ -1485,6 +1877,7 @@
     vf.innerHTML = sceneHtml;
     vn.style.filter = `blur(${blurNow}px)`;
     vf.style.filter = `blur(${blurFut}px)`;
+    [mAge, mSph, mRate, mCtrl].forEach(updateRangeFill);
   }
 
   document.querySelectorAll('#ctrlPresets .chip').forEach(c => {
@@ -1614,6 +2007,7 @@
     dl.setAttribute('x2', cx);
     document.getElementById('bSvgTopText').textContent = `필요 최소 생지 Ø${mbs.toFixed(1)} mm (편심 ${decMono.toFixed(1)}mm)`;
     document.getElementById('bSvgBotText').textContent = `점선 원: 최소 생지 · 실선: 안경테 (A=${a}mm, ED=${ed}mm)`;
+    [bPd, bA, bDbl, bEd, bMargin].forEach(updateRangeFill);
   }
 
   [ [bPd, LS.bPd], [bA, LS.bA], [bDbl, LS.bDbl], [bEd, LS.bEd], [bMargin, LS.bMargin] ].forEach(([el, k]) => {
@@ -1887,6 +2281,7 @@
         </tr>
       `;
     }).join('');
+    [tSph, tCyl, tAxis].forEach(updateRangeFill);
   }
 
   [ [tSph, LS.tSph], [tCyl, LS.tCyl], [tAxis, LS.tAxis], [tPd, LS.tPd], [tA, LS.tA], [tDbl, LS.tDbl] ].forEach(([el, k]) => {
@@ -1921,6 +2316,7 @@
     tSph.value = -6.00; tCyl.value = -1.25; tAxis.value = 180;
     tPd.value = 64; tA.value = 50; tDbl.value = 18; selectedIdx = '1.67';
     renderMyopia(); renderBlank(); renderThickness();
+    showToast('모든 계산 설정을 처음 값으로 되돌렸어요', '✓');
   });
 
   // ---------------- TAB 4: SURFACE CURVE CALCULATOR ----------------
@@ -2005,9 +2401,8 @@
         </tr>
       `;
     }).join('');
-  }
-
-  cRadius.addEventListener('input', () => { saveVal(LS.cRadius, cRadius.value); renderCurve(); });
+    [cRadius, cPower].forEach(updateRangeFill);
+  }, () => { saveVal(LS.cRadius, cRadius.value); renderCurve(); });
   cPower.addEventListener('input', () => { saveVal(LS.cPower, cPower.value); renderCurve(); });
   document.querySelectorAll('[data-c]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -2057,6 +2452,7 @@
   let mkLimit = MK_PAGE;
   let mkBrandsOpen = false;
   let mkTimer = null;
+  const mkExpanded = new Set();
 
   function escHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -2194,16 +2590,71 @@
     mkBrandChips.innerHTML = html;
   }
 
-  function markingCard(item) {
+  function markingKey(item) {
+    return [item.src, item.b, item.n, item.i, item.a, item.mk].join('|');
+  }
+
+  function markingCopyText(item) {
+    if (item.src === 'k') {
+      return [
+        `${item.b} ${item.n}${item.i ? ' ' + item.i : ''}`.trim(),
+        `누진마크 ${item.mk || '—'}`,
+        `누진대 ${item.a !== '' ? item.a + 'mm' : '—'}`,
+        `소비자가 ${formatWon(item.p)}`
+      ].join(' · ');
+    }
+    return [
+      `${item.b} ${item.n}${item.i ? ' ' + item.i : ''}`.trim(),
+      `비측 ${formatNasal(item)}`,
+      `중심 ${formatAxial(item)}`,
+      `이측 ${formatTemporal(item)}`,
+      item.f ? `피팅 ${item.f}mm` : ''
+    ].filter(Boolean).join(' · ');
+  }
+
+  function detailRows(item) {
     if (item.src === 'k') {
       return `
-        <div class="mk-item">
+        <div class="mk-detail-row"><span>누진대 (코리도어)</span><b>${item.a !== '' ? escHtml(item.a) + ' mm' : '—'}</b></div>
+        <div class="mk-detail-row"><span>소비자가</span><b>${formatWon(item.p)}</b></div>
+        <div class="mk-detail-row"><span>굴절률</span><b>${escHtml(item.i || '—')}</b></div>
+        <div class="mk-detail-row"><span>제조사</span><b>${escHtml(item.b || '—')}</b></div>
+      `;
+    }
+    return `
+      <div class="mk-detail-row"><span>굴절률</span><b>${escHtml(item.i || '—')}</b></div>
+      <div class="mk-detail-row"><span>재질</span><b>${escHtml(item.m || '—')}</b></div>
+      <div class="mk-detail-row"><span>피팅 높이</span><b>${item.f ? escHtml(item.f) + ' mm' : '—'}</b></div>
+      <p class="mk-detail-note">해외 Clic-Optic 자료입니다. 비측(Nasal) 코드를 실제 렌즈 각인과 대조하고, 피팅 수치는 테 형상에 맞춰 최종 확인하세요.</p>
+    `;
+  }
+
+  function markingCard(item) {
+    const key = markingKey(item);
+    const isOpen = mkExpanded.has(key);
+    const copyText = markingCopyText(item);
+    const inside = `
+      <div class="mk-detail">
+        <div class="mk-detail-inner">
+          <div class="mk-detail-body">
+            ${detailRows(item)}
+            <button type="button" class="mk-copy-btn" data-mk-copy="1">📋 마킹 텍스트 복사</button>
+            <textarea class="mk-copy-box" readonly rows="2" aria-label="복사할 마킹 텍스트">${escHtml(copyText)}</textarea>
+          </div>
+        </div>
+      </div>`;
+    if (item.src === 'k') {
+      return `
+        <div class="mk-item${isOpen ? ' expanded' : ''}" data-mk-key="${escHtml(key)}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
           <div class="mk-item-top">
             <div style="min-width:0;">
               <div class="mk-tag-row"><span class="mk-brand">${escHtml(item.b)}</span><span class="mk-src kr">국내</span></div>
               <div class="mk-name">${escHtml(item.n)}</div>
             </div>
-            <span class="mk-idx-badge">${escHtml(item.i || '—')}</span>
+            <div class="mk-side">
+              <span class="mk-idx-badge">${escHtml(item.i || '—')}</span>
+              <span class="mk-caret" aria-hidden="true">⌄</span>
+            </div>
           </div>
           <div class="mk-mark-row">
             <span class="mk-mark-lbl">누진마크</span>
@@ -2213,16 +2664,20 @@
             <span class="mk-spec-tag">누진대 ${item.a !== '' ? escHtml(item.a) + 'mm' : '—'}</span>
             <span class="mk-spec-tag">소비자가 ${formatWon(item.p)}</span>
           </div>
+          ${inside}
         </div>`;
     }
     return `
-      <div class="mk-item">
+      <div class="mk-item${isOpen ? ' expanded' : ''}" data-mk-key="${escHtml(key)}" role="button" tabindex="0" aria-expanded="${isOpen ? 'true' : 'false'}">
         <div class="mk-item-top">
           <div style="min-width:0;">
             <div class="mk-tag-row"><span class="mk-brand">${escHtml(item.b)}</span><span class="mk-src clic">해외</span></div>
             <div class="mk-name">${escHtml(item.n)}</div>
           </div>
-          <span class="mk-idx-badge">${escHtml(item.i || '—')}</span>
+          <div class="mk-side">
+            <span class="mk-idx-badge">${escHtml(item.i || '—')}</span>
+            <span class="mk-caret" aria-hidden="true">⌄</span>
+          </div>
         </div>
         <div class="mk-codes">
           <div class="mk-code-box">
@@ -2242,6 +2697,7 @@
           <span class="mk-spec-tag">${escHtml(item.m || '재질 —')}</span>
           <span class="mk-spec-tag">${item.f ? '피팅 ' + escHtml(item.f) + 'mm' : '피팅 —'}</span>
         </div>
+        ${inside}
       </div>`;
   }
 
@@ -2288,7 +2744,23 @@
     }
 
     if (!matched.length) {
-      mkListEl.innerHTML = '<div class="mk-empty"><b>일치하는 마킹이 없어요.</b><br>마킹 기호 일부·제품명·제조사로 다시 찾아보거나<br>제조사·굴절률·출처 필터를 “전체”로 바꿔 보세요.</div>';
+      const hasFilters = !!raw || mkSource !== 'ALL' || mkBrand !== 'ALL' || mkIdx !== 'ALL';
+      const totalLabel = mkData.length.toLocaleString();
+      mkListEl.innerHTML = `
+        <div class="mk-empty">
+          <div class="mk-empty-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="M20 20l-3.4-3.4"></path>
+              <path d="M8.6 8.6l4.8 4.8M13.4 8.6l-4.8 4.8"></path>
+            </svg>
+          </div>
+          <div class="mk-empty-title">조건에 맞는 마킹이 없어요</div>
+          <div class="mk-empty-sub">${hasFilters
+            ? `걸려 있는 조건을 풀면 전체 ${totalLabel}건에서 다시 찾을 수 있어요.`
+            : '마킹 기호 일부나 제품명·제조사로 다시 검색해 보세요.'}</div>
+          ${hasFilters ? '<button type="button" class="mk-empty-reset" data-mk-reset="1">필터 전체 초기화</button>' : ''}
+        </div>`;
       mkMoreBtn.style.display = 'none';
       return;
     }
@@ -2327,6 +2799,92 @@
   mkMoreBtn.addEventListener('click', () => {
     mkLimit += MK_PAGE;
     renderMarkings();
+  });
+
+  function toggleMarkingCard(card) {
+    const expanded = card.classList.toggle('expanded');
+    card.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    const key = card.dataset.mkKey;
+    if (key) {
+      if (expanded) mkExpanded.add(key);
+      else mkExpanded.delete(key);
+    }
+  }
+
+  function copyToBuffer(text) {
+    if (!text) return false;
+    let ok = false;
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      ok = document.execCommand('copy');
+    } catch (err) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function resetMarkingFilters(notify) {
+    clearTimeout(mkTimer);
+    mkQueryEl.value = '';
+    mkClearBtn.classList.remove('show');
+    mkSource = 'ALL';
+    mkBrand = 'ALL';
+    mkIdx = 'ALL';
+    mkLimit = MK_PAGE;
+    mkBrandsOpen = false;
+    setActiveChip(mkSourceChips, 'src', 'ALL');
+    setActiveChip(mkIdxChips, 'idx', 'ALL');
+    rebuildBrandChips();
+    renderMarkings();
+    if (notify !== false) showToast('검색어와 필터를 모두 초기화했어요', '✓');
+  }
+
+  mkListEl.addEventListener('click', e => {
+    if (e.target.closest('[data-mk-reset]')) {
+      resetMarkingFilters();
+      return;
+    }
+    const copyBtn = e.target.closest('.mk-copy-btn');
+    if (copyBtn) {
+      e.stopPropagation();
+      const card = copyBtn.closest('.mk-item');
+      const box = card ? card.querySelector('.mk-copy-box') : null;
+      const text = box ? box.value : '';
+      if (copyToBuffer(text)) {
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = '✓ 복사했어요';
+        setTimeout(() => { copyBtn.textContent = prev; }, 1800);
+        showToast('마킹 텍스트를 복사했어요', '✓');
+      } else {
+        if (box) { box.focus(); box.select(); }
+        showToast('복사가 안 되어 텍스트를 선택했어요. 길게 눌러 복사하세요.', 'ℹ️');
+      }
+      return;
+    }
+    if (e.target.closest('.mk-detail')) return;
+    const card = e.target.closest('.mk-item');
+    if (card) toggleMarkingCard(card);
+  });
+
+  mkListEl.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.target.closest('.mk-copy-btn') || e.target.tagName === 'TEXTAREA') return;
+    const card = e.target.closest('.mk-item');
+    if (card) {
+      e.preventDefault();
+      toggleMarkingCard(card);
+    }
   });
 
   mkSourceChips.addEventListener('click', e => {
@@ -2380,6 +2938,8 @@
     mkDbStatus.textContent = '로드 실패';
     mkCoverageNote.textContent = '마킹 데이터(markings.js)를 불러오지 못했습니다.';
   }
+
+  setupRangeBubbles();
 })();
 </script>
 </body>
