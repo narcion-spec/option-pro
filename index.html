@@ -1032,6 +1032,19 @@
   .env-row .chip { padding: 8px 11px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px; }
   .env-row .chip b { font-family: var(--font-mono); font-size: 10px; font-weight: 700; opacity: 0.7; }
 
+  .env-desc {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 11.5px;
+    color: var(--text-2);
+    line-height: 1.5;
+    transition: opacity 0.22s ease;
+    word-break: keep-all;
+  }
+
   .compare-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   .ph-pane { min-width: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
   .ph-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; background: var(--surface); }
@@ -1072,6 +1085,8 @@
     white-space: nowrap;
   }
   .ph-note-cell { font-family: var(--font-sans); text-align: right; font-size: 10.5px; line-height: 1.35; color: var(--text-2); }
+  .ph-table { max-width: 640px; }
+  .ph-table th:first-child, .ph-table td:first-child { width: 30%; }
 
   /* 편광 */
   .polar-stage { position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #5c7285; }
@@ -2061,7 +2076,7 @@
 
         <div class="env-desc" id="phEnvDesc"></div>
 
-        <table class="cmp-table" style="margin-top:10px;">
+        <table class="cmp-table ph-table" style="margin-top:12px;">
           <thead>
             <tr><th>항목</th><th class="num">브라운 변색</th><th class="num">그레이 변색</th></tr>
           </thead>
@@ -3767,14 +3782,18 @@
     let shapes = '';
     if (kind === 'water') {
       shapes = '<ellipse cx="238" cy="92" rx="54" ry="36" opacity="0.95"/>' +
-        '<ellipse cx="190" cy="150" rx="130" ry="11" opacity="0.85"/>' +
-        '<ellipse cx="230" cy="178" rx="130" ry="8" opacity="0.75"/>' +
-        '<ellipse cx="170" cy="208" rx="150" ry="10" opacity="0.6"/>' +
-        '<ellipse cx="260" cy="238" rx="110" ry="8" opacity="0.5"/>';
+        '<ellipse cx="190" cy="146" rx="150" ry="4" opacity="1"/>' +
+        '<ellipse cx="205" cy="158" rx="140" ry="5" opacity="0.9"/>' +
+        '<ellipse cx="230" cy="176" rx="130" ry="7" opacity="0.78"/>' +
+        '<ellipse cx="170" cy="200" rx="150" ry="5" opacity="0.7"/>' +
+        '<ellipse cx="220" cy="224" rx="140" ry="4" opacity="0.6"/>' +
+        '<ellipse cx="260" cy="244" rx="110" ry="6" opacity="0.5"/>';
     } else if (kind === 'road') {
-      shapes = '<ellipse cx="180" cy="118" rx="160" ry="26" opacity="0.92"/>' +
-        '<ellipse cx="180" cy="188" rx="145" ry="16" opacity="0.72"/>' +
-        '<ellipse cx="180" cy="240" rx="170" ry="14" opacity="0.55"/>';
+      shapes = '<ellipse cx="180" cy="112" rx="165" ry="7" opacity="0.95"/>' +
+        '<ellipse cx="180" cy="126" rx="160" ry="16" opacity="0.8"/>' +
+        '<ellipse cx="180" cy="176" rx="150" ry="7" opacity="0.8"/>' +
+        '<ellipse cx="180" cy="208" rx="155" ry="12" opacity="0.62"/>' +
+        '<ellipse cx="180" cy="248" rx="175" ry="10" opacity="0.5"/>';
     } else {
       shapes = '<path d="M30 0 L180 0 L70 150 L0 150 Z" opacity="0.5"/>' +
         '<ellipse cx="200" cy="196" rx="150" ry="22" opacity="0.5"/>' +
