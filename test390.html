@@ -23,7 +23,7 @@ function overflowReport(d, label) {
   const sw = d.documentElement.scrollWidth;
   const bad = [];
   d.querySelectorAll('.panel.active *').forEach(el => {
-    if (el.closest('.preset-row') || el.closest('.env-row')). return;
+    if (el.closest('.preset-row') || el.closest('.env-row')) return;
     const r = el.getBoundingClientRect();
     if (r.width > 0 && r.height > 0 && (r.right > vw + 1 || r.left < -1)) {
       bad.push((el.tagName + '.' + String(el.className || '').slice(0, 22)) + '(' + Math.round(r.left) + '~' + Math.round(r.right) + ')');
