@@ -537,6 +537,7 @@
     font-family: var(--font-mono);
     font-size: 12px;
   }
+  .cmp-table td:first-child { white-space: nowrap; padding-right: 8px; }
   .cmp-table tr:last-child td { border-bottom: none; }
   .cmp-table tr.cur-row {
     background: var(--accent-soft);
@@ -1070,7 +1071,7 @@
     font-weight: 700;
     white-space: nowrap;
   }
-  .ph-note-cell { font-family: var(--font-sans); text-align: right; font-size: 11px; color: var(--text-2); }
+  .ph-note-cell { font-family: var(--font-sans); text-align: right; font-size: 10.5px; line-height: 1.35; color: var(--text-2); }
 
   /* 편광 */
   .polar-stage { position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #5c7285; }
@@ -3972,7 +3973,7 @@
 
     const w = lensView.clientWidth || lensView.getBoundingClientRect().width || 360;
     const k = Math.max(1, Math.min(2.4, w / 380));
-    const blur = (1.4 + addF * 7.2 + (1 - gF) * 3.6) * k;
+    const blur = (2.2 + addF * 9 + (1 - gF) * 5.5) * k;
     lensView.style.setProperty('--blur', blur.toFixed(1) + 'px');
 
     const rx = 7 + field * 0.34;
