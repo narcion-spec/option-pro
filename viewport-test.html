@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>viewport test</title>
+<style>
+  body { margin:0; background:#1f2937; color:#fff; font-family:sans-serif; display:flex; gap:24px; padding:16px; align-items:flex-start; }
+  .box { background:#0b1120; padding:10px; border-radius:10px; }
+  .lbl { font-size:13px; margin-bottom:6px; color:#93c5fd; }
+  iframe { border:1px solid #374151; background:#fff; display:block; }
+</style>
+</head>
+<body>
+  <div class="box"><div class="lbl">mobile 390 x 844</div>
+    <iframe id="m" src="./?v=viewport" width="390" height="844"></iframe></div>
+  <div class="box"><div class="lbl">desktop 1280 x 800</div>
+    <iframe id="d" src="./?v=viewport" width="1280" height="800"></iframe></div>
+  <pre id="result" style="color:#a7f3d0;font-size:12px;white-space:pre-wrap;max-width:360px;"></pre>
+<script>
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    var out = [];
+    ['m', 'd'].forEach(function (id) {
+      var f = document.getElementById(id);
+      var doc = f.contentDocument;
+      var de = doc.documentElement;
+      out.push(id + ': client=' + de.clientWidth + ' scroll=' + de.scrollWidth +
+        ' bodyScroll=' + doc.body.scrollWidth +
+        ' cards=' + doc.querySelectorAll('#mkList .mk-item').length +
+        ' total=' + (doc.getElementById('mkCountLabel') || {}).textContent +
+        ' status=' + (doc.getElementById('mkDbStatus') || {}).textContent +
+        ' err=' + (doc.getElementById('mkCoverageNote') || {}).textContent);
+    });
+    document.getElementById('result').textContent = out.join('\n');
+  }, 2500);
+});
+</script>
+</body>
+</html>
