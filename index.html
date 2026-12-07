@@ -678,6 +678,66 @@
     padding: 2px 7px;
     border-radius: 6px;
   }
+  /* Marking search — source tags & engraving row */
+  .mk-tag-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .mk-tag-row .mk-brand { margin-bottom: 0; }
+  .mk-src {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .mk-src.kr { background: var(--teal-soft); color: var(--teal); }
+  .mk-src.clic { background: var(--surface-2); color: var(--text-3); }
+  .mk-mark-row {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    min-width: 0;
+  }
+  .mk-mark-lbl {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+  .mk-mark-val {
+    font-family: var(--font-mono);
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    word-break: break-word;
+    line-height: 1.25;
+  }
+  .mk-hint {
+    font-size: 11px;
+    color: var(--text-3);
+    line-height: 1.5;
+    margin: 10px 0 0;
+  }
+  .mk-empty {
+    font-size: 13px;
+    color: var(--text-2);
+    padding: 18px 6px;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .mk-empty b { color: var(--text); }
+  .mk-more-chip { border-style: dashed; }
   .mk-more-btn {
     width: 100%;
     margin-top: 8px;
@@ -691,6 +751,7 @@
     font-weight: 700;
     cursor: pointer;
   }
+
 </style>
 </head>
 <body>
@@ -1216,8 +1277,14 @@
         <div class="card" style="margin-bottom:12px;">
           <div class="card-title">누진 렌즈 마킹(각인) 검색 <small id="mkDbStatus">불러오는 중...</small></div>
           <div class="mk-search-wrap">
-            <input type="text" id="mkQuery" class="mk-search-input" placeholder="비측 각인 코드 또는 렌즈명 (예: *P, VP, Varilux)">
+            <input type="text" id="mkQuery" class="mk-search-input" placeholder="마킹·제품명·제조사·누진대 (예: *P, SUL N10, 호야 1.67)" autocomplete="off" autocapitalize="off" spellcheck="false">
             <button type="button" id="mkClearBtn" class="mk-clear-btn" aria-label="검색어 지우기">×</button>
+          </div>
+          <div class="field-label" style="margin-bottom:6px;">출처</div>
+          <div class="mk-chips-wrap" id="mkSourceChips">
+            <button class="chip active" data-src="ALL">전체</button>
+            <button class="chip" data-src="KR">국내 유통</button>
+            <button class="chip" data-src="CLIC">해외 Clic-Optic</button>
           </div>
           <div class="field-label" style="margin-bottom:6px;">제조사 필터</div>
           <div class="mk-chips-wrap" id="mkBrandChips">
@@ -1227,14 +1294,15 @@
           <div class="mk-chips-wrap" id="mkIdxChips">
             <button class="chip active" data-idx="ALL">전체</button>
             <button class="chip" data-idx="1.50">1.50</button>
-            <button class="chip" data-idx="1.56-1.60">1.56~1.60</button>
-            <button class="chip" data-idx="1.67">1.67</button>
-            <button class="chip" data-idx="1.74">1.74</button>
+            <button class="chip" data-idx="1.56-1.60">1.55~1.60</button>
+            <button class="chip" data-idx="1.67">1.67~1.70</button>
+            <button class="chip" data-idx="1.74">1.74+</button>
           </div>
+          <p class="mk-hint">여러 단어는 모두 들어간 항목만 찾습니다. 마킹 기호·제품명·제조사·누진대(mm)·굴절률 어느 것으로 입력해도 됩니다.</p>
         </div>
 
         <div class="card">
-          <div class="card-title">각인 위치 확인법 <small>Clic-Optic 기준</small></div>
+          <div class="card-title">각인 위치 확인법 <small>누진렌즈 공통</small></div>
           <div class="svg-box" style="padding:10px;">
             <svg viewBox="0 0 320 110" aria-label="누진렌즈 각인 위치 안내" style="width:100%;height:auto;display:block;">
               <ellipse cx="160" cy="55" rx="115" ry="44" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.35"/>
@@ -1250,7 +1318,7 @@
               <text x="238" y="83" text-anchor="middle" font-size="9" fill="currentColor" opacity="0.75">Temporal (보조)</text>
             </svg>
           </div>
-          <p style="font-size:11px;color:var(--text-2);line-height:1.45;margin-top:8px;">어두운 배경에 빛을 비스듬히 비추면 코 쪽(비측) 각인 코드가 보입니다. 헷갈리는 문자는 별칭(이중 판독)까지 함께 검색됩니다.</p>
+          <p style="font-size:11px;color:var(--text-2);line-height:1.45;margin-top:8px;">어두운 배경에 빛을 비스듬히 비추면 코 쪽(비측) 각인 코드가 보입니다. 국내 유통 자료는 비측에 새겨진 마킹 텍스트 기준이고, 해외 Clic-Optic 자료는 비측·중심·이측 각인을 함께 표시합니다.</p>
         </div>
       </div>
 
@@ -1957,20 +2025,74 @@
   // ---------------- TAB 5: MARKING SEARCH ----------------
   const mkQueryEl = document.getElementById('mkQuery');
   const mkClearBtn = document.getElementById('mkClearBtn');
+  const mkSourceChips = document.getElementById('mkSourceChips');
   const mkBrandChips = document.getElementById('mkBrandChips');
   const mkIdxChips = document.getElementById('mkIdxChips');
   const mkListEl = document.getElementById('mkList');
   const mkCountLabel = document.getElementById('mkCountLabel');
   const mkDbStatus = document.getElementById('mkDbStatus');
   const mkMoreBtn = document.getElementById('mkMoreBtn');
+  const mkCoverageNote = document.getElementById('mkCoverageNote');
+
+  const MK_PAGE = 60;
+  const MK_BRAND_CAP = 8;
+  const BRAND_ALIASES = {
+    'ESSILOR': '에실로',
+    'HOYA': '호야',
+    'Carl Zeiss': '자이스 제이스',
+    'NIKON': '니콘',
+    'RODENSTOCK': '로덴스톡',
+    'SEIKO': '세이코',
+    'SHAMIR': '샤미르',
+    'TOKAI': '토카이',
+    'BBGR': '비비지알',
+    '안경매니져': '안경매니저'
+  };
+  const MK_GENERIC = new Set(['누진', '누진렌즈', '렌즈', '렌즈마킹', '마크', '마킹', '각인', '프로그레시브', 'progressive', 'lens']);
 
   let mkData = [];
   let mkBrand = 'ALL';
   let mkIdx = 'ALL';
-  let mkLimit = 40;
+  let mkSource = 'ALL';
+  let mkLimit = MK_PAGE;
+  let mkBrandsOpen = false;
+  let mkTimer = null;
 
   function escHtml(s) {
-    return String(s || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  }
+
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/[^0-9a-z\uac00-\ud7a3]/g, '');
+  }
+
+  function parseQuery(raw) {
+    return raw.split(/\s+/).map(word => {
+      const w = String(word).normalize('NFKC').trim();
+      let t = norm(w);
+      if (/^\d+(\.\d+)?mm$/i.test(w)) t = norm(w.replace(/mm$/i, ''));
+      else if (/^\d+(\.\d+)?d$/i.test(w)) t = norm(w.replace(/d$/i, ''));
+      return t;
+    }).filter(t => t && !MK_GENERIC.has(t));
+  }
+
+  function tokenScore(item, t) {
+    let best = 0;
+    for (const c of item.codes) {
+      if (c === t) { best = Math.max(best, 100); break; }
+      if (c.indexOf(t) === 0) best = Math.max(best, 55);
+      else if (c.indexOf(t) > 0) best = Math.max(best, 22);
+    }
+    if (item.nameN === t) best = Math.max(best, 50);
+    else if (item.nameN.indexOf(t) === 0) best = Math.max(best, 30);
+    else if (item.nameN.indexOf(t) > 0) best = Math.max(best, 12);
+    if (item.brandN === t) best = Math.max(best, 45);
+    else if (item.brandN.indexOf(t) === 0) best = Math.max(best, 25);
+    else if (item.brandN.indexOf(t) > 0) best = Math.max(best, 15);
+    return best;
   }
 
   function matchIndexFilter(idxStr, filter) {
@@ -1979,134 +2101,284 @@
     if (!Number.isFinite(n)) return false;
     if (filter === '1.50') return n <= 1.535;
     if (filter === '1.56-1.60') return n > 1.535 && n <= 1.62;
-    if (filter === '1.67') return n > 1.62 && n <= 1.70;
-    if (filter === '1.74') return n > 1.70;
+    if (filter === '1.67') return n > 1.62 && n <= 1.71;
+    if (filter === '1.74') return n > 1.71;
     return true;
   }
 
   function formatNasal(item) {
-    if (Array.isArray(item.ns) && item.ns.length) return item.ns.join(' / ');
-    return item.nl ? '로고형' : '—';
+    return item.ns && item.ns.length ? item.ns.join(' / ') : '—';
   }
-
   function formatAxial(item) {
-    if (Array.isArray(item.ax) && item.ax.length) return item.ax.join(' / ');
-    return item.al ? '심볼/로고' : '—';
+    return item.ax && item.ax.length ? item.ax.join(' / ') : '심볼/로고';
   }
-
   function formatTemporal(item) {
     return item.tp || '—';
   }
+  function formatWon(n) {
+    const v = Number(n);
+    return v ? v.toLocaleString('ko-KR') + '원' : '—';
+  }
 
-  function renderMarkings() {
-    const q = (mkQueryEl.value || '').trim().toLowerCase();
-    mkClearBtn.classList.toggle('show', q.length > 0);
-
-    if (!mkData.length) {
-      mkListEl.innerHTML = '<div style="font-size:13px;color:var(--text-2);padding:12px 0;">마킹 데이터가 없습니다.</div>';
-      mkMoreBtn.style.display = 'none';
-      return;
+  function buildMarkingData() {
+    const out = [];
+    const kr = window.OPTICIAN_MARKINGS_KR;
+    if (kr && Array.isArray(kr.r)) {
+      const brands = kr.b || [];
+      const names = kr.n || [];
+      for (const r of kr.r) {
+        const b = brands[r[0]] || '';
+        const n = names[r[1]] || '';
+        const i = r[2] || '';
+        const p = r[3] || 0;
+        const a = r[4] === '' || r[4] == null ? '' : r[4];
+        const mk = r[5] || '';
+        out.push({
+          src: 'k', b, n, i, p, a, mk,
+          ns: [], ax: [], tp: '', m: '', f: '',
+          codes: [norm(mk)],
+          brandN: norm(b), nameN: norm(n),
+          hay: norm([b, BRAND_ALIASES[b] || '', n, i, a, mk].join(' '))
+        });
+      }
     }
-
-    const filtered = mkData.filter(item => {
-      if (mkBrand !== 'ALL' && item.b !== mkBrand) return false;
-      if (!matchIndexFilter(item.i, mkIdx)) return false;
-      if (!q) return true;
-      if ((item.n || '').toLowerCase().includes(q)) return true;
-      if ((item.b || '').toLowerCase().includes(q)) return true;
-      if (Array.isArray(item.k) && item.k.some(k => String(k).toLowerCase().includes(q))) return true;
-      if (item.tp && String(item.tp).toLowerCase().includes(q)) return true;
-      if (Array.isArray(item.ax) && item.ax.some(a => String(a).toLowerCase().includes(q))) return true;
-      return false;
-    });
-
-    mkCountLabel.textContent = `${filtered.length}건`;
-    if (!filtered.length) {
-      mkListEl.innerHTML = '<div style="font-size:13px;color:var(--text-2);padding:16px 4px;text-align:center;">일치하는 마킹이 없어요.<br>비측 코드 일부나 브랜드 필터를 바꿔 보세요.</div>';
-      mkMoreBtn.style.display = 'none';
-      return;
+    const clic = Array.isArray(window.OPTICIAN_MARKINGS) ? window.OPTICIAN_MARKINGS : [];
+    for (const d of clic) {
+      const b = d.b || '';
+      const n = d.n || '';
+      const i = d.i || '';
+      const ns = d.ns || [];
+      const ax = d.ax || [];
+      const k = d.k || [];
+      const codes = [];
+      ns.concat(k).forEach(x => {
+        const v = norm(x);
+        if (v && codes.indexOf(v) < 0) codes.push(v);
+      });
+      const idxNum = parseFloat(i);
+      const idxAlt = Number.isFinite(idxNum) ? idxNum.toFixed(2) : '';
+      out.push({
+        src: 'c', b, n, i, p: 0, a: '', mk: '',
+        ns, ax, tp: d.tp || '', m: d.m || '', f: d.f || '',
+        codes,
+        brandN: norm(b), nameN: norm(n),
+        hay: norm([b, BRAND_ALIASES[b] || '', n, i, idxAlt, d.m, d.f, d.tp, ns.join(' '), k.join(' '), ax.join(' ')].join(' '))
+      });
     }
+    return out;
+  }
 
-    const shown = filtered.slice(0, mkLimit);
-    mkListEl.innerHTML = shown.map(item => {
-      const nasalTxt = formatNasal(item);
-      const axialTxt = formatAxial(item);
-      const tempTxt = formatTemporal(item);
-      const fitTxt = item.f ? `피팅 ${item.f}mm` : '피팅 —';
+  function brandCounts() {
+    const counts = {};
+    let total = 0;
+    for (const it of mkData) {
+      if (mkSource === 'KR' && it.src !== 'k') continue;
+      if (mkSource === 'CLIC' && it.src !== 'c') continue;
+      counts[it.b] = (counts[it.b] || 0) + 1;
+      total++;
+    }
+    return { counts, total };
+  }
+
+  function rebuildBrandChips() {
+    const { counts, total } = brandCounts();
+    const brands = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, 'ko'));
+    if (mkBrand !== 'ALL' && !counts[mkBrand]) mkBrand = 'ALL';
+    let shown = mkBrandsOpen ? brands : brands.slice(0, MK_BRAND_CAP);
+    if (mkBrand !== 'ALL' && shown.indexOf(mkBrand) < 0) shown = [mkBrand].concat(shown);
+    let html = `<button class="chip ${mkBrand === 'ALL' ? 'active' : ''}" data-brand="ALL">전체 (${total.toLocaleString()})</button>`;
+    html += shown.map(b => `<button class="chip ${mkBrand === b ? 'active' : ''}" data-brand="${escHtml(b)}">${escHtml(b)} <span style="opacity:.6">${counts[b]}</span></button>`).join('');
+    if (brands.length > MK_BRAND_CAP) {
+      html += `<button class="chip mk-more-chip" data-brand-more="1">${mkBrandsOpen ? '접기' : '더 보기 +' + (brands.length - MK_BRAND_CAP)}</button>`;
+    }
+    mkBrandChips.innerHTML = html;
+  }
+
+  function markingCard(item) {
+    if (item.src === 'k') {
       return `
         <div class="mk-item">
           <div class="mk-item-top">
-            <div>
-              <span class="mk-brand">${escHtml(item.b)}</span>
+            <div style="min-width:0;">
+              <div class="mk-tag-row"><span class="mk-brand">${escHtml(item.b)}</span><span class="mk-src kr">국내</span></div>
               <div class="mk-name">${escHtml(item.n)}</div>
             </div>
             <span class="mk-idx-badge">${escHtml(item.i || '—')}</span>
           </div>
-          <div class="mk-codes">
-            <div class="mk-code-box">
-              <div class="mk-code-lbl">비측(Nasal)</div>
-              <div class="mk-code-val">${escHtml(nasalTxt)}</div>
-            </div>
-            <div class="mk-code-box">
-              <div class="mk-code-lbl">중심(Axial)</div>
-              <div class="mk-code-val">${escHtml(axialTxt)}</div>
-            </div>
-            <div class="mk-code-box">
-              <div class="mk-code-lbl">이측(Temp)</div>
-              <div class="mk-code-val">${escHtml(tempTxt)}</div>
-            </div>
+          <div class="mk-mark-row">
+            <span class="mk-mark-lbl">누진마크</span>
+            <span class="mk-mark-val">${escHtml(item.mk || '—')}</span>
           </div>
           <div class="mk-specs">
-            <span class="mk-spec-tag">${escHtml(item.m || '재질 —')}</span>
-            <span class="mk-spec-tag">${escHtml(fitTxt)}</span>
+            <span class="mk-spec-tag">누진대 ${item.a !== '' ? escHtml(item.a) + 'mm' : '—'}</span>
+            <span class="mk-spec-tag">소비자가 ${formatWon(item.p)}</span>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="mk-item">
+        <div class="mk-item-top">
+          <div style="min-width:0;">
+            <div class="mk-tag-row"><span class="mk-brand">${escHtml(item.b)}</span><span class="mk-src clic">해외</span></div>
+            <div class="mk-name">${escHtml(item.n)}</div>
+          </div>
+          <span class="mk-idx-badge">${escHtml(item.i || '—')}</span>
+        </div>
+        <div class="mk-codes">
+          <div class="mk-code-box">
+            <div class="mk-code-lbl">비측(Nasal)</div>
+            <div class="mk-code-val">${escHtml(formatNasal(item))}</div>
+          </div>
+          <div class="mk-code-box">
+            <div class="mk-code-lbl">중심(Axial)</div>
+            <div class="mk-code-val">${escHtml(formatAxial(item))}</div>
+          </div>
+          <div class="mk-code-box">
+            <div class="mk-code-lbl">이측(Temp)</div>
+            <div class="mk-code-val">${escHtml(formatTemporal(item))}</div>
           </div>
         </div>
-      `;
-    }).join('');
+        <div class="mk-specs">
+          <span class="mk-spec-tag">${escHtml(item.m || '재질 —')}</span>
+          <span class="mk-spec-tag">${item.f ? '피팅 ' + escHtml(item.f) + 'mm' : '피팅 —'}</span>
+        </div>
+      </div>`;
+  }
 
-    if (filtered.length > mkLimit) {
+  function renderMarkings() {
+    const raw = (mkQueryEl.value || '').trim();
+    mkClearBtn.classList.toggle('show', raw.length > 0);
+    const tokens = parseQuery(raw);
+    const all = norm(raw);
+    const matched = [];
+
+    for (const item of mkData) {
+      if (mkSource === 'KR' && item.src !== 'k') continue;
+      if (mkSource === 'CLIC' && item.src !== 'c') continue;
+      if (mkBrand !== 'ALL' && item.b !== mkBrand) continue;
+      if (!matchIndexFilter(item.i, mkIdx)) continue;
+
+      if (tokens.length) {
+        let ok = true;
+        for (const t of tokens) {
+          if (item.hay.indexOf(t) < 0) { ok = false; break; }
+        }
+        if (!ok) continue;
+        let score = 0;
+        for (const t of tokens) score += tokenScore(item, t);
+        if (all) {
+          for (const c of item.codes) {
+            if (c === all) { score += 120; break; }
+            if (c.indexOf(all) === 0) { score += 60; break; }
+          }
+        }
+        matched.push({ item, score });
+      } else {
+        matched.push({ item, score: 0 });
+      }
+    }
+
+    if (tokens.length) matched.sort((a, b) => b.score - a.score);
+
+    mkCountLabel.textContent = `${matched.length.toLocaleString()}건`;
+    if (tokens.length) {
+      mkCoverageNote.textContent = `“${raw}” 검색 · 마킹 완전/접두 일치 우선`;
+    } else {
+      mkCoverageNote.textContent = `국내 유통 ${mkData.filter(x => x.src === 'k').length.toLocaleString()}건 · Clic-Optic ${mkData.filter(x => x.src === 'c').length.toLocaleString()}건`;
+    }
+
+    if (!matched.length) {
+      mkListEl.innerHTML = '<div class="mk-empty"><b>일치하는 마킹이 없어요.</b><br>마킹 기호 일부·제품명·제조사로 다시 찾아보거나<br>제조사·굴절률·출처 필터를 “전체”로 바꿔 보세요.</div>';
+      mkMoreBtn.style.display = 'none';
+      return;
+    }
+
+    const shown = matched.slice(0, mkLimit);
+    mkListEl.innerHTML = shown.map(row => markingCard(row.item)).join('');
+
+    if (matched.length > mkLimit) {
       mkMoreBtn.style.display = 'block';
-      mkMoreBtn.textContent = `더 보기 (${shown.length} / ${filtered.length}건)`;
+      mkMoreBtn.textContent = `더 보기 (${shown.length.toLocaleString()} / ${matched.length.toLocaleString()}건)`;
     } else {
       mkMoreBtn.style.display = 'none';
     }
   }
 
-  mkQueryEl.addEventListener('input', () => { mkLimit = 40; renderMarkings(); });
-  mkClearBtn.addEventListener('click', () => { mkQueryEl.value = ''; mkLimit = 40; renderMarkings(); mkQueryEl.focus(); });
-  mkMoreBtn.addEventListener('click', () => { mkLimit += 40; renderMarkings(); });
+  function setActiveChip(container, attr, value) {
+    container.querySelectorAll('.chip').forEach(c => {
+      c.classList.toggle('active', c.dataset[attr] === value);
+    });
+  }
 
-  mkIdxChips.addEventListener('click', e => {
+  mkQueryEl.addEventListener('input', () => {
+    clearTimeout(mkTimer);
+    mkTimer = setTimeout(() => {
+      mkLimit = MK_PAGE;
+      renderMarkings();
+    }, 90);
+  });
+  mkClearBtn.addEventListener('click', () => {
+    clearTimeout(mkTimer);
+    mkQueryEl.value = '';
+    mkLimit = MK_PAGE;
+    renderMarkings();
+    mkQueryEl.focus();
+  });
+  mkMoreBtn.addEventListener('click', () => {
+    mkLimit += MK_PAGE;
+    renderMarkings();
+  });
+
+  mkSourceChips.addEventListener('click', e => {
     const btn = e.target.closest('.chip');
-    if (!btn) return;
-    mkIdxChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
-    mkIdx = btn.dataset.idx;
-    mkLimit = 40;
+    if (!btn || !btn.dataset.src) return;
+    mkSource = btn.dataset.src;
+    mkBrand = 'ALL';
+    mkLimit = MK_PAGE;
+    mkBrandsOpen = false;
+    setActiveChip(mkSourceChips, 'src', mkSource);
+    rebuildBrandChips();
     renderMarkings();
   });
 
   mkBrandChips.addEventListener('click', e => {
     const btn = e.target.closest('.chip');
     if (!btn) return;
-    mkBrandChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
-    mkBrand = btn.dataset.brand;
-    mkLimit = 40;
+    if (btn.dataset.brandMore) {
+      mkBrandsOpen = !mkBrandsOpen;
+      rebuildBrandChips();
+      return;
+    }
+    mkBrand = btn.dataset.brand || 'ALL';
+    mkLimit = MK_PAGE;
+    setActiveChip(mkBrandChips, 'brand', mkBrand);
     renderMarkings();
   });
 
-  if (Array.isArray(window.OPTICIAN_MARKINGS)) {
-    mkData = window.OPTICIAN_MARKINGS;
-    const brandCounts = {};
-    mkData.forEach(m => { brandCounts[m.b] = (brandCounts[m.b] || 0) + 1; });
-    const brands = Object.keys(brandCounts).sort((a, b) => brandCounts[b] - brandCounts[a]);
-    mkBrandChips.innerHTML = `<button class="chip active" data-brand="ALL">전체 (${mkData.length})</button>` +
-      brands.map(b => `<button class="chip" data-brand="${escHtml(b)}">${escHtml(b)} (${brandCounts[b]})</button>`).join('');
-    mkDbStatus.textContent = `${mkData.length}종 · ${brands.length}개 브랜드`;
+  mkIdxChips.addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn || !btn.dataset.idx) return;
+    mkIdx = btn.dataset.idx;
+    mkLimit = MK_PAGE;
+    setActiveChip(mkIdxChips, 'idx', mkIdx);
+    renderMarkings();
+  });
+
+  if (Array.isArray(window.OPTICIAN_MARKINGS) ||
+      (window.OPTICIAN_MARKINGS_KR && Array.isArray(window.OPTICIAN_MARKINGS_KR.r))) {
+    mkData = buildMarkingData();
+    const krCount = mkData.filter(x => x.src === 'k').length;
+    const clicCount = mkData.filter(x => x.src === 'c').length;
+    const brandCount = new Set(mkData.map(x => x.b)).size;
+    mkSourceChips.querySelector('[data-src="ALL"]').textContent = `전체 ${mkData.length.toLocaleString()}`;
+    mkSourceChips.querySelector('[data-src="KR"]').textContent = `국내 유통 ${krCount.toLocaleString()}`;
+    mkSourceChips.querySelector('[data-src="CLIC"]').textContent = `해외 Clic-Optic ${clicCount.toLocaleString()}`;
+    mkDbStatus.textContent = `${mkData.length.toLocaleString()}종 · ${brandCount}개 제조사`;
+    rebuildBrandChips();
     renderMarkings();
   } else {
     mkDbStatus.textContent = '로드 실패';
+    mkCoverageNote.textContent = '마킹 데이터(markings.js)를 불러오지 못했습니다.';
   }
 })();
 </script>
