@@ -805,6 +805,9 @@
     transform: rotate(45deg);
   }
   input[type="range"] { -webkit-appearance: none; appearance: none; height: 30px; background: transparent; }
+  input[type="range"]:focus { outline: none; }
+  input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--accent-soft); }
+  input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--accent-soft); }
   input[type="range"]::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 999px;
@@ -2402,7 +2405,9 @@
       `;
     }).join('');
     [cRadius, cPower].forEach(updateRangeFill);
-  }, () => { saveVal(LS.cRadius, cRadius.value); renderCurve(); });
+  }
+
+  cRadius.addEventListener('input', () => { saveVal(LS.cRadius, cRadius.value); renderCurve(); });
   cPower.addEventListener('input', () => { saveVal(LS.cPower, cPower.value); renderCurve(); });
   document.querySelectorAll('[data-c]').forEach(btn => {
     btn.addEventListener('click', () => {
