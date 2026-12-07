@@ -537,6 +537,7 @@
     font-family: var(--font-mono);
     font-size: 12px;
   }
+  .cmp-table td:first-child { white-space: nowrap; padding-right: 8px; }
   .cmp-table tr:last-child td { border-bottom: none; }
   .cmp-table tr.cur-row {
     background: var(--accent-soft);
@@ -1025,12 +1026,9 @@
   /* 변색 */
   .env-row {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 2px;
-    scrollbar-width: none;
   }
-  .env-row::-webkit-scrollbar { display: none; }
   .env-row .chip { padding: 8px 11px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px; }
   .env-row .chip b { font-family: var(--font-mono); font-size: 10px; font-weight: 700; opacity: 0.7; }
 
@@ -1073,7 +1071,7 @@
     font-weight: 700;
     white-space: nowrap;
   }
-  .ph-note-cell { font-family: var(--font-sans); text-align: right; font-size: 11px; color: var(--text-2); }
+  .ph-note-cell { font-family: var(--font-sans); text-align: right; font-size: 10.5px; line-height: 1.35; color: var(--text-2); }
 
   /* 편광 */
   .polar-stage { position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #5c7285; }
@@ -2229,7 +2227,7 @@
   }
 
   // Tab handling
-  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabBtns = document.querySelectorAll('.tab-btn[data-tab]');
   const panels = document.querySelectorAll('.panel');
   const tabsEl = document.querySelector('.tabs');
   const tabPill = document.getElementById('tabPill');
@@ -3685,7 +3683,10 @@
     Object.keys(labViews).forEach(k => labViews[k].classList.toggle('active', k === mode));
     if (persist) saveVal(LS.labMode, mode);
     positionLabPill(true);
-    if (mode === 'add') requestAnimationFrame(() => renderAdd());
+    if (mode === 'add') {
+      renderAdd();
+      requestAnimationFrame(() => renderAdd());
+    }
   }
   labBtns.forEach(b => b.addEventListener('click', () => setLabMode(b.dataset.lab, true)));
   window.addEventListener('resize', () => positionLabPill(false));
@@ -3808,7 +3809,7 @@
     document.getElementById('polarSharpSub').textContent = polarOn ? '대비 ' + (sharpOn - sharpOff) + '% 향상' : '반사광에 묻혀 대비 저하';
     document.getElementById('polarTag').textContent = (polarOn ? '🕶️ 편광 · 눈부심 ' : '👀 맨눈 · 눈부심 ') + (polarOn ? residual : sc.glare) + '%';
     document.getElementById('polarReveal').textContent = '숨은 디테일 +' + (sharpOn - sharpOff) + '%';
-    document.querySelectorAll('#polarSceneRow .chip').forEach(c => c.classList.toggle('active', c.dataset.pscene === polarScene));
+    document.querySelectorAll('#polarSceneRow .gchip').forEach(c => c.classList.toggle('active', c.dataset.pscene === polarScene));
     if (instant) {
       polarDescEl.textContent = sc.note;
       polarDescEl.style.opacity = '1';
@@ -3818,7 +3819,7 @@
   }
 
   document.getElementById('polarSceneRow').addEventListener('click', e => {
-    const btn = e.target.closest('.chip');
+    const btn = e.target.closest('.gchip');
     if (!btn || !btn.dataset.pscene) return;
     polarScene = btn.dataset.pscene;
     saveVal(LS.labPolarScene, polarScene);
@@ -3970,9 +3971,9 @@
     document.getElementById('addDistSub').textContent =
       (dist >= 60 ? '높음' : (dist >= 40 ? '중간' : '낮음')) + ' · G1 높음 → G7 최소';
 
-    const w = lensView.clientWidth || 360;
+    const w = lensView.clientWidth || lensView.getBoundingClientRect().width || 360;
     const k = Math.max(1, Math.min(2.4, w / 380));
-    const blur = (1.4 + addF * 7.2 + (1 - gF) * 3.6) * k;
+    const blur = (2.2 + addF * 9 + (1 - gF) * 5.5) * k;
     lensView.style.setProperty('--blur', blur.toFixed(1) + 'px');
 
     const rx = 7 + field * 0.34;
@@ -4018,11 +4019,11 @@
   });
 
   document.getElementById('addSceneRow').addEventListener('click', e => {
-    const btn = e.target.closest('.chip');
+    const btn = e.target.closest('.gchip');
     if (!btn || !btn.dataset.ascene) return;
     addScene = btn.dataset.ascene;
     saveVal(LS.labScene, addScene);
-    document.querySelectorAll('#addSceneRow .chip').forEach(c => c.classList.toggle('active', c.dataset.ascene === addScene));
+    document.querySelectorAll('#addSceneRow .gchip').forEach(c => c.classList.toggle('active', c.dataset.ascene === addScene));
     renderAdd();
   });
 
@@ -4060,7 +4061,7 @@
     addGrade = 3;
     gx = tgx = 50;
     gy = tgy = 45;
-    document.querySelectorAll('#addSceneRow .chip').forEach(c => c.classList.toggle('active', c.dataset.ascene === 'daily'));
+    document.querySelectorAll('#addSceneRow .gchip').forEach(c => c.classList.toggle('active', c.dataset.ascene === 'daily'));
     document.querySelectorAll('#phEnvRow .chip').forEach(c => c.classList.toggle('active', c.dataset.env === 'sun'));
     zoneToggleBtn.classList.add('active');
     shakeBtn.classList.remove('active');
@@ -4080,7 +4081,7 @@
   addZones = localStorage.getItem(LS.labZones) !== '0';
   addRange.value = getNum(LS.labAdd, 1.50).toFixed(2);
   addGrade = Math.max(0, Math.min(6, Math.round(getNum(LS.labGrade, 3))));
-  document.querySelectorAll('#addSceneRow .chip').forEach(c => c.classList.toggle('active', c.dataset.ascene === addScene));
+  document.querySelectorAll('#addSceneRow .gchip').forEach(c => c.classList.toggle('active', c.dataset.ascene === addScene));
   zoneToggleBtn.classList.toggle('active', addZones);
   setLabMode(localStorage.getItem(LS.labMode) || 'photo', false);
   updateRangeFill(addRange);
