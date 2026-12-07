@@ -126,7 +126,7 @@
   .tabs {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
     background: var(--surface-2);
     padding: 4px;
@@ -169,6 +169,9 @@
     background: transparent;
     color: var(--accent-text);
     box-shadow: none;
+  }
+  @media (min-width: 600px) {
+    .tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   }
 
   .panel { display: none; }
@@ -990,6 +993,382 @@
   }
   .mk-empty-reset:active { transform: scale(0.97); }
 
+  /* ===== TAB 6: LENS LAB (변색 · 편광 · 가입도) ===== */
+  .tabs-sub { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 12px; }
+  .tabs-sub .tab-btn { font-size: 12px; padding: 8px 4px; }
+
+  .lab-view { display: none; }
+  .lab-view.active { display: block; }
+
+  .gchip {
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    background: rgba(15, 23, 42, 0.5);
+    color: #fff;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .gchip.active { background: #fff; color: #0f172a; border-color: #fff; }
+  .gchip.static { cursor: default; }
+
+  /* 변색 */
+  .env-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .env-row::-webkit-scrollbar { display: none; }
+  .env-row .chip { padding: 8px 11px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px; }
+  .env-row .chip b { font-family: var(--font-mono); font-size: 10px; font-weight: 700; opacity: 0.7; }
+
+  .compare-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .ph-pane { min-width: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+  .ph-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; background: var(--surface); }
+  .ph-title { font-size: 12.5px; font-weight: 800; display: flex; align-items: center; }
+  .ph-dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; flex-shrink: 0; }
+  .ph-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-text);
+    background: var(--accent-soft);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .ph-stage { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #7b90a0; }
+  .ph-scene { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .ph-tint {
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    transition: opacity 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ph-tint[data-tint="brown"] { background: linear-gradient(155deg, #8a5528, #3a210d); }
+  .ph-tint[data-tint="gray"] { background: linear-gradient(155deg, #4b5158, #16191c); }
+  .ph-cap {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.6);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .ph-note-cell { font-family: var(--font-sans); text-align: right; font-size: 11px; color: var(--text-2); }
+
+  /* 편광 */
+  .polar-stage { position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #5c7285; }
+  @media (min-width: 720px) { .polar-stage { aspect-ratio: 16 / 9; } }
+  .polar-photo {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: filter 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .polar-stage.on .polar-photo { filter: contrast(1.14) saturate(1.08) brightness(1.02); }
+  .glare-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .polar-stage.on .glare-layer { opacity: 0.04; }
+  .polar-top { position: absolute; left: 8px; top: 8px; display: flex; gap: 6px; }
+  .polar-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 8px;
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    padding: 0 8px;
+    flex-wrap: wrap;
+  }
+  .polar-bottom .gchip { font-size: 10px; padding: 5px 8px; }
+  .reveal-badge {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(13, 148, 136, 0.9);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .polar-stage.on .reveal-badge { opacity: 1; transform: translateY(0); }
+
+  .polar-toggle {
+    width: 100%;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+  }
+  .polar-toggle.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+  .toggle-sw {
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--border);
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.25s ease;
+  }
+  .toggle-sw::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .polar-toggle.on .toggle-sw { background: var(--accent); }
+  .polar-toggle.on .toggle-sw::after { transform: translateX(18px); }
+
+  /* 가입도 (누진) */
+  .lens-view {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #6b7f8d;
+    touch-action: none;
+    cursor: grab;
+  }
+  @media (min-width: 720px) { .lens-view { aspect-ratio: 16 / 9; } }
+  .lens-view.dragging { cursor: grabbing; }
+  .lens-layers { position: absolute; inset: 0; transform: scale(1.07); }
+  .lens-view.shaking .lens-layers { animation: lensSway 3.6s ease-in-out infinite; }
+  @keyframes lensSway {
+    0% { transform: scale(1.07) translate(0%, 0%) rotate(0deg); }
+    16% { transform: scale(1.07) translate(-2.4%, 0.7%) rotate(-0.9deg); }
+    34% { transform: scale(1.07) translate(2%, -0.9%) rotate(0.85deg); }
+    52% { transform: scale(1.07) translate(-1.6%, -0.5%) rotate(-0.6deg); }
+    70% { transform: scale(1.07) translate(1.8%, 0.8%) rotate(0.7deg); }
+    86% { transform: scale(1.07) translate(-0.8%, 0.2%) rotate(-0.35deg); }
+    100% { transform: scale(1.07) translate(0%, 0%) rotate(0deg); }
+  }
+  .lens-layer { position: absolute; inset: 0; background-size: cover; background-position: center; }
+  .lens-layer.blurred { filter: blur(var(--blur, 6px)); transition: filter 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .lens-layer.sharp {
+    -webkit-mask-image: radial-gradient(ellipse var(--rx, 24%) var(--ry, 28%) at var(--cx, 50%) var(--cy, 45%), #000 0%, #000 56%, rgba(0, 0, 0, 0.5) 78%, transparent 100%);
+    mask-image: radial-gradient(ellipse var(--rx, 24%) var(--ry, 28%) at var(--cx, 50%) var(--cy, 45%), #000 0%, #000 56%, rgba(0, 0, 0, 0.5) 78%, transparent 100%);
+  }
+  .lens-zones { position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+  .lens-view.show-zones .lens-zones { opacity: 1; }
+  .zone { position: absolute; border-radius: 8px; }
+  .zone span {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(15, 23, 42, 0.62);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .z-far { left: 15%; right: 15%; top: 6%; height: 29%; border: 1.5px dashed rgba(125, 211, 252, 0.95); background: rgba(56, 189, 248, 0.12); }
+  .z-mid { left: 38%; right: 38%; top: 35%; height: 27%; border: 1.5px dashed rgba(45, 212, 191, 0.95); background: rgba(45, 212, 191, 0.14); }
+  .z-near { left: 24%; right: 24%; top: 62%; height: 31%; border: 1.5px dashed rgba(251, 191, 36, 0.95); background: rgba(251, 191, 36, 0.14); }
+  .z-side {
+    top: 4%;
+    height: 87%;
+    width: 13%;
+    background: repeating-linear-gradient(45deg, rgba(248, 113, 113, 0.2) 0 5px, rgba(248, 113, 113, 0.05) 5px 10px);
+  }
+  .z-side.l { left: 1%; }
+  .z-side.r { right: 1%; }
+  .z-side span { writing-mode: vertical-rl; top: 38%; left: 50%; transform: translateX(-50%); }
+  .lens-gaze {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+  }
+  .lens-gaze::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin: -2px 0 0 -2px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .scene-top { position: absolute; left: 8px; top: 8px; right: 8px; display: flex; gap: 5px; flex-wrap: wrap; }
+  .scene-switch { display: flex; gap: 5px; }
+  .lens-cap {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.62);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+
+  .dist-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+  .dchip { border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px; padding: 7px 8px; min-width: 0; }
+  .dchip-top { display: flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
+  .dchip-top i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dchip-b {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .dchip-b em { font-style: normal; color: var(--accent-text); }
+
+  .grade-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px; margin-top: 14px; }
+  .grade-mid { text-align: center; font-size: 12.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grade-nav-btn {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .grade-nav-btn:active { transform: scale(0.97); }
+  .grade-nav-btn:disabled { opacity: 0.4; }
+  .grade-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+  .grade-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    border-radius: 8px;
+    padding: 9px 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .grade-btn.active { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+
+  .score-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .score-row { display: grid; grid-template-columns: 76px minmax(0, 1fr) 32px; align-items: center; gap: 8px; }
+  .score-name { font-size: 11px; font-weight: 700; color: var(--text-2); white-space: nowrap; }
+  .seg-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+  .seg-bar i {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--border);
+    transition: background 0.3s ease;
+  }
+  .seg-bar i.on { background: linear-gradient(90deg, var(--accent), #38bdf8); }
+  .seg-bar i.on.warn { background: linear-gradient(90deg, #fbbf24, #d97706); }
+  .score-val { font-family: var(--font-mono); font-size: 11px; font-weight: 800; text-align: right; color: var(--text); }
+
+  .add-controls { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .add-chips { display: flex; gap: 6px; margin-top: 10px; }
+  .add-chips .chip { flex: 1; padding: 9px 4px; font-size: 11.5px; }
+  .add-chips .chip.active { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+  .lens-hint-line { font-size: 10.5px; color: var(--text-3); text-align: center; margin: 8px 0 0; }
+
+  /* 렌즈 두께 2종 비교 */
+  .cmp-slots { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 560px) { .cmp-slots { grid-template-columns: 1fr 1fr; } }
+  .cmp-slot { border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); padding: 9px; min-width: 0; }
+  .slot-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .slot-pick {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 6px 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .slot-pick.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .slot-visual { margin-top: 6px; border-radius: 9px; background: var(--surface); overflow: hidden; }
+  .slot-visual svg { display: block; width: 100%; height: auto; }
+  .slot-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 6px; }
+  .slot-foot span { font-size: 10.5px; font-weight: 700; color: var(--text-3); }
+  .slot-foot b { font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: var(--text); }
+  .slot-delta { font-size: 10.5px; font-weight: 700; margin-top: 2px; }
+  .slot-delta.up { color: var(--danger); }
+  .slot-delta.down { color: var(--teal); }
+  .slot-summary {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-text);
+    line-height: 1.45;
+  }
+  .slot-summary b { font-family: var(--font-mono); }
+
   /* Toast */
   .toast-wrap {
     position: fixed;
@@ -1044,7 +1423,7 @@
       <div class="brand-badge">Rx</div>
       <div>
         <h1 class="brand-title">안경사전용앱</h1>
-        <p class="brand-sub">근시 시뮬레이터 · 블랭크 · 렌즈 두께 · 표면 곡률 · 마킹 검색</p>
+        <p class="brand-sub">근시 · 블랭크 · 두께 · 곡률 · 마킹 · 렌즈 체험</p>
       </div>
     </div>
     <button class="reset-btn" id="btnResetAll">초기화</button>
@@ -1057,6 +1436,7 @@
     <button class="tab-btn" data-tab="thickness">📏 두께</button>
     <button class="tab-btn" data-tab="curve">📐 곡률</button>
     <button class="tab-btn" data-tab="marking">🔍 마킹</button>
+    <button class="tab-btn" data-tab="lab">🎯 렌즈 체험</button>
   </nav>
 
   <!-- TAB 1: MYOPIA SIMULATOR -->
@@ -1416,6 +1796,25 @@
         </div>
 
         <div class="card">
+          <div class="card-title">굴절률 2종 두께 비교 <small>같은 처방 · 같은 테 기준</small></div>
+          <div class="cmp-slots" id="cmpSlots">
+            <div class="cmp-slot" data-slot="0">
+              <div class="slot-tabs"></div>
+              <div class="slot-visual"><svg id="slotSvgA" viewBox="0 0 340 160" aria-hidden="true"></svg></div>
+              <div class="slot-foot"><span>귀쪽 가장자리</span><b id="slotThickA">— mm</b></div>
+              <div class="slot-delta down" id="slotDeltaA">—</div>
+            </div>
+            <div class="cmp-slot" data-slot="1">
+              <div class="slot-tabs"></div>
+              <div class="slot-visual"><svg id="slotSvgB" viewBox="0 0 340 160" aria-hidden="true"></svg></div>
+              <div class="slot-foot"><span>귀쪽 가장자리</span><b id="slotThickB">— mm</b></div>
+              <div class="slot-delta up" id="slotDeltaB">—</div>
+            </div>
+          </div>
+          <div class="slot-summary" id="slotSummary"></div>
+        </div>
+
+        <div class="card">
           <div class="card-title">
             <span>안경 옆모습 · 테 장착 두께</span>
             <div class="preset-row" id="rimTabRow" style="margin:0;">
@@ -1616,6 +2015,188 @@
       </div>
     </div>
   </section>
+
+  <!-- TAB 6: LENS LAB (변색 · 편광 · 가입도) -->
+  <section class="panel" id="panel-lab">
+    <nav class="tabs tabs-sub" id="labTabs" role="tablist">
+      <span class="tab-pill no-anim" id="labPill" aria-hidden="true"></span>
+      <button class="tab-btn active" data-lab="photo">🕶️ 변색</button>
+      <button class="tab-btn" data-lab="polar">🌊 편광</button>
+      <button class="tab-btn" data-lab="add">🔎 가입도</button>
+    </nav>
+
+    <!-- 6-1 변색 체험 -->
+    <div class="lab-view active" id="lab-photo">
+      <div class="card">
+        <div class="env-row" id="phEnvRow">
+          <button class="chip" data-env="in">🏠 실내 <b>0%</b></button>
+          <button class="chip active" data-env="sun">☀️ 야외 맑음 <b>100%</b></button>
+          <button class="chip" data-env="cloud">☁️ 흐린 날 <b>55%</b></button>
+          <button class="chip" data-env="car">🚘 차량 내부 <b>18%</b></button>
+          <button class="chip" data-env="hot">🌡️ 여름 고온 <b>65%</b></button>
+        </div>
+
+        <div class="compare-2">
+          <div class="ph-pane">
+            <div class="ph-head">
+              <span class="ph-title"><i class="ph-dot" style="background:#7a4a22"></i>브라운</span>
+              <span class="ph-badge" id="phPctBrown">100%</span>
+            </div>
+            <div class="ph-stage">
+              <div class="ph-scene" style="background-image:url('scenes/drive.jpg')"></div>
+              <div class="ph-tint" id="phTintBrown" data-tint="brown"></div>
+              <div class="ph-cap" id="phCapBrown">투과율 16%</div>
+            </div>
+          </div>
+          <div class="ph-pane">
+            <div class="ph-head">
+              <span class="ph-title"><i class="ph-dot" style="background:#3a4048"></i>그레이</span>
+              <span class="ph-badge" id="phPctGray">100%</span>
+            </div>
+            <div class="ph-stage">
+              <div class="ph-scene" style="background-image:url('scenes/drive.jpg')"></div>
+              <div class="ph-tint" id="phTintGray" data-tint="gray"></div>
+              <div class="ph-cap" id="phCapGray">투과율 12%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="env-desc" id="phEnvDesc"></div>
+
+        <table class="cmp-table" style="margin-top:10px;">
+          <thead>
+            <tr><th>항목</th><th class="num">브라운 변색</th><th class="num">그레이 변색</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>착색 농도</td><td class="num" id="phDensBrown">100%</td><td class="num" id="phDensGray">100%</td></tr>
+            <tr><td>투과율</td><td class="num" id="phTrBrown">16%</td><td class="num" id="phTrGray">12%</td></tr>
+            <tr><td>색감</td><td class="ph-note-cell">따뜻한 갈색 · 대비 ↑</td><td class="ph-note-cell">중립 회색 · 색 왜곡 최소</td></tr>
+            <tr><td>추천</td><td class="ph-note-cell">등산 · 운전 · 야외활동</td><td class="ph-note-cell">일상 · 선글라스 대용</td></tr>
+          </tbody>
+        </table>
+        <p class="note">변색 농도는 자외선 양과 렌즈 온도에 따라 달라집니다. 차량 내부·여름 고온처럼 조건이 나쁜 상황은 실제 착용에서 자주 생깁니다.</p>
+      </div>
+    </div>
+
+    <!-- 6-2 편광 체험 -->
+    <div class="lab-view" id="lab-polar">
+      <div class="card">
+        <div class="polar-stage" id="polarStage">
+          <div class="polar-photo" id="polarPhoto"></div>
+          <svg class="glare-layer" id="polarGlare" viewBox="0 0 360 270" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="polar-top">
+            <span class="gchip static" id="polarTag">👀 맨눈 · 눈부심 92%</span>
+          </div>
+          <div class="reveal-badge" id="polarReveal">숨은 디테일 +18%</div>
+          <div class="polar-bottom" id="polarSceneRow">
+            <button class="gchip active" data-pscene="water">🌊 수면 반사</button>
+            <button class="gchip" data-pscene="road">🛣️ 도로 반사</button>
+            <button class="gchip" data-pscene="car">🚘 자동차 유리</button>
+          </div>
+        </div>
+
+        <button class="polar-toggle" id="polarToggleBtn" aria-pressed="false">
+          <span id="polarToggleLabel">편광 기능 OFF (일반 렌즈)</span>
+          <span class="toggle-sw" aria-hidden="true"></span>
+        </button>
+
+        <div class="stats" style="margin-top:10px;">
+          <div class="stat">
+            <div class="stat-k">눈부심 (글레어)</div>
+            <div class="stat-v danger" id="polarGlareVal">92%</div>
+            <div class="stat-s" id="polarGlareSub">수평 난반사 그대로</div>
+          </div>
+          <div class="stat">
+            <div class="stat-k">사물 선명도</div>
+            <div class="stat-v teal" id="polarSharpVal">74%</div>
+            <div class="stat-s" id="polarSharpSub">반사광에 묻혀 대비 저하</div>
+          </div>
+        </div>
+
+        <div class="env-desc" id="polarDesc"></div>
+        <p class="note">편광은 수평 방향 반사광만 골라 막습니다. 수직 반사(유리문·거울)에는 효과가 적고, 각도에 따라 내비게이션·ATM·스마트폰 같은 LCD가 어둡게 보일 수 있으니 고객에게 미리 알려 주세요.</p>
+      </div>
+    </div>
+
+    <!-- 6-3 가입도별 흐림 변화 -->
+    <div class="lab-view" id="lab-add">
+      <div class="card">
+        <div class="lens-view show-zones" id="lensView">
+          <div class="lens-layers" id="lensLayers">
+            <div class="lens-layer blurred" id="lensBlur"></div>
+            <div class="lens-layer sharp" id="lensSharp"></div>
+            <div class="lens-zones" id="lensZones">
+              <div class="zone z-far"><span>원거리 · 5m+</span></div>
+              <div class="zone z-mid"><span>중간 · 60cm</span></div>
+              <div class="zone z-near"><span>근거리 · 40cm</span></div>
+              <div class="zone z-side l"><span>주변부 흐림</span></div>
+              <div class="zone z-side r"></div>
+            </div>
+            <div class="lens-gaze" id="lensGaze"></div>
+          </div>
+          <div class="scene-top">
+            <div class="scene-switch" id="addSceneRow">
+              <button class="gchip active" data-ascene="daily">🏙️ 일상·스마트폰</button>
+              <button class="gchip" data-ascene="drive">🚗 운전·실외</button>
+            </div>
+          </div>
+          <div class="lens-cap" id="lensCap">G4 · 어드밴스 · Add +1.50</div>
+        </div>
+
+        <div class="dist-chips">
+          <div class="dchip">
+            <div class="dchip-top"><i style="background:#38bdf8"></i>원거리</div>
+            <div class="dchip-b"><span>5m+</span><em id="dFar">4/5</em></div>
+          </div>
+          <div class="dchip">
+            <div class="dchip-top"><i style="background:#fb923c"></i>중간거리</div>
+            <div class="dchip-b"><span>60cm</span><em id="dMid">4/5</em></div>
+          </div>
+          <div class="dchip">
+            <div class="dchip-top"><i style="background:#34d399"></i>근거리</div>
+            <div class="dchip-b"><span>40cm</span><em id="dNear">5/5</em></div>
+          </div>
+        </div>
+
+        <div class="grade-bar">
+          <button class="grade-nav-btn" id="gradePrev">‹ 이전 등급</button>
+          <div class="grade-mid" id="gradeVal">G4 · 어드밴스</div>
+          <button class="grade-nav-btn" id="gradeNext">다음 등급 ›</button>
+        </div>
+        <div class="grade-row" id="gradeRow"></div>
+
+        <div class="stats" style="margin-top:12px;">
+          <div class="stat">
+            <div class="stat-k">유효 시야 폭</div>
+            <div class="stat-v accent" id="addFieldVal">51%</div>
+            <div class="stat-s">G1 19% → G7 84%</div>
+          </div>
+          <div class="stat">
+            <div class="stat-k">주변부 왜곡</div>
+            <div class="stat-v danger" id="addDistVal">34%</div>
+            <div class="stat-s" id="addDistSub">G1 높음 → G7 최소</div>
+          </div>
+        </div>
+
+        <div class="score-list" id="scoreList"></div>
+
+        <div class="add-controls">
+          <div class="field add-field">
+            <div class="field-head">
+              <span class="field-label">Add 가입도</span>
+              <span class="field-val" id="addVal">+1.50 D</span>
+            </div>
+            <input type="range" id="addRange" min="0.75" max="3.00" step="0.25" value="1.50">
+          </div>
+          <div class="add-chips">
+            <button class="chip active" id="zoneToggleBtn">시야 영역</button>
+            <button class="chip" id="shakeBtn">시선 흔들기</button>
+          </div>
+        </div>
+        <p class="lens-hint-line">사진을 드래그해 시선 이동을 체험해 보세요</p>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script src="markings-v2.js"></script>
@@ -1628,7 +2209,10 @@
     bPd: 'opt_b_pd', bA: 'opt_b_a', bDbl: 'opt_b_dbl', bEd: 'opt_b_ed', bMargin: 'opt_b_margin',
     tSph: 'opt_t_sph', tCyl: 'opt_t_cyl', tAxis: 'opt_t_axis',
     tPd: 'opt_t_pd', tA: 'opt_t_a', tDbl: 'opt_t_dbl', tIdx: 'opt_t_idx', tFtype: 'opt_t_ftype', tRim: 'opt_t_rim',
-    cMode: 'opt_c_mode', cRadius: 'opt_c_radius', cPower: 'opt_c_power', cN: 'opt_c_n'
+    cMode: 'opt_c_mode', cRadius: 'opt_c_radius', cPower: 'opt_c_power', cN: 'opt_c_n',
+    labMode: 'opt_lab_mode', labEnv: 'opt_lab_env', labPolarScene: 'opt_lab_pscene', labPolarOn: 'opt_lab_pon',
+    labAdd: 'opt_lab_add', labGrade: 'opt_lab_grade', labScene: 'opt_lab_scene', labZones: 'opt_lab_zones',
+    tSlotA: 'opt_t_slotA', tSlotB: 'opt_t_slotB'
   };
 
   function getNum(key, fallback) {
@@ -1670,6 +2254,7 @@
     panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
     if (persist) saveVal(LS.tab, name);
     positionTabPill(true);
+    window.dispatchEvent(new CustomEvent('tabchange', { detail: { name: name } }));
   }
   tabBtns.forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab, true)));
   setTab(localStorage.getItem(LS.tab) || 'myopia', false);
@@ -2110,6 +2695,124 @@
     return { dHoriz, rNasal, rTemp, center, nasal, temp, maxThick: Math.max(center, nasal, temp) };
   }
 
+  // ---- 굴절률 2종 두께 비교 ----
+  const SLOT_PICKS = ['1.56', '1.60', '1.67', '1.74'];
+  let slotIdxA = localStorage.getItem(LS.tSlotA) || '1.56';
+  let slotIdxB = localStorage.getItem(LS.tSlotB) || '1.74';
+  if (SLOT_PICKS.indexOf(slotIdxA) < 0) slotIdxA = '1.56';
+  if (SLOT_PICKS.indexOf(slotIdxB) < 0) slotIdxB = '1.74';
+  let slotBound = false;
+
+  function buildSlotTabs() {
+    document.querySelectorAll('.cmp-slot').forEach(slot => {
+      const box = slot.querySelector('.slot-tabs');
+      if (!box || box.dataset.built === '1') return;
+      box.dataset.built = '1';
+      box.innerHTML = SLOT_PICKS.map(lb =>
+        '<button type="button" class="slot-pick" data-slot-idx="' + lb + '">' + lb + '</button>'
+      ).join('');
+    });
+    if (slotBound) return;
+    const wrap = document.getElementById('cmpSlots');
+    if (!wrap) return;
+    slotBound = true;
+    wrap.addEventListener('click', e => {
+      const btn = e.target.closest('.slot-pick');
+      if (!btn) return;
+      const slotEl = btn.closest('.cmp-slot');
+      if (!slotEl) return;
+      if (slotEl.dataset.slot === '0') {
+        slotIdxA = btn.dataset.slotIdx;
+        saveVal(LS.tSlotA, slotIdxA);
+      } else {
+        slotIdxB = btn.dataset.slotIdx;
+        saveVal(LS.tSlotB, slotIdxB);
+      }
+      renderIndexSlots();
+    });
+  }
+
+  function drawSlot(svgId, item, maxThick) {
+    const svg = document.getElementById(svgId);
+    if (!svg) return;
+    const cy = 70;
+    const scale = 84 / Math.max(2, maxThick);
+    const hN = Math.max(5, item.res.nasal * scale);
+    const hC = Math.max(4, item.res.center * scale);
+    const hT = Math.max(5, item.res.temp * scale);
+    const xL = 34, xM = 132, xR = 236;
+    const path = 'M ' + xL + ' ' + (cy - hN / 2).toFixed(1) +
+      ' Q ' + xM + ' ' + (cy - hC / 2).toFixed(1) + ' ' + xR + ' ' + (cy - hT / 2).toFixed(1) +
+      ' L ' + xR + ' ' + (cy + hT / 2).toFixed(1) +
+      ' Q ' + xM + ' ' + (cy + hC / 2).toFixed(1) + ' ' + xL + ' ' + (cy + hN / 2).toFixed(1) + ' Z';
+    svg.innerHTML =
+      '<defs><linearGradient id="slg' + svgId + '" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#cfe6f7" stop-opacity="0.85"/>' +
+      '<stop offset="0.45" stop-color="#f2f9ff" stop-opacity="0.55"/>' +
+      '<stop offset="1" stop-color="#a9d3f0" stop-opacity="0.9"/></linearGradient></defs>' +
+      '<path d="' + path + '" fill="url(#slg' + svgId + ')" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<line x1="' + (xL + 10) + '" y1="' + (cy - hN / 2).toFixed(1) + '" x2="' + (xL + 10) + '" y2="' + (cy + hN / 2).toFixed(1) + '" stroke="var(--teal)" stroke-width="1" stroke-dasharray="2 2" opacity="0.8"/>' +
+      '<line x1="' + (xR + 7) + '" y1="' + (cy - hT / 2).toFixed(1) + '" x2="' + (xR + 21) + '" y2="' + (cy - hT / 2).toFixed(1) + '" stroke="var(--accent)" stroke-width="1.2"/>' +
+      '<line x1="' + (xR + 7) + '" y1="' + (cy + hT / 2).toFixed(1) + '" x2="' + (xR + 21) + '" y2="' + (cy + hT / 2).toFixed(1) + '" stroke="var(--accent)" stroke-width="1.2"/>' +
+      '<line x1="' + (xR + 14) + '" y1="' + (cy - hT / 2).toFixed(1) + '" x2="' + (xR + 14) + '" y2="' + (cy + hT / 2).toFixed(1) + '" stroke="var(--accent)" stroke-width="1.2"/>' +
+      '<text x="' + (xR + 25) + '" y="' + (cy + 4) + '" font-size="12.5" font-weight="800" fill="var(--accent-text)" font-family="var(--font-mono)">' + item.res.temp.toFixed(1) + 'mm</text>' +
+      '<text x="' + xL + '" y="150" font-size="9.5" fill="var(--text-3)">코쪽 ' + item.res.nasal.toFixed(1) + 'mm</text>' +
+      '<text x="' + xR + '" y="150" text-anchor="end" font-size="9.5" fill="var(--text-3)">귀쪽 ' + item.res.temp.toFixed(1) + 'mm</text>' +
+      '<text x="' + xM + '" y="24" text-anchor="middle" font-size="9.5" fill="var(--text-3)">중심 ' + item.res.center.toFixed(1) + 'mm</text>';
+  }
+
+  function renderIndexSlots() {
+    if (!document.getElementById('slotSvgA')) return;
+    const sph = parseFloat(tSph.value);
+    const cyl = parseFloat(tCyl.value);
+    const axis = parseInt(tAxis.value, 10);
+    const pd = parseFloat(tPd.value) || 64;
+    const a = parseFloat(tA.value) || 50;
+    const dbl = parseFloat(tDbl.value) || 18;
+    const pick = lb => {
+      const item = INDICES.find(x => x.label === lb) || INDICES[2];
+      return { label: item.label, tag: item.tag, res: calcThickness(sph, cyl, axis, pd, a, dbl, item.n) };
+    };
+    const A = pick(slotIdxA);
+    const B = pick(slotIdxB);
+    const maxT = Math.max(A.res.maxThick, B.res.maxThick, 1);
+
+    drawSlot('slotSvgA', A, maxT);
+    drawSlot('slotSvgB', B, maxT);
+
+    document.querySelectorAll('[data-slot="0"] .slot-pick').forEach(b => b.classList.toggle('active', b.dataset.slotIdx === slotIdxA));
+    document.querySelectorAll('[data-slot="1"] .slot-pick').forEach(b => b.classList.toggle('active', b.dataset.slotIdx === slotIdxB));
+
+    document.getElementById('slotThickA').textContent = A.res.temp.toFixed(1) + ' mm';
+    document.getElementById('slotThickB').textContent = B.res.temp.toFixed(1) + ' mm';
+
+    const dA = ((A.res.temp - B.res.temp) / Math.max(0.1, B.res.temp)) * 100;
+    const dB = ((B.res.temp - A.res.temp) / Math.max(0.1, A.res.temp)) * 100;
+    const round0 = v => (Math.abs(v) < 1 ? '0' : (v > 0 ? '+' : '') + v.toFixed(0));
+    const makeDelta = (el, v, refLabel) => {
+      const node = document.getElementById(el);
+      if (Math.abs(v) < 1) {
+        node.className = 'slot-delta down';
+        node.textContent = refLabel + '와 동일';
+        return;
+      }
+      node.className = 'slot-delta ' + (v > 0 ? 'up' : 'down');
+      node.textContent = refLabel + ' 대비 ' + round0(v) + '% ' + (v > 0 ? '두꺼움' : '얇음');
+    };
+    makeDelta('slotDeltaA', dA, B.label);
+    makeDelta('slotDeltaB', dB, A.label);
+
+    const thin = A.res.temp <= B.res.temp ? A : B;
+    const thick = A.res.temp <= B.res.temp ? B : A;
+    const diffPct = Math.round((1 - thin.res.temp / Math.max(0.1, thick.res.temp)) * 100);
+    document.getElementById('slotSummary').innerHTML = diffPct <= 0
+      ? '두 렌즈의 가장자리 두께가 같습니다 · ' + A.res.temp.toFixed(1) + ' mm'
+      : thick.label + ' → ' + thin.label + ' 로 바꾸면 가장자리 두께가 <b>' + diffPct + '%</b> 얇아집니다 (' +
+        thick.res.temp.toFixed(1) + ' → ' + thin.res.temp.toFixed(1) + ' mm)';
+  }
+
+  buildSlotTabs();
+
   function renderThickness() {
     const sph = parseFloat(tSph.value);
     const cyl = parseFloat(tCyl.value);
@@ -2285,6 +2988,7 @@
       `;
     }).join('');
     [tSph, tCyl, tAxis].forEach(updateRangeFill);
+    renderIndexSlots();
   }
 
   [ [tSph, LS.tSph], [tCyl, LS.tCyl], [tAxis, LS.tAxis], [tPd, LS.tPd], [tA, LS.tA], [tDbl, LS.tDbl] ].forEach(([el, k]) => {
@@ -2319,6 +3023,7 @@
     tSph.value = -6.00; tCyl.value = -1.25; tAxis.value = 180;
     tPd.value = 64; tA.value = 50; tDbl.value = 18; selectedIdx = '1.67';
     renderMyopia(); renderBlank(); renderThickness();
+    resetLab();
     showToast('모든 계산 설정을 처음 값으로 되돌렸어요', '✓');
   });
 
@@ -2948,6 +3653,441 @@
     mkDbStatus.textContent = '로드 실패';
     mkCoverageNote.textContent = '마킹 데이터(markings.js)를 불러오지 못했습니다.';
   }
+
+  // ---------------- TAB 6: LENS LAB (변색 · 편광 · 가입도) ----------------
+  const labTabsEl = document.getElementById('labTabs');
+  const labPill = document.getElementById('labPill');
+  const labBtns = labTabsEl.querySelectorAll('[data-lab]');
+  const labViews = {
+    photo: document.getElementById('lab-photo'),
+    polar: document.getElementById('lab-polar'),
+    add: document.getElementById('lab-add')
+  };
+
+  function positionLabPill(animate) {
+    const active = labTabsEl.querySelector('.tab-btn.active');
+    if (!active) return;
+    if (!animate) labPill.classList.add('no-anim');
+    const tr = labTabsEl.getBoundingClientRect();
+    const br = active.getBoundingClientRect();
+    labPill.style.width = br.width + 'px';
+    labPill.style.height = br.height + 'px';
+    labPill.style.transform = 'translate(' + (br.left - tr.left).toFixed(2) + 'px, ' + (br.top - tr.top).toFixed(2) + 'px)';
+    if (!animate) {
+      void labPill.offsetWidth;
+      requestAnimationFrame(() => labPill.classList.remove('no-anim'));
+    }
+  }
+
+  function setLabMode(mode, persist) {
+    if (!labViews[mode]) mode = 'photo';
+    labBtns.forEach(b => b.classList.toggle('active', b.dataset.lab === mode));
+    Object.keys(labViews).forEach(k => labViews[k].classList.toggle('active', k === mode));
+    if (persist) saveVal(LS.labMode, mode);
+    positionLabPill(true);
+    if (mode === 'add') requestAnimationFrame(() => renderAdd());
+  }
+  labBtns.forEach(b => b.addEventListener('click', () => setLabMode(b.dataset.lab, true)));
+  window.addEventListener('resize', () => positionLabPill(false));
+  window.addEventListener('tabchange', e => {
+    if (!e.detail || e.detail.name !== 'lab') return;
+    requestAnimationFrame(() => {
+      positionLabPill(false);
+      if (labViews.add.classList.contains('active')) renderAdd();
+    });
+  });
+
+  function setFadeText(el, text) {
+    el.style.opacity = '0';
+    setTimeout(() => { el.textContent = text; el.style.opacity = '1'; }, 120);
+  }
+
+  /* ---------- 6-1 변색 ---------- */
+  const PH_ENVS = {
+    in: { label: '실내', pct: 0, note: '자외선이 거의 없어 변색이 풀린 상태입니다. 투과율 88%로 맨눈과 비슷해 실내에서는 렌즈가 거의 티나지 않습니다.' },
+    sun: { label: '야외 맑음', pct: 100, note: '한여름 정오 수준의 자외선입니다. 두 색 모두 최대 착색까지 내려가 눈부심과 대비를 크게 줄여 줍니다.' },
+    cloud: { label: '흐린 날', pct: 55, note: '구름이 자외선을 절반 정도만 막습니다. 흐린 날도 자외선은 상당해 렌즈가 절반 이상 착색됩니다.' },
+    car: { label: '차량 내부', pct: 18, note: '앞유리는 자외선을 90% 이상 차단합니다. 변색 렌즈는 실내 수준에 머물러 운전용으로는 부족할 수 있어 선글라스 클립이나 편광 렌즈를 함께 권합니다.' },
+    hot: { label: '여름 고온', pct: 65, note: '변색 분자는 온도가 높으면 원래대로 돌아가려는 성질이 강해 최대 착색보다 옅게 변합니다. 30℃ 이상에서는 60~70% 수준에 그칩니다.' }
+  };
+  let phEnv = 'sun';
+  const phTintBrown = document.getElementById('phTintBrown');
+  const phTintGray = document.getElementById('phTintGray');
+  const phEnvDesc = document.getElementById('phEnvDesc');
+
+  function renderPhoto(instant) {
+    const env = PH_ENVS[phEnv] || PH_ENVS.sun;
+    const p = env.pct / 100;
+    phTintBrown.style.opacity = (0.04 + p * 0.64).toFixed(3);
+    phTintGray.style.opacity = (0.04 + p * 0.68).toFixed(3);
+    const tb = Math.round(88 - 72 * p);
+    const tg = Math.round(88 - 76 * p);
+    document.getElementById('phPctBrown').textContent = env.pct + '%';
+    document.getElementById('phPctGray').textContent = env.pct + '%';
+    document.getElementById('phCapBrown').textContent = '투과율 ' + tb + '%';
+    document.getElementById('phCapGray').textContent = '투과율 ' + tg + '%';
+    document.getElementById('phDensBrown').textContent = env.pct + '%';
+    document.getElementById('phDensGray').textContent = env.pct + '%';
+    document.getElementById('phTrBrown').textContent = tb + '%';
+    document.getElementById('phTrGray').textContent = tg + '%';
+    document.querySelectorAll('#phEnvRow .chip').forEach(c => c.classList.toggle('active', c.dataset.env === phEnv));
+    if (instant) {
+      phEnvDesc.textContent = env.note;
+      phEnvDesc.style.opacity = '1';
+    } else {
+      setFadeText(phEnvDesc, env.note);
+    }
+  }
+
+  document.getElementById('phEnvRow').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn || !btn.dataset.env) return;
+    phEnv = btn.dataset.env;
+    saveVal(LS.labEnv, phEnv);
+    renderPhoto();
+  });
+
+  /* ---------- 6-2 편광 ---------- */
+  const POLAR_SCENES = {
+    water: { label: '수면 반사', photo: 'scenes/water.jpg', glare: 92, note: '수면은 햇빛을 수평으로 반사합니다. 편광 렌즈는 이 수평 반사광을 걸러 수면 아래 돌과 물결까지 보이게 합니다.' },
+    road: { label: '도로 반사', photo: 'scenes/road.jpg', glare: 78, note: '젖은 노면과 아스팔트는 하얗게 반사됩니다. 편광은 이 반사광을 줄여 차선과 장애물을 또렷하게 만듭니다.' },
+    car: { label: '자동차 유리', photo: 'scenes/car.jpg', glare: 70, note: '앞차 유리·대시보드 반사가 시야를 가립니다. 편광은 반사를 걷어 장거리 주행 피로를 낮춥니다.' }
+  };
+  let polarScene = 'water';
+  let polarOn = false;
+  const polarStage = document.getElementById('polarStage');
+  const polarPhoto = document.getElementById('polarPhoto');
+  const polarGlare = document.getElementById('polarGlare');
+  const polarToggleBtn = document.getElementById('polarToggleBtn');
+  const polarToggleLabel = document.getElementById('polarToggleLabel');
+  const polarDescEl = document.getElementById('polarDesc');
+
+  function glareSVG(kind) {
+    let shapes = '';
+    if (kind === 'water') {
+      shapes = '<ellipse cx="238" cy="92" rx="54" ry="36" opacity="0.95"/>' +
+        '<ellipse cx="190" cy="150" rx="130" ry="11" opacity="0.85"/>' +
+        '<ellipse cx="230" cy="178" rx="130" ry="8" opacity="0.75"/>' +
+        '<ellipse cx="170" cy="208" rx="150" ry="10" opacity="0.6"/>' +
+        '<ellipse cx="260" cy="238" rx="110" ry="8" opacity="0.5"/>';
+    } else if (kind === 'road') {
+      shapes = '<ellipse cx="180" cy="118" rx="160" ry="26" opacity="0.92"/>' +
+        '<ellipse cx="180" cy="188" rx="145" ry="16" opacity="0.72"/>' +
+        '<ellipse cx="180" cy="240" rx="170" ry="14" opacity="0.55"/>';
+    } else {
+      shapes = '<path d="M30 0 L180 0 L70 150 L0 150 Z" opacity="0.5"/>' +
+        '<ellipse cx="200" cy="196" rx="150" ry="22" opacity="0.5"/>' +
+        '<ellipse cx="180" cy="248" rx="160" ry="14" opacity="0.42"/>';
+    }
+    return '<defs><filter id="gl' + kind + '" x="-30%" y="-30%" width="160%" height="160%">' +
+      '<feGaussianBlur stdDeviation="7"/></filter></defs>' +
+      '<rect width="360" height="270" fill="#ffffff" opacity="0.14"/>' +
+      '<g filter="url(#gl' + kind + ')" fill="#ffffff">' + shapes + '</g>';
+  }
+
+  function renderPolar(instant) {
+    const sc = POLAR_SCENES[polarScene] || POLAR_SCENES.water;
+    polarPhoto.style.backgroundImage = "url('" + sc.photo + "')";
+    if (polarGlare.dataset.kind !== polarScene) {
+      polarGlare.innerHTML = glareSVG(polarScene);
+      polarGlare.dataset.kind = polarScene;
+    }
+    polarStage.classList.toggle('on', polarOn);
+    polarToggleBtn.classList.toggle('on', polarOn);
+    polarToggleBtn.setAttribute('aria-pressed', polarOn ? 'true' : 'false');
+    polarToggleLabel.textContent = polarOn ? '편광 기능 ON (편광 렌즈)' : '편광 기능 OFF (일반 렌즈)';
+
+    const residual = Math.round(sc.glare * 0.06);
+    const sharpOff = Math.round(100 - sc.glare * 0.28);
+    const sharpOn = Math.min(97, sharpOff + 18);
+    const glareEl = document.getElementById('polarGlareVal');
+    glareEl.textContent = (polarOn ? residual : sc.glare) + '%';
+    glareEl.className = 'stat-v ' + (polarOn ? 'teal' : 'danger');
+    document.getElementById('polarGlareSub').textContent = polarOn ? '수평 반사광 차단' : '수평 난반사 그대로';
+    document.getElementById('polarSharpVal').textContent = (polarOn ? sharpOn : sharpOff) + '%';
+    document.getElementById('polarSharpSub').textContent = polarOn ? '대비 ' + (sharpOn - sharpOff) + '% 향상' : '반사광에 묻혀 대비 저하';
+    document.getElementById('polarTag').textContent = (polarOn ? '🕶️ 편광 · 눈부심 ' : '👀 맨눈 · 눈부심 ') + (polarOn ? residual : sc.glare) + '%';
+    document.getElementById('polarReveal').textContent = '숨은 디테일 +' + (sharpOn - sharpOff) + '%';
+    document.querySelectorAll('#polarSceneRow .chip').forEach(c => c.classList.toggle('active', c.dataset.pscene === polarScene));
+    if (instant) {
+      polarDescEl.textContent = sc.note;
+      polarDescEl.style.opacity = '1';
+    } else {
+      setFadeText(polarDescEl, sc.note);
+    }
+  }
+
+  document.getElementById('polarSceneRow').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn || !btn.dataset.pscene) return;
+    polarScene = btn.dataset.pscene;
+    saveVal(LS.labPolarScene, polarScene);
+    renderPolar();
+  });
+  polarToggleBtn.addEventListener('click', () => {
+    polarOn = !polarOn;
+    saveVal(LS.labPolarOn, polarOn ? '1' : '0');
+    renderPolar();
+  });
+
+  /* ---------- 6-3 가입도(누진) ---------- */
+  const ADD_GRADES = [
+    { g: 'G1', name: '엔트리', field: 19 },
+    { g: 'G2', name: '스탠다드', field: 30 },
+    { g: 'G3', name: '스탠다드+', field: 41 },
+    { g: 'G4', name: '어드밴스', field: 51 },
+    { g: 'G5', name: '프리미엄', field: 62 },
+    { g: 'G6', name: '프리미엄+', field: 73 },
+    { g: 'G7', name: '플래그십', field: 84 }
+  ];
+  const ADD_SCENES = {
+    daily: { photo: 'scenes/daily.jpg', label: '일상·스마트폰' },
+    drive: { photo: 'scenes/drive.jpg', label: '운전·실외' }
+  };
+  const addRange = document.getElementById('addRange');
+  const lensView = document.getElementById('lensView');
+  const lensBlur = document.getElementById('lensBlur');
+  const lensSharp = document.getElementById('lensSharp');
+  const lensGaze = document.getElementById('lensGaze');
+  const scoreList = document.getElementById('scoreList');
+  const gradeRow = document.getElementById('gradeRow');
+  const zoneToggleBtn = document.getElementById('zoneToggleBtn');
+  const shakeBtn = document.getElementById('shakeBtn');
+  let addGrade = 3;
+  let addScene = 'daily';
+  let addZones = true;
+
+  gradeRow.innerHTML = ADD_GRADES.map((g, i) =>
+    '<button type="button" class="grade-btn' + (i === 3 ? ' active' : '') + '" data-grade="' + i + '">' + g.g + '</button>'
+  ).join('');
+
+  function scoreOut(v) {
+    return Math.max(1, Math.min(5, Math.round(Math.max(0, Math.min(100, v)) / 20)));
+  }
+
+  function renderAddScene() {
+    if (lensBlur.dataset.scene === addScene) return;
+    lensBlur.dataset.scene = addScene;
+    const url = "url('" + ADD_SCENES[addScene].photo + "')";
+    lensBlur.style.backgroundImage = url;
+    lensSharp.style.backgroundImage = url;
+  }
+
+  // 시선 이동 (울렁임)
+  let gx = 50, gy = 45, tgx = 50, tgy = 45, gazeRaf = null;
+
+  function applyGaze() {
+    lensView.style.setProperty('--cx', gx.toFixed(2) + '%');
+    lensView.style.setProperty('--cy', gy.toFixed(2) + '%');
+    lensGaze.style.left = gx.toFixed(2) + '%';
+    lensGaze.style.top = gy.toFixed(2) + '%';
+  }
+
+  function stepGaze() {
+    gx += (tgx - gx) * 0.16;
+    gy += (tgy - gy) * 0.16;
+    if (Math.abs(tgx - gx) < 0.08 && Math.abs(tgy - gy) < 0.08) {
+      gx = tgx; gy = tgy;
+      applyGaze();
+      gazeRaf = null;
+      return;
+    }
+    applyGaze();
+    gazeRaf = requestAnimationFrame(stepGaze);
+  }
+
+  function moveGazeTo(e) {
+    const r = lensView.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    tgx = Math.min(92, Math.max(8, ((e.clientX - r.left) / r.width) * 100));
+    tgy = Math.min(88, Math.max(12, ((e.clientY - r.top) / r.height) * 100));
+    if (!gazeRaf) gazeRaf = requestAnimationFrame(stepGaze);
+  }
+
+  // 선명 영역 크기 부드러운 보간
+  let curRx = 24, curRy = 28, tgtRx = 24, tgtRy = 28, maskRaf = null;
+
+  function stepMask() {
+    curRx += (tgtRx - curRx) * 0.16;
+    curRy += (tgtRy - curRy) * 0.16;
+    if (Math.abs(tgtRx - curRx) < 0.05 && Math.abs(tgtRy - curRy) < 0.05) {
+      curRx = tgtRx;
+      curRy = tgtRy;
+      lensView.style.setProperty('--rx', curRx.toFixed(2) + '%');
+      lensView.style.setProperty('--ry', curRy.toFixed(2) + '%');
+      maskRaf = null;
+      return;
+    }
+    lensView.style.setProperty('--rx', curRx.toFixed(2) + '%');
+    lensView.style.setProperty('--ry', curRy.toFixed(2) + '%');
+    maskRaf = requestAnimationFrame(stepMask);
+  }
+
+  function tweenMask(rx, ry) {
+    tgtRx = rx;
+    tgtRy = ry;
+    if (!maskRaf) maskRaf = requestAnimationFrame(stepMask);
+  }
+
+  function renderScores(addF, gF) {
+    const rows = [
+      { k: '원거리 시야', v: 52 + 40 * gF - 6 * addF },
+      { k: '중간거리 시야', v: 43 + 50 * gF },
+      { k: '근거리 시야', v: 46 + 42 * addF + 6 * gF },
+      { k: '왜곡 제어', v: 100 - Math.min(92, (26 + addF * 54) * (1 - 0.44 * gF)) }
+    ];
+    scoreList.innerHTML = rows.map(r => {
+      const out = scoreOut(r.v);
+      const segs = [0, 1, 2, 3, 4].map(i =>
+        '<i class="' + (i < out ? (out <= 2 ? 'on warn' : 'on') : '') + '"></i>'
+      ).join('');
+      return '<div class="score-row">' +
+        '<span class="score-name">' + r.k + '</span>' +
+        '<div class="seg-bar">' + segs + '</div>' +
+        '<span class="score-val">' + out + '/5</span>' +
+        '</div>';
+    }).join('');
+    return rows.map(r => scoreOut(r.v));
+  }
+
+  function renderAdd() {
+    const add = parseFloat(addRange.value);
+    const gi = Math.max(0, Math.min(6, Math.round(addGrade)));
+    const gr = ADD_GRADES[gi];
+    const addF = (add - 0.75) / 2.25;
+    const gF = gi / 6;
+
+    document.getElementById('addVal').textContent = '+' + add.toFixed(2) + ' D';
+    document.getElementById('gradeVal').textContent = gr.g + ' · ' + gr.name;
+    document.getElementById('lensCap').textContent = gr.g + ' · ' + gr.name + ' · Add +' + add.toFixed(2);
+
+    const field = gr.field;
+    const dist = Math.round(Math.min(92, (26 + addF * 54) * (1 - 0.44 * gF)));
+    document.getElementById('addFieldVal').textContent = field + '%';
+    const distEl = document.getElementById('addDistVal');
+    distEl.textContent = dist + '%';
+    distEl.className = 'stat-v ' + (dist >= 55 ? 'danger' : (dist >= 38 ? 'accent' : 'teal'));
+    document.getElementById('addDistSub').textContent =
+      (dist >= 60 ? '높음' : (dist >= 40 ? '중간' : '낮음')) + ' · G1 높음 → G7 최소';
+
+    const w = lensView.clientWidth || 360;
+    const k = Math.max(1, Math.min(2.4, w / 380));
+    const blur = (1.4 + addF * 7.2 + (1 - gF) * 3.6) * k;
+    lensView.style.setProperty('--blur', blur.toFixed(1) + 'px');
+
+    const rx = 7 + field * 0.34;
+    tweenMask(rx, rx * 1.12);
+
+    lensView.classList.toggle('show-zones', addZones);
+    renderAddScene();
+    const scores = renderScores(addF, gF);
+    document.getElementById('dFar').textContent = scores[0] + '/5';
+    document.getElementById('dMid').textContent = scores[1] + '/5';
+    document.getElementById('dNear').textContent = scores[2] + '/5';
+  }
+
+  function setGrade(idx) {
+    addGrade = Math.max(0, Math.min(6, Math.round(idx)));
+    gradeRow.querySelectorAll('.grade-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.grade, 10) === addGrade));
+    document.getElementById('gradePrev').disabled = addGrade === 0;
+    document.getElementById('gradeNext').disabled = addGrade === 6;
+    saveVal(LS.labGrade, addGrade);
+    renderAdd();
+  }
+
+  gradeRow.addEventListener('click', e => {
+    const btn = e.target.closest('.grade-btn');
+    if (!btn) return;
+    setGrade(parseInt(btn.dataset.grade, 10));
+  });
+  document.getElementById('gradePrev').addEventListener('click', () => setGrade(addGrade - 1));
+  document.getElementById('gradeNext').addEventListener('click', () => setGrade(addGrade + 1));
+
+  document.querySelectorAll('[data-add-d]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const next = Math.min(3, Math.max(0.75, parseFloat(addRange.value) + parseFloat(btn.dataset.addD)));
+      addRange.value = next.toFixed(2);
+      saveVal(LS.labAdd, addRange.value);
+      updateRangeFill(addRange);
+      renderAdd();
+    });
+  });
+  addRange.addEventListener('input', () => {
+    saveVal(LS.labAdd, addRange.value);
+    renderAdd();
+  });
+
+  document.getElementById('addSceneRow').addEventListener('click', e => {
+    const btn = e.target.closest('.chip');
+    if (!btn || !btn.dataset.ascene) return;
+    addScene = btn.dataset.ascene;
+    saveVal(LS.labScene, addScene);
+    document.querySelectorAll('#addSceneRow .chip').forEach(c => c.classList.toggle('active', c.dataset.ascene === addScene));
+    renderAdd();
+  });
+
+  zoneToggleBtn.addEventListener('click', () => {
+    addZones = !addZones;
+    saveVal(LS.labZones, addZones ? '1' : '0');
+    zoneToggleBtn.classList.toggle('active', addZones);
+    lensView.classList.toggle('show-zones', addZones);
+  });
+
+  shakeBtn.addEventListener('click', () => {
+    const on = lensView.classList.toggle('shaking');
+    shakeBtn.classList.toggle('active', on);
+  });
+
+  lensView.addEventListener('pointerdown', e => {
+    lensView.classList.add('dragging');
+    try { lensView.setPointerCapture(e.pointerId); } catch (err) { /* noop */ }
+    moveGazeTo(e);
+  });
+  lensView.addEventListener('pointermove', e => {
+    if (lensView.classList.contains('dragging')) moveGazeTo(e);
+  });
+  ['pointerup', 'pointercancel'].forEach(ev => {
+    lensView.addEventListener(ev, () => lensView.classList.remove('dragging'));
+  });
+
+  function resetLab() {
+    phEnv = 'sun';
+    polarScene = 'water';
+    polarOn = false;
+    addScene = 'daily';
+    addZones = true;
+    addRange.value = '1.50';
+    addGrade = 3;
+    gx = tgx = 50;
+    gy = tgy = 45;
+    document.querySelectorAll('#addSceneRow .chip').forEach(c => c.classList.toggle('active', c.dataset.ascene === 'daily'));
+    document.querySelectorAll('#phEnvRow .chip').forEach(c => c.classList.toggle('active', c.dataset.env === 'sun'));
+    zoneToggleBtn.classList.add('active');
+    shakeBtn.classList.remove('active');
+    lensView.classList.remove('shaking');
+    updateRangeFill(addRange);
+    renderPhoto(true);
+    renderPolar(true);
+    setGrade(3);
+    applyGaze();
+  }
+
+  // 초기화
+  phEnv = localStorage.getItem(LS.labEnv) || 'sun';
+  polarScene = localStorage.getItem(LS.labPolarScene) || 'water';
+  polarOn = localStorage.getItem(LS.labPolarOn) === '1';
+  addScene = localStorage.getItem(LS.labScene) || 'daily';
+  addZones = localStorage.getItem(LS.labZones) !== '0';
+  addRange.value = getNum(LS.labAdd, 1.50).toFixed(2);
+  addGrade = Math.max(0, Math.min(6, Math.round(getNum(LS.labGrade, 3))));
+  document.querySelectorAll('#addSceneRow .chip').forEach(c => c.classList.toggle('active', c.dataset.ascene === addScene));
+  zoneToggleBtn.classList.toggle('active', addZones);
+  setLabMode(localStorage.getItem(LS.labMode) || 'photo', false);
+  updateRangeFill(addRange);
+  renderPhoto(true);
+  renderPolar(true);
+  setGrade(addGrade);
+  applyGaze();
 
   setupRangeBubbles();
 })();
