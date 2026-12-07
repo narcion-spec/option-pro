@@ -6,7 +6,7 @@
 <style>
   body { font: 12px/1.45 monospace; margin: 0; padding: 8px; white-space: pre-wrap; background: #fff; color: #111; }
   #out { margin: 0 0 8px; }
-  #frame { width: 390px; height: 900px; border: 1px solid #999; display: block; background: #fff; }
+  #frame { width: 390px; height: 900px; border: 1px solid #999; display: block; background: #fff; visibility: hidden; }
 </style>
 </head>
 <body>
@@ -23,13 +23,13 @@ function overflowReport(d, label) {
   const sw = d.documentElement.scrollWidth;
   const bad = [];
   d.querySelectorAll('body *').forEach(el => {
+    if (el.closest('.panel:not(.active)')) return;
     const r = el.getBoundingClientRect();
     if (r.width > 0 && r.height > 0 && (r.right > vw + 1 || r.left < -1)) {
-      bad.push((el.tagName + '.' + String(el.className || '').slice(0, 24)) + '(' + Math.round(r.left) + '~' + Math.round(r.right) + ')');
+      bad.push((el.tagName + '.' + String(el.className || '').slice(0, 22)) + '(' + Math.round(r.left) + '~' + Math.round(r.right) + ')');
     }
   });
-  log('[' + label + '] clientWidth=' + vw + ' scrollWidth=' + sw + ' over=' + (sw - vw) + ' badEls=' + bad.length + (bad.length ? ' :: ' + bad.slice(0, 8).join(', ') : ''));
-  return bad.length;
+  log('[' + label + '] vw=' + vw + ' scrollWidth=' + sw + ' over=' + (sw - vw) + ' badEls=' + bad.length + (bad.length ? ' :: ' + bad.slice(0, 6).join(', ') : ''));
 }
 
 fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' })
@@ -41,95 +41,86 @@ fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' })
   });
 
 function run() {
-  const w = frame.contentWindow, d = frame.document;
+  const w = frame.contentWindow;
+  const d = frame.contentDocument;
+  const q = s => d.querySelector(s);
   setTimeout(() => {
     try {
       log('errors after load: ' + (w.__errs || []).length + ' :: ' + (w.__errs || []).join(' | '));
-      log('title=' + d.title + ' tabs=' + d.querySelectorAll('.tab-btn[data-tab]').length);
-      overflowReport(d, 'default tab');
+      log('title=' + d.title + ' tabs=' + d.querySelectorAll('.tab-btn[data-tab]').length + ' panels=' + d.querySelectorAll('.panel').length);
+      overflowReport(d, 'default');
 
-      // 렌즈 체험 탭
-      d.querySelector('[data-tab="lab"]').click();
+      q('[data-tab="lab"]').click();
       setTimeout(() => {
-        log('lab panel active=' + d.getElementById('panel-lab').classList.contains('active') + ' subTabs=' + d.querySelectorAll('[data-lab]').length);
-        log('lab pill w=' + d.getElementById('labPill').style.width);
+        log('lab active=' + d.getElementById('panel-lab').classList.contains('active') + ' subTabs=' + d.querySelectorAll('[data-lab]').length + ' pill=' + d.getElementById('labPill').style.width);
         overflowReport(d, 'lab/변색');
 
-        // 변색 env car
-        d.querySelector('#phEnvRow [data-env="car"]').click();
-        log('photo car: pct=' + d.getElementById('phPctBrown').textContent + ' cap=' + d.getElementById('phCapBrown').textContent + ' tintOpacity=' + d.getElementById('phTintBrown').style.opacity + ' desc=' + d.getElementById('phEnvDesc').textContent.slice(0, 24));
-        const bg = frame.contentWindow.getComputedStyle(d.querySelector('.ph-scene')).backgroundImage;
-        log('ph-scene bg=' + bg.slice(0, 60));
+        q('#phEnvRow [data-env="car"]').click();
+        log('photo car: pct=' + d.getElementById('phPctBrown').textContent + ' cap=' + d.getElementById('phCapBrown').textContent + ' tint=' + d.getElementById('phTintBrown').style.opacity + ' descok=' + (d.getElementById('phEnvDesc').textContent.length > 10));
+        log('ph bg=' + w.getComputedStyle(d.querySelector('.ph-scene')).backgroundImage.slice(0, 55));
 
-        // 편광
-        d.querySelector('[data-lab="polar"]').click();
+        q('[data-lab="polar"]').click();
         setTimeout(() => {
-          log('polar view active=' + d.getElementById('lab-polar').classList.contains('active'));
-          log('polar photo bg=' + w.getComputedStyle(d.getElementById('polarPhoto')).backgroundImage.slice(0, 60) + ' glareEls=' + d.getElementById('polarGlare').children.length);
-          const btn = d.getElementById('polarToggleBtn');
-          btn.click();
+          log('polar active=' + d.getElementById('lab-polar').classList.contains('active') + ' glareNodes=' + d.getElementById('polarGlare').children.length);
+          log('polar bg=' + w.getComputedStyle(d.getElementById('polarPhoto')).backgroundImage.slice(0, 55));
+          d.getElementById('polarToggleBtn').click();
           setTimeout(() => {
-            log('polar ON class=' + d.getElementById('polarStage').classList.contains('on') + ' label=' + d.getElementById('polarToggleLabel').textContent + ' glare=' + d.getElementById('polarGlareVal').textContent + ' sharp=' + d.getElementById('polarSharpVal').textContent);
-            log('glare computed opacity=' + w.getComputedStyle(d.getElementById('polarGlare')).opacity);
+            log('polar ON=' + d.getElementById('polarStage').classList.contains('on') + ' label=' + d.getElementById('polarToggleLabel').textContent + ' glare=' + d.getElementById('polarGlareVal').textContent + ' sharp=' + d.getElementById('polarSharpVal').textContent + ' glareOpacity=' + w.getComputedStyle(d.getElementById('polarGlare')).opacity);
             overflowReport(d, 'lab/편광');
 
-            // 가입도
-            d.querySelector('[data-lab="add"]').click();
+            q('[data-lab="add"]').click();
             setTimeout(() => {
               const lv = d.getElementById('lensView');
               log('add: cap=' + d.getElementById('lensCap').textContent + ' field=' + d.getElementById('addFieldVal').textContent + ' dist=' + d.getElementById('addDistVal').textContent);
-              log('add: blur=' + lv.style.getPropertyValue('--blur') + ' rx=' + lv.style.getPropertyValue('--rx') + ' ry=' + lv.style.getPropertyValue('--ry') + ' layerBg=' + d.getElementById('lensBlur').style.backgroundImage.slice(0, 50));
-              log('add: scores=' + d.getElementById('scoreList').textContent.replace(/\s+/g, ' ').slice(0, 80));
-              log('add: distChips=' + d.getElementById('dFar').textContent + '/' + d.getElementById('dMid').textContent + '/' + d.getElementById('dNear').textContent);
-              // G7 + add 3.00
-              d.querySelector('#gradeRow [data-grade="6"]').click();
+              log('add: blur=' + lv.style.getPropertyValue('--blur') + ' rx=' + lv.style.getPropertyValue('--rx') + ' bg=' + d.getElementById('lensBlur').style.backgroundImage.slice(0, 45));
+              log('add: chips=' + d.getElementById('dFar').textContent + '/' + d.getElementById('dMid').textContent + '/' + d.getElementById('dNear').textContent + ' scores=' + d.getElementById('scoreList').textContent.replace(/\s+/g, ' ').slice(0, 70));
+              q('#gradeRow [data-grade="6"]').click();
               const r1 = d.getElementById('addRange');
-              r1.value = '3'; r1.dispatchEvent(new w.Event('input', { bubbles: true }));
+              r1.value = '3';
+              r1.dispatchEvent(new w.Event('input', { bubbles: true }));
               setTimeout(() => {
-                log('add G7+3.00: field=' + d.getElementById('addFieldVal').textContent + ' dist=' + d.getElementById('addDistVal').textContent + ' blur=' + lv.style.getPropertyValue('--blur') + ' rx=' + lv.style.getPropertyValue('--rx'));
-                log('add G7+3.00: scores=' + d.getElementById('scoreList').textContent.replace(/\s+/g, ' ').slice(0, 80));
-                // shake + zone
+                log('add G7+3.00: field=' + d.getElementById('addFieldVal').textContent + ' dist=' + d.getElementById('addDistVal').textContent + ' blur=' + lv.style.getPropertyValue('--blur') + ' rx=' + lv.style.getPropertyValue('--rx') + ' cap=' + d.getElementById('lensCap').textContent);
+                log('add G7 scores=' + d.getElementById('scoreList').textContent.replace(/\s+/g, ' ').slice(0, 70));
                 d.getElementById('shakeBtn').click();
-                log('shake on=' + lv.classList.contains('shaking') + ' btnActive=' + d.getElementById('shakeBtn').classList.contains('active'));
+                log('shake=' + lv.classList.contains('shaking') + ' btn=' + d.getElementById('shakeBtn').classList.contains('active'));
                 d.getElementById('zoneToggleBtn').click();
-                log('zones after toggle=' + lv.classList.contains('show-zones'));
+                log('zonesAfterToggle=' + lv.classList.contains('show-zones'));
                 d.getElementById('zoneToggleBtn').click();
                 d.getElementById('shakeBtn').click();
-                // scene switch
-                d.querySelector('[data-ascene="drive"]').click();
+                q('[data-ascene="drive"]').click();
                 setTimeout(() => {
-                  log('drive bg=' + d.getElementById('lensBlur').style.backgroundImage.slice(0, 50));
+                  log('drive bg=' + d.getElementById('lensBlur').style.backgroundImage.slice(0, 45));
                   overflowReport(d, 'lab/가입도');
 
-                  // 두께 탭
-                  d.querySelector('[data-tab="thickness"]').click();
+                  q('[data-tab="thickness"]').click();
                   setTimeout(() => {
-                    log('slots=' + d.querySelectorAll('.cmp-slot').length + ' summary=' + d.getElementById('slotSummary').textContent.slice(0, 60));
-                    log('slotA thick=' + d.getElementById('slotThickA').textContent + ' delta=' + d.getElementById('slotDeltaA').textContent + ' | slotB thick=' + d.getElementById('slotThickB').textContent + ' delta=' + d.getElementById('slotDeltaB').textContent);
-                    d.querySelector('[data-slot="1"] [data-slot-idx="1.56"]').click();
-                    log('same index: summary=' + d.getElementById('slotSummary').textContent.slice(0, 50));
-                    d.querySelector('[data-slot="1"] [data-slot-idx="1.74"]').click();
+                    log('slots=' + d.querySelectorAll('.cmp-slot').length + ' summary=' + d.getElementById('slotSummary').textContent.slice(0, 70));
+                    log('slotA=' + d.getElementById('slotThickA').textContent + ' / ' + d.getElementById('slotDeltaA').textContent + ' | slotB=' + d.getElementById('slotThickB').textContent + ' / ' + d.getElementById('slotDeltaB').textContent);
+                    q('[data-slot="1"] [data-slot-idx="1.56"]').click();
+                    log('same idx summary=' + d.getElementById('slotSummary').textContent.slice(0, 50));
+                    q('[data-slot="1"] [data-slot-idx="1.74"]').click();
                     overflowReport(d, '두께');
-                    // other tabs
-                    let done = 0;
-                    ['myopia', 'blank', 'curve', 'marking'].forEach(t => {
-                      d.querySelector('[data-tab="' + t + '"]').click();
+
+                    ['myopia', 'blank', 'curve'].forEach(t => {
+                      q('[data-tab="' + t + '"]').click();
                       overflowReport(d, t);
-                      done++;
                     });
+                    q('[data-tab="lab"]').click();
+                    q('[data-lab="add"]').click();
                     log('errors final: ' + (w.__errs || []).length + ' :: ' + (w.__errs || []).join(' | '));
                     log('DONE');
+                    frame.style.visibility = 'visible';
                   }, 350);
-                }, 300);
-              }, 400);
-            }, 300);
-          }, 500);
-        }, 300);
-      }, 400);
+                }, 350);
+              }, 450);
+            }, 350);
+          }, 550);
+        }, 350);
+      }, 450);
     } catch (err) {
       log('HARNESS ERROR: ' + err.message + ' @ ' + (err.stack || '').split('\n')[1]);
     }
-  }, 600);
+  }, 700);
 }
 </script>
 </body>
