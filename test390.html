@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>390 test harness</title>
+<style>
+  body { font: 12px/1.45 monospace; margin: 0; padding: 8px; white-space: pre-wrap; background: #fff; color: #111; }
+  #out { margin: 0 0 8px; }
+  #frame { width: 390px; height: 900px; border: 1px solid #999; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<iframe id="frame"></iframe>
+<script>
+const out = document.getElementById('out');
+const lines = [];
+function log(s) { lines.push(s); out.textContent = lines.join('\n'); }
+const frame = document.getElementById('frame');
+
+function overflowReport(d, label) {
+  const vw = d.documentElement.clientWidth;
+  const sw = d.documentElement.scrollWidth;
+  const bad = [];
+  d.querySelectorAll('body *').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && (r.right > vw + 1 || r.left < -1)) {
+      bad.push((el.tagName + '.' + String(el.className || '').slice(0, 24)) + '(' + Math.round(r.left) + '~' + Math.round(r.right) + ')');
+    }
+  });
+  log('[' + label + '] clientWidth=' + vw + ' scrollWidth=' + sw + ' over=' + (sw - vw) + ' badEls=' + bad.length + (bad.length ? ' :: ' + bad.slice(0, 8).join(', ') : ''));
+  return bad.length;
+}
+
+fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' })
+  .then(r => r.text())
+  .then(html => {
+    const inject = '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message||e.error));});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rej:"+e.reason);});<\/script>';
+    frame.srcdoc = html.replace('<head>', '<head>' + inject);
+    frame.addEventListener('load', run);
+  });
+
+function run() {
+  const w = frame.contentWindow, d = frame.document;
+  setTimeout(() => {
+    try {
+      log('errors after load: ' + (w.__errs || []).length + ' :: ' + (w.__errs || []).join(' | '));
+      log('title=' + d.title + ' tabs=' + d.querySelectorAll('.tab-btn[data-tab]').length);
+      overflowReport(d, 'default tab');
+
+      // 렌즈 체험 탭
+      d.querySelector('[data-tab="lab"]').click();
+      setTimeout(() => {
+        log('lab panel active=' + d.getElementById('panel-lab').classList.contains('active') + ' subTabs=' + d.querySelectorAll('[data-lab]').length);
+        log('lab pill w=' + d.getElementById('labPill').style.width);
+        overflowReport(d, 'lab/변색');
+
+        // 변색 env car
+        d.querySelector('#phEnvRow [data-env="car"]').click();
+        log('photo car: pct=' + d.getElementById('phPctBrown').textContent + ' cap=' + d.getElementById('phCapBrown').textContent + ' tintOpacity=' + d.getElementById('phTintBrown').style.opacity + ' desc=' + d.getElementById('phEnvDesc').textContent.slice(0, 24));
+        const bg = frame.contentWindow.getComputedStyle(d.querySelector('.ph-scene')).backgroundImage;
+        log('ph-scene bg=' + bg.slice(0, 60));
+
+        // 편광
+        d.querySelector('[data-lab="polar"]').click();
+        setTimeout(() => {
+          log('polar view active=' + d.getElementById('lab-polar').classList.contains('active'));
+          log('polar photo bg=' + w.getComputedStyle(d.getElementById('polarPhoto')).backgroundImage.slice(0, 60) + ' glareEls=' + d.getElementById('polarGlare').children.length);
+          const btn = d.getElementById('polarToggleBtn');
+          btn.click();
+          setTimeout(() => {
+            log('polar ON class=' + d.getElementById('polarStage').classList.contains('on') + ' label=' + d.getElementById('polarToggleLabel').textContent + ' glare=' + d.getElementById('polarGlareVal').textContent + ' sharp=' + d.getElementById('polarSharpVal').textContent);
+            log('glare computed opacity=' + w.getComputedStyle(d.getElementById('polarGlare')).opacity);
+            overflowReport(d, 'lab/편광');
+
+            // 가입도
+            d.querySelector('[data-lab="add"]').click();
+            setTimeout(() => {
+              const lv = d.getElementById('lensView');
+              log('add: cap=' + d.getElementById('lensCap').textContent + ' field=' + d.getElementById('addFieldVal').textContent + ' dist=' + d.getElementById('addDistVal').textContent);
+              log('add: blur=' + lv.style.getPropertyValue('--blur') + ' rx=' + lv.style.getPropertyValue('--rx') + ' ry=' + lv.style.getPropertyValue('--ry') + ' layerBg=' + d.getElementById('lensBlur').style.backgroundImage.slice(0, 50));
+              log('add: scores=' + d.getElementById('scoreList').textContent.replace(/\s+/g, ' ').slice(0, 80));
+              log('add: distChips=' + d.getElementById('dFar').textContent + '/' + d.getElementById('dMid').textContent + '/' + d.getElementById('dNear').textContent);
+              // G7 + add 3.00
+              d.querySelector('#gradeRow [data-grade="6"]').click();
+              const r1 = d.getElementById('addRange');
+              r1.value = '3'; r1.dispatchEvent(new w.Event('input', { bubbles: true }));
+              setTimeout(() => {
+                log('add G7+3.00: field=' + d.getElementById('addFieldVal').textContent + ' dist=' + d.getElementById('addDistVal').textContent + ' blur=' + lv.style.getPropertyValue('--blur') + ' rx=' + lv.style.getPropertyValue('--rx'));
+                log('add G7+3.00: scores=' + d.getElementById('scoreList').textContent.replace(/\s+/g, ' ').slice(0, 80));
+                // shake + zone
+                d.getElementById('shakeBtn').click();
+                log('shake on=' + lv.classList.contains('shaking') + ' btnActive=' + d.getElementById('shakeBtn').classList.contains('active'));
+                d.getElementById('zoneToggleBtn').click();
+                log('zones after toggle=' + lv.classList.contains('show-zones'));
+                d.getElementById('zoneToggleBtn').click();
+                d.getElementById('shakeBtn').click();
+                // scene switch
+                d.querySelector('[data-ascene="drive"]').click();
+                setTimeout(() => {
+                  log('drive bg=' + d.getElementById('lensBlur').style.backgroundImage.slice(0, 50));
+                  overflowReport(d, 'lab/가입도');
+
+                  // 두께 탭
+                  d.querySelector('[data-tab="thickness"]').click();
+                  setTimeout(() => {
+                    log('slots=' + d.querySelectorAll('.cmp-slot').length + ' summary=' + d.getElementById('slotSummary').textContent.slice(0, 60));
+                    log('slotA thick=' + d.getElementById('slotThickA').textContent + ' delta=' + d.getElementById('slotDeltaA').textContent + ' | slotB thick=' + d.getElementById('slotThickB').textContent + ' delta=' + d.getElementById('slotDeltaB').textContent);
+                    d.querySelector('[data-slot="1"] [data-slot-idx="1.56"]').click();
+                    log('same index: summary=' + d.getElementById('slotSummary').textContent.slice(0, 50));
+                    d.querySelector('[data-slot="1"] [data-slot-idx="1.74"]').click();
+                    overflowReport(d, '두께');
+                    // other tabs
+                    let done = 0;
+                    ['myopia', 'blank', 'curve', 'marking'].forEach(t => {
+                      d.querySelector('[data-tab="' + t + '"]').click();
+                      overflowReport(d, t);
+                      done++;
+                    });
+                    log('errors final: ' + (w.__errs || []).length + ' :: ' + (w.__errs || []).join(' | '));
+                    log('DONE');
+                  }, 350);
+                }, 300);
+              }, 400);
+            }, 300);
+          }, 500);
+        }, 300);
+      }, 400);
+    } catch (err) {
+      log('HARNESS ERROR: ' + err.message + ' @ ' + (err.stack || '').split('\n')[1]);
+    }
+  }, 600);
+}
+</script>
+</body>
+</html>
