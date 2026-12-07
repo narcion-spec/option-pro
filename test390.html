@@ -38,13 +38,25 @@ try {
   ['opt_lab_mode', 'opt_lab_env', 'opt_lab_pscene', 'opt_lab_pon', 'opt_lab_add', 'opt_lab_grade', 'opt_lab_scene', 'opt_lab_zones'].forEach(k => localStorage.removeItem(k));
 } catch (e) {}
 
+log('boot');
+let started = false;
+function startOnce() {
+  if (started) return;
+  const d = frame.contentDocument;
+  if (!d || d.readyState !== 'complete' || !d.querySelector || !d.querySelector('.tab-btn')) return;
+  started = true;
+  run();
+}
 fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' })
   .then(r => r.text())
   .then(html => {
     const inject = '<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(String(e.message||e.error));});window.addEventListener("unhandledrejection",function(e){window.__errs.push("rej:"+e.reason);});<\/script>';
     frame.srcdoc = html.replace('<head>', '<head>' + inject);
-    frame.addEventListener('load', run);
-  });
+    log('srcdoc set, len=' + html.length);
+    frame.addEventListener('load', () => { log('load event'); setTimeout(startOnce, 500); });
+    setTimeout(startOnce, 2000);
+  })
+  .catch(err => log('FETCH ERROR: ' + err.message));
 
 function run() {
   const w = frame.contentWindow;
