@@ -1221,19 +1221,20 @@
     border-radius: 5px;
     background: rgba(15, 23, 42, 0.62);
     color: #fff;
-    font-size: 9px;
+    font-size: 8.5px;
     font-weight: 800;
     letter-spacing: -0.01em;
     white-space: nowrap;
+    opacity: 0.92;
   }
-  .z-far { left: 15%; right: 15%; top: 6%; height: 29%; border: 1.5px dashed rgba(125, 211, 252, 0.95); background: rgba(56, 189, 248, 0.12); }
-  .z-mid { left: 38%; right: 38%; top: 35%; height: 27%; border: 1.5px dashed rgba(45, 212, 191, 0.95); background: rgba(45, 212, 191, 0.14); }
-  .z-near { left: 24%; right: 24%; top: 62%; height: 31%; border: 1.5px dashed rgba(251, 191, 36, 0.95); background: rgba(251, 191, 36, 0.14); }
+  .z-far { left: 15%; right: 15%; top: 6%; height: 29%; border: 1px dashed rgba(125, 211, 252, 0.75); background: rgba(56, 189, 248, 0.07); }
+  .z-mid { left: 38%; right: 38%; top: 35%; height: 27%; border: 1px dashed rgba(45, 212, 191, 0.75); background: rgba(45, 212, 191, 0.08); }
+  .z-near { left: 24%; right: 24%; top: 62%; height: 31%; border: 1px dashed rgba(251, 191, 36, 0.75); background: rgba(251, 191, 36, 0.08); }
   .z-side {
     top: 4%;
     height: 87%;
     width: 13%;
-    background: repeating-linear-gradient(45deg, rgba(248, 113, 113, 0.2) 0 5px, rgba(248, 113, 113, 0.05) 5px 10px);
+    background: repeating-linear-gradient(45deg, rgba(248, 113, 113, 0.11) 0 5px, rgba(248, 113, 113, 0.02) 5px 10px);
   }
   .z-side.l { left: 1%; }
   .z-side.r { right: 1%; }
@@ -2134,7 +2135,7 @@
     <!-- 6-3 가입도별 흐림 변화 -->
     <div class="lab-view" id="lab-add">
       <div class="card">
-        <div class="lens-view show-zones" id="lensView">
+        <div class="lens-view" id="lensView">
           <div class="lens-layers" id="lensLayers">
             <div class="lens-layer blurred" id="lensBlur"></div>
             <div class="lens-layer sharp" id="lensSharp"></div>
@@ -2202,7 +2203,7 @@
             <input type="range" id="addRange" min="0.75" max="3.00" step="0.25" value="1.50">
           </div>
           <div class="add-chips">
-            <button class="chip active" id="zoneToggleBtn">시야 영역</button>
+            <button class="chip" id="zoneToggleBtn">시야 영역</button>
             <button class="chip" id="shakeBtn">시선 흔들기</button>
           </div>
         </div>
@@ -3875,7 +3876,7 @@
   const shakeBtn = document.getElementById('shakeBtn');
   let addGrade = 3;
   let addScene = 'daily';
-  let addZones = true;
+  let addZones = false;
 
   gradeRow.innerHTML = ADD_GRADES.map((g, i) =>
     '<button type="button" class="grade-btn' + (i === 3 ? ' active' : '') + '" data-grade="' + i + '">' + g.g + '</button>'
@@ -3991,7 +3992,7 @@
       (dist >= 60 ? '높음' : (dist >= 40 ? '중간' : '낮음')) + ' · G1 높음 → G7 최소';
 
     const w = lensView.clientWidth || lensView.getBoundingClientRect().width || 360;
-    const k = Math.max(1, Math.min(2.4, w / 380));
+    const k = Math.max(1, Math.min(2, w / 380));
     const blur = (2.2 + addF * 9 + (1 - gF) * 5.5) * k;
     lensView.style.setProperty('--blur', blur.toFixed(1) + 'px');
 
@@ -4075,14 +4076,14 @@
     polarScene = 'water';
     polarOn = false;
     addScene = 'daily';
-    addZones = true;
+    addZones = false;
     addRange.value = '1.50';
     addGrade = 3;
     gx = tgx = 50;
     gy = tgy = 45;
     document.querySelectorAll('#addSceneRow .gchip').forEach(c => c.classList.toggle('active', c.dataset.ascene === 'daily'));
     document.querySelectorAll('#phEnvRow .chip').forEach(c => c.classList.toggle('active', c.dataset.env === 'sun'));
-    zoneToggleBtn.classList.add('active');
+    zoneToggleBtn.classList.toggle('active', addZones);
     shakeBtn.classList.remove('active');
     lensView.classList.remove('shaking');
     updateRangeFill(addRange);
@@ -4097,7 +4098,7 @@
   polarScene = localStorage.getItem(LS.labPolarScene) || 'water';
   polarOn = localStorage.getItem(LS.labPolarOn) === '1';
   addScene = localStorage.getItem(LS.labScene) || 'daily';
-  addZones = localStorage.getItem(LS.labZones) !== '0';
+  addZones = localStorage.getItem(LS.labZones) === '1';
   addRange.value = getNum(LS.labAdd, 1.50).toFixed(2);
   addGrade = Math.max(0, Math.min(6, Math.round(getNum(LS.labGrade, 3))));
   document.querySelectorAll('#addSceneRow .gchip').forEach(c => c.classList.toggle('active', c.dataset.ascene === addScene));
