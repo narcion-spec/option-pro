@@ -1753,14 +1753,14 @@
         bubble.style.setProperty('--tilt', tilt + 'deg');
         updateRangeFill(range);
         show();
-        hide(1500);
+        hide(2200);
       });
       range.addEventListener('pointerdown', show);
       range.addEventListener('touchstart', show, { passive: true });
       range.addEventListener('focus', show);
-      range.addEventListener('pointerup', () => hide(900));
+      range.addEventListener('pointerup', () => hide(1600));
       range.addEventListener('pointercancel', () => hide(400));
-      range.addEventListener('touchend', () => hide(900));
+      range.addEventListener('touchend', () => hide(1600));
       range.addEventListener('blur', () => hide(300));
     });
   }
@@ -2639,7 +2639,7 @@
     const isOpen = mkExpanded.has(key);
     const copyText = markingCopyText(item);
     const inside = `
-      <div class="mk-detail">
+      <div class="mk-detail"${isOpen ? '' : ' inert'} aria-hidden="${isOpen ? 'false' : 'true'}">
         <div class="mk-detail-inner">
           <div class="mk-detail-body">
             ${detailRows(item)}
@@ -2809,6 +2809,11 @@
   function toggleMarkingCard(card) {
     const expanded = card.classList.toggle('expanded');
     card.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    const detail = card.querySelector('.mk-detail');
+    if (detail) {
+      detail.inert = !expanded;
+      detail.setAttribute('aria-hidden', expanded ? 'false' : 'true');
+    }
     const key = card.dataset.mkKey;
     if (key) {
       if (expanded) mkExpanded.add(key);
