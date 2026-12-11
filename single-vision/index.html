@@ -2256,10 +2256,10 @@ const SV_EN = {
 "가시광(500–780nm)은": "Visible light (500–780 nm) ",
 "망막에서 상을 만듭니다": "forms the image on the retina",
 ". 밝기와 색을 느끼는 정상 시야의 바탕이라 차단 대상이 아닙니다.": ". It is the basis of normal vision — brightness and colour — so it is not something to block.",
-"를 고르면 이 파장은 렌즈에서 먼저 막혀 눈 안으로 들어가지 않습니다.": " — with this lens the wavelength is stopped at the lens and never enters the eye.",
-"는 380–420nm 일부를 렌즈에서 줄입니다. 차단율은 제품마다 다릅니다.": " reduces some of the light between 380 and 420 nm at the lens. Blocking rates differ by product.",
-"UV400 렌즈": "UV400 lens",
-"청광차단 렌즈": "Blue-light filtering lens",
+"를 고르면 이 파장은 렌즈에서 먼저 막혀 눈 안으로 들어가지 않습니다.": " blocks this wavelength at the lens, so it never reaches the eye.",
+"는 380–420nm 일부를 렌즈에서 줄입니다. 차단율은 제품마다 다릅니다.": " cuts some of the 380–420 nm light at the lens. Blocking rates differ by product.",
+"UV400 렌즈": "A UV400 lens",
+"청광차단 렌즈": "A blue-light filtering lens",
 "UV400 · 자외선 차단": "UV400 · UV blocking",
 "청광차단 · 자외선 차단": "Blue-light filtering · UV blocking",
 "일반 렌즈 · UV 차단 표기 없음": "Plain lens · no UV blocking stated",
@@ -2470,9 +2470,9 @@ const SV_EN_RULES = [
   [/^청광 ([\d.]+)%$/, (m, a) => 'Blue light ' + a + '%'],
   [/^([\d.]+)% 차단 표기$/, (m, a) => a + '% (listed)'],
   [/^([\d.]+)%$/, (m, a) => a + '%'],
-  [/^기성 \+ 맞춤 (\d+)종$/, (m, a) => 'Stock + custom · ' + a + ' products'],
-  [/^기성 (\d+)종$/, (m, a) => 'Stock · ' + a + ' products'],
-  [/^맞춤 (\d+)종$/, (m, a) => 'Custom · ' + a + ' products'],
+  [/^기성 \+ 맞춤 (\d+)종$/, (m, a) => 'Stock + custom: ' + a + ' products'],
+  [/^기성 (\d+)종$/, (m, a) => 'Stock: ' + a + ' products'],
+  [/^맞춤 (\d+)종$/, (m, a) => 'Custom: ' + a + ' products'],
   [/^(\d+)종 · 굴절률 ([\d.]+–[\d.]+)$/, (m, a, b) => a + ' products · index ' + b],
   [/^(\d+)종$/, (m, a) => a + ' products'],
   [/^부터 · (\d+)종$/, (m, a) => 'and up · ' + a + ' products'],
@@ -4944,6 +4944,7 @@ const SV_I18N = (function () {
     const target = next === 'en' ? 'en' : 'ko';
     SV_I18N.lang = target;                 /* 먼저 바꿔 두어 다시 그릴 때부터 해당 언어로 */
     try { localStorage.setItem('sv.lang', target); } catch (e) { /* 저장 불가 환경 */ }
+    paintCopy();                           /* 데이터 기반 안내 문구 */
     renderAll();                           /* 동적 문구를 해당 언어 기준으로 다시 그린다 */
     SV_I18N.setLang(target);               /* 정적 문구 번역/복원 + html lang + 제목 */
     updateLangBtns();
@@ -5233,7 +5234,7 @@ const SV_I18N = (function () {
     set('tierNote', ex.tierNote);
     set('thkNote', ex.thicknessNote);
     set('prodNote', ex.priceNote);
-    set('recNote', ex.recNote);
+    set('recNote', SV_T(ex.recNote, '※ This is not a fixed prescription but a <b>suggested starting point</b>. The actual choice depends on the prescription, frame size, PD, fitting and product design.'));
     set('footNote', ex.disclaimer);
   }
 
