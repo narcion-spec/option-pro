@@ -391,7 +391,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .scene-note p{font-size:11.5px;color:var(--muted);line-height:1.5}
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
 .thumb{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line-2);background:#0b1524;padding:0;min-width:0}
-.thumb svg{width:100%;height:auto;display:block;aspect-ratio:1/1}
+.thumb svg{width:100%;height:auto;display:block;aspect-ratio:320/200}
 .thumb .lb{position:absolute;left:0;right:0;bottom:0;font-size:9.5px;font-weight:800;color:#eaf3ff;padding:4px;text-align:center;background:linear-gradient(180deg,transparent,rgba(4,12,24,.8))}
 .thumb.on{outline:2px solid var(--accent);outline-offset:-2px}
 
@@ -1531,10 +1531,22 @@ const singleVisionData = {
 
   /* ── 장면 설명 ── */
   scenes: {
-    city: { ko: '야외 풍경', desc: '건물 모서리와 간판의 직선으로 주변부 왜곡을 확인합니다. 구면은 가장자리로 갈수록 선이 휘고, 양면 비구면은 상대적으로 곧게 유지됩니다.' },
-    room: { ko: '실내', desc: '창틀과 가구의 직선이 기준입니다. 실내는 조도가 낮아 반사광과 주변부 흐림이 더 눈에 띄는 편입니다.' },
-    pc: { ko: '컴퓨터', desc: '화면 글자의 가장자리 선명도를 봅니다. 모니터를 오래 보는 경우 중심부뿐 아니라 화면 모서리의 맑은 범위가 중요합니다.' },
-    drive: { ko: '운전', desc: '차선과 표지판의 직선으로 확인합니다. 운전은 시선을 크게 움직이기 때문에 주변부 왜곡의 영향이 비교적 잘 드러납니다.' }
+    city: {
+      ko: '야외 풍경', file: 'assets/scene-street.webp', alt: '햇살 드는 상가 거리와 도로 — 직선이 많은 실제 사진',
+      desc: '건물 모서리와 간판의 직선으로 주변부 왜곡을 확인합니다. 구면은 가장자리로 갈수록 선이 휘고, 양면 비구면은 상대적으로 곧게 유지됩니다.'
+    },
+    room: {
+      ko: '실내', file: 'assets/scene-indoor.webp?v=2', alt: '큰 창과 소파가 있는 밝은 거실 — 창틀 직선이 보이는 실제 사진',
+      desc: '창틀과 가구의 직선이 기준입니다. 실내는 조도가 낮아 반사광과 주변부 흐림이 더 눈에 띄는 편입니다.'
+    },
+    pc: {
+      ko: '컴퓨터', file: 'assets/scene-monitor.webp?v=2', alt: '문서가 열린 모니터와 키보드 — 글자 선명도를 보는 실제 사진',
+      desc: '화면 글자의 가장자리 선명도를 봅니다. 모니터를 오래 보는 경우 중심부뿐 아니라 화면 모서리의 맑은 범위가 중요합니다.'
+    },
+    drive: {
+      ko: '운전', file: 'assets/scene-drive-night.webp?v=2', alt: '밤 도로 — 전조등과 가로등, 차선이 보이는 운전석 시점 사진',
+      desc: '차선과 표지판의 직선으로 확인합니다. 운전은 시선을 크게 움직이기 때문에 주변부 왜곡과 빛 번짐의 영향이 비교적 잘 드러납니다.'
+    }
   },
   /* ── 화면 문구 ── */
   explanation: {
@@ -2616,45 +2628,50 @@ const singleVisionData = {
     return out;
   }
 
+  /* 눈 크기 · 주변부 왜곡 — 실제 인물 사진 위에 렌즈 배율·주변부 흐림을 얹는다 */
   function renderEye() {
     const F = state.sph + state.cyl * 0.5;
-    const zoom = clamp(1 / (1 - 0.012 * F), .82, 1.22);
+    const zoom = 1 + (clamp(1 / (1 - 0.012 * F), .82, 1.22) - 1) * 1.7;
     const pf = clamp(powerEq() / 6, .35, 1.6);
+    const pct = Math.round((zoom - 1) * 100);
+    const file = 'assets/eye-face.webp?v=2';
+    const R = 52, CX = 85, CY = 60;
     $('#eyeRow').innerHTML = SV.design.map(d => {
-      const w = d.id === 'spheric' ? 1 : d.id === 'aspheric' ? .42 : .08;
-      const k = d.k * pf * (state.sph > 0 ? 1 : -1) * 0.85;
-      const sx = zoom, sy = zoom;
-      const uid = 'eye' + d.id;
+      const k = d.k * pf * (state.sph > 0 ? -0.6 : 1);
+      const edge = 1 + Math.abs(k) * 0.3;
+      const blur = (0.7 + d.blur * pf * 0.9).toFixed(2);
+      const cr = (R * d.clearR).toFixed(1);
+      const uid = 'e' + d.id;
+      const crop = 'x="0" y="8" width="170" height="120" preserveAspectRatio="xMidYMid slice"';
+      const around = 'translate(' + CX + ' ' + CY + ') scale(';
       return '<div class="eye-cell">' +
-        '<svg viewBox="0 0 170 120" aria-label="' + d.ko + ' 눈 크기 왜곡">' +
+        '<svg viewBox="0 0 170 120" role="img" aria-label="' + d.ko + ' 렌즈로 본 눈 — 실제 인물 사진 비교">' +
           '<defs>' +
-            '<clipPath id="' + uid + 'c"><circle cx="85" cy="60" r="44"/></clipPath>' +
-            '<radialGradient id="' + uid + 'fr"><stop offset="' + (0.55 * d.clearR).toFixed(2) + '" stop-color="#eaf2fa" stop-opacity="0"/><stop offset="' + (d.clearR * 0.95).toFixed(2) + '" stop-color="#e8f1fa" stop-opacity="0"/><stop offset="' + Math.min(0.99, d.clearR + 0.1).toFixed(2) + '" stop-color="#e4eef8" stop-opacity=".55"/><stop offset="1" stop-color="#d8e5f3" stop-opacity=".85"/></radialGradient>' +
-            '<radialGradient id="' + uid + 'g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f6e4d4"/><stop offset="1" stop-color="#d8bda8"/></radialGradient>' +
-            '<linearGradient id="' + uid + 'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset=".5" stop-color="#8fd3b6"/><stop offset="1" stop-color="#e7c6ff"/></linearGradient>' +
+            '<clipPath id="' + uid + 'c"><circle cx="' + CX + '" cy="' + CY + '" r="' + R + '"/></clipPath>' +
+            '<filter id="' + uid + 'b" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="' + blur + '"/></filter>' +
+            '<filter id="' + uid + 'o" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="3.2"/></filter>' +
+            '<radialGradient id="' + uid + 'v" cx=".5" cy=".5" r=".5"><stop offset=".58" stop-color="#04101f" stop-opacity="0"/><stop offset=".86" stop-color="#04101f" stop-opacity=".18"/><stop offset="1" stop-color="#04101f" stop-opacity=".5"/></radialGradient>' +
+            '<radialGradient id="' + uid + 'g" cx=".33" cy=".22" r=".95"><stop offset="0" stop-color="#ffffff" stop-opacity=".26"/><stop offset=".42" stop-color="#dff1ff" stop-opacity=".05"/><stop offset="1" stop-color="#bfe6ff" stop-opacity="0"/></radialGradient>' +
+            '<linearGradient id="' + uid + 'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f7ff"/><stop offset=".45" stop-color="#8fd3b6"/><stop offset="1" stop-color="#c7b3ff"/></linearGradient>' +
+            '<mask id="' + uid + 'm"><circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="#fff"/><circle cx="' + CX + '" cy="' + CY + '" r="' + cr + '" fill="#000"/></mask>' +
           '</defs>' +
-          '<rect width="170" height="120" fill="url(#' + uid + 'g)"/>' +
-          /* 눈썹 */
+          /* 렌즈 밖 — 흐리고 어두운 사진 */
+          '<image href="' + file + '" x="-8" y="-8" width="186" height="136" preserveAspectRatio="xMidYMid slice" filter="url(#' + uid + 'o)" opacity=".62"/>' +
+          '<rect width="170" height="120" fill="#0a1626" opacity=".24"/>' +
+          /* 렌즈 안 — 사진을 배율만큼 확대 */
           '<g clip-path="url(#' + uid + 'c)">' +
-            '<rect x="41" y="16" width="88" height="88" fill="rgba(214,236,255,.28)"/>' +
-            '<path d="M52 46 Q70 35 100 42" fill="none" stroke="#5a4438" stroke-width="3.6" stroke-linecap="round" opacity=".7"/>' +
-            /* 주변부 격자 — 설계 차이를 눈으로 확인 */
-            '<g opacity="' + (d.id === 'double' ? .5 : 1) + '"><circle cx="85" cy="60" r="44" fill="url(#' + uid + 'fr)"/></g>' +
-            '<circle cx="85" cy="60" r="' + (44 * d.clearR).toFixed(1) + '" fill="none" stroke="#9fe7c9" stroke-width="1" stroke-dasharray="3 3" opacity=".8"/>' +
-            '<g transform="translate(85 60) scale(' + sx.toFixed(3) + ' ' + sy.toFixed(3) + ') translate(-58 -52)">' +
-              '<ellipse cx="58" cy="52" rx="27" ry="15" fill="#fbfdff"/>' +
-              '<circle cx="58" cy="52" r="13.5" fill="#3f7f96"/>' +
-              '<circle cx="58" cy="52" r="13.5" fill="none" stroke="#2c5f72" stroke-width="1.4"/>' +
-              '<circle cx="58" cy="52" r="6.2" fill="#101d26"/>' +
-              '<circle cx="53.6" cy="47.6" r="3.2" fill="#fff" opacity=".92"/>' +
-              '<path d="M31 52 Q58 30 85 52" fill="none" stroke="#4a3a30" stroke-width="2.6" stroke-linecap="round"/>' +
-            '</g>' +
-            '<circle cx="85" cy="60" r="44" fill="none" stroke="url(#' + uid + 'r)" stroke-width="2.2" opacity=".5"/>' +
-            '<path d="M50 24 A44 44 0 0 1 78 17" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="3" stroke-linecap="round"/>' +
+            '<image href="' + file + '" ' + crop + ' transform="' + around + zoom.toFixed(3) + ') translate(-' + CX + ' -' + CY + ')"/>' +
+            /* 설계별 주변부 늘어짐 + 흐림 */
+            '<g mask="url(#' + uid + 'm)"><image href="' + file + '" ' + crop + ' filter="url(#' + uid + 'b)" transform="' + around + (zoom * edge).toFixed(3) + ') translate(-' + CX + ' -' + CY + ')"/></g>' +
+            '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="url(#' + uid + 'v)"/>' +
+            '<circle cx="' + CX + '" cy="' + CY + '" r="' + cr + '" fill="none" stroke="#9fe7c9" stroke-width=".9" stroke-dasharray="3 3" opacity=".7"/>' +
+            '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="url(#' + uid + 'g)"/>' +
           '</g>' +
-          '<circle cx="85" cy="60" r="44" fill="none" stroke="#2f5f88" stroke-width="1.6" opacity=".55"/>' +
+          '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="url(#' + uid + 'r)" stroke-width="1.35" opacity=".92"/>' +
+          '<circle cx="' + CX + '" cy="' + CY + '" r="' + (R - 3) + '" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".28"/>' +
+          '<path d="M52 17 A48 48 0 0 1 79 9.6" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.4" stroke-linecap="round"/>' +
         '</svg>' +
-        '<div class="lb">' + d.ko + '<small>' + (d.id === 'spheric' ? '주변부 왜곡 큼' : d.id === 'aspheric' ? '왜곡 완화' : '가장 자연스러움') + '</small></div>' +
+        '<div class="lb">' + d.ko + '<small>' + (d.id === 'spheric' ? '주변부 왜곡 큼' : d.id === 'aspheric' ? '왜곡 완화' : '가장 자연스러움') + ' · ' + (pct === 0 ? '눈 크기 그대로' : '눈 ' + Math.abs(pct) + '% ' + (pct > 0 ? '크게' : '작게')) + '</small></div>' +
       '</div>';
     }).join('');
   }
@@ -2682,138 +2699,13 @@ const singleVisionData = {
     '</defs>';
   }
 
-  function scCity() {
-    return '<rect width="320" height="200" fill="url(#skyU)"/>' +
-      '<circle cx="252" cy="46" r="30" fill="url(#sunU)"/>' +
-      '<circle cx="252" cy="46" r="14" fill="#fff3c9"/>' +
-      /* 원경 */
-      '<g fill="#9db4c9" opacity=".55">' +
-        '<rect x="14" y="92" width="30" height="70"/><rect x="48" y="80" width="22" height="82"/>' +
-        '<rect x="220" y="88" width="26" height="74"/><rect x="250" y="76" width="34" height="86"/>' +
-        '<rect x="288" y="96" width="26" height="66"/></g>' +
-      /* 근경 빌딩 */
-      '<g fill="#5f7b97">' +
-        '<rect x="-4" y="104" width="48" height="92"/><rect x="48" y="70" width="44" height="126"/>' +
-        '<rect x="96" y="112" width="54" height="84"/><rect x="154" y="62" width="36" height="134"/>' +
-        '<rect x="194" y="96" width="46" height="100"/><rect x="242" y="82" width="40" height="114"/>' +
-        '<rect x="284" y="108" width="40" height="88"/></g>' +
-      /* 창문 */
-      '<g fill="#ffeebe" opacity=".9">' +
-        '<rect x="6" y="114" width="7" height="10"/><rect x="20" y="114" width="7" height="10"/><rect x="34" y="114" width="7" height="10"/>' +
-        '<rect x="6" y="132" width="7" height="10"/><rect x="20" y="132" width="7" height="10"/><rect x="34" y="132" width="7" height="10"/>' +
-        '<rect x="56" y="82" width="8" height="11"/><rect x="72" y="82" width="8" height="11"/><rect x="56" y="102" width="8" height="11"/>' +
-        '<rect x="72" y="102" width="8" height="11"/><rect x="56" y="122" width="8" height="11"/><rect x="72" y="122" width="8" height="11"/>' +
-        '<rect x="162" y="76" width="8" height="12"/><rect x="176" y="76" width="8" height="12"/><rect x="162" y="98" width="8" height="12"/>' +
-        '<rect x="176" y="98" width="8" height="12"/><rect x="162" y="120" width="8" height="12"/><rect x="176" y="120" width="8" height="12"/>' +
-        '<rect x="252" y="94" width="8" height="11"/><rect x="268" y="94" width="8" height="11"/><rect x="252" y="114" width="8" height="11"/>' +
-        '<rect x="268" y="114" width="8" height="11"/><rect x="204" y="108" width="8" height="11"/><rect x="222" y="108" width="8" height="11"/>' +
-        '<rect x="204" y="128" width="8" height="11"/><rect x="222" y="128" width="8" height="11"/>' +
-      '</g>' +
-      /* 가로수 */
-      '<g><rect x="104" y="168" width="4" height="18" fill="#6b5540"/><circle cx="106" cy="162" r="14" fill="#4f8a5e"/><circle cx="98" cy="168" r="10" fill="#5c9b6a"/></g>' +
-      '<g><rect x="212" y="170" width="4" height="16" fill="#6b5540"/><circle cx="214" cy="164" r="12" fill="#4f8a5e"/></g>' +
-      /* 도로 */
-      '<rect y="176" width="320" height="24" fill="url(#roadU)"/>' +
-      '<g stroke="#f4e7bd" stroke-width="2.6" stroke-dasharray="14 12" opacity=".9"><line x1="0" y1="196" x2="320" y2="196"/></g>' +
-      '<rect y="176" width="320" height="3" fill="#c9d3dd" opacity=".6"/>';
-  }
-  function scRoom() {
-    return '<rect width="320" height="200" fill="url(#wallU)"/>' +
-      '<rect y="142" width="320" height="58" fill="#cfae8b"/>' +
-      '<rect y="142" width="320" height="4" fill="#b9946f"/>' +
-      '<g stroke="#c9a37c" stroke-width="1" opacity=".5">' +
-        '<line x1="0" y1="158" x2="320" y2="158"/><line x1="0" y1="176" x2="320" y2="176"/></g>' +
-      /* 창 */
-      '<rect x="198" y="26" width="92" height="80" rx="3" fill="#cfe8f8" stroke="#fff" stroke-width="4"/>' +
-      '<path d="M244 26 V106 M198 66 H290" stroke="#fff" stroke-width="4"/>' +
-      '<circle cx="266" cy="46" r="9" fill="#fff6d0" opacity=".9"/>' +
-      '<path d="M198 96 L232 62 L262 96 Z" fill="#9fc6d8" opacity=".65"/>' +
-      /* 액자 */
-      '<rect x="42" y="34" width="52" height="40" rx="2" fill="#fdfaf5" stroke="#b9a184" stroke-width="3"/>' +
-      '<path d="M48 66 L64 48 L76 60 L86 50 L88 66 Z" fill="#a9c3d4"/>' +
-      /* 소파 */
-      '<rect x="18" y="104" width="132" height="42" rx="12" fill="#7e93a9"/>' +
-      '<rect x="26" y="96" width="54" height="26" rx="8" fill="#8ea4b9"/>' +
-      '<rect x="84" y="96" width="54" height="26" rx="8" fill="#8ea4b9"/>' +
-      '<rect x="14" y="112" width="16" height="34" rx="7" fill="#6d8298"/><rect x="138" y="112" width="16" height="34" rx="7" fill="#6d8298"/>' +
-      /* 테이블 + 램프 */
-      '<rect x="172" y="140" width="104" height="10" rx="4" fill="#a97a4e"/>' +
-      '<rect x="178" y="150" width="6" height="26" fill="#8b6238"/><rect x="264" y="150" width="6" height="26" fill="#8b6238"/>' +
-      '<rect x="224" y="108" width="5" height="32" fill="#8b6238"/>' +
-      '<path d="M210 108 L246 108 L238 92 L218 92 Z" fill="#f3d9a4" stroke="#d9b678" stroke-width="1.5"/>' +
-      '<ellipse cx="228" cy="112" rx="24" ry="10" fill="#ffe9b0" opacity=".45"/>' +
-      /* 화분 */
-      '<path d="M296 132 L312 132 L309 152 L299 152 Z" fill="#c07a58"/>' +
-      '<path d="M304 132 C296 118 300 108 308 104 C312 116 312 126 304 132 Z" fill="#4f8a5e"/>' +
-      '<path d="M304 132 C312 120 318 122 320 128 C316 134 310 136 304 132 Z" fill="#5c9b6a"/>';
-  }
-  function scPc() {
-    return '<rect width="320" height="200" fill="#e9eef6"/>' +
-      '<rect y="150" width="320" height="50" fill="#cbb391"/>' +
-      '<rect y="150" width="320" height="4" fill="#b59a75"/>' +
-      /* 모니터 */
-      '<rect x="82" y="30" width="156" height="100" rx="8" fill="#26374b"/>' +
-      '<rect x="88" y="36" width="144" height="82" rx="4" fill="#f4f8ff"/>' +
-      '<rect x="88" y="36" width="144" height="12" fill="#dfe9f7"/>' +
-      '<circle cx="95" cy="42" r="2.4" fill="#ef6f5c"/><circle cx="102" cy="42" r="2.4" fill="#eec25c"/><circle cx="109" cy="42" r="2.4" fill="#66c28d"/>' +
-      '<rect x="96" y="56" width="52" height="6" rx="3" fill="#2563eb" opacity=".8"/>' +
-      '<g fill="#b9c7d8"><rect x="96" y="68" width="96" height="4" rx="2"/><rect x="96" y="77" width="112" height="4" rx="2"/>' +
-      '<rect x="96" y="86" width="84" height="4" rx="2"/><rect x="96" y="95" width="104" height="4" rx="2"/>' +
-      '<rect x="96" y="104" width="68" height="4" rx="2"/></g>' +
-      '<rect x="196" y="66" width="32" height="42" rx="3" fill="#e7f2ff"/>' +
-      '<path d="M200 100 L208 84 L215 90 L222 74 L226 100 Z" fill="#7fb2e8"/>' +
-      /* 스탠드 */
-      '<rect x="153" y="130" width="16" height="12" fill="#3a4c61"/><rect x="132" y="140" width="58" height="5" rx="2.5" fill="#3a4c61"/>' +
-      /* 키보드 */
-      '<rect x="98" y="156" width="124" height="24" rx="5" fill="#dfe6ee"/>' +
-      '<g stroke="#c2ccd8" stroke-width="1.4">' +
-        '<line x1="106" y1="162" x2="214" y2="162"/><line x1="106" y1="168" x2="214" y2="168"/><line x1="106" y1="174" x2="214" y2="174"/>' +
-      '</g>' +
-      /* 머그 */
-      '<rect x="244" y="156" width="26" height="24" rx="4" fill="#f1f4f8" stroke="#cdd7e2" stroke-width="1.5"/>' +
-      '<path d="M270 162 q10 4 0 12" fill="none" stroke="#cdd7e2" stroke-width="3"/>' +
-      '<ellipse cx="257" cy="157" rx="13" ry="3.4" fill="#8b5e3c"/>' +
-      '<path d="M250 148 q4 -8 -1 -14 M260 148 q4 -8 -1 -14" fill="none" stroke="#c9d3de" stroke-width="2" opacity=".8"/>';
-  }
-  function scDrive() {
-    return '<rect width="320" height="200" fill="url(#nightU)"/>' +
-      '<circle cx="262" cy="34" r="12" fill="#f3f0d8" opacity=".9"/>' +
-      '<circle cx="258" cy="31" r="11" fill="#152747"/>' +
-      /* 원경 스카이라인 */
-      '<g fill="#0d1b30">' +
-        '<rect x="0" y="70" width="34" height="40"/><rect x="38" y="58" width="26" height="52"/>' +
-        '<rect x="250" y="66" width="30" height="44"/><rect x="284" y="76" width="36" height="34"/></g>' +
-      '<g fill="#ffe9a8" opacity=".55"><rect x="6" y="78" width="4" height="5"/><rect x="16" y="78" width="4" height="5"/>' +
-        '<rect x="44" y="66" width="4" height="5"/><rect x="56" y="66" width="4" height="5"/><rect x="258" y="74" width="4" height="5"/>' +
-        '<rect x="294" y="84" width="4" height="5"/></g>' +
-      /* 노면 */
-      '<path d="M0 200 L320 200 L226 104 L94 104 Z" fill="#2b3546"/>' +
-      '<path d="M0 200 L74 200 L128 104 L94 104 Z" fill="#333e50" opacity=".7"/>' +
-      '<g stroke="#f2e7c3" stroke-width="2" stroke-dasharray="16 14" opacity=".85"><line x1="160" y1="104" x2="160" y2="200"/></g>' +
-      '<g stroke="#e8eef7" stroke-width="2.6" opacity=".8"><line x1="96" y1="104" x2="6" y2="200"/><line x1="224" y1="104" x2="314" y2="200"/></g>' +
-      /* 가로등 */
-      '<g><rect x="24" y="86" width="3" height="60" fill="#4a5668"/><path d="M25 88 q14 -4 20 4" stroke="#4a5668" stroke-width="3" fill="none"/>' +
-        '<circle cx="46" cy="94" r="5" fill="#ffe9a8"/><circle cx="46" cy="94" r="16" fill="#ffe9a8" opacity=".22"/></g>' +
-      '<g><rect x="292" y="88" width="3" height="58" fill="#4a5668"/><circle cx="294" cy="86" r="4" fill="#ffe9a8"/>' +
-        '<circle cx="294" cy="86" r="13" fill="#ffe9a8" opacity=".2"/></g>' +
-      /* 표지판 */
-      '<rect x="196" y="86" width="46" height="18" rx="3" fill="#2e7d5b"/>' +
-      '<rect x="202" y="91" width="30" height="3" fill="#dff3e8"/><rect x="202" y="97" width="20" height="3" fill="#dff3e8"/>' +
-      '<rect x="218" y="104" width="3" height="14" fill="#4a5668"/>' +
-      /* 다가오는 차 헤드라이트 */
-      '<g filter="url(#glowU)"><circle cx="132" cy="138" r="9" fill="#fff8dc" opacity=".9"/><circle cx="188" cy="138" r="9" fill="#fff8dc" opacity=".9"/></g>' +
-      '<circle cx="132" cy="138" r="3.4" fill="#fffdf2"/><circle cx="188" cy="138" r="3.4" fill="#fffdf2"/>' +
-      /* 대시보드 */
-      '<path d="M0 200 L0 176 Q80 158 160 158 Q240 158 320 176 L320 200 Z" fill="#10161f"/>' +
-      '<path d="M0 180 Q80 162 160 162 Q240 162 320 180" fill="none" stroke="#2a3646" stroke-width="2"/>' +
-      '<g fill="#1d6f7d" opacity=".8"><circle cx="72" cy="186" r="9"/><circle cx="248" cy="186" r="9"/></g>' +
-      '<g fill="#8fe0e8"><circle cx="72" cy="186" r="3"/><circle cx="248" cy="186" r="3"/></g>';
+  /* 장면은 실제 사진을 그대로 쓰고, 설계 차이는 렌즈 효과(확대·주변부 흐림)로만 얹는다 */
+  function scenePhoto(id) {
+    const sc = SV.scenes[id] || SV.scenes.city;
+    return '<image href="' + sc.file + '" x="0" y="0" width="320" height="200" preserveAspectRatio="xMidYMid slice"/>';
   }
   function sceneMarkup(id) {
-    if (id === 'room') return scRoom();
-    if (id === 'pc') return scPc();
-    if (id === 'drive') return scDrive();
-    return scCity();
+    return scenePhoto(id);
   }
   function zoomFactor() {
     const F = state.sph + state.cyl * 0.5;
@@ -2826,8 +2718,8 @@ const singleVisionData = {
     const z = zoomFactor();
     const body = sceneMarkup(sceneId).replace(/U\)/g, u + ')');
     const kVis = d.k * clamp(powerEq() / 6, .4, 1.7) * (state.sph > 0 ? 1 : -1) * 0.22;
-    const blurPx = (d.blur * clamp(powerEq() / 6, .5, 1.8)).toFixed(2);
-    const zEdge = z * (1 + kVis * 0.25);
+    const blurPx = (d.blur * clamp(powerEq() / 6, .5, 1.8) * 1.7).toFixed(2);
+    const zEdge = z * (1 + kVis * 0.5);
     return '<svg viewBox="0 0 320 200" role="img" aria-label="' + SV.scenes[sceneId].ko + ' · ' + d.ko + ' 렌즈로 본 모습">' +
       sceneDefs(u, blurPx) +
       '<g>' + body + '</g>' +
@@ -2842,7 +2734,7 @@ const singleVisionData = {
         '<circle cx="160" cy="100" r="66" fill="none" stroke="#eafff6" stroke-width=".7" stroke-dasharray="4 5" opacity="' + (d.id === 'double' ? .38 : .18) + '"/>' +
       '</g>' +
       '<circle cx="160" cy="100" r="78" fill="url(#sheen' + u + ')" opacity=".14"/>' +
-      '<circle cx="160" cy="100" r="78" fill="none" stroke="url(#rim' + u + ')" stroke-width="2.4"/>' +
+      '<circle cx="160" cy="100" r="78" fill="none" stroke="url(#rim' + u + ')" stroke-width="2.1" opacity=".92"/>' +
       '<circle cx="160" cy="100" r="72" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".35"/>' +
       /* 필터 시뮬레이션 라벨 */
       '<g opacity=".9"><rect x="8" y="8" width="86" height="18" rx="6" fill="rgba(6,16,30,.55)"/>' +
@@ -3907,8 +3799,14 @@ const singleVisionData = {
     }
     if (state.tier !== 'premium') state.showCustom = false;
     /* 탭 초기 상태 */
-    $$('#sceneTabs .stab').forEach(b => b.classList.toggle('on', b.dataset.scene === state.scene));
-    $$('#coatTabs .stab').forEach(b => b.classList.toggle('on', b.dataset.cscene === state.coatScene));
+    $$('#sceneTabs .stab').forEach(b => {
+      const on = b.dataset.scene === state.scene;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $$('#coatTabs .stab').forEach(b => {
+      const on = b.dataset.cscene === state.coatScene;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
     if (parseFloat($('#frameRange').value) !== state.frameA) $('#frameRange').value = state.frameA;
     renderAll();
     bind();
