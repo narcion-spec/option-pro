@@ -2642,7 +2642,7 @@ const singleVisionData = {
       const blur = (0.7 + d.blur * pf * 0.9).toFixed(2);
       const cr = (R * d.clearR).toFixed(1);
       const uid = 'e' + d.id;
-      const crop = 'x="0" y="7" width="170" height="120" preserveAspectRatio="xMidYMid slice"';
+      const crop = 'x="0" y="3" width="170" height="120" preserveAspectRatio="xMidYMid slice"';
       const around = 'translate(' + CX + ' ' + CY + ') scale(';
       return '<div class="eye-cell">' +
         '<svg viewBox="0 0 170 120" role="img" aria-label="' + d.ko + ' 렌즈로 본 눈 — 실제 인물 사진 비교">' +
