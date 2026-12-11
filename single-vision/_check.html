@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>single-vision check</title>
+<style>
+  html,body{margin:0;background:#0b0e13}
+  #wrap{display:flex;justify-content:center}
+  iframe{border:0;background:#fff;display:block;height:100vh}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const w = parseInt(q.get('w') || '390', 10);
+  const t = q.get('t') || '';
+  const f = document.createElement('iframe');
+  f.id = 'f';
+  f.style.width = w + 'px';
+  f.src = './?frame=' + Date.now();
+  document.getElementById('wrap').appendChild(f);
+  f.addEventListener('load', () => {
+    try {
+      const win = f.contentWindow, d = win.document;
+      if (t) {
+        const el = d.querySelector(t);
+        if (el) {
+          const top = el.getBoundingClientRect().top + win.scrollY - 70;
+          win.scrollTo(0, Math.max(0, top));
+        }
+      }
+    } catch (e) { /* ignore */ }
+  });
+</script>
+</body>
+</html>
