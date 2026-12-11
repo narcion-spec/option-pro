@@ -1536,15 +1536,15 @@ const singleVisionData = {
       desc: '건물 모서리와 간판의 직선으로 주변부 왜곡을 확인합니다. 구면은 가장자리로 갈수록 선이 휘고, 양면 비구면은 상대적으로 곧게 유지됩니다.'
     },
     room: {
-      ko: '실내', file: 'assets/scene-indoor.webp', alt: '큰 창과 소파가 있는 밝은 거실 — 창틀 직선이 보이는 실제 사진',
+      ko: '실내', file: 'assets/scene-indoor.webp?v=2', alt: '큰 창과 소파가 있는 밝은 거실 — 창틀 직선이 보이는 실제 사진',
       desc: '창틀과 가구의 직선이 기준입니다. 실내는 조도가 낮아 반사광과 주변부 흐림이 더 눈에 띄는 편입니다.'
     },
     pc: {
-      ko: '컴퓨터', file: 'assets/scene-monitor.webp', alt: '문서가 열린 모니터와 키보드 — 글자 선명도를 보는 실제 사진',
+      ko: '컴퓨터', file: 'assets/scene-monitor.webp?v=2', alt: '문서가 열린 모니터와 키보드 — 글자 선명도를 보는 실제 사진',
       desc: '화면 글자의 가장자리 선명도를 봅니다. 모니터를 오래 보는 경우 중심부뿐 아니라 화면 모서리의 맑은 범위가 중요합니다.'
     },
     drive: {
-      ko: '운전', file: 'assets/scene-drive-night.webp', alt: '밤 도로 — 전조등과 가로등, 차선이 보이는 운전석 시점 사진',
+      ko: '운전', file: 'assets/scene-drive-night.webp?v=2', alt: '밤 도로 — 전조등과 가로등, 차선이 보이는 운전석 시점 사진',
       desc: '차선과 표지판의 직선으로 확인합니다. 운전은 시선을 크게 움직이기 때문에 주변부 왜곡과 빛 번짐의 영향이 비교적 잘 드러납니다.'
     }
   },
@@ -2634,7 +2634,7 @@ const singleVisionData = {
     const zoom = 1 + (clamp(1 / (1 - 0.012 * F), .82, 1.22) - 1) * 1.7;
     const pf = clamp(powerEq() / 6, .35, 1.6);
     const pct = Math.round((zoom - 1) * 100);
-    const file = 'assets/eye-face.webp';
+    const file = 'assets/eye-face.webp?v=2';
     const R = 52, CX = 85, CY = 60;
     $('#eyeRow').innerHTML = SV.design.map(d => {
       const k = d.k * pf * (state.sph > 0 ? -0.6 : 1);
