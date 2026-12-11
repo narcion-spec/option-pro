@@ -83,6 +83,24 @@ h1,h2,h3,h4,p{margin:0}
 .brand-s{font-size:11px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
 @media (max-width:430px){.brand-s{display:none}.topbar .btn-sm{padding:0 11px}.topbar .wrap{gap:8px}}
 .topbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+/* 🌐 언어 전환 — 8개 이동 탭과 겹치지 않게 상단 바 안쪽에만 */
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;background:var(--card-3);border:1px solid var(--line);border-radius:11px;flex:none}
+.lang-btn{
+  border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:11.5px;font-weight:800;
+  letter-spacing:.02em;line-height:1;padding:7px 6px;border-radius:8px;cursor:pointer;touch-action:manipulation;
+  transition:background .15s ease,color .15s ease;
+}
+.lang-btn.on{background:var(--card);color:var(--accent-ink);box-shadow:0 1px 2px rgba(14,38,66,.14)}
+.lang-btn:active{transform:translateY(1px)}
+html[lang="en"] .ev-lbl text{font-size:8px}
+@media (max-width:424px){
+  .topbar .wrap{gap:6px}
+  .topbar .btn-sm{padding:0 9px;gap:0}
+  .topbar .btn-sm .bi{display:none}
+  .lang-switch{padding:2px;gap:1px}
+  .lang-btn{font-size:10.5px;padding:6px 4px;letter-spacing:0}
+}
+@media (max-width:374px){.brand-mark{display:none}}
 
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
@@ -898,10 +916,14 @@ table.price-table tfoot td b{display:block;font-family:var(--cond);font-size:11.
       <div class="brand-mark" aria-hidden="true">👓</div>
       <div>
         <div class="brand-t">일반 단초점 렌즈</div>
-        <div class="brand-s">Single Vision Lens Guide</div>
+        <div class="brand-s" data-en-html="Lens Guide">Single Vision Lens Guide</div>
       </div>
     </div>
     <div class="topbar-actions">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+        <button class="lang-btn on" type="button" data-lang="ko" aria-pressed="true" title="Korean">KR</button>
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+      </div>
       <button class="btn btn-primary btn-sm" id="openSheetBtn" type="button"><i class="bi" aria-hidden="true">👤</i> <span>손님에게 보여주기</span></button>
     </div>
   </div>
@@ -924,13 +946,13 @@ table.price-table tfoot td b{display:block;font-family:var(--cond);font-size:11.
 
   <section class="hero">
     <div class="hero-eb">안경렌즈 선택 가이드</div>
-    <h1>👓 일반 <span class="em">단초점</span> 렌즈</h1>
+    <h1 data-en-html='👓 Single <span class="em">vision</span> Lenses'>👓 일반 <span class="em">단초점</span> 렌즈</h1>
     <p>사용 목적과 필요한 기능에 따라 나에게 맞는 렌즈를 선택해보세요. 두께 · 설계 · 코팅이 실제로 무엇을 바꾸는지 한 화면에서 확인할 수 있습니다.</p>
     <div class="hero-tags">
       <span class="tagpill">기성 <b>10종</b></span>
       <span class="tagpill">맞춤 <b>12종</b></span>
       <span class="tagpill">가격 <b>₩50,000~₩480,000</b></span>
-      <span class="tagpill">PDF 가격표 <b>기준</b></span>
+      <span class="tagpill"><b>PDF 가격표 기준</b></span>
     </div>
     <div class="ruler" aria-hidden="true"></div>
     <div class="flow" aria-label="진행 순서">
@@ -991,7 +1013,7 @@ table.price-table tfoot td b{display:block;font-family:var(--cond);font-size:11.
         <tfoot id="priceFoot"></tfoot>
       </table>
     </div>
-    <p class="note" style="margin-top:8px">※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. 빈칸(—)은 해당 굴절률에 등록된 제품이 없다는 뜻입니다. 현재 굴절률 열은 은은하게 표시됩니다.</p>
+    <p class="note" style="margin-top:8px" data-en-html="※ These are the <b>lens prices</b> listed in KRW on the price sheet; frame and fitting are not included. A dash (—) means no product is listed for that index. The current index column is shaded.">※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. 빈칸(—)은 해당 굴절률에 등록된 제품이 없다는 뜻입니다. 현재 굴절률 열은 은은하게 표시됩니다.</p>
   </section>
 
   <!-- 01 등급 -->
@@ -1264,7 +1286,7 @@ table.price-table tfoot td b{display:block;font-family:var(--cond);font-size:11.
         <span>교정 렌즈(안경)를 쓴 상태로 보기</span>
       </label>
       <div class="ev-state" id="evState"></div>
-      <p class="note" style="margin-top:8px">빛이 렌즈 · 각막 · 수정체를 지나 망막 어디에 모이는지를 보여주는 <b>단순화 모델</b>입니다. 실제 초점은 눈의 조절력 · 동공 크기 · 렌즈 설계에 따라 달라집니다.</p>
+      <p class="note" style="margin-top:8px" data-en-html="A <b>simplified model</b> of where light passing the lens, cornea and crystalline lens comes together on the retina. Real focus depends on the eye’s accommodation, pupil size and lens design.">빛이 렌즈 · 각막 · 수정체를 지나 망막 어디에 모이는지를 보여주는 <b>단순화 모델</b>입니다. 실제 초점은 눈의 조절력 · 동공 크기 · 렌즈 설계에 따라 달라집니다.</p>
     </div>
   </section>
 
@@ -1486,7 +1508,7 @@ table.price-table tfoot td b{display:block;font-family:var(--cond);font-size:11.
       </details>
       <details>
         <summary><span class="ic">₩</span>표시된 가격은 어떤 기준인가요?<span class="ar">▾</span></summary>
-        <div class="body">
+        <div class="body" data-en-html="They are the <b>lens prices</b> printed in Korean won on the ‘All-in-one’ price sheet (p.03–05). Frame, fitting and options are not included. Where the sheet shows a list-price discount or an add-on amount (BLUEVISION MAX etc.), it is written on the card.">
           ‘All-in-one’ 가격표(p.03~05)에 원화(Won)로 표기된 <b>렌즈 가격</b>입니다. 안경테 · 가공비 · 옵션은 포함되어 있지 않습니다. 정가 할인과 추가 옵션(BLUEVISION MAX 등) 금액이 표기된 제품은 카드에 함께 적었습니다.
         </div>
       </details>
@@ -1798,6 +1820,851 @@ const singleVisionData = {
     ]
   }
 };
+</script>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   🌐 언어 — 한국어(ko) / 영어(en)
+   · 화면 문구는 한국어 원문을 그대로 두고, 아래 사전(SV_EN)으로 바꿔 그립니다.
+   · 사전에 없는 문장은 SV_EN_RULES 순서대로 패턴을 적용합니다.
+   · 영어에서는 숫자·단위·제품명까지 원문 그대로 두고 문구만 바꿉니다.
+   ══════════════════════════════════════════════════════════════════ */
+const SV_EN = {
+"일반 단초점 렌즈": "Single Vision",
+"일반 단초점": "Single Vision",
+"단초점": "Single vision",
+"안경렌즈 선택 가이드": "Lens selection guide",
+"손님에게 보여주기": "Show to customer",
+"손님용 화면": "Customer view",
+"안경사 화면과 같은 내용을 쉽게 보여줍니다": "The same content, laid out simply for your customer",
+"닫기": "Close",
+"구역 이동": "Jump to section",
+"가격 비교표": "Price table",
+"등급·제품": "Tiers",
+"도수": "Rx",
+"굴절률·두께": "Index",
+"굴절률 · 두께": "Index · Thickness",
+"설계": "Design",
+"코팅": "Coating",
+"실사 비교": "Photo compare",
+"선택·견적": "Pick · Quote",
+"선택 · 견적": "Pick · Quote",
+"진행 순서": "Steps",
+"Step 01": "Step 01",
+"등급": "Tier",
+"제품 · 브랜드": "Products · Brands",
+"등급별 등록 제품": "Products by tier",
+"렌즈 설계": "Lens design",
+"구면 · 비구면 · 양면": "Spheric · Aspheric · Double",
+"야간 · 스크래치 · 물방울": "Night · Scratch · Water",
+"안경테 좌·우 렌즈": "Frame left · right lens",
+"합계 계산": "Total",
+"사용 목적과 필요한 기능에 따라 나에게 맞는 렌즈를 선택해보세요. 두께 · 설계 · 코팅이 실제로 무엇을 바꾸는지 한 화면에서 확인할 수 있습니다.": "Pick the lens that fits how you wear your glasses. See what thickness, design and coating actually change — all on one screen.",
+"기성": "Stock",
+"맞춤": "Custom",
+"가격": "Price",
+"PDF 가격표": "from PDF price list",
+"기준": "Baseline",
+"한눈에 보는 가격 비교표": "All prices at a glance",
+"기성 · 맞춤 전 제품을 굴절률별로 한 표에. 가격 칸을 누르면 그 제품이 바로 선택됩니다.": "Every stock and custom lens in one table by index. Tap a price to select that lens.",
+"전체": "All",
+"제품 구분 필터": "Product type filter",
+"All-in-one.pdf p.03–06 · 렌즈 가격(원)": "All-in-one.pdf p.03–06 · lens prices (KRW)",
+"선택": "Pick",
+"비교함 담기": "Add to compare",
+"비교함에 담김 ✓": "In compare ✓",
+"견적 보기 →": "See quote →",
+"제품": "Product",
+"기본": "Basic",
+"더 얇음": "Thinner",
+"초고굴절": "Ultra-high index",
+"※ 표시 가격은 가격표에 원화로 적힌": "※ Prices are the lens prices listed in KRW on the price sheet. ",
+"렌즈 가격": "Lens price",
+"이며 안경테 · 가공비는 포함되지 않습니다. 빈칸(—)은 해당 굴절률에 등록된 제품이 없다는 뜻입니다. 현재 굴절률 열은 은은하게 표시됩니다.": " Frame and fitting are not included. A dash (—) means no product is listed for that index. The current index column is shaded.",
+"어떤 등급부터 볼까요?": "Where should we start?",
+"BASIC · STANDARD · PREMIUM — 등급을 고르면 아래 비교표와 제품 목록이 함께 바뀝니다.": "BASIC · STANDARD · PREMIUM — choosing a tier updates the table and product list below.",
+"세 등급 비교표": "Compare the three tiers",
+"비교표 보기 방식": "Table view",
+"전체 비교": "Show all",
+"차이점만 보기": "Differences only",
+"항목": "Item",
+"표가 넓어 옆으로 밀면 PREMIUM까지 볼 수 있습니다 →": "The table is wide — swipe sideways to see PREMIUM →",
+"지금 입력된 도수 기준 · 선택 참고": "Based on the prescription entered · for reference",
+"이 등급으로 맞추기": "Use this tier",
+"※ 참고값은 02 도수에 입력된 값으로 계산됩니다. 직접 입력·수정은": "※ The suggestion is calculated from the values entered in 02 Rx. To enter or edit them yourself, go to ",
+"02 도수": "02 Rx",
+"맞춤 설계": "Custom design",
+"⚡ 빠른 비교군 담기": "⚡ Quick compare sets",
+"누르면 비교함(최대 6개)이 이 조합으로 채워집니다": "Tap to fill the compare tray (up to 6)",
+"도수를 입력하면 추천 참고값이 나옵니다": "Enter a prescription to get a suggested starting point",
+"SPH · CYL · AXIS · PD — 실제 처방전 값을 넣어 보세요.": "SPH · CYL · AXIS · PD — use the values from the actual prescription.",
+"도수 프리셋": "Prescription presets",
+"저도수": "Low power",
+"중도수": "Moderate power",
+"고도수": "High power",
+"고도근시": "High myopia",
+"SPH": "SPH",
+"구면도수": "sphere",
+"CYL": "CYL",
+"난시도수": "cylinder",
+"AXIS": "AXIS",
+"난시축": "axis",
+"PD": "PD",
+"동공거리": "pupillary distance",
+"추천 참고값": "Suggested starting point",
+"적용": "Apply",
+"굴절률을 바꾸면 두께가 달라집니다": "Change the index and the thickness changes",
+"1.60 · 1.67 · 1.74 — 같은 도수 · 같은 테 기준으로 비교합니다.": "1.60 · 1.67 · 1.74 — compared at the same prescription and the same frame.",
+"가장자리 두께 비교": "Edge thickness comparison",
+"테 크기 A": "Frame size A",
+"▮ 렌즈 단면 · 테 장착 두께": "▮ Lens cross-section · thickness in the frame",
+"렌즈 단면 두께 비교 그래픽": "Lens cross-section thickness comparison",
+"등급별 제품과 브랜드는": "Products and brands for each tier are listed under ",
+"01 제품 · 브랜드": "01 Products · Brands",
+"에서 고른 등급에 맞춰 확인할 수 있습니다.": ", matching the tier you selected.",
+"렌즈 설계 — 구면 / 비구면 / 양면 비구면": "Lens design — spherical / aspheric / double aspheric",
+"같은 도수라도 앞·뒤 표면을 어떻게 설계하느냐에 따라 주변부 왜곡과 두께감이 달라집니다.": "At the same prescription, how the front and back surfaces are designed changes peripheral distortion and apparent thickness.",
+"격자 왜곡 비교": "Grid distortion comparison",
+"도수가 높을수록 차이가 커집니다": "The difference grows with the prescription",
+"비교용 시뮬레이션입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.": "This is a simulation for comparison. In real wear, distortion varies with the prescription, lens diameter, pupillary distance and frame fitting.",
+"눈 크기 · 주변부 왜곡": "Eye size · peripheral distortion",
+"근시 렌즈는 눈을 작게, 원시 렌즈는 크게 보이게 하는 배율 효과가 있습니다. 설계에 따라 주변부에서 눈이 일그러지는 정도가 달라집니다. (비교용 시뮬레이션)": "Minus lenses make the eye look smaller and plus lenses larger. How much the eye stretches at the edge depends on the design. (simulation for comparison)",
+"👀 실제로 보면?": "👀 What you actually see",
+"야외 풍경": "Outdoors",
+"실내": "Indoors",
+"컴퓨터": "Computer",
+"운전": "Driving",
+"장면 선택": "Choose a scene",
+"🏙️ 야외 풍경": "🏙️ Outdoors",
+"🏠 실내": "🏠 Indoors",
+"💻 컴퓨터": "💻 Computer",
+"🚗 운전": "🚗 Driving",
+"🧿 안경 안팎 시야": "🧿 Inside and outside the lens",
+"안경테를 끌거나 눌러서 옮겨 보는 시야 비교 사진": "View comparison photo — drag or tap the frame to move it",
+"햇살 드는 상가 거리 — 안경 밖(맨눈)은 흐리게, 렌즈 안은 선명하게 보입니다": "Sunlit shopping street — blurry with the naked eye, sharp through the lens",
+"안경테 — 사진을 끌거나 방향키로 옮겨 보세요": "Frame — drag it or use the arrow keys",
+"렌즈 밖 · 맨눈": "Outside lens · naked eye",
+"렌즈 안 · 보정": "Inside lens · corrected",
+"✋ 안경테를 끌거나 사진을 눌러 옮겨 보세요. 테 안쪽은 렌즈를 통과한 시야, 바깥은 맨눈 시야입니다 — 같은 거리를 동시에 봐도 다르게 보입니다.": "✋ Drag the frame or tap the photo to move it. Inside the frame you see through the lens; outside it is the naked-eye view — the same distance looks different at the same time.",
+"👁 안구 단면 — 초점이 맺히는 곳": "👁 Eye cross-section — where the focus lands",
+"보는 거리 선택": "Choose viewing distance",
+"원거리 5m": "Distance 5m",
+"중간 60cm": "Intermediate 60cm",
+"근거리 40cm": "Near 40cm",
+"안구 단면에 적용할 SPH": "SPH applied to the eye cross-section",
+"교정 렌즈(안경)를 쓴 상태로 보기": "View with the corrective lens (glasses) on",
+"빛이 렌즈 · 각막 · 수정체를 지나 망막 어디에 모이는지를 보여주는": "A ",
+"단순화 모델": "simplified model",
+"입니다. 실제 초점은 눈의 조절력 · 동공 크기 · 렌즈 설계에 따라 달라집니다.": ". Real focus depends on the eye's accommodation, pupil size and lens design.",
+"코팅은 무엇이 다른가요?": "What makes one coating different?",
+"BASIC · STANDARD · PREMIUM — 야간 시야 · 스크래치 · 지문 · 물방울 4가지 장면으로 비교합니다.": "BASIC · STANDARD · PREMIUM — compared in four scenes: night vision, scratches, fingerprints, water drops.",
+"🌙 야간 시야": "🌙 Night vision",
+"✨ 스크래치": "✨ Scratches",
+"👆 지문·오염": "👆 Fingerprints",
+"💧 물방울": "💧 Water drops",
+"같은 장면 · 코팅 등급만 다르게": "Same scene, coating grade changes only",
+"코팅 장면 선택": "Choose a coating scene",
+"5단계 척도로 보기": "On a five-step scale",
+"코팅 등급 기준": "By coating grade",
+"선명도 Clarity": "Clarity",
+"스크래치 Scratch": "Scratch",
+"반사방지 Coating": "Anti-reflective",
+"얇기 Thinness": "Thinness",
+"얇기는 코팅보다": "Thinness depends more on ",
+"굴절률 · 설계 · 테 크기": "index, design and frame size",
+"의 영향을 더 많이 받습니다. 막대는 등급별 일반적인 범위를 표시합니다.": " than on coating. The bars show the typical range for each grade.",
+"※ 척도는 등급별 코팅 5단계 구분을 참고한": "※ The scale is a ",
+"비교용 표시": "comparison aid",
+"입니다. 제품별 실제 성능 수치가 아닙니다.": " based on the five coating grades. It is not a measured performance figure for any product.",
+"🌈 유해광선 — 파장별 안구 도달": "🌈 Harmful light — how far each wavelength reaches",
+"파장 대역 선택": "Choose a wavelength band",
+"가시광": "Visible",
+"파장 (nm)": "Wavelength (nm)",
+"렌즈 종류": "Lens type",
+"통과": "Passes",
+"흡수 · 도달": "Absorbed · reaches",
+"일부": "Partly",
+"차단": "Blocked",
+"렌즈에서 막힘": "at the lens",
+"막대 폭은 실제 파장 비율이 아닙니다. 렌즈 소재·코팅에 따라 차단 범위가 다르고, 최근 렌즈는 자외선 차단이 기본으로 들어간 경우가 많습니다. 제품 표기를 확인하세요.": "Bar widths are not proportional to wavelength. Blocking ranges differ by material and coating, and most current lenses block UV as standard. Check the product label.",
+"실제로 보면 — 안경테 좌·우 렌즈 비교": "What you actually see — left and right lens compared",
+"실사 사진 위에 얇은 안경테를 얹었습니다. 왼쪽 · 오른쪽 렌즈에 서로 다른 등급 · 설계 · 색을 넣으면 같은 풍경이 어떻게 달라 보이는지 바로 비교됩니다.": "A thin frame sits over a real photograph. Put a different tier, design or tint in the left and right lens and see how the same view changes.",
+"최종 선택 · 견적": "Final pick · Quote",
+"선택한 렌즈를 견적 합계로 넘깁니다. 안경테 금액을 입력하면 합계가 계산됩니다.": "The lens you pick carries into the quote total. Enter a frame price and the total is calculated.",
+"선택한 렌즈": "Selected lens",
+"청광 차단": "Blue light filtering",
+"가장자리 두께(추정)": "Edge thickness (est.)",
+"✓ 이 렌즈로 선택": "✓ Choose this lens",
+"선택하면 아래 견적 합계에 반영됩니다. 언제든 다른 제품으로 바꿀 수 있습니다.": "Choosing it fills in the quote below. You can switch to another product at any time.",
+"🛒 견적 합계": "🛒 Quote total",
+"안경테": "Frame",
+"안경테 금액": "Frame price",
+"옵션": "Options",
+"없음": "None",
+"합계": "Total",
+"아직 렌즈를 선택하지 않았습니다": "No lens selected yet",
+"※ 표시 금액은 참고용입니다. 실제 가격은 매장 정책 · 도수 · 코팅 옵션에 따라 달라질 수 있습니다.": "※ Amounts are for reference. The final price depends on store policy, prescription and coating options.",
+"🧴 렌즈를 오래 쓰는 관리 수칙": "🧴 How to make lenses last",
+"6가지": "6 rules",
+"찬물 · 중성세제로 씻기": "Wash with cool water and mild soap",
+"미지근한 물에 중성세제를 한 방울 풀고 손가락으로 가볍게 씻은 뒤 흘려 헹굽니다. 뜨거운 물은 코팅과 렌즈를 상하게 합니다.": "Add a drop of mild detergent to lukewarm water, clean gently with your fingertips, then rinse. Hot water damages the coating and the lens.",
+"전용 극세사 천만 사용": "Use only a microfiber cloth",
+"물기를 가볍게 털어낸 뒤 결을 따라 한 방향으로 닦습니다. 휴지 · 옷자락 · 수건은 미세 흠집의 원인이 됩니다.": "Shake off the water, then wipe in one direction along the weave. Tissue, shirttails and towels cause fine scratches.",
+"고온 · 사우나 · 차 안 방치 금지": "Keep away from heat, saunas and parked cars",
+"60°C 이상에서는 렌즈와 코팅이 서로 다르게 늘어 미세 균열이 생깁니다. 사우나 · 샤워 때는 벗어 두고, 햇빛 드는 차 안 대시보드에 두지 않습니다.": "Above 60°C the lens and coating expand at different rates and fine cracks appear. Take them off in a sauna or shower, and never leave them on a sunny dashboard.",
+"양손으로 탈착": "Put on and take off with both hands",
+"한 손으로 테 다리 한쪽만 잡아 벗으면 테가 틀어지고 좌우 도수 중심이 어긋날 수 있습니다. 두 손으로 테 다리를 잡고 똑바로 벗고 끼웁니다.": "Pulling them off by one temple twists the frame and shifts the optical centres. Hold both temples and take them straight off and on.",
+"하드케이스에 보관": "Store in a hard case",
+"벗을 때는 렌즈가 아래로 가게 넣고 뚜껑을 닫습니다. 가방 안이나 주머니에 그대로 넣으면 눌리거나 긁힙니다.": "Set them in lenses-down and close the lid. Loose in a bag or pocket they get pressed and scratched.",
+"6개월마다 초음파 세척 · 피팅 점검": "Ultrasonic cleaning and fitting check every 6 months",
+"6개월에 한 번은 안경원에서 초음파 세척과 함께 나사 조임 · 코받침 · 테 틀어짐을 점검받습니다. 테가 흘러내리거나 틀어지면 초점이 어긋나고, 풀린 나사는 렌즈 흠집의 원인이 됩니다.": "Every six months have the store clean them ultrasonically and check the screws, nose pads and frame alignment. A slipping or twisted frame shifts the focus, and a loose screw scratches the lens.",
+"렌즈 수명은 도수 · 코팅 · 사용 환경과 이 관리 습관에 따라 달라집니다. 같은 렌즈라도 관리가 다르면 체감 수명 차이가 큽니다.": "Lens life depends on the prescription, coating, environment and these habits. The same lens can feel very different in how long it lasts.",
+"왜 가격이 다른가요?": "Why do prices differ?",
+"같은 단초점 렌즈라도 가격이 다른 이유는 크게 다섯 가지입니다.": "Even among single vision lenses, five things mainly explain the price difference.",
+"굴절률": "Index",
+"— 1.60 → 1.74로 갈수록 소재가 고급이고 가공이 어려워 가격이 올라갑니다.": " — from 1.60 to 1.74 the material is more advanced and harder to process, so the price rises.",
+"— 구면 · 비구면 · 양면 비구면 · 맞춤 설계 순으로 표면 최적화 공정이 늘어납니다.": " — surface optimisation steps increase from spherical to aspheric to double aspheric to custom design.",
+"— 기본 코팅과 다층 고급 코팅은 층 수와 공정 시간이 다릅니다.": " — a basic coating and a multilayer premium coating differ in layer count and process time.",
+"브랜드 · 제품": "Brand and product",
+"— 같은 굴절률 · 같은 등급이라도 제조사와 라인에 따라 가격대가 다릅니다.": " — at the same index and tier, makers and lines sit in different price ranges.",
+"도수와 테": "Prescription and frame",
+"— 고도수 · 큰 테 · 특수 가공은 추가 비용이 발생할 수 있습니다.": " — high prescriptions, large frames and special processing can add cost.",
+"가격이 높다고 모든 사람에게 더 좋은 것은 아닙니다. 도수와 사용 환경에 맞는 조합이 더 중요합니다.": "A higher price is not automatically better for everyone. The right combination for your prescription and daily use matters more.",
+"1.74가 항상 가장 좋은가요?": "Is 1.74 always the best?",
+"아닙니다. 굴절률이 높을수록 같은 도수에서 렌즈가 얇아지지만, 소재에 따라": "No. A higher index makes the lens thinner at the same prescription, but depending on the material ",
+"색수차(아베수)": "chromatic aberration (Abbe value)",
+"나 가격 부담이 달라집니다. 저도수 · 작은 테에서는 1.60으로도 충분한 경우가 많고, 고도수 · 큰 테에서는 1.67 · 1.74의 차이가 눈에 띕니다. 두께는 비교용 추정값이므로 매장에서 실물로 확인하는 것이 가장 정확합니다.": " and price differ. At low power with a small frame, 1.60 is often enough; at high power with a large frame the difference between 1.67 and 1.74 is visible. Thickness here is an estimate — seeing the real lens in store is the most accurate check.",
+"비구면 · 양면 비구면은 무엇이 다른가요?": "How do aspheric and double aspheric differ?",
+"구면": "Spherical",
+"비구면": "Aspheric",
+"양면 비구면": "Double aspheric",
+"은 앞면이 일정한 구면 곡선이라 주변부로 갈수록 왜곡이 커지는 편입니다.": " has a constant front curve, so distortion increases toward the edge. ",
+"은 앞면을 평탄하게 설계해 주변부 왜곡을 줄이고,": " flattens the front surface to reduce peripheral distortion, and ",
+"은 앞·뒤 표면을 모두 최적화해 더 얇고 자연스러운 착용감을 목표로 합니다. 도수가 높을수록 차이가 커지고, 저도수에서는 차이가 작을 수 있습니다.": " optimises both surfaces for a thinner, more natural fit. The difference grows with the prescription and can be small at low power.",
+"청광 차단율이 높으면 눈에 좋은가요?": "Is a higher blue light blocking rate better for the eyes?",
+"청광(블루라이트) 차단율은 제품마다 20% ~ 34.5% 수준으로 다릅니다. 차단율이 높아지면 화면 빛의 반사광을 줄이는 데 도움을 줄 수 있지만, 색 재현이 달라질 수 있습니다.": "Blue light blocking rates differ by product, roughly 20% to 34.5%. A higher rate can help reduce reflections from screens, but colour rendering may change. ",
+"제품에 따라 코팅 성능이 다르며": "Coating performance differs by product",
+", 생활 습관과 사용 환경을 함께 고려하는 것이 좋습니다. 이 앱의 시뮬레이션은 비교용입니다.": ", so daily habits and the viewing environment should be considered too. The simulations in this app are for comparison.",
+"표시된 가격은 어떤 기준인가요?": "What do the listed prices refer to?",
+"‘All-in-one’ 가격표(p.03~05)에 원화(Won)로 표기된": "They are the lens prices listed in Korean won on the 'All-in-one' price sheet (p.03–05). ",
+"입니다. 안경테 · 가공비 · 옵션은 포함되어 있지 않습니다. 정가 할인과 추가 옵션(BLUEVISION MAX 등) 금액이 표기된 제품은 카드에 함께 적었습니다.": ". Frame, fitting and options are not included. Where the sheet lists a list-price discount or an add-on (BLUEVISION MAX etc.), the amount is noted on the card.",
+"✓ 이 렌즈 선택": "✓ Choose this lens",
+"제품 비교": "Compare products",
+"담은 제품을 같은 기준으로 나란히 봅니다": "See the products you picked side by side",
+"담은 제품을 같은 기준으로 나란히 봅니다. 표는 옆으로 밀어 볼 수 있고, 첫 열(항목명)은 고정됩니다.": "The products you picked, side by side on the same criteria. Swipe the table sideways; the first column stays fixed.",
+"나란히 비교": "Compare side by side",
+"비교함": "Compare",
+"🧺 비교함": "🧺 Compare",
+"비교함 비우기": "Clear compare",
+"비교하기": "Compare",
+"빼기": "Remove",
+"비교 보기 방식": "Compare view",
+"담은 제품": "Picked",
+"특징": "Features",
+"비고": "Note",
+"구분": "Type",
+"브랜드": "Brand",
+"이 제품 선택": "Choose this product",
+"※ 표시 가격은 렌즈 가격이며": "※ Prices are lens prices; ",
+"안경테 값은 포함되지 않습니다": "the frame is not included",
+". 코팅 Lv.는 등급별 코팅 5단계 구분을 참고한 비교용 표기입니다.": ". Coating Lv. is a comparison label based on the five coating grades.",
+"누르면 비교함이 이 조합으로 채워집니다": "Tap to fill the compare tray with this set",
+"안경 너머 실사 비교": "Real-photo comparison through the frame",
+"같은 풍경, 다른 렌즈": "Same view, different lens",
+"왼쪽 · 오른쪽 렌즈에 다른 렌즈를 넣어 보세요. 실제 사진으로 보기 때문에 차이가 바로 느껴집니다.": "Put a different lens in the left and right side. Because this is a real photo, the difference is immediate.",
+"👓 렌즈 선택 가이드": "👓 Lens selection guide",
+"어떤 차이가 있는지 한눈에 비교해보세요. 손님이 직접 눌러 볼 수 있습니다.": "Compare the differences at a glance — your customer can tap through it directly.",
+"기본 두께": "Basic thickness",
+"더 얇게": "Thinner",
+"가장 얇게": "Thinnest",
+"안경테 값은 별도입니다": "Frame is separate",
+"화면의 선택은 안경사 화면과 함께 바뀝니다.": "Changes here stay in step with the optician's screen.",
+"※ 이 화면은 렌즈 선택을 돕기 위한 비교용 자료입니다. 두께·왜곡·코팅 장면은 시뮬레이션이며 실제와 다를 수 있습니다. 처방과 피팅은 검안 후 안경사가 확인합니다.": "※ This screen is comparison material to help choose a lens. Thickness, distortion and coating scenes are simulations and may differ from the real product. Prescription and fitting are confirmed by the optician after the eye exam.",
+"※ 이 화면은 렌즈 선택을 돕기 위한 참고 도구입니다. 두께 · 왜곡 · 코팅 장면은 시뮬레이션이며, 시력·처방에 관한 판단은 검안과 피팅을 거쳐 안경사가 최종 확인합니다.": "※ This screen is a reference tool to help choose a lens. Thickness, distortion and coating scenes are simulations; decisions about vision and prescription are confirmed by the optician after an eye exam and fitting.",
+"‘일반렌즈’는 무코팅 기준선으로만 쓰는 비교 항목이며, 가격표에 등록된 제품이 아닙니다.": "‘Plain lens’ is a comparison baseline with no coating and is not a product on the price list.",
+"추천 PL ~ −3.00 · 두께와 가격의 균형": "Recommended for PL to −3.00 · balance of thickness and price",
+"추천 −3.00 ~ −4.00 · 고도수에서 차이가 보이는 고굴절": "Recommended −3.00 to −4.00 · high index where the difference shows",
+"추천 −4.00 ~ −10.00 · 가장 얇은 소재": "Recommended −4.00 to −10.00 · the thinnest material",
+"앞면이 일정한 구면 곡선을 가진 기본 설계입니다.": "The standard design with a constant spherical front curve.",
+"기본적인 렌즈 설계": "The standard lens design",
+"주변부로 갈수록 왜곡이 커지는 편": "Distortion grows toward the edge",
+"가장 합리적인 가격대": "The most economical price range",
+"기본 설계": "Standard design",
+"앞면을 평탄하게 설계해 주변부 왜곡을 줄이는 것을 목표로 합니다.": "A flatter front surface designed to reduce peripheral distortion.",
+"앞면을 평탄하게 설계": "Flatter front surface",
+"주변부 왜곡 감소": "Less peripheral distortion",
+"얇고 평평한 외관": "Thin, flat appearance",
+"앞·뒤 표면을 모두 최적화해 더 얇고 자연스러운 시야를 목표로 합니다.": "Both surfaces optimised for a thinner lens and a more natural view.",
+"앞·뒤 표면 최적화": "Both surfaces optimised",
+"최소 두께 설계": "Minimum-thickness design",
+"광학적 왜곡을 더 효과적으로 감소": "More effective reduction of optical distortion",
+"더 얇은 설계 · 주변부 왜곡 감소": "Thinner · less peripheral distortion",
+"표준": "Standard",
+"프리미엄": "Premium",
+"필요한 기능을 중심으로 합리적으로 선택하는 기본 옵션.": "A basic option chosen for the functions you need, at a sensible price.",
+"필요한 기능을 중심으로 합리적으로 선택할 수 있습니다.": "Choose the functions you need at a sensible price.",
+"구면 · 기본 설계 중심": "Spherical · standard design",
+"향상": "Improved",
+"고급": "Advanced",
+"발수 · 방오(제품별)": "Water & smudge repellent (by product)",
+"고급 발수 · 방오": "Advanced water & smudge repellent",
+"20~21%": "20–21%",
+"21~34.5%": "21–34.5%",
+"제품별 (최대 34.5%)": "By product (up to 34.5%)",
+"굴절률에 따라": "Varies with index",
+"맞춤 설계 12종 · 고급 코팅": "12 custom designs · advanced coating",
+"단기간 사용 · 입문": "Short-term use · first pair",
+"필요한 기능부터 합리적으로 고르려는 경우": "You want the needed functions at a sensible price",
+"가격 부담을 낮춘 입문 · 기초 제품": "Entry-level basics with a lower price",
+"균형": "Balanced",
+"일상생활에서 편안함과 기능을 균형 있게 선택하는 옵션.": "An option that balances everyday comfort and function.",
+"일상생활에서 편안함과 기능을 균형 있게 선택할 수 있습니다.": "Balance everyday comfort with the functions you need.",
+"비구면 설계 중심": "Aspheric design",
+"일상 상시 사용": "Everyday, all-day wear",
+"매일 쓰는 안경에서 균형을 원하는 경우": "You want balance in the glasses you wear every day",
+"일상 사용에 가장 무난한 구간": "The safest choice for daily wear",
+"렌즈 설계와 기능을 보다 세밀하게 고려하는 옵션.": "An option that considers lens design and function in more detail.",
+"렌즈 설계와 기능을 보다 세밀하게 고려할 수 있습니다.": "Consider lens design and function in more detail.",
+"양면 비구면 · 맞춤 설계 포함": "Double aspheric · custom designs included",
+"장시간 사용 · 고도수 · 맞춤 설계": "Long wear · high power · custom design",
+"설계와 코팅을 세밀하게 고려하려는 경우": "You want design and coating considered in detail",
+"브랜드 · 맞춤 설계까지 포함한 상위 구간": "The upper range, including brands and custom designs",
+"Basic 코팅": "Basic coating",
+"Standard 코팅": "Standard coating",
+"Advanced 코팅": "Advanced coating",
+"Premium 코팅": "Premium coating",
+"Ultra-Premium 코팅": "Ultra-Premium coating",
+"기본형": "Basic",
+"표준형": "Standard",
+"고급형": "Advanced",
+"기본 스크래치 보호 · 기본 반사방지 · 관리가 필요한 기본형": "Basic scratch protection · basic anti-reflective · needs regular care",
+"반사광이 크게 번지고 내부 반사(고스트)가 보이는 편": "Reflections spread widely; internal reflections (ghosting) are visible",
+"잔스크래치가 많고 넓게 퍼짐": "Many fine scratches spreading over the surface",
+"지문이 넓게 남고 잘 지워지지 않는 편": "Fingerprints smear widely and are hard to wipe off",
+"물방울이 퍼지고 자국이 남기 쉬움": "Water spreads and leaves marks",
+"향상된 스크래치 보호 · 발수/방오 · 일상 사용에 적합": "Improved scratch protection · water and smudge repellent · suited to daily use",
+"반사광이 줄고 상이 비교적 또렷해짐": "Less reflection; the image is relatively clear",
+"잔스크래치가 적고 국소적": "Fewer fine scratches, limited to small areas",
+"지문이 남지만 닦기 쉬운 편": "Fingerprints show but wipe off easily",
+"물방울이 적당히 맺혀 흐르기 쉬움": "Drops bead moderately and run off",
+"고급 다층 코팅 · 향상된 발수/방오 · 높은 내구성을 목표로 한 제품": "Advanced multilayer coating · improved water and smudge repellent · built for high durability",
+"반사광이 작고 점 모양으로 맺혀 상이 깨끗함": "Reflections are small points; the image stays clean",
+"스크래치가 거의 보이지 않음": "Scratches are barely visible",
+"지문이 적고 쉽게 닦임": "Few fingerprints and easy to wipe",
+"물방울이 둥글게 맺혀 잘 흘러내림": "Drops bead round and run off well",
+"경제적인 선택": "An economical choice",
+"청광 20% 차단(소재)": "Blue light 20% filtering (in the material)",
+"청광 21% 차단(소재)": "Blue light 21% filtering (in the material)",
+"청광 34.5% 차단(소재 + 코팅)": "Blue light 34.5% filtering (material + coating)",
+"비구면(AS) 설계": "Aspheric (AS) design",
+"경제형": "Economy",
+"균형형": "Balanced",
+"맞춤 실속": "Custom value",
+"맞춤 고급": "Custom advanced",
+"맞춤 상위": "Custom upper",
+"맞춤 최상위": "Custom top",
+"균형 잡힌 품질 · 합리적인 가격": "Balanced quality at a sensible price",
+"타 브랜드보다 투명하고 파란 반사가 없음": "Clearer than other brands, with no blue reflection",
+"타 브랜드보다 선명하고 파란 반사가 없음": "Sharper than other brands, with no blue reflection",
+"고품질 스크래치 코팅(Crizal) — 매일 쓰는 분께 추천": "High-quality scratch coating (Crizal) — for everyday wear",
+"Dual Optimized 기술로 더 선명한 시야": "Dual Optimized technology for a sharper image",
+"노란 빛이 거의 없는 낮은 청광 반사": "Low blue-light reflection with almost no yellow cast",
+"왜곡을 줄인 양면 비구면 설계(DAS)": "Double aspheric design (DAS) that reduces distortion",
+"높은 도수 · 새 도수에 적응하기 쉬운 편": "High powers and new prescriptions are easier to adapt to",
+"양면 비구면(DAS) 설계 — 전면·후면 양면에서 수차를 잡아 주변부까지 넓고 선명한 시야": "Double aspheric (DAS) design — corrects aberrations on both surfaces for a wide, clear view to the edge",
+"안구 회선까지 고려한 ATORIC 후면 설계로 중·고도 난시도 옆·대각선 시선에서 어지럼증 최소화": "An ATORIC back-surface design that accounts for eye rotation, minimising dizziness in side and diagonal gaze even with moderate to high astigmatism",
+"일반 비구면보다 평평하고 얇아 도수가 높아도 눈 작아 보임·얼굴 윤곽 꺾임(단차) 완화": "Flatter and thinner than a standard aspheric, softening the small-eye effect and the step at the face contour even at high power",
+"UV 차단 기본 · 호야 고투과 다층 코팅(스크래치·발수 방오) 적용": "UV blocking as standard · HOYA high-transmission multilayer coating (scratch, water and smudge repellent)",
+"프리미엄 양면 비구면(DAS) · HOYA NULUX EP": "Premium double aspheric (DAS) · HOYA NULUX EP",
+"PURE BLUE 청광 옵션 기본 포함 — 선명한 소재, 파란 반사 없음": "PURE BLUE blue-light option included — clear material, no blue reflection",
+"프리미엄 DAS 설계 — AS · 일반 DAS보다 왜곡 적고 얇음": "Premium DAS design — less distortion and thinner than AS or standard DAS",
+"오래가는 스크래치 방지 코팅": "Long-lasting anti-scratch coating",
+"PURE BLUE 옵션 기본 포함": "PURE BLUE option included",
+"안경테 치수까지 반영한 맞춤 설계 — 균형 잡힌 양안 시야": "Custom design that accounts for frame measurements — balanced binocular vision",
+"부등시 · 고난시에 추천": "Recommended for anisometropia and high astigmatism",
+"청광 옵션 무료(청광 코팅 · 은은한 노란 착색)": "Blue-light option at no charge (blue-light coating, faint yellow tint)",
+"추가 옵션 +50,000원 BLUEVISION MAX(시야 확대)": "Add-on +₩50,000 BLUEVISION MAX (wider field of view)",
+"추가 옵션 +80,000원 BLUEVISION MAX(시야 확대)": "Add-on +₩80,000 BLUEVISION MAX (wider field of view)",
+"강력한 스크래치 방지 코팅": "Strong anti-scratch coating",
+"원시 도수에 맞춘 맞춤 두께 설계": "Custom thickness design matched to plus powers",
+"청광 옵션 무료": "Blue-light option at no charge",
+"맞춤 제작 — 내 도수 · 안경테에 맞춰 가공": "Made to order — ground for your prescription and frame",
+"얇은 렌즈로 맑은 시야": "A thin lens with a clear view",
+"얇고 선명한 렌즈로 맑은 시야": "A thin, sharp lens with a clear view",
+"최적의 시야 선명도": "Optimal sharpness",
+"부등시 · 고난시에 추천 — 안경테 치수까지 반영한 맞춤 설계": "Recommended for anisometropia and high astigmatism — custom design that accounts for frame measurements",
+"균형 잡힌 양안 시야": "Balanced binocular vision",
+"햇살 드는 상가 거리와 도로 — 직선이 많은 실제 사진": "Sunlit shopping street and road — a real photo with many straight lines",
+"건물 모서리와 간판의 직선으로 주변부 왜곡을 확인합니다. 구면은 가장자리로 갈수록 선이 휘고, 양면 비구면은 상대적으로 곧게 유지됩니다.": "Use the building edges and signage to check peripheral distortion. With a spherical lens the lines bend toward the edge; a double aspheric keeps them straighter.",
+"큰 창과 소파가 있는 밝은 거실 — 창틀 직선이 보이는 실제 사진": "A bright living room with a large window — a real photo with visible window-frame lines",
+"창틀과 가구의 직선이 기준입니다. 실내는 조도가 낮아 반사광과 주변부 흐림이 더 눈에 띄는 편입니다.": "The window frames and furniture provide the straight lines. Indoors, lower light makes reflections and edge blur more noticeable.",
+"문서가 열린 모니터와 키보드 — 글자 선명도를 보는 실제 사진": "A monitor with a document open and a keyboard — a real photo for judging text sharpness",
+"화면 글자의 가장자리 선명도를 봅니다. 모니터를 오래 보는 경우 중심부뿐 아니라 화면 모서리의 맑은 범위가 중요합니다.": "Look at how sharp the edges of on-screen text are. If you spend hours at a monitor, the clear area at the corners matters as much as the centre.",
+"밤 도로 — 전조등과 가로등, 차선이 보이는 운전석 시점 사진": "Night road from the driver's seat — headlights, streetlights and lane markings",
+"차선과 표지판의 직선으로 확인합니다. 운전은 시선을 크게 움직이기 때문에 주변부 왜곡과 빛 번짐의 영향이 비교적 잘 드러납니다.": "Use the lane markings and signs. Driving moves your gaze widely, so peripheral distortion and light spread show up clearly.",
+"야간 시야": "Night vision",
+"가로등 · 헤드라이트 같은 점광원의 반사광이 코팅에 따라 어떻게 번지는지 비교합니다. 반사광을 줄이는 데 도움을 줄 수 있지만, 제품에 따라 차이가 있습니다.": "Compare how reflections from point sources such as streetlights and headlights spread with each coating. It can help reduce reflections, but products differ.",
+"스크래치": "Scratches",
+"렌즈 표면의 미세 스크래치를 비교한 이미지입니다. 실제 내구성은 사용 습관과 관리 방법에 따라 달라집니다.": "An image comparing fine scratches on the lens surface. Real durability depends on how you wear and care for them.",
+"지문·오염": "Fingerprints",
+"지문과 오염이 남는 정도를 비교합니다. 발수 · 방오 코팅은 관리가 편한 편이지만, 모든 오염을 막지는 못합니다.": "Compare how much fingerprints and smudges remain. Water and smudge repellent coatings are easier to keep clean, but they do not stop every mark.",
+"물방울": "Water drops",
+"물방울이 맺히고 흐르는 모양을 비교합니다. 발수 코팅은 물방울이 둥글게 맺혀 흘러내리기 쉬운 편입니다.": "Compare how drops bead and run. A water-repellent coating beads drops round so they run off easily.",
+"체감 비교용 시뮬레이션입니다. 실제 제품의 성능 · 색상 · 변색 농도와 다를 수 있습니다.": "A simulation for side-by-side comparison. Actual performance, colour and photochromic depth may differ.",
+"같은 장면에서 등급별 코팅 · 관리 차이를 봅니다.": "See coating and care differences between tiers in the same scene.",
+"직선이 많은 장면에서 주변부 왜곡 차이를 봅니다.": "See peripheral distortion differences in a scene full of straight lines.",
+"반사광 · 지문 · 물방울이 코팅 기능에 따라 어떻게 달라지는지 봅니다.": "See how reflections, fingerprints and drops change with each coating.",
+"색이 있는 장면에서 착색 · 변색 차이를 봅니다.": "See tint and photochromic differences in a coloured scene.",
+"기본코팅": "Basic coating",
+"저반사": "Low reflection",
+"발수 · 방오": "Water & smudge repellent",
+"단일층": "Single layer",
+"반사방지": "Anti-reflective",
+"방수 · 방오": "Water & smudge",
+"야간 도로": "Night road",
+"비 내린 밤 도로와 가로등 · 자동차 전조등": "A rainy night road with streetlights and headlights",
+"낮 거리": "Daytime street",
+"햇살 드는 상가 거리와 도로": "Sunlit shopping street and road",
+"가로수길": "Tree-lined avenue",
+"가로수가 늘어선 맑은 도로": "A clear tree-lined avenue",
+"일상 · 화면": "Everyday · screen",
+"창가 책상 위의 노트북과 휴대폰": "A laptop and phone on a desk by the window",
+"물가": "Waterfront",
+"잔잔한 호수와 능선": "A still lake and ridgeline",
+"어두운 질감": "Dark texture",
+"검은 천의 매크로 질감": "Macro texture of black cloth",
+"일반": "Plain",
+"일반렌즈": "Plain lens",
+"착색 없음": "No tint",
+"청광차단": "Blue-light filtering",
+"은은한 착색": "Faint tint",
+"변색 Gray": "Photochromic Gray",
+"변색 Brown": "Photochromic Brown",
+"자외선 반응": "Reacts to UV",
+"코팅 없음": "No coating",
+"UV400": "UV400",
+"일반 렌즈": "Plain lens",
+"렌즈 차단": "Blocked at the lens",
+"UV-B(280–315nm)는 대부분": "Most UV-B (280–315 nm) is ",
+"각막에서 흡수": "absorbed by the cornea",
+"됩니다. 강하게 오래 쬐면 각막이 붓고 따가운 광각막염이 생길 수 있습니다.": ". Long, intense exposure can swell the cornea and cause painful photokeratitis.",
+"UV-A(315–380nm)는 각막을 지나": "UV-A (315–380 nm) passes the cornea and ",
+"수정체까지 닿습니다": "reaches the crystalline lens",
+". 평생 누적된 노출은 백내장과 관련이 있습니다. UV400 표기는 400nm 이하 자외선을 거의 막는다는 뜻입니다.": ". Cumulative lifetime exposure is linked to cataracts. A UV400 label means almost all UV below 400 nm is blocked.",
+"청광(380–500nm)은": "Blue light (380–500 nm) ",
+"망막까지 도달": "reaches the retina",
+"합니다. 화면·LED 조명이 이 구간을 많이 냅니다. 생체 리듬과 색 구분에 쓰이는 빛이라 전부 막지는 않으며, 청광 차단 렌즈는 400nm 안팎 일부를 줄입니다.": ". Screens and LED lighting emit a lot in this range. It is used for circadian rhythm and colour discrimination, so not all of it is blocked; blue-light filtering lenses reduce some of the light around 400 nm.",
+"가시광(500–780nm)은": "Visible light (500–780 nm) ",
+"망막에서 상을 만듭니다": "forms the image on the retina",
+". 밝기와 색을 느끼는 정상 시야의 바탕이라 차단 대상이 아닙니다.": ". It is the basis of normal vision — brightness and colour — so it is not something to block.",
+"를 고르면 이 파장은 렌즈에서 먼저 막혀 눈 안으로 들어가지 않습니다.": " — with this lens the wavelength is stopped at the lens and never enters the eye.",
+"는 380–420nm 일부를 렌즈에서 줄입니다. 차단율은 제품마다 다릅니다.": " reduces some of the light between 380 and 420 nm at the lens. Blocking rates differ by product.",
+"UV400 렌즈": "UV400 lens",
+"청광차단 렌즈": "Blue-light filtering lens",
+"UV400 · 자외선 차단": "UV400 · UV blocking",
+"청광차단 · 자외선 차단": "Blue-light filtering · UV blocking",
+"일반 렌즈 · UV 차단 표기 없음": "Plain lens · no UV blocking stated",
+"렌즈": "Lens",
+"각막": "Cornea",
+"수정체": "Crystalline lens",
+"망막": "Retina",
+"초점": "Focus",
+"왼쪽": "Left",
+"오른쪽": "Right",
+"근시": "Myopia",
+"원시": "Hyperopia",
+"가장자리": "Edge",
+"내구성": "Durability",
+"내구성 (스크래치)": "Durability (scratch)",
+"오염 관리": "Smudge care",
+"오염 관리 (발수·방오)": "Smudge care (water & smudge)",
+"추가 기능": "Extras",
+"추가 옵션": "Add-on",
+"사용 목적": "Best for",
+"추천 대상": "Recommended for",
+"비교 기준": "Axis",
+"장면": "Scene",
+"테 크기": "Frame size",
+"선명도": "Clarity",
+"최저가": "Lowest price",
+"표기 없음": "Not stated",
+"차단율 표기 없음": "No blocking rate stated",
+"청광 차단율 표기 없음": "No blue-light rate stated",
+"일상용": "Everyday",
+"반사광 · 관리": "Reflections · care",
+"얇게 · 왜곡 감소": "Thinner · less distortion",
+"왜곡 감소": "Less distortion",
+"거의 곧음": "Almost straight",
+"완만": "Gentle",
+"왜곡 큼": "Strong distortion",
+"현재 선택": "Selected",
+"비교함에 담았습니다": "Added to compare",
+"비교함에서 뺐습니다": "Removed from compare",
+"렌즈를 선택했습니다": "Lens selected",
+"기성 제품만 표시합니다": "Showing stock lenses only",
+"맞춤 설계 제품까지 표시합니다": "Showing custom designs as well",
+"기성 제품만 봅니다": "Showing stock lenses only",
+"맞춤 제품만 봅니다": "Showing custom lenses only",
+"전체 제품을 봅니다": "Showing all lenses",
+"선택한 렌즈로 견적을 확인하세요": "Check the quote with the selected lens",
+"견적 합계에 반영했습니다": "Added to the quote total",
+"이 제품으로 선택했습니다": "Selected this product",
+"비교할 제품을 2개 이상 담아 주세요": "Add two or more products to compare",
+"이 조합에는 담을 제품이 없습니다": "This set has no products to add",
+"비교는 6개까지 담을 수 있습니다": "You can compare up to 6 products",
+"이 제품으로 견적 보기 →": "Quote this product →",
+"상세 보기": "Details",
+"상세 닫기": "Hide details",
+"기성 STOCK": "Stock",
+"맞춤 CUSTOM": "Custom",
+"안경테 별도": "frame separate",
+"라인 /": "lines /",
+"개": "items",
+"개)": "items)",
+"종": "products",
+"부터": "and up",
+"실사 비교 무대 — 물가": "Real-photo stage — Waterfront",
+"안구 단면 — 렌즈 · 각막 · 수정체 · 망막": "Eye cross-section — lens · cornea · crystalline lens · retina",
+"빛이 망막 뒤에서 모입니다. 눈의 조절력이 수정체를 두껍게 해 일부 당겨 줄 수 있지만, 오래 보면 피로가 쌓일 수 있습니다.": "Light converges behind the retina. The eye's accommodation thickens the crystalline lens and can pull part of it forward, but long viewing builds fatigue.",
+"빛이 망막에 닿기 전에 모여 버린 상태입니다. 조절로는 보완되지 않아 흐려 보입니다.": "The light converges before it reaches the retina. Accommodation cannot compensate, so the image looks blurry.",
+"초점이 망막에 맺힙니다 — 선명하게 보입니다": "Focus lands on the retina — the image looks sharp",
+"아래 버튼을 누르면 견적에 반영됩니다": "Press the button below to add it to the quote",
+"호야 뉴럭스 1.67 EP": "HOYA NULUX 1.67 EP",
+"화면 글자의 가장자리 선명도를 봅니다. 렌즈 밖과 안쪽의 차이를 비교해 보세요.": "Look at how sharp the edges of on-screen text are. Compare outside the lens with the view through it.",
+"건물 모서리와 간판의 직선으로 주변부 왜곡을 확인합니다. 렌즈 밖과 안쪽의 차이를 비교해 보세요.": "Use the building edges and signage to check peripheral distortion. Compare outside the lens with the view through it.",
+"창틀과 가구의 직선이 기준입니다. 렌즈 밖과 안쪽의 차이를 비교해 보세요.": "The window frames and furniture provide the straight lines. Compare outside the lens with the view through it.",
+"차선과 표지판의 직선으로 확인합니다. 렌즈 밖과 안쪽의 차이를 비교해 보세요.": "Use the lane markings and signs. Compare outside the lens with the view through it.",
+"PDF 가격표 기준": "Based on the PDF price list",
+"가격 ₩50,000~₩480,000": "Price ₩50,000–₩480,000",
+"한 단계 올라가면 무엇이 달라지나요?": "What changes when you move up a step?",
+"프리미엄으로 올라가면 무엇이 추가되나요?": "What does PREMIUM add?",
+"BASIC에서 STANDARD로 올라가면 렌즈 설계가 구면에서 비구면으로 바뀌고, 코팅 · 반사방지 · 내구성이 한 단계 올라갑니다. 발수 · 방오는 제품에 따라 함께 들어갑니다.": "Moving from BASIC to STANDARD changes the design from spherical to aspheric and lifts the coating, anti-reflective and durability one step. Water and smudge repellency comes with some products.",
+"STANDARD에서 PREMIUM으로 올라가면 양면 비구면 · 맞춤 설계가 포함되고, 고급 다층 코팅(Lv.4–5)과 고급 발수 · 방오가 더해집니다. 등록된 맞춤 12종은 모두 이 구간입니다.": "Moving from STANDARD to PREMIUM brings in double aspheric and custom designs, an advanced multilayer coating (Lv.4–5) and advanced water and smudge repellency. All 12 registered custom designs sit in this tier.",
+"※ 두께는 비교용 추정값이며 실제 렌즈 두께와 다를 수 있습니다. 테 모양 · 가공 방식 · 설계에 따라 달라집니다.": "※ Thickness is an estimate for comparison and may differ from the real lens. It varies with frame shape, processing and design.",
+"※ 등급은 제품군을 묶은 표기이고, 실제 설계·코팅 구성은 제품마다 다릅니다. 표의 값은 등록된 제품 표기와 코팅 5단계 구분을 기준으로 정리한 비교이며, 점수·별점 같은 임의 평가는 사용하지 않습니다.": "※ A tier is a grouping label; the actual design and coating differ by product. The table compares registered product labels against the five coating grades; no arbitrary scores or star ratings are used.",
+"※ 표시 가격은 렌즈 가격이며 안경테 값은 포함되지 않습니다": "※ Prices are lens prices and do not include the frame",
+"제품명에 브랜드 표기 없음": "No brand stated in the product name",
+"제품별 설계 표기 없음": "No design stated for this product",
+"레이": "Ray",
+"현재 1.60 · Lv.3": "Current 1.60 · Lv.3",
+"청광": "Blue light",
+"청광 옵션": "Blue-light option",
+"청광 표기 없음": "no blue-light figure",
+"구면 렌즈": "Spherical lens",
+"비구면 렌즈": "Aspheric lens",
+"양면 비구면 렌즈": "Double aspheric lens",
+"코팅 기능": "Coating function",
+"청광 · 변색": "Blue light · Photochromic",
+"· 같은 장면에서 등급별 코팅 · 관리 차이를 봅니다.": "· See coating and care differences between tiers in the same scene.",
+"· 직선이 많은 장면에서 주변부 왜곡 차이를 봅니다.": "· See peripheral distortion differences in a scene full of straight lines.",
+"· 반사광 · 지문 · 물방울이 코팅 기능에 따라 어떻게 달라지는지 봅니다.": "· See how reflections, fingerprints and drops change with each coating.",
+"· 색이 있는 장면에서 착색 · 변색 차이를 봅니다.": "· See tint and photochromic differences in a coloured scene.",
+"· 경제형": "· Economy",
+"· 균형형": "· Balanced",
+"· 고급형": "· Advanced",
+"에서 할 수 있습니다.": " where you can enter or edit them yourself.",
+"입니다. 실제 선택은 도수 · 테 크기 · PD · 피팅 · 제품 설계에 따라 달라질 수 있습니다.": ". The actual choice depends on the prescription, frame size, PD, fitting and product design.",
+". 제품명 · 등급 · 청광 차단율 · 정가 할인은 ‘All-in-one’ 가격표(p.03~05)에 적힌 값만 사용했습니다.": ". Product names, tiers, blue-light rates and list-price discounts use only the values printed on the ‘All-in-one’ price sheet (p.03–05).",
+"고도수에서는 양면 비구면 설계가 주변부 왜곡 · 두께에 유리한 편입니다.": "At high power a double aspheric design is generally better for peripheral distortion and thickness.",
+"※ 이 값은 절대적인 처방이 아니라": "※ This is not a fixed prescription but a ",
+"비교용 추정값": "estimate",
+"주변부 왜곡 큼": "Strong peripheral distortion",
+"왜곡 완화": "Reduced distortion",
+"가장 자연스러움": "Most natural",
+"강한 흐림": "strong blur",
+"약한 흐림": "slight blur",
+"뚜렷한 흐림": "clear blur",
+"차이 거의 없음": "almost no difference",
+"실제로 보면": "What you actually see",
+"균형 잡힌 품질": "Balanced quality",
+"합리적인 가격": "sensible price",
+"“렌즈 설계와 기능을 보다 세밀하게 고려할 수 있습니다.”": "“Lens design and function can be considered in more detail.”",
+"“일상생활에서 편안함과 기능을 균형 있게 선택할 수 있습니다.”": "“Everyday comfort and function can be balanced.”",
+"“필요한 기능을 중심으로 합리적으로 선택할 수 있습니다.”": "“The functions you need can be chosen at a sensible price.”",
+"※ 표시 가격은 렌즈 가격이며 안경테 값은 포함되지 않습니다. 코팅 Lv.는 등급별 코팅 5단계 구분을 참고한 비교용 표기입니다.": "※ Prices are lens prices; the frame is not included. Coating Lv. is a comparison label based on the five coating grades.",
+"기본 설계 — 앞면이 일정한 구면 곡선을 가진 기본 설계입니다.": "Standard design — the standard design with a constant spherical front curve.",
+"주변부 왜곡 감소 — 앞면을 평탄하게 설계해 주변부 왜곡을 줄이는 것을 목표로 합니다.": "Less peripheral distortion — a flatter front surface aimed at reducing it.",
+"더 얇은 설계 · 주변부 왜곡 감소 — 앞·뒤 표면을 모두 최적화해 더 얇고 자연스러운 시야를 목표로 합니다.": "Thinner · less peripheral distortion — both surfaces optimised for a thinner lens and a more natural view.",
+"필요한 기능을 중심으로 합리적으로 선택하는 기본 옵션": "A basic option chosen for the functions you need, at a sensible price",
+"일상생활에서 편안함과 기능을 균형 있게 선택하는 옵션": "An option that balances everyday comfort and function",
+"렌즈 설계와 기능을 보다 세밀하게 고려하는 옵션": "An option that considers lens design and function in more detail",
+"전체 11개 항목 중 10개가 세 등급에서 다릅니다. ‘차이점만 보기’로 다른 항목만 볼 수 있습니다.": "Of 11 rows, 10 differ across the three tiers. Use “Differences only” to see just those.",
+"값이 다른 9개 항목만 보여줍니다.": "Showing only the 9 rows that differ.",
+"1.60 · 구면 · STANDARD": "1.60 · Spherical · STANDARD",
+"1.60 · 비구면 · BASIC": "1.60 · Aspheric · BASIC",
+"1.60 · 양면 비구면 · STANDARD": "1.60 · Double aspheric · STANDARD",
+"1.60 · 비구면 · PREMIUM": "1.60 · Aspheric · PREMIUM",
+"1.60 · 비구면 · STANDARD": "1.60 · Aspheric · STANDARD",
+"1.67 · 비구면 · PREMIUM": "1.67 · Aspheric · PREMIUM",
+"1.74 · 양면 비구면 · PREMIUM": "1.74 · Double aspheric · PREMIUM",
+"1.60 열 강조 · BASIC": "1.60 column highlighted · BASIC",
+"1.60 열 강조 · PREMIUM": "1.60 column highlighted · PREMIUM",
+"1.60 열 강조 · STANDARD": "1.60 column highlighted · STANDARD",
+"1.67 열 강조 · PREMIUM": "1.67 column highlighted · PREMIUM",
+"1.67 열 강조 · STANDARD": "1.67 column highlighted · STANDARD",
+"1.74 열 강조 · PREMIUM": "1.74 column highlighted · PREMIUM",
+"1.74 열 강조 · STANDARD": "1.74 column highlighted · STANDARD",
+"1.60 선택": "1.60 selected",
+"1.67 선택": "1.67 selected",
+"1.74 선택": "1.74 selected",
+"1.60·1.67 등급별 6종": "1.60·1.67 · 6 per tier",
+"1.60 등급별 3종": "1.60 · 3 per tier",
+"1.67 등급별 3종": "1.67 · 3 per tier",
+"1.74 등급별 3종": "1.74 · 3 per tier",
+"1.60·1.67 등급별 6종 비교군 담기": "Add the 1.60·1.67 · 6 per tier set to compare",
+"1.60 등급별 3종 비교군 담기": "Add the 1.60 · 3 per tier set to compare",
+"1.67 등급별 3종 비교군 담기": "Add the 1.67 · 3 per tier set to compare",
+"1.74 등급별 3종 비교군 담기": "Add the 1.74 · 3 per tier set to compare",
+"1.60 등급별 3종 · 비교함을 새로 채웠습니다 (3개)": "1.60 · 3 per tier · compare tray refilled (3 items)",
+"1.67 등급별 3종 · 비교함을 새로 채웠습니다 (3개)": "1.67 · 3 per tier · compare tray refilled (3 items)",
+"1.74 등급별 3종 · 비교함을 새로 채웠습니다 (3개)": "1.74 · 3 per tier · compare tray refilled (3 items)",
+"1.60·1.67 등급별 6종 · 비교함을 새로 채웠습니다 (6개)": "1.60·1.67 · 6 per tier · compare tray refilled (6 items)",
+"기성 STOCK · 7라인 / 10가격": "STOCK · 7 lines / 10 prices",
+"맞춤 CUSTOM · 4라인 / 12가격": "CUSTOM · 4 lines / 12 prices",
+"유해광선 — 파장별 안구 도달": "Harmful light — how far each wavelength reaches",
+"살펴보기": "Review",
+"'일반렌즈'는 무코팅 기준선으로만 쓰는 비교 항목이며, 가격표에 등록된 제품이 아닙니다. ※ 이 화면은 렌즈 선택을 돕기 위한 참고 도구입니다. 두께 · 왜곡 · 코팅 장면은 시뮬레이션이며, 시력·처방에 관한 판단은 검안과 피팅을 거쳐 안경사가 최종 확인합니다.": "'Plain lens' is a comparison baseline with no coating and is not a product on the price list. ※ This screen is a reference tool to help choose a lens. Thickness, distortion and coating scenes are simulations; decisions about vision and prescription are confirmed by the optician after an eye exam and fitting.",
+"높은 도수": "High powers",
+"새 도수에 적응하기 쉬운 편": "new prescriptions are easier to adapt to",
+"‘일반렌즈’는 무코팅 기준선으로만 쓰는 비교 항목이며, 가격표에 등록된 제품이 아닙니다. ※ 이 화면은 렌즈 선택을 돕기 위한 참고 도구입니다. 두께 · 왜곡 · 코팅 장면은 시뮬레이션이며, 시력·처방에 관한 판단은 검안과 피팅을 거쳐 안경사가 최종 확인합니다.": "‘Plain lens’ is a comparison baseline with no coating and is not a product on the price list. ※ This screen is a reference tool to help choose a lens. Thickness, distortion and coating scenes are simulations; decisions about vision and prescription are confirmed by the optician after an eye exam and fitting.",
+"왜곡 감소 — 앞면을 평탄하게 설계해 주변부 왜곡을 줄이는 것을 목표로 합니다.": "Less distortion — a flatter front surface aimed at reducing peripheral distortion."
+};
+
+const SV_EN_RULES = [
+  /* ── 숫자가 섞인 문장 (위에서부터 먼저 맞는 규칙 하나만 적용) ── */
+  [/^(\d+(?:\.\d+)?) · 가장자리 ([\d.]+)mm$/, (m, a, b) => a + ' · edge ' + b + 'mm'],
+  [/^▼ (\d+)% 얇아짐 \(1\.60 대비 ([\d.]+)mm\)$/, (m, a, b) => '▼ ' + a + '% thinner (' + b + 'mm vs 1.60)'],
+  [/^SPH (.*?) · CYL (.*?) · 테 (\d+)mm 기준 가장자리 두께 약 ([\d.]+)mm \(비교용 추정\)\.$/, (m, a, b, c, d) => 'SPH ' + a + ' · CYL ' + b + ' · about ' + d + 'mm edge thickness with a ' + c + 'mm frame (estimate).'],
+  [/^SPH (.*?) · 테 (\d+)mm · PD ([\d.]+)$/, (m, a, b, c) => 'SPH ' + a + ' · Frame ' + b + 'mm · PD ' + c],
+  [/^SPH (.*?) · (근시|원시) · 도수가 높을수록 차이가 커집니다$/, (m, a, b) => 'SPH ' + a + ' · ' + (b === '근시' ? 'Myopia' : 'Hyperopia') + ' · the difference grows with power'],
+  [/^([^ ]+) · 맨눈 (.+)$/, (m, a, b) => a + ' · naked eye: ' + (SV_I18N.tr(b) || b)],
+  [/^이 조합의 가장자리 두께는 약 ([\d.]+)mm \(비교용 추정\)입니다\.$/, (m, a) => 'This combination gives about ' + a + 'mm of edge thickness (estimate).'],
+  [/^도수 크기 ([\d.]+)D — (고도근시|고도|중도|저도) 구간입니다\.$/, (m, a, b) => 'Power ' + a + 'D — ' + ({ '고도근시': 'high myopia', '고도': 'high', '중도': 'moderate', '저도': 'low' }[b]) + ' range.'],
+  [/^원시\(\+(.*?)D\) 구간 — 중심 두께와 배율 왜곡이 함께 커지는 구간입니다\.$/, (m, a) => 'Plus (' + a + 'D) range — centre thickness and magnification distortion both increase.'],
+  [/^테 크기 A (\d+)mm — 테가 커지면 가장자리 두께가 늘어 한 단계 위 굴절률을 참고값으로 올렸습니다\.$/, (m, a) => 'Frame size A ' + a + 'mm — a larger frame adds edge thickness, so the next higher index is suggested.'],
+  [/^이 도수에서는 (구면|비구면|양면 비구면) 설계가 무난한 출발점입니다\.$/, (m, a) => 'At this power, a ' + (SV_I18N.tr(a) || a).toLowerCase() + ' design is a reasonable starting point.'],
+  [/^지금 화면에서 고른 등급은 (.+?)입니다\. 참고값으로 맞추려면 옆 버튼을 누르세요\.$/, (m, a) => 'The tier currently selected is ' + a + '. Use the button beside it to apply the suggestion.'],
+  [/^추천 참고값\((.+?)\)을 적용했습니다$/, (m, a) => 'Applied the suggested starting point (' + a + ')'],
+  [/^([\d.]+) · (구면|비구면|양면 비구면) · 비교용 추정값$/, (m, a, b) => a + ' · ' + b + ' · estimate'],
+  [/^같은 도수에서 렌즈 가장자리 두께가 약 ([\d.]+)mm 정도로 계산됩니다\. 숫자가 작을수록 얇습니다\. \(비교용 추정\)$/, (m, a) => 'At the same prescription the edge works out to about ' + a + 'mm. A smaller number means a thinner lens. (estimate)'],
+  [/^초점이 망막보다 ([\d.]+)mm (뒤|앞)에 맺힙니다 — 흐려 보입니다$/, (m, a, b) => 'Focus lands ' + a + 'mm ' + (b === '뒤' ? 'behind' : 'in front of') + ' the retina — the image looks blurry'],
+  [/^지금 거리\((.+?)\)에서는 조절 없이도 초점이 맞는 상태입니다\.$/, (m, a) => 'At this distance (' + (SV_I18N.tr(a) || a) + ') the image is in focus without accommodation.'],
+  [/^값이 다른 (\d+)개 항목만 보여줍니다\.$/, (m, a) => 'Showing only the ' + a + ' rows that differ.'],
+  [/^세 등급에서 값이 다른 (\d+)개 항목만 보여줍니다\. 굵게 표시된 값이 달라지는 부분입니다\.$/, (m, a) => 'Showing only the ' + a + ' rows that differ across the three tiers. Bold values are where they differ.'],
+  [/^전체 (\d+)개 항목 중 (\d+)개가 세 등급에서 다릅니다\. ‘차이점만 보기’로 다른 항목만 볼 수 있습니다\.$/, (m, a, b) => 'Of ' + a + ' rows, ' + b + ' differ across the three tiers. Use “Differences only” to see just those.'],
+  [/^전체 (\d+)개 항목 중 (\d+)개가 다릅니다\. ‘차이점만 보기’로 다른 항목만 볼 수 있습니다\.$/, (m, a, b) => 'Of ' + a + ' rows, ' + b + ' differ. Use “Differences only” to see just those.'],
+  [/^현재 도수 추천 (\d+)종 · ([\d.]+)$/, (m, a, b) => 'Suggested for this Rx · ' + a + ' lenses · ' + b],
+  [/^([\d.]+(?:·[\d.]+)?) 등급별 (\d+)종$/, (m, a, b) => a + ' · ' + b + ' per tier'],
+  [/^([\d.]+) 열 강조 · (.+)$/, (m, a, b) => a + ' column highlighted · ' + b],
+  [/^현재 ([\d.]+) · Lv\.(\d+)$/, (m, a, b) => 'Current ' + a + ' · Lv.' + b],
+  [/^기성 STOCK · (\d+)라인 \/ (\d+)가격$/, (m, a, b) => 'STOCK · ' + a + ' lines / ' + b + ' prices'],
+  [/^맞춤 CUSTOM · (\d+)라인 \/ (\d+)가격$/, (m, a, b) => 'CUSTOM · ' + a + ' lines / ' + b + ' prices'],
+  [/^([\d.]+) 굴절률$/, (m, a) => a + ' index'],
+  [/^([\d.]+) 맞춤$/, (m, a) => a + ' custom'],
+  [/^굴절률 ([\d.]+–[\d.]+)$/, (m, a) => 'Index ' + a],
+  [/^선명도 ([\d.]+–[\d.]+)$/, (m, a) => 'Clarity ' + a],
+  [/^스크래치 ★([\d.]+–[\d.]+)$/, (m, a) => 'Scratch ★' + a],
+  [/^코팅 Lv\.([\d.]+–[\d.]+)$/, (m, a) => 'Coating Lv.' + a],
+  [/^청광 ([\d.]+)% 차단\(소재 \+ 코팅\)$/, (m, a) => 'Blue light ' + a + '% filtering (material + coating)'],
+  [/^청광 ([\d.]+)% 차단\(소재\)$/, (m, a) => 'Blue light ' + a + '% filtering (in the material)'],
+  [/^청광 ([\d.]+)% 차단 표기$/, (m, a) => 'Blue light ' + a + '% (listed)'],
+  [/^청광 ([\d.]+)%$/, (m, a) => 'Blue light ' + a + '%'],
+  [/^([\d.]+)% 차단 표기$/, (m, a) => a + '% (listed)'],
+  [/^([\d.]+)%$/, (m, a) => a + '%'],
+  [/^기성 \+ 맞춤 (\d+)종$/, (m, a) => 'Stock + custom · ' + a + ' products'],
+  [/^기성 (\d+)종$/, (m, a) => 'Stock · ' + a + ' products'],
+  [/^맞춤 (\d+)종$/, (m, a) => 'Custom · ' + a + ' products'],
+  [/^(\d+)종 · 굴절률 ([\d.]+–[\d.]+)$/, (m, a, b) => a + ' products · index ' + b],
+  [/^(\d+)종$/, (m, a) => a + ' products'],
+  [/^부터 · (\d+)종$/, (m, a) => 'and up · ' + a + ' products'],
+  [/^(\d+)라인 \/ (\d+)가격$/, (m, a, b) => a + ' lines / ' + b + ' prices'],
+  [/^(\d+)개\)$/, (m, a) => a + ' items)'],
+  [/^(\d+)개$/, (m, a) => a + ' items'],
+  [/^비교함에 담았습니다 · (\d+)개$/, (m, a) => 'Added to compare · ' + a + ' items'],
+  [/^(.+?) · 비교함을 새로 채웠습니다 \((\d+)개\)$/, (m, a, b) => (SV_I18N.tr(a) || a) + ' · compare tray refilled (' + b + ' items)'],
+  [/^(.+?) 비교군 담기$/, (m, a) => 'Add the ' + (SV_I18N.tr(a) || a) + ' set to compare'],
+  [/^눈 (\d+)% (크게|작게)$/, (m, a, b) => 'eye ' + a + '% ' + (b === '크게' ? 'larger' : 'smaller')],
+  [/^(.+?) · 눈 (\d+)% (크게|작게)$/, (m, a, b, c) => (SV_I18N.tr(a) || a) + ' · eye ' + b + '% ' + (c === '크게' ? 'larger' : 'smaller')],
+  [/^정가 ([\d,]+)원 → (\d+)% 할인$/, (m, a, b) => 'List ₩' + a + ' → ' + b + '% off'],
+  [/^\+MAX (\d+)만$/, (m, a) => '+MAX ₩' + (Number(a) * 10000).toLocaleString('en-US')],
+  [/^BLUEVISION MAX \+([\d,]+)원 옵션 · 도수 범위 S (.*?) ~ \+(.*?) \/ C (.*)$/, (m, a, b, c, d) => 'BLUEVISION MAX +₩' + a + ' option · power range S ' + b + ' to +' + c + ' / C ' + d],
+  [/^BLUEVISION MAX \+([\d,]+)원 옵션$/, (m, a) => 'BLUEVISION MAX +₩' + a + ' option'],
+  [/^BLUEVISION MAX \+(₩[\d,]+) \(시야 확대 · 별도\)$/, (m, a) => 'BLUEVISION MAX +' + a + ' (wider field of view, extra)'],
+  [/^([A-Z]+) ([\d.]+)(?:도)? (감소|증가)$/, (m, a, b, c) => a + ' ' + b + ' ' + (c === '감소' ? 'decrease' : 'increase')],
+  [/^([A-Z]+) 슬라이더$/, (m, a) => a + ' slider'],
+  [/^(.+?) 렌즈로 본 눈 — 실제 인물 사진 비교$/, (m, a) => (SV_I18N.tr(a) || a) + ' lens view of the eye — real photo comparison'],
+  [/^(구면|비구면|양면 비구면|기본 설계) — (.+)$/, (m, a, b) => (SV_I18N.tr(a) || a) + ' — ' + (SV_I18N.tr(b) || b)],
+  [/^(.+?) 코팅$/, (m, a) => (SV_I18N.tr(a) || a) + ' coating'],
+  [/^(.+?) 격자 왜곡 비교$/, (m, a) => (SV_I18N.tr(a) || a) + ' grid distortion comparison'],
+  [/^(.+?) 렌즈로 본 모습$/, (m, a) => (SV_I18N.tr(a) || a) + ' lens view'],
+  [/^(.+?) · Lv\.([\d.]+–[\d.]+) — (.+)$/, (m, a, b, c) => a + ' · Lv.' + b + ' — ' + (SV_I18N.tr(c) || c)],
+  [/^(.+) \(렌즈 가격 · 안경테 제외\)$/, (m, a) => a + ' (lens price, frame excluded)'],
+  [/^(.+?) 제품 보기$/, (m, a) => 'See ' + a + ' lenses'],
+  [/^견적에 반영되었습니다 · (.+)$/, (m, a) => 'Added to the quote · ' + (SV_I18N.tr(a) || a)],
+  [/^(.+?) ※ (.+)$/, (m, a, b) => (SV_I18N.tr(a) || a) + ' ' + (SV_I18N.tr(b) || b)],
+  [/^※ 정가 ([\d,]+)원 → (\d+)% 할인$/, (m, a, b) => '※ List ₩' + a + ' → ' + b + '% off'],
+  [/^※ (.+)$/, (m, a) => { const e = SV_I18N.tr(a); return e && !/[가-힣]/.test(e) ? '※ ' + e : m; }],
+  [/^호야 뉴럭스(.+)$/, (m, a) => 'HOYA NULUX' + a],
+  [/^(.+?) · 비교용 추정값$/, (m, a) => (SV_I18N.tr(a) || a) + ' · estimate'],
+  [/^실사 비교 무대 — (.+)$/, (m, a) => 'Real-photo stage — ' + (SV_I18N.tr(a) || a)],
+  [/^(.+?) · 체감 비교용 시뮬레이션$/, (m, a) => (SV_I18N.tr(a) || a) + ' · comparison simulation'],
+  [/^(.+?) — (왼쪽|오른쪽) (.+?) 렌즈로 본 모습 \(체감 비교용\)$/, (m, a, b, c) => (SV_I18N.tr(a) || a) + ' — ' + (b === '왼쪽' ? 'left' : 'right') + ' lens view (simulated)'],
+  [/^왼쪽 렌즈 · (.+)$/, (m, a) => 'Left lens · ' + (SV_I18N.tr(a) || a)],
+  [/^오른쪽 렌즈 · (.+)$/, (m, a) => 'Right lens · ' + (SV_I18N.tr(a) || a)],
+  [/^왼쪽 (.+?) · 오른쪽 (.+)$/, (m, a, b) => 'Left ' + (SV_I18N.tr(a) || a) + ' · Right ' + (SV_I18N.tr(b) || b)],
+  [/^(.+?) 교정$/, (m, a) => (SV_I18N.tr(a) || a) + ' corrected'],
+  [/^(.+?) 선택$/, (m, a) => { const e = SV_I18N.tr(a); return (e || a) + ' selected'; }],
+  [/^(.+?) 빼기$/, (m, a) => 'Remove ' + a]
+];
+
+function SV_T(ko, en) { return SV_I18N.lang === 'en' ? en : ko; }
+
+const SV_I18N = (function () {
+  const ATTRS = ['aria-label', 'alt', 'title', 'placeholder'];
+  const memo = new WeakMap();
+  let lang = (function () {
+    try {
+      const q = new URLSearchParams(location.search).get('lang');
+      if (q === 'en' || q === 'ko') return q;
+      const s = localStorage.getItem('sv.lang');
+      if (s === 'en' || s === 'ko') return s;
+    } catch (e) { /* 무시 */ }
+    return 'ko';
+  })();
+  let busy = false;
+
+  function dict(s) {
+    return Object.prototype.hasOwnProperty.call(SV_EN, s) ? SV_EN[s] : null;
+  }
+  function tr(s, depth) {
+    if (s == null) return null;
+    const src = String(s);
+    let out = dict(src);
+    if (out == null) {
+      for (let i = 0; i < SV_EN_RULES.length; i++) {
+        const re = SV_EN_RULES[i][0];
+        if (re.test(src)) { out = src.replace(re, SV_EN_RULES[i][1]); break; }
+      }
+    }
+    if (out == null && src.indexOf(' · ') >= 0) {
+      const parts = src.split(' · ');
+      const conv = parts.map(p => { const e = tr(p, (depth || 0) + 1); return e == null ? p : e; });
+      if (conv.some((c, i) => c !== parts[i])) out = conv.join(' · ');
+    }
+    if (out != null && out !== src && /[가-힣]/.test(out) && (depth || 0) < 3) {
+      const again = tr(out, (depth || 0) + 1);
+      if (again != null && !/[가-힣]/.test(again)) out = again;
+    }
+    return out;
+  }
+
+  /* 텍스트 노드 하나 — 앞뒤 공백은 그대로 두고 알맹이만 바꾼다 */
+  function node(n) {
+    if (!n || n.nodeType !== 3) return;
+    const p = n.parentNode;
+    if (p && /^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.nodeName)) return;
+    const raw = n.nodeValue;
+    if (!raw || !/[가-힣]/.test(raw)) {
+      if (lang === 'ko' && raw) {
+        const rec = memo.get(n);
+        if (rec && rec.en === raw) n.nodeValue = rec.ko;
+      }
+      return;
+    }
+    const lead = (raw.match(/^\s*/) || [''])[0];
+    const tail = (raw.match(/\s*$/) || [''])[0];
+    const core = raw.slice(lead.length, raw.length - tail.length);
+    if (lang === 'en') {
+      const en = tr(core);
+      if (en != null && en !== core && !/[가-힣]/.test(en)) {
+        memo.set(n, { ko: core, en: lead + en + tail });
+        n.nodeValue = lead + en + tail;
+      }
+    }
+  }
+
+  function attrs(el) {
+    if (!el || el.nodeType !== 1) return;
+    ATTRS.forEach(a => {
+      const v = el.getAttribute(a);
+      if (!v) return;
+      let store = memo.get(el);
+      if (!store) { store = {}; memo.set(el, store); }
+      if (lang === 'en') {
+        if (!/[가-힣]/.test(v)) return;
+        const en = tr(v);
+        if (en != null && en !== v && !/[가-힣]/.test(en)) { store['^' + a] = { ko: v, en: en }; el.setAttribute(a, en); }
+      } else {
+        const rec = store['^' + a];
+        if (rec && rec.en === v) el.setAttribute(a, rec.ko);
+      }
+    });
+  }
+
+  /* data-en-html — 문장 중간에 굵은 글씨가 섞여 조각으로 나뉘는 제목용 */
+  function special(root) {
+    const list = root.querySelectorAll ? root.querySelectorAll('[data-en-html]') : [];
+    Array.prototype.forEach.call(list, el => {
+      const en = el.getAttribute('data-en-html');
+      let rec = memo.get(el);
+      if (lang === 'en') {
+        if (!rec || !rec.koHtml) { rec = rec || {}; rec.koHtml = el.innerHTML; memo.set(el, rec); }
+        if (el.innerHTML !== en) el.innerHTML = en;
+      } else if (rec && rec.koHtml && el.innerHTML === en) {
+        el.innerHTML = rec.koHtml;
+      }
+    });
+  }
+
+  function apply(root) {
+    if (!root) return;
+    if (root.nodeType === 3) { node(root); return; }
+    if (root.nodeType === 1) { attrs(root); special(root); }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = walker.nextNode())) node(n);
+    if (root.querySelectorAll) {
+      Array.prototype.forEach.call(root.querySelectorAll('[aria-label],[alt],[title],[placeholder]'), attrs);
+    }
+  }
+
+  function applyAll() {
+    apply(document.body);
+    document.querySelectorAll('[aria-label],[alt],[title],[placeholder]').forEach(attrs);
+    special(document.body);
+  }
+
+  function observe() {
+    if (!('MutationObserver' in window)) return;
+    const mo = new MutationObserver(list => {
+      if (busy) return;
+      busy = true;
+      try {
+        list.forEach(m => {
+          if (m.type === 'characterData') { node(m.target); return; }
+          if (m.type === 'attributes') { attrs(m.target); return; }
+          m.addedNodes.forEach(n => {
+            if (n.nodeType === 3) node(n);
+            else if (n.nodeType === 1) apply(n);
+          });
+        });
+      } finally { busy = false; }
+    });
+    mo.observe(document.body, {
+      childList: true, subtree: true, characterData: true,
+      attributes: true, attributeFilter: ['aria-label', 'alt', 'title', 'placeholder']
+    });
+  }
+
+  function setLang(next) {
+    lang = next === 'en' ? 'en' : 'ko';
+    document.documentElement.lang = lang;
+    document.title = lang === 'en' ? 'Single Vision Lenses' : '일반 단초점 렌즈';
+    applyAll();
+  }
+
+  return { get lang() { return lang; }, set lang(v) { lang = v; }, tr: tr, apply: apply, applyAll: applyAll, observe: observe, setLang: setLang };
+})();
+
 </script>
 <script>
 (function () {
@@ -3835,8 +4702,8 @@ const singleVisionData = {
         '<path d="M14 134 v6"/><path d="M136 134 v6"/><path d="M166 134 v6"/><path d="M240 134 v6"/>' +
       '</g>' +
       '<g class="ev-lbl" font-size="9" font-family="Pretendard,sans-serif" text-anchor="middle">' +
-        '<text x="16" y="150">렌즈</text><text x="136" y="150">각막</text>' +
-        '<text x="176" y="150">수정체</text><text x="248" y="150">망막</text>' +
+        '<text x="16" y="150">' + SV_T('렌즈', 'Lens') + '</text><text x="132" y="150">' + SV_T('각막', 'Cornea') + '</text>' +
+        '<text x="186" y="150">' + SV_T('수정체', 'Crystalline') + '</text><text x="248" y="150">' + SV_T('망막', 'Retina') + '</text>' +
       '</g>' +
     '</svg>';
   }
@@ -4065,6 +4932,32 @@ const singleVisionData = {
     if (sheetOpen) renderSheet();
   }
 
+  /* ═════════════ 🌐 언어 전환 ═════════════ */
+  function updateLangBtns() {
+    $$('#langSwitch .lang-btn').forEach(b => {
+      const on = b.dataset.lang === SV_I18N.lang;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function setLang(next) {
+    const target = next === 'en' ? 'en' : 'ko';
+    SV_I18N.lang = target;                 /* 먼저 바꿔 두어 다시 그릴 때부터 해당 언어로 */
+    try { localStorage.setItem('sv.lang', target); } catch (e) { /* 저장 불가 환경 */ }
+    renderAll();                           /* 동적 문구를 해당 언어 기준으로 다시 그린다 */
+    SV_I18N.setLang(target);               /* 정적 문구 번역/복원 + html lang + 제목 */
+    updateLangBtns();
+    try {
+      const url = new URL(location.href);
+      if (target === 'en') url.searchParams.set('lang', 'en'); else url.searchParams.delete('lang');
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch (e) { /* 무시 */ }
+    syncStick();
+    paintJump();
+    stgRefresh();
+    evPlace();
+  }
+
   /* ═════════════ 이벤트 ═════════════ */
   function bind() {
     /* 프리셋 */
@@ -4137,6 +5030,12 @@ const singleVisionData = {
       saveState(); renderProducts();
       toast(state.showCustom ? '맞춤 설계 제품까지 표시합니다' : '기성 제품만 표시합니다');
     });
+
+    /* 언어 전환 */
+    $$('#langSwitch .lang-btn').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.lang === SV_I18N.lang) return;
+      setLang(b.dataset.lang);
+    }));
 
     /* 비교함 */
     $('#cmpOpenBtn').addEventListener('click', openCompare);
@@ -4365,6 +5264,10 @@ const singleVisionData = {
     bind();
     syncStick();
     initReveal();
+    SV_I18N.observe();
+    SV_I18N.applyAll();
+    SV_I18N.setLang(SV_I18N.lang);
+    updateLangBtns();
     window.addEventListener('scroll', () => { if (!paintJump.raf) paintJump.raf = requestAnimationFrame(() => { paintJump.raf = 0; paintJump(); }); }, { passive: true });
     window.addEventListener('resize', () => { syncStick(); paintJump(); evPlace(); }, { passive: true });
     paintJump();
