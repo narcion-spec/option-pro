@@ -2638,26 +2638,26 @@ const singleVisionData = {
     const R = 52, CX = 85, CY = 60;
     $('#eyeRow').innerHTML = SV.design.map(d => {
       const k = d.k * pf * (state.sph > 0 ? -0.6 : 1);
-      const edge = 1 + Math.abs(k) * 0.18;
-      const blur = (0.5 + d.blur * pf * 0.6).toFixed(2);
+      const edge = 1 + Math.abs(k) * 0.3;
+      const blur = (0.7 + d.blur * pf * 0.9).toFixed(2);
       const cr = (R * d.clearR).toFixed(1);
       const uid = 'e' + d.id;
-      const crop = 'x="0" y="0" width="170" height="120" preserveAspectRatio="xMidYMid slice"';
+      const crop = 'x="0" y="7" width="170" height="120" preserveAspectRatio="xMidYMid slice"';
       const around = 'translate(' + CX + ' ' + CY + ') scale(';
       return '<div class="eye-cell">' +
         '<svg viewBox="0 0 170 120" role="img" aria-label="' + d.ko + ' 렌즈로 본 눈 — 실제 인물 사진 비교">' +
           '<defs>' +
             '<clipPath id="' + uid + 'c"><circle cx="' + CX + '" cy="' + CY + '" r="' + R + '"/></clipPath>' +
             '<filter id="' + uid + 'b" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="' + blur + '"/></filter>' +
-            '<filter id="' + uid + 'o" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="5.5"/></filter>' +
+            '<filter id="' + uid + 'o" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="4.5"/></filter>' +
             '<radialGradient id="' + uid + 'v" cx=".5" cy=".5" r=".5"><stop offset=".58" stop-color="#04101f" stop-opacity="0"/><stop offset=".86" stop-color="#04101f" stop-opacity=".18"/><stop offset="1" stop-color="#04101f" stop-opacity=".5"/></radialGradient>' +
             '<radialGradient id="' + uid + 'g" cx=".33" cy=".22" r=".95"><stop offset="0" stop-color="#ffffff" stop-opacity=".26"/><stop offset=".42" stop-color="#dff1ff" stop-opacity=".05"/><stop offset="1" stop-color="#bfe6ff" stop-opacity="0"/></radialGradient>' +
             '<linearGradient id="' + uid + 'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f7ff"/><stop offset=".45" stop-color="#8fd3b6"/><stop offset="1" stop-color="#c7b3ff"/></linearGradient>' +
             '<mask id="' + uid + 'm"><circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="#fff"/><circle cx="' + CX + '" cy="' + CY + '" r="' + cr + '" fill="#000"/></mask>' +
           '</defs>' +
           /* 렌즈 밖 — 흐리고 어두운 사진 */
-          '<image href="' + file + '" x="-8" y="-8" width="186" height="136" preserveAspectRatio="xMidYMid slice" filter="url(#' + uid + 'o)" opacity=".6"/>' +
-          '<rect width="170" height="120" fill="#071120" opacity=".38"/>' +
+          '<image href="' + file + '" x="-8" y="-8" width="186" height="136" preserveAspectRatio="xMidYMid slice" filter="url(#' + uid + 'o)" opacity=".62"/>' +
+          '<rect width="170" height="120" fill="#0a1626" opacity=".24"/>' +
           /* 렌즈 안 — 사진을 배율만큼 확대 */
           '<g clip-path="url(#' + uid + 'c)">' +
             '<image href="' + file + '" ' + crop + ' transform="' + around + zoom.toFixed(3) + ') translate(-' + CX + ' -' + CY + ')"/>' +
@@ -2667,7 +2667,7 @@ const singleVisionData = {
             '<circle cx="' + CX + '" cy="' + CY + '" r="' + cr + '" fill="none" stroke="#9fe7c9" stroke-width=".9" stroke-dasharray="3 3" opacity=".7"/>' +
             '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="url(#' + uid + 'g)"/>' +
           '</g>' +
-          '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="url(#' + uid + 'r)" stroke-width="2.2"/>' +
+          '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="url(#' + uid + 'r)" stroke-width="1.7"/>' +
           '<circle cx="' + CX + '" cy="' + CY + '" r="' + (R - 3) + '" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".28"/>' +
           '<path d="M52 17 A48 48 0 0 1 79 9.6" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.4" stroke-linecap="round"/>' +
         '</svg>' +
