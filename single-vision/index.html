@@ -2642,14 +2642,14 @@ const singleVisionData = {
       const blur = (0.7 + d.blur * pf * 0.9).toFixed(2);
       const cr = (R * d.clearR).toFixed(1);
       const uid = 'e' + d.id;
-      const crop = 'x="0" y="3" width="170" height="120" preserveAspectRatio="xMidYMid slice"';
+      const crop = 'x="0" y="8" width="170" height="120" preserveAspectRatio="xMidYMid slice"';
       const around = 'translate(' + CX + ' ' + CY + ') scale(';
       return '<div class="eye-cell">' +
         '<svg viewBox="0 0 170 120" role="img" aria-label="' + d.ko + ' 렌즈로 본 눈 — 실제 인물 사진 비교">' +
           '<defs>' +
             '<clipPath id="' + uid + 'c"><circle cx="' + CX + '" cy="' + CY + '" r="' + R + '"/></clipPath>' +
             '<filter id="' + uid + 'b" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="' + blur + '"/></filter>' +
-            '<filter id="' + uid + 'o" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="4.5"/></filter>' +
+            '<filter id="' + uid + 'o" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="3.2"/></filter>' +
             '<radialGradient id="' + uid + 'v" cx=".5" cy=".5" r=".5"><stop offset=".58" stop-color="#04101f" stop-opacity="0"/><stop offset=".86" stop-color="#04101f" stop-opacity=".18"/><stop offset="1" stop-color="#04101f" stop-opacity=".5"/></radialGradient>' +
             '<radialGradient id="' + uid + 'g" cx=".33" cy=".22" r=".95"><stop offset="0" stop-color="#ffffff" stop-opacity=".26"/><stop offset=".42" stop-color="#dff1ff" stop-opacity=".05"/><stop offset="1" stop-color="#bfe6ff" stop-opacity="0"/></radialGradient>' +
             '<linearGradient id="' + uid + 'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f7ff"/><stop offset=".45" stop-color="#8fd3b6"/><stop offset="1" stop-color="#c7b3ff"/></linearGradient>' +
@@ -2667,7 +2667,7 @@ const singleVisionData = {
             '<circle cx="' + CX + '" cy="' + CY + '" r="' + cr + '" fill="none" stroke="#9fe7c9" stroke-width=".9" stroke-dasharray="3 3" opacity=".7"/>' +
             '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="url(#' + uid + 'g)"/>' +
           '</g>' +
-          '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="url(#' + uid + 'r)" stroke-width="1.7"/>' +
+          '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="url(#' + uid + 'r)" stroke-width="1.35" opacity=".92"/>' +
           '<circle cx="' + CX + '" cy="' + CY + '" r="' + (R - 3) + '" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".28"/>' +
           '<path d="M52 17 A48 48 0 0 1 79 9.6" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.4" stroke-linecap="round"/>' +
         '</svg>' +
@@ -2734,7 +2734,7 @@ const singleVisionData = {
         '<circle cx="160" cy="100" r="66" fill="none" stroke="#eafff6" stroke-width=".7" stroke-dasharray="4 5" opacity="' + (d.id === 'double' ? .38 : .18) + '"/>' +
       '</g>' +
       '<circle cx="160" cy="100" r="78" fill="url(#sheen' + u + ')" opacity=".14"/>' +
-      '<circle cx="160" cy="100" r="78" fill="none" stroke="url(#rim' + u + ')" stroke-width="2.4"/>' +
+      '<circle cx="160" cy="100" r="78" fill="none" stroke="url(#rim' + u + ')" stroke-width="2.1" opacity=".92"/>' +
       '<circle cx="160" cy="100" r="72" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".35"/>' +
       /* 필터 시뮬레이션 라벨 */
       '<g opacity=".9"><rect x="8" y="8" width="86" height="18" rx="6" fill="rgba(6,16,30,.55)"/>' +
@@ -3799,8 +3799,14 @@ const singleVisionData = {
     }
     if (state.tier !== 'premium') state.showCustom = false;
     /* 탭 초기 상태 */
-    $$('#sceneTabs .stab').forEach(b => b.classList.toggle('on', b.dataset.scene === state.scene));
-    $$('#coatTabs .stab').forEach(b => b.classList.toggle('on', b.dataset.cscene === state.coatScene));
+    $$('#sceneTabs .stab').forEach(b => {
+      const on = b.dataset.scene === state.scene;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $$('#coatTabs .stab').forEach(b => {
+      const on = b.dataset.cscene === state.coatScene;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
     if (parseFloat($('#frameRange').value) !== state.frameA) $('#frameRange').value = state.frameA;
     renderAll();
     bind();
