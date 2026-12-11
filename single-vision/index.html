@@ -2634,7 +2634,7 @@ const singleVisionData = {
     const zoom = 1 + (clamp(1 / (1 - 0.012 * F), .82, 1.22) - 1) * 1.7;
     const pf = clamp(powerEq() / 6, .35, 1.6);
     const pct = Math.round((zoom - 1) * 100);
-    const file = 'assets/eye-face.webp?v=2';
+    const file = 'assets/eye-face.webp?v=3';
     const R = 52, CX = 85, CY = 60;
     $('#eyeRow').innerHTML = SV.design.map(d => {
       const k = d.k * pf * (state.sph > 0 ? -0.6 : 1);
