@@ -2718,8 +2718,8 @@ const singleVisionData = {
     const z = zoomFactor();
     const body = sceneMarkup(sceneId).replace(/U\)/g, u + ')');
     const kVis = d.k * clamp(powerEq() / 6, .4, 1.7) * (state.sph > 0 ? 1 : -1) * 0.22;
-    const blurPx = (d.blur * clamp(powerEq() / 6, .5, 1.8)).toFixed(2);
-    const zEdge = z * (1 + kVis * 0.25);
+    const blurPx = (d.blur * clamp(powerEq() / 6, .5, 1.8) * 1.7).toFixed(2);
+    const zEdge = z * (1 + kVis * 0.5);
     return '<svg viewBox="0 0 320 200" role="img" aria-label="' + SV.scenes[sceneId].ko + ' · ' + d.ko + ' 렌즈로 본 모습">' +
       sceneDefs(u, blurPx) +
       '<g>' + body + '</g>' +
