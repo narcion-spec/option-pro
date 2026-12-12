@@ -1055,6 +1055,127 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 .svv-stage .stage-zoom{display:none}
 @media (min-width:760px){.svv-stage .stage-wrap{aspect-ratio:16/8}}
 @media (max-width:760px){.svv-body{padding:10px 10px calc(26px + env(safe-area-inset-bottom))}}
+
+/* ═════════════ 첫 화면 등급 선택 (손님용) ═════════════ */
+.choose{padding:24px 0 4px;scroll-margin-top:calc(var(--stick,126px) + 8px)}
+.choose-head{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:13px}
+.choose-title{font-size:clamp(21px,5.6vw,28px);font-weight:800;letter-spacing:-.035em;line-height:1.2}
+.choose-sub{font-size:12.5px;color:var(--muted);margin-top:5px;max-width:52ch}
+.choose-now{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;
+  color:var(--accent-ink);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.choose-now b{font-family:var(--cond);font-size:12px;letter-spacing:.04em}
+.choose-grid{display:grid;grid-template-columns:1fr;gap:9px;align-items:stretch}
+@media (min-width:820px){.choose-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+.ch-card{position:relative;display:flex;flex-direction:column;gap:9px;width:100%;min-width:0;text-align:left;
+  padding:16px 14px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);
+  transition:border-color .16s ease,background .18s ease,box-shadow .18s ease,transform .12s ease}
+.ch-card:hover{border-color:var(--accent-line)}
+.ch-card:active{transform:translateY(1px)}
+.ch-card.ch-rec{border-color:color-mix(in srgb,var(--accent) 34%,var(--line))}
+.ch-card.on{border-color:var(--accent);background:linear-gradient(180deg,var(--accent-soft),var(--card) 46%);box-shadow:0 0 0 2px var(--accent-soft),var(--shadow)}
+.ch-badge{position:absolute;top:-9px;left:13px;font-size:9.5px;font-weight:800;letter-spacing:.01em;padding:3px 9px;border-radius:999px;
+  background:var(--gold-soft);color:var(--gold);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent);white-space:nowrap}
+.ch-top{display:flex;align-items:center;gap:9px;min-width:0}
+.ch-mark{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:var(--cond);font-size:17px;font-weight:700;
+  color:#12325c;background:radial-gradient(115% 115% at 30% 20%, var(--lens-c), var(--lens-a) 48%, var(--lens-b));border:1px solid var(--accent-line)}
+.ch-name{font-family:var(--cond);font-size:19px;font-weight:700;letter-spacing:.06em;line-height:1.05}
+.ch-ko{font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.ch-star{margin-left:auto;flex:none;font-size:13px;color:var(--gold)}
+.ch-headline{font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.4;min-height:2.8em}
+.ch-body{display:flex;flex-direction:column;gap:8px;flex:1}
+.ch-sec{font-size:9px;font-weight:800;letter-spacing:.08em;color:var(--faint);margin-bottom:3px}
+.ch-points{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.ch-points li{position:relative;padding-left:12px;font-size:11.5px;font-weight:600;color:var(--ink-2);line-height:1.4}
+.ch-points li::before{content:"✓";position:absolute;left:0;top:0;font-size:10px;font-weight:800;color:var(--good)}
+.ch-feats{display:flex;flex-wrap:wrap;gap:4px}
+.ch-feats span{font-size:9.5px;font-weight:700;color:var(--muted);background:var(--card-2);border:1px solid var(--line-2);border-radius:6px;padding:2px 6px;line-height:1.5}
+.ch-card.on .ch-feats span{background:var(--card);border-color:var(--accent-line)}
+.ch-for{font-size:11px;color:var(--muted);line-height:1.45}
+.ch-price{margin-top:auto;padding-top:9px;border-top:1px solid var(--line-2)}
+.ch-price b{font-family:var(--cond);font-size:16.5px;font-weight:700;letter-spacing:0;color:var(--ink)}
+.ch-price small{display:block;font-size:9.5px;font-weight:700;color:var(--faint);margin-top:2px;letter-spacing:0}
+.ch-btn{width:100%;min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card-2);
+  font-size:12.5px;font-weight:800;color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s,color .15s}
+.ch-btn:hover{border-color:var(--accent-line);color:var(--accent-ink)}
+.ch-card.ch-rec .ch-btn{background:var(--accent);border-color:transparent;color:#fff;box-shadow:0 8px 18px -12px var(--accent)}
+.ch-card.on .ch-btn{background:var(--accent);border-color:transparent;color:#fff}
+
+/* ═════════════ 코팅 체감 실사 비교 ═════════════ */
+.cd-card{margin-top:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+.cd-head{display:flex;align-items:flex-start;gap:8px;padding:12px 13px 9px}
+.cd-k{font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--accent-ink);text-transform:uppercase}
+.cd-t{font-size:13.5px;font-weight:800;letter-spacing:-.02em;margin-top:2px;line-height:1.35}
+.cd-badge{margin-left:auto;flex:none;font-size:9.5px;font-weight:800;color:var(--muted);background:var(--card-3);border:1px solid var(--line);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.cd-stage{position:relative;margin:0 auto;width:100%;max-width:680px;aspect-ratio:4/3;background:#e3e7ea;overflow:hidden;isolation:isolate}
+.cd-body{display:grid;grid-template-columns:1fr;gap:0;align-items:start}
+@media (min-width:860px){.cd-body{grid-template-columns:1.02fr .98fr;gap:14px;padding:0 13px 13px;align-items:center}
+  .cd-stage{max-width:none}
+  .cd-controls{padding:0;display:flex;flex-direction:column;justify-content:center}}
+.cd-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cd-lens{position:absolute;inset:0;pointer-events:none;overflow:hidden;
+  -webkit-clip-path:ellipse(21.9% 29.3% at 50.1% 51.7%);clip-path:ellipse(21.9% 29.3% at 50.1% 51.7%)}
+.cd-glare{position:absolute;inset:0;width:100%;height:100%}
+.cd-glare .cdn-win{opacity:var(--g,.5);transition:opacity .18s ease}
+.cd-glare .cdn-haze{opacity:var(--haze,.12);transition:opacity .18s ease}
+.cd-glare .cdn-streak{opacity:var(--streak,.2);transition:opacity .18s ease}
+.cd-level{position:absolute;left:9px;bottom:9px;z-index:2;display:flex;align-items:baseline;gap:6px;
+  padding:5px 10px;border-radius:9px;background:rgba(6,16,30,.6);color:#eaf4ff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cd-level b{font-family:var(--cond);font-size:13px;font-weight:700;letter-spacing:.06em}
+.cd-level span{font-size:10px;font-weight:700;color:rgba(234,244,255,.76)}
+.cd-example{position:absolute;right:9px;top:9px;z-index:2;font-size:9.5px;font-weight:800;color:#eaf4ff;
+  padding:4px 8px;border-radius:7px;background:rgba(6,16,30,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cd-controls{padding:11px 13px 13px;max-width:680px;margin:0 auto}
+.cd-range{display:flex;align-items:center;gap:9px;margin-top:2px}
+.cd-range .end{flex:none;font-family:var(--cond);font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--faint)}
+.cd-range input[type=range]{flex:1;min-width:0}
+.cd-scale{display:flex;justify-content:space-between;margin:0 34px;font-size:9.5px;font-weight:800;color:var(--faint);font-family:var(--cond);letter-spacing:.05em}
+.cd-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:11px}
+.cd-step{min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--card-2);color:var(--muted);
+  font-size:11.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.cd-step.on{background:var(--accent);border-color:transparent;color:#fff;box-shadow:0 8px 18px -12px var(--accent)}
+.cd-consult{margin-top:11px;padding:10px 12px;border-radius:11px;background:var(--accent-soft);border:1px solid var(--accent-line);
+  font-size:12px;font-weight:700;color:var(--accent-ink);line-height:1.5}
+.cd-feats{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
+@media (min-width:700px){.cd-feats{grid-template-columns:1fr 1fr;gap:7px 10px}}
+.cd-feat{display:flex;gap:8px;align-items:flex-start;padding:8px 9px;border-radius:10px;background:var(--card-2);border:1px solid var(--line-2);min-width:0}
+.cd-feat .fi{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:12px;background:var(--card);border:1px solid var(--line)}
+.cd-feat .fb{min-width:0}
+.cd-feat .fk{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--ink-2)}
+.cd-feat .fv{font-size:9px;font-weight:800;color:var(--faint);background:var(--card-3);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
+.cd-feat p{font-size:10.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+.cd-note{padding:0 13px 12px;max-width:680px;margin:0 auto}
+
+/* 학술·전문 정보 접기 */
+.expert-fold{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;scroll-margin-top:130px}
+.expert-fold>summary{display:flex;align-items:center;gap:8px;min-height:50px;padding:11px 13px;cursor:pointer;list-style:none;
+  font-size:12px;font-weight:800;color:var(--ink-2);letter-spacing:-.02em}
+.expert-fold>summary::-webkit-details-marker{display:none}
+.expert-fold>summary::before{content:"▾";flex:none;font-size:11px;color:var(--faint);transition:transform .18s ease}
+.expert-fold:not([open])>summary::before{transform:rotate(-90deg)}
+.expert-fold>summary .ef-s{margin-left:auto;font-size:10px;font-weight:700;color:var(--faint);white-space:nowrap}
+.expert-fold[open]>summary{border-bottom:1px solid var(--line-2);background:var(--card-2)}
+.expert-fold .ef-body{padding:0 12px 12px}
+
+/* ═════════════ 내가 선택한 렌즈 (최종 요약) ═════════════ */
+.sum-card{margin-top:14px;border-radius:20px;border:1px solid var(--accent-line);
+  background:linear-gradient(180deg,var(--accent-soft),var(--card) 58%);box-shadow:var(--shadow-lg);padding:16px;scroll-margin-top:130px}
+.sum-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sum-title{font-size:16px;font-weight:800;letter-spacing:-.03em}
+.sum-tier{margin-left:auto;display:inline-flex;align-items:baseline;gap:5px;font-family:var(--cond);font-size:14px;font-weight:700;letter-spacing:.06em;color:var(--accent-ink)}
+.sum-tier small{font-family:var(--font);font-size:10px;font-weight:700;color:var(--muted);letter-spacing:0}
+.sum-prod{font-size:12px;font-weight:700;color:var(--muted);margin-top:4px}
+.sum-rows{display:grid;gap:0;margin-top:10px;border-top:1px solid var(--line)}
+.sum-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-2)}
+.sum-row .k{font-size:10.5px;font-weight:800;color:var(--faint);letter-spacing:.02em}
+.sum-row .v{font-size:12px;font-weight:800;color:var(--ink);text-align:right;min-width:0}
+.sum-row .v small{font-weight:600;color:var(--muted);font-size:10.5px}
+.sum-price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sum-price .lab{font-size:10.5px;font-weight:800;color:var(--muted)}
+.sum-price .val{font-family:var(--cond);font-size:38px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.sum-price .sub{font-size:10.5px;color:var(--faint);font-weight:600}
+.sum-acts{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.sum-acts .btn{flex:1 1 150px}
+@media (max-width:430px){.sum-acts .btn{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -1103,8 +1224,23 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
       <span class="tagpill"><b>PDF 가격표 기준</b></span>
     </div>
     <div class="ruler" aria-hidden="true"></div>
-    <div class="flow" aria-label="진행 순서">
-      <a href="#tiers"><span class="k">Step 01</span><span class="v"><span>◆</span> 등급</span><span class="d">BASIC · STANDARD · PREMIUM</span></a>
+  </section>
+
+  <!-- 🌟 첫 화면 — 손님이 바로 고르는 등급 선택 -->
+  <section class="choose" id="choose">
+    <div class="choose-head">
+      <div>
+        <h2 class="choose-title">어떤 렌즈가 필요하세요?</h2>
+        <p class="choose-sub">사용 환경과 필요한 기능에 따라 가장 적합한 렌즈를 선택해보세요.</p>
+      </div>
+      <span class="choose-now" id="chooseNow">지금 선택 <b>STANDARD</b></span>
+    </div>
+    <div class="choose-grid" id="chooseGrid"></div>
+  </section>
+
+  <!-- 진행 순서 -->
+  <div class="flow" style="margin-top:14px" aria-label="진행 순서">
+      <a href="#choose"><span class="k">Step 01</span><span class="v"><span>◆</span> 등급</span><span class="d">BASIC · STANDARD · PREMIUM</span></a>
       <a href="#tierProds"><span class="k">Step 02</span><span class="v"><span>▤</span> 제품 · 브랜드</span><span class="d">등급별 등록 제품</span></a>
       <a href="#index"><span class="k">Step 03</span><span class="v"><span>▮</span> 굴절률 · 두께</span><span class="d">1.60 – 1.74</span></a>
       <a href="#design"><span class="k">Step 04</span><span class="v"><span>◎</span> 렌즈 설계</span><span class="d">구면 · 비구면 · 양면</span></a>
@@ -1112,7 +1248,6 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
       <a href="#stage"><span class="k">Step 06</span><span class="v"><span>👓</span> 실사 비교</span><span class="d">안경테 좌·우 렌즈</span></a>
       <a href="#pick"><span class="k">Step 07</span><span class="v"><span>₩</span> 선택 · 견적</span><span class="d">합계 계산</span></a>
     </div>
-  </section>
 
   <!-- 📊 가격 비교표 -->
   <section class="sec reveal" id="price">
@@ -1201,6 +1336,14 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 
     <div class="tier-flow" id="tierGrid"></div>
 
+    <!-- 전문가용 상세 비교 — 필요할 때 펼쳐 봄 -->
+    <details class="expert-fold" id="expertFold">
+      <summary>
+        <span>전문가용 상세 비교 — 항목별 수치 · 한 단계 차이</span>
+        <span class="ef-s" id="expertFoldSub">설계 · 코팅 등급 · 청광 · 맞춤표</span>
+      </summary>
+      <div class="ef-body">
+
     <!-- 04 · 05 한 단계 올라가면 무엇이 달라지나요 -->
     <div class="step-panel" id="stepPanel"></div>
 
@@ -1228,6 +1371,9 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
     <p class="note" id="cmpScrollHint" style="margin-top:6px" hidden>표가 넓어 옆으로 밀면 PREMIUM까지 볼 수 있습니다 →</p>
     <p class="note" id="cmpSummary" style="margin-top:8px"></p>
     <p class="note" id="tierNote" style="margin-top:4px"></p>
+
+      </div>
+    </details>
 
     <!-- 06 나에게 어떤 단계가 적합한가 -->
     <div class="rec fit-card" id="tierFit">
@@ -1475,6 +1621,76 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
         <p class="sec-sub">BASIC · STANDARD · PREMIUM — 야간 시야 · 스크래치 · 지문 · 물방울 4가지 장면으로 비교합니다.</p>
       </div>
     </div>
+    <!-- 코팅 체감 — 같은 사진 · 반사만 다르게 -->
+    <div class="cd-card" id="coatDesk">
+      <div class="cd-head">
+        <div>
+          <div class="cd-k">실사 비교</div>
+          <div class="cd-t">같은 렌즈, 코팅에 따라 달라지는 표면 반사</div>
+        </div>
+        <span class="cd-badge">예시 이미지</span>
+      </div>
+      <div class="cd-body">
+      <div class="cd-stage" id="cdStage" aria-label="책상 위 렌즈에 비치는 창문 반사 — 코팅 단계별 비교">
+        <img class="cd-photo" src="assets/coating-desk.webp" alt="책상 위에 놓인 렌즈에 창문 빛이 반사되는 실제 사진 — 예시 이미지">
+        <div class="cd-lens" aria-hidden="true">
+          <svg class="cd-glare" viewBox="0 0 1152 864" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <filter id="cdSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+              <filter id="cdSoft2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2"/></filter>
+              <linearGradient id="cdWinGrad" x1="0" y1="0" x2=".85" y2="1">
+                <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+                <stop offset=".55" stop-color="#f2faff" stop-opacity=".6"/>
+                <stop offset="1" stop-color="#dcefff" stop-opacity=".18"/>
+              </linearGradient>
+              <radialGradient id="cdHazeGrad" cx=".42" cy=".36" r=".72">
+                <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+                <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g class="cdn-win" filter="url(#cdSoft)" transform="translate(577 430) rotate(-10) translate(-577 -430)">
+              <rect x="428" y="286" width="98" height="92" fill="url(#cdWinGrad)"/>
+              <rect x="534" y="286" width="102" height="92" fill="url(#cdWinGrad)" opacity=".92"/>
+              <rect x="428" y="386" width="98" height="82" fill="url(#cdWinGrad)" opacity=".5"/>
+              <rect x="534" y="386" width="102" height="82" fill="url(#cdWinGrad)" opacity=".38"/>
+            </g>
+            <g class="cdn-win" filter="url(#cdSoft2)" opacity=".55" transform="translate(577 430) rotate(-10) translate(-577 -430)">
+              <rect x="428" y="286" width="208" height="182" fill="none" stroke="#ffffff" stroke-width="5" stroke-opacity=".72"/>
+              <rect x="523" y="286" width="9" height="182" fill="#ffffff" opacity=".6"/>
+              <rect x="428" y="376" width="208" height="8" fill="#ffffff" opacity=".55"/>
+            </g>
+            <g class="cdn-win" filter="url(#cdSoft2)" opacity=".16" transform="translate(577 430) rotate(-10) translate(-577 -430)">
+              <rect x="422" y="280" width="220" height="194" fill="none" stroke="#6b5a45" stroke-width="10"/>
+            </g>
+            <g class="cdn-streak" filter="url(#cdSoft2)">
+              <path d="M340 560 L780 300" stroke="#ffffff" stroke-width="26" stroke-linecap="round" fill="none" opacity=".55"/>
+              <path d="M372 596 L800 348" stroke="#ffffff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".4"/>
+            </g>
+            <ellipse class="cdn-haze" cx="577" cy="446" rx="252" ry="250" fill="url(#cdHazeGrad)"/>
+          </svg>
+        </div>
+        <span class="cd-example">예시 이미지</span>
+        <div class="cd-level"><b id="cdLevelName">STANDARD</b><span id="cdLevelKo">표준</span></div>
+      </div>
+      <div class="cd-controls">
+        <div class="cd-range">
+          <span class="end">BASIC</span>
+          <input type="range" id="cdRange" min="0" max="2" step="0.01" value="1" aria-label="코팅 단계 비교 슬라이더 — BASIC 에서 PREMIUM">
+          <span class="end">PREMIUM</span>
+        </div>
+        <div class="cd-scale" aria-hidden="true"><span>BASIC</span><span>STANDARD</span><span>PREMIUM</span></div>
+        <div class="cd-steps" id="cdSteps" role="group" aria-label="코팅 단계 선택">
+          <button class="cd-step" type="button" data-cd="basic">← BASIC</button>
+          <button class="cd-step on" type="button" data-cd="standard">STANDARD</button>
+          <button class="cd-step" type="button" data-cd="premium">PREMIUM →</button>
+        </div>
+        <p class="cd-consult" id="cdConsult">일상생활에서 기능과 가격의 균형을 원하신다면 추천드립니다.</p>
+        <div class="cd-feats" id="cdFeats"></div>
+      </div>
+      </div>
+      <p class="note cd-note">예시 이미지입니다. 구도와 조명은 같고 표면 반사만 단계별로 다르게 표현했으며, 실제 제품의 반사 정도와 다를 수 있습니다.</p>
+    </div>
+
     <div class="coat-grid" id="coatGrid"></div>
 
     <div class="cmp-stage">
@@ -1606,6 +1822,25 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
         <div class="qtotal"><span class="k">합계</span><span class="v" id="qTotal">₩0</span></div>
         <div class="qstate" id="qState"><span class="dot"></span><span>아직 렌즈를 선택하지 않았습니다</span></div>
         <p class="note" style="margin-top:8px">※ 표시 금액은 참고용입니다. 실제 가격은 매장 정책 · 도수 · 코팅 옵션에 따라 달라질 수 있습니다.</p>
+      </div>
+    </div>
+
+    <!-- 🌟 내가 선택한 렌즈 — 상담 마무리 요약 -->
+    <div class="sum-card" id="sumCard" aria-live="polite">
+      <div class="sum-head">
+        <span class="sum-title">내가 선택한 렌즈</span>
+        <span class="sum-tier" id="sumTier">STANDARD <small>표준</small></span>
+      </div>
+      <div class="sum-prod" id="sumProd">—</div>
+      <div class="sum-rows" id="sumRows"></div>
+      <div class="sum-price">
+        <span class="lab">예상 가격</span>
+        <span class="val" id="sumPrice">₩0</span>
+        <span class="sub" id="sumPriceSub">렌즈 가격 · 안경테 별도</span>
+      </div>
+      <div class="sum-acts">
+        <button class="btn btn-primary" type="button" id="sumChange"><span aria-hidden="true">↺</span> 선택 변경</button>
+        <button class="btn" type="button" id="sumReset">상담 내용 초기화</button>
       </div>
     </div>
 
@@ -2023,6 +2258,60 @@ const singleVisionData = {
       { id: 'gray', ko: '변색 Gray', sub: '자외선 반응', color: '#4a5568', a: .46 },
       { id: 'brown', ko: '변색 Brown', sub: '자외선 반응', color: '#7a4a24', a: .44 }
     ]
+  },
+
+  /* ── 첫 화면 등급 선택 (손님용 요약 카드) ──
+     · 가격은 lineups 의 실제 등록 가격에서 계산합니다. */
+  firstChoice: {
+    cards: [
+      {
+        id: 'basic',
+        headline: '기본적인 안경을 위한 실속형',
+        points: ['기본 렌즈', '기본적인 표면 보호', '부담 없는 가격'],
+        forWhom: '처음 안경을 맞추거나 기능이 많이 필요하지 않은 경우',
+        cta: '선택하기'
+      },
+      {
+        id: 'standard',
+        headline: '일상생활에 가장 균형이 좋은 선택',
+        points: ['일상생활에 적합', '반사방지 기능', '기본적인 보호 기능', '가격과 기능의 균형'],
+        forWhom: '매일 쓰는 안경에서 가격과 기능의 균형을 원하는 경우',
+        cta: '추천 선택',
+        badge: '가장 많이 선택'
+      },
+      {
+        id: 'premium',
+        headline: '더 높은 기능성을 원하는 경우',
+        points: ['고급 반사방지 기능', '향상된 관리 편의성', '추가 기능 선택 가능'],
+        forWhom: '기능성을 중요하게 생각하는 경우',
+        cta: '선택하기'
+      }
+    ],
+    /* 코팅 기능 설명 — 손님용 쉬운 문구 · 등급별 표기는 tiers 데이터를 그대로 씁니다 */
+    features: [
+      { k: '반사방지', icon: '✦', row: 'ar', d: '렌즈 표면의 불필요한 반사를 줄이는 데 도움을 줍니다.' },
+      { k: '스크래치 방지', icon: '✧', row: 'scratch', d: '일상적인 사용에서 렌즈 표면의 내구성을 높이는 데 도움을 줍니다.' },
+      { k: '발수', icon: '💧', row: 'water', d: '물방울이나 습기가 렌즈 표면에 쉽게 퍼지는 것을 줄이는 데 도움을 줍니다.' },
+      { k: '오염 방지', icon: '✋', row: 'water', d: '지문이나 오염을 닦아내기 쉽게 하는 데 도움을 줍니다.' }
+    ]
+  },
+
+  /* ── 코팅 체감 실사 비교 (같은 사진 · 반사만 단계별) ── */
+  coatDesk: {
+    title: '코팅은 무엇이 다른가요?',
+    sub: '같은 렌즈라도 코팅에 따라 표면 반사와 관리 편의성이 달라질 수 있습니다.',
+    label: '예시 이미지',
+    note: '예시 이미지입니다. 구도와 조명은 같고 표면 반사만 단계별로 다르게 표현했으며, 실제 제품의 반사 정도와 다를 수 있습니다.',
+    levels: [
+      { id: 'basic', g: 1, haze: .34, streak: .55 },
+      { id: 'standard', g: .6, haze: .17, streak: .24 },
+      { id: 'premium', g: .15, haze: .05, streak: .06 }
+    ],
+    consult: {
+      basic: '기본적인 기능과 가격을 중요하게 생각하신다면 적합합니다.',
+      standard: '일상생활에서 기능과 가격의 균형을 원하신다면 추천드립니다.',
+      premium: '반사 감소와 관리 편의성 등 더 높은 기능성을 원하신다면 고려할 수 있습니다.'
+    }
   }
 };
 </script>
@@ -2656,6 +2945,68 @@ const SV_EN = {
 "옆으로 넘겨 3가지를 나란히 비교할 수 있습니다.": "Swipe sideways to compare all three side by side.",
 "렌즈로 본 장면 크게 보기": "Open the lens view larger",
 "격자 왜곡 비교 크게 보기": "Open the grid distortion larger",
+
+/* ── 첫 화면 등급 선택 ── */
+"어떤 렌즈가 필요하세요?": "Which lens do you need?",
+"사용 환경과 필요한 기능에 따라 가장 적합한 렌즈를 선택해보세요.": "Choose the lens that best fits how you use your glasses and what you need from them.",
+"지금 선택": "Selected",
+"기본적인 안경을 위한 실속형": "Best value for basic everyday glasses",
+"일상생활에 가장 균형이 좋은 선택": "The most balanced choice for daily life",
+"더 높은 기능성을 원하는 경우": "When you want more from your lenses",
+"기본 렌즈": "Basic lens",
+"기본적인 표면 보호": "Basic surface protection",
+"부담 없는 가격": "Easy on the budget",
+"일상생활에 적합": "Suited to daily life",
+"반사방지 기능": "Anti-reflective function",
+"기본적인 보호 기능": "Basic protective functions",
+"가격과 기능의 균형": "A balance of price and function",
+"고급 반사방지 기능": "Advanced anti-reflective function",
+"향상된 관리 편의성": "Easier day-to-day care",
+"추가 기능 선택 가능": "Optional add-on functions",
+"처음 안경을 맞추거나 기능이 많이 필요하지 않은 경우": "First glasses, or when you don't need many extra functions",
+"매일 쓰는 안경에서 가격과 기능의 균형을 원하는 경우": "Everyday glasses where you want both price and function in balance",
+"기능성을 중요하게 생각하는 경우": "When lens performance matters most to you",
+"핵심 장점": "Key strengths",
+"주요 기능": "Main features",
+"가장 많이 선택": "Most chosen",
+"선택하기": "Choose",
+"추천 선택": "Recommended",
+"청광 20~21%": "Blue light 20–21%",
+"청광 21~34.5%": "Blue light 21–34.5%",
+"청광 제품별 (최대 34.5%)": "Blue light varies (up to 34.5%)",
+"청광 20~21% 차단": "Blue light 20–21%",
+"청광 21~34.5% 차단": "Blue light 21–34.5%",
+"청광 제품별 (최대 34.5%) 차단": "Blue light varies by product (up to 34.5%)",
+
+/* ── 코팅 체감 실사 비교 ── */
+"같은 렌즈, 코팅에 따라 달라지는 표면 반사": "The same lens — surface reflection changes with the coating",
+"예시 이미지": "Example image",
+"예시 이미지입니다. 구도와 조명은 같고 표면 반사만 단계별로 다르게 표현했으며, 실제 제품의 반사 정도와 다를 수 있습니다.": "Example image. The framing and lighting are identical; only the surface reflection is shown at different levels. Actual products may reflect differently.",
+"책상 위 렌즈에 비치는 창문 반사 — 코팅 단계별 비교": "Window reflection on a lens on a desk — compared by coating level",
+"책상 위에 놓인 렌즈에 창문 빛이 반사되는 실제 사진 — 예시 이미지": "Real photo of a lens on a desk reflecting window light — example image",
+"코팅 단계 비교 슬라이더 — BASIC 에서 PREMIUM": "Coating level comparison slider — BASIC to PREMIUM",
+"코팅 단계 선택": "Choose a coating level",
+"반사방지": "Anti-reflection",
+"스크래치 방지": "Scratch resistance",
+"발수": "Water repellency",
+"오염 방지": "Smudge resistance",
+"렌즈 표면의 불필요한 반사를 줄이는 데 도움을 줍니다.": "Helps reduce unnecessary reflections on the lens surface.",
+"일상적인 사용에서 렌즈 표면의 내구성을 높이는 데 도움을 줍니다.": "Helps improve the durability of the lens surface in everyday use.",
+"물방울이나 습기가 렌즈 표면에 쉽게 퍼지는 것을 줄이는 데 도움을 줍니다.": "Helps keep water drops and moisture from spreading across the lens.",
+"지문이나 오염을 닦아내기 쉽게 하는 데 도움을 줍니다.": "Helps make fingerprints and smudges easier to wipe away.",
+"기본적인 기능과 가격을 중요하게 생각하신다면 적합합니다.": "A good fit if basic functions and price matter most to you.",
+"일상생활에서 기능과 가격의 균형을 원하신다면 추천드립니다.": "Recommended if you want a balance of function and price for daily life.",
+"반사 감소와 관리 편의성 등 더 높은 기능성을 원하신다면 고려할 수 있습니다.": "Worth considering if you want stronger performance, such as less reflection and easier care.",
+
+/* ── 전문가용 상세 · 내가 선택한 렌즈 ── */
+"전문가용 상세 비교 — 항목별 수치 · 한 단계 차이": "Detailed comparison — values by item and step differences",
+"설계 · 코팅 등급 · 청광 · 맞춤표": "Design · coating level · blue light · custom list",
+"내가 선택한 렌즈": "The lens I chose",
+"예상 가격": "Estimated price",
+"선택 변경": "Change selection",
+"상담 내용 초기화": "Reset consultation",
+"코팅 · 추가 옵션": "Coating & add-ons",
+"렌즈 가격 · 안경테 별도": "Lens price · frame not included",
 };
 
 const SV_EN_RULES = [
@@ -2704,6 +3055,7 @@ const SV_EN_RULES = [
   [/^청광 ([\d.]+)% 차단\(소재 \+ 코팅\)$/, (m, a) => 'Blue light ' + a + '% filtering (material + coating)'],
   [/^청광 ([\d.]+)% 차단\(소재\)$/, (m, a) => 'Blue light ' + a + '% filtering (in the material)'],
   [/^청광 ([\d.]+)% 차단 표기$/, (m, a) => 'Blue light ' + a + '% (listed)'],
+  [/^청광 ([\d.]+)% 차단$/, (m, a) => 'Blue light ' + a + '% filtering'],
   [/^청광 ([\d.]+)%$/, (m, a) => 'Blue light ' + a + '%'],
   [/^([\d.]+)% 차단 표기$/, (m, a) => a + '% (listed)'],
   [/^([\d.]+)%$/, (m, a) => a + '%'],
@@ -3421,6 +3773,160 @@ const SV_I18N = (function () {
       '</div>';
     }).join('');
     $$('#stepPanel [data-pick-tier]').forEach(b => b.addEventListener('click', () => selectTier(b.dataset.pickTier, true)));
+  }
+
+  /* ═════════════ 첫 화면 — 등급 선택 (손님용) ═════════════ */
+  function tierPriceRange(tierId) {
+    const prices = [];
+    Object.keys(SV.lineups).forEach(k => SV.lineups[k].forEach(p => { if (p.tier === tierId) prices.push(p.price); }));
+    if (!prices.length) return { min: 0, max: 0, n: 0 };
+    return { min: Math.min.apply(null, prices), max: Math.max.apply(null, prices), n: prices.length };
+  }
+  function chooseFeats(t) {
+    const out = ['코팅 Lv.' + rng2(coatTier(t.id).coat), t.design];
+    if (t.blue) out.push('청광 ' + t.blue);
+    return out;
+  }
+  function renderChoose() {
+    const grid = $('#chooseGrid');
+    if (!grid) return;
+    const FC = SV.firstChoice;
+    grid.innerHTML = FC.cards.map(c => {
+      const t = SV.tiers.find(x => x.id === c.id) || SV.tiers[1];
+      const on = state.tier === t.id;
+      const pr = tierPriceRange(t.id);
+      const priceTxt = pr.min === pr.max ? won(pr.min) : won(pr.min) + ' ~ ' + won(pr.max);
+      return '<div class="ch-card' + (t.rec ? ' ch-rec' : '') + (on ? ' on' : '') + '" data-choose="' + t.id + '" role="group" aria-label="' + t.name + '">' +
+        (c.badge ? '<span class="ch-badge">' + c.badge + '</span>' : '') +
+        '<div class="ch-top">' +
+          '<div class="ch-mark" aria-hidden="true">' + t.name.slice(0, 1) + '</div>' +
+          '<div><div class="ch-name">' + t.name + '</div><div class="ch-ko">' + t.ko + '</div></div>' +
+          (t.rec ? '<span class="ch-star" aria-hidden="true">⭐</span>' : '') +
+        '</div>' +
+        '<div class="ch-headline">' + c.headline + '</div>' +
+        '<div class="ch-body">' +
+          '<div><div class="ch-sec">핵심 장점</div><ul class="ch-points">' + c.points.map(p => '<li>' + p + '</li>').join('') + '</ul></div>' +
+          '<div><div class="ch-sec">주요 기능</div><div class="ch-feats">' + chooseFeats(t).map(f => '<span>' + f + '</span>').join('') + '</div></div>' +
+          '<div><div class="ch-sec">추천 대상</div><div class="ch-for">' + c.forWhom + '</div></div>' +
+        '</div>' +
+        '<div class="ch-price"><b>' + priceTxt + '</b><small>기성 ' + pr.n + '종 · 안경테 별도</small></div>' +
+        '<button class="ch-btn" type="button" data-choose-btn="' + t.id + '" aria-pressed="' + on + '">' +
+          (on ? '<span aria-hidden="true" style="font-weight:800">✓</span> ' : '') + c.cta +
+        '</button>' +
+      '</div>';
+    }).join('');
+    $('#chooseNow').innerHTML = '지금 선택 <b>' + (SV.tiers.find(t => t.id === state.tier) || SV.tiers[1]).name + '</b>';
+    equalizeChooseCards();
+  }
+  /* 모바일에서도 세 카드 높이를 같게 */
+  function equalizeChooseCards() {
+    const grid = $('#chooseGrid');
+    if (!grid) return;
+    const cards = $$('.ch-card', grid);
+    if (!cards.length) return;
+    cards.forEach(c => { c.style.minHeight = ''; });
+    let max = 0;
+    cards.forEach(c => { max = Math.max(max, Math.ceil(c.getBoundingClientRect().height)); });
+    if (max) cards.forEach(c => { c.style.minHeight = max + 'px'; });
+  }
+
+  /* ═════════════ 코팅 체감 실사 비교 ═════════════ */
+  let cdDragging = false;
+  function cdIndex() {
+    const i = SV.tiers.findIndex(t => t.id === state.tier);
+    return i < 0 ? 1 : i;
+  }
+  function cdTierAt(v) {
+    const i = clamp(Math.round(v), 0, SV.tiers.length - 1);
+    return SV.tiers[i].id;
+  }
+  function cdVisual(v) {
+    const L = SV.coatDesk.levels;
+    const a = L[clamp(Math.floor(v), 0, L.length - 1)];
+    const b = L[clamp(Math.ceil(v), 0, L.length - 1)];
+    const f = v - Math.floor(v);
+    const lerp = k => (Number(a[k]) + (Number(b[k]) - Number(a[k])) * f).toFixed(3);
+    const stage = $('#cdStage');
+    if (stage) {
+      stage.style.setProperty('--g', lerp('g'));
+      stage.style.setProperty('--haze', lerp('haze'));
+      stage.style.setProperty('--streak', lerp('streak'));
+    }
+    const t = SV.tiers[clamp(Math.round(v), 0, SV.tiers.length - 1)];
+    const nm = $('#cdLevelName'), ko = $('#cdLevelKo');
+    if (nm) nm.textContent = t.name;
+    if (ko) ko.textContent = t.ko;
+    const cs = $('#cdConsult');
+    if (cs) cs.textContent = SV.coatDesk.consult[t.id] || '';
+    $$('#cdSteps .cd-step').forEach(btn => {
+      const on = btn.dataset.cd === t.id;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function renderCoatDesk() {
+    const r = $('#cdRange');
+    const cur = r ? parseFloat(r.value) : cdIndex();
+    const v = cdDragging ? clamp(cur, 0, SV.tiers.length - 1) : cdIndex();
+    cdVisual(v);
+    if (r) {
+      if (!cdDragging && Math.abs(parseFloat(r.value) - v) > .001) r.value = String(v);
+      paintRange(r);
+    }
+    const ft = $('#cdFeats');
+    if (ft) {
+      const t = SV.tiers.find(x => x.id === state.tier) || SV.tiers[1];
+      ft.innerHTML = SV.firstChoice.features.map(f =>
+        '<div class="cd-feat"><span class="fi" aria-hidden="true">' + f.icon + '</span>' +
+          '<div class="fb"><div class="fk">' + f.k + ' <span class="fv">' + (t[f.row] || '—') + '</span></div>' +
+          '<p>' + f.d + '</p></div></div>'
+      ).join('');
+    }
+  }
+
+  /* ═════════════ 내가 선택한 렌즈 (요약) ═════════════ */
+  function renderSummary() {
+    const p = currentProduct();
+    if (!p) return;
+    const t = SV.tiers.find(x => x.id === state.tier) || SV.tiers[1];
+    const d = designObj(state.design);
+    const coat = coatTier(state.tier);
+    const opt = (state.optOn && p.optAdd) ? p.optAdd : 0;
+    const lensPrice = p.price + opt;
+    const frame = Math.max(0, Number(state.framePrice) || 0);
+    const tierEl = $('#sumTier');
+    if (tierEl) tierEl.innerHTML = t.name + (t.rec ? ' <span style="color:var(--gold)">⭐</span>' : '') + ' <small>' + t.ko + '</small>';
+    const prodEl = $('#sumProd');
+    if (prodEl) prodEl.textContent = p.name + ' · ' + p.grade;
+    const rows = [
+      ['등급', t.name + (t.rec ? ' ⭐' : '') + ' <small>' + t.ko + '</small>'],
+      ['굴절률', state.index + ' <small>' + idxObj(state.index).tag + '</small>'],
+      ['설계', d.ko],
+      ['코팅 · 추가 옵션', 'Lv. ' + rng2(coat.coat) + (p.blue != null ? ' <small><span aria-hidden="true">· </span>청광 ' + p.blue + '% 차단</small>' : '') + ((state.optOn && p.optAdd) ? ' <small><span aria-hidden="true">· </span>' + p.optLabel + '</small>' : '')]
+    ];
+    const body = $('#sumRows');
+    if (body) body.innerHTML = rows.map(r => '<div class="sum-row"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>').join('');
+    const priceEl = $('#sumPrice');
+    if (priceEl) priceEl.textContent = won(lensPrice);
+    const subEl = $('#sumPriceSub');
+    if (subEl) subEl.textContent = frame > 0
+      ? SV_L('렌즈 + 안경테 포함 합계 ' + won(lensPrice + frame), 'Lens + frame total ' + won(lensPrice + frame))
+      : SV_L('렌즈 가격 · 안경테 별도', 'Lens price · frame not included');
+  }
+  function resetConsult() {
+    state.sph = -6.00; state.cyl = -1.25; state.axis = 175; state.pd = 64; state.frameA = 52;
+    state.index = '1.60'; state.design = 'aspheric'; state.tier = 'standard';
+    state.productId = 'nikonbluv160'; state.custom = false; state.showCustom = false; state.optOn = false;
+    state.framePrice = 0; state.confirmed = false; state.compare = []; state.prodOpen = null;
+    state.scene = 'city'; state.coatScene = 'night';
+    state.stage = {
+      axis: 'tier', scene: 'night', manualScene: false, focus: 'R',
+      side: { L: { tier: 'standard', design: 'aspheric', tint: 'none', coat: 'co-base' }, R: { tier: 'premium', design: 'spheric', tint: 'none', coat: 'co-hydro' } }
+    };
+    saveState();
+    renderAll();
+    toast(SV_L('상담 내용을 처음 상태로 되돌렸습니다', 'Consultation reset to the starting point'));
+    scrollToId('choose');
   }
 
   /* ═════════════ 02 도수 ═════════════ */
@@ -4987,7 +5493,7 @@ const SV_I18N = (function () {
         ? '<label class="opt-row" for="optOnChk"><input type="checkbox" id="optOnChk"' + (state.optOn ? ' checked' : '') + '><span>' + optText(p) + ' <b>합계 ' + won(p.price + p.optAdd) + '</b></span></label>'
         : '';
       const chk = $('#optOnChk');
-      if (chk) chk.addEventListener('change', () => { state.optOn = chk.checked; saveState(); renderQuote(); });
+      if (chk) chk.addEventListener('change', () => { state.optOn = chk.checked; saveState(); renderQuote(); renderSummary(); });
     }
     renderQuote();
   }
@@ -5438,6 +5944,9 @@ const SV_I18N = (function () {
     renderMeters();
     renderStages();
     renderPick();
+    renderChoose();
+    renderCoatDesk();
+    renderSummary();
     if (sheetOpen) renderSheet();
     if ($('#cmpSheet').classList.contains('on')) renderCompareSheet();
     if (VIEWER.open) renderViewer();
@@ -5456,6 +5965,7 @@ const SV_I18N = (function () {
     renderVision();
     renderMeters();
     renderPick();
+    renderSummary();
     syncQuickRx();
     syncPricePick();
     if (sheetOpen) renderSheet();
@@ -5486,6 +5996,7 @@ const SV_I18N = (function () {
     paintJump();
     stgRefresh();
     evPlace();
+    setTimeout(equalizeChooseCards, 60);
   }
 
   /* ═════════════ 이벤트 ═════════════ */
@@ -5553,6 +6064,49 @@ const SV_I18N = (function () {
       state.cmpMode = b.dataset.cmpmode === 'diff' ? 'diff' : 'all';
       saveState(); renderTiers();
     }));
+
+    /* 첫 화면 등급 카드 — 누르면 바로 그 등급으로 연동 */
+    $('#chooseGrid').addEventListener('click', e => {
+      const card = e.target.closest('[data-choose]');
+      if (!card) return;
+      const id = card.dataset.choose;
+      selectTier(id, false);
+      const t = SV.tiers.find(x => x.id === id);
+      if (t) toast(SV_L(t.name + ' 등급으로 선택했습니다', t.name + ' tier selected'));
+      scrollToId('tierProds');
+    });
+
+    /* 코팅 체감 — 슬라이더 · 단계 버튼 */
+    const cdR = $('#cdRange');
+    if (cdR) {
+      cdR.addEventListener('input', () => {
+        cdDragging = true;
+        const v = parseFloat(cdR.value);
+        cdVisual(v);
+        paintRange(cdR);
+        const id = cdTierAt(v);
+        if (id !== state.tier) selectTier(id, false);
+      });
+      const settle = () => {
+        cdDragging = false;
+        const id = cdTierAt(parseFloat(cdR.value));
+        if (id !== state.tier) selectTier(id, false);
+        else renderCoatDesk();
+      };
+      cdR.addEventListener('change', settle);
+      cdR.addEventListener('pointerup', settle);
+      cdR.addEventListener('touchend', settle);
+    }
+    const cdSteps = $('#cdSteps');
+    if (cdSteps) cdSteps.addEventListener('click', e => {
+      const b = e.target.closest('[data-cd]');
+      if (!b) return;
+      selectTier(b.dataset.cd, false);
+    });
+
+    /* 내가 선택한 렌즈 */
+    $('#sumChange').addEventListener('click', () => scrollToId('choose'));
+    $('#sumReset').addEventListener('click', resetConsult);
 
     /* 맞춤 설계 포함 토글 (PREMIUM 전용) */
     $('#customSwitch').addEventListener('click', () => {
@@ -5636,7 +6190,7 @@ const SV_I18N = (function () {
     $('#framePrice').addEventListener('input', e => {
       const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 9);
       state.framePrice = digits ? Math.min(999999999, Number(digits)) : 0;
-      saveState(); renderQuote();
+      saveState(); renderQuote(); renderSummary();
     });
     $('#framePrice').addEventListener('blur', e => {
       e.target.value = state.framePrice ? state.framePrice.toLocaleString('ko-KR') : '';
@@ -5845,8 +6399,10 @@ const SV_I18N = (function () {
     SV_I18N.setLang(SV_I18N.lang);
     updateLangBtns();
     window.addEventListener('scroll', () => { if (!paintJump.raf) paintJump.raf = requestAnimationFrame(() => { paintJump.raf = 0; paintJump(); }); }, { passive: true });
-    window.addEventListener('resize', () => { syncStick(); paintJump(); evPlace(); }, { passive: true });
+    window.addEventListener('resize', () => { syncStick(); paintJump(); evPlace(); equalizeChooseCards(); }, { passive: true });
     paintJump();
+    setTimeout(equalizeChooseCards, 120);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(equalizeChooseCards);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
