@@ -4713,7 +4713,7 @@ const SV_I18N = (function () {
       '<div class="g-block">' +
         '<div class="g-k"><span class="n">6</span>가격</div>' +
         '<div class="g-val" style="font-size:15px">' + p.name + '</div>' +
-        '<div class="g-price">' + won(p.price) + '<small>렌즈 가격</small></div>' +
+        '<div class="g-price">' + won(p.price + ((state.optOn && p.optAdd) ? p.optAdd : 0)) + '<small>렌즈 가격</small></div>' +
         '<ul class="g-list">' +
           '<li>' + state.index + ' · ' + d.ko + ' · ' + coat.name + '</li>' +
           '<li>' + (p.blue != null ? '청광 ' + p.blue + '% 차단 표기' : '청광 차단율 표기 없음') + '</li>' +
