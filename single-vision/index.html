@@ -738,7 +738,7 @@ table.cmp-prod .cp-del:hover{border-color:var(--accent-line);color:var(--accent-
   border:1px solid var(--accent-line);background:var(--accent-soft);margin-bottom:9px;min-height:46px}
 .price-pick .pp-k{flex:none;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--accent-ink);text-transform:uppercase}
 .price-pick .pp-n{font-size:12.5px;font-weight:800;letter-spacing:-.02em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.price-pick .pp-m{font-size:10.5px;color:var(--ink-2);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.price-pick .pp-m{font-size:10.5px;color:var(--ink-2);font-weight:700;font-variant-numeric:tabular-nums;white-space:normal;min-width:0}
 .price-pick .pp-act{display:flex;gap:5px;margin-left:auto;flex:none}
 .price-pick .pbtn{min-height:32px;padding:0 10px;font-size:11px}
 @media (max-width:430px){
@@ -775,6 +775,7 @@ table.price-table tr.on .pr-n{color:var(--accent-ink)}
 .pcell:hover{background:color-mix(in srgb,var(--accent-soft) 70%, transparent)}
 .pcell:active{background:var(--accent-soft)}
 .pcell .pc-w{font-family:var(--cond);font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:.01em;white-space:nowrap}
+.pcell .pc-w small{display:block;font-size:8px;font-weight:700;color:var(--gold);letter-spacing:0}
 .pcell .pc-t{font-size:8px;font-weight:800;letter-spacing:.04em;color:var(--faint);white-space:nowrap}
 .pcell[data-tier="standard"] .pc-t{color:var(--cyan)}
 .pcell[data-tier="premium"] .pc-t{color:var(--gold)}
@@ -804,6 +805,70 @@ table.price-table tfoot td b{display:block;font-family:var(--cond);font-size:11.
   .pcell .pc-x{font-size:9px}
   table.price-table tfoot th,table.price-table tfoot td{font-size:11px}
   table.price-table tfoot td b{font-size:13.5px}
+}
+
+/* ─────────────── 📊 3×3 가격 매트릭스 (등급 × 굴절률) ─────────────── */
+.mx-wrap{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+table.mx-table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.mx-table col.mx-col0{width:57px}
+table.mx-table th,table.mx-table td{border-bottom:1px solid var(--line-2);min-width:0}
+table.mx-table tr:last-child>*{border-bottom:0}
+table.mx-table thead th{padding:7px 2px;background:var(--card-2);text-align:center;border-left:1px solid var(--line-2)}
+table.mx-table thead th:first-child{border-left:0;text-align:left;padding-left:6px}
+.mx-table .ph-i{display:block;font-family:var(--cond);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em}
+.mx-table .ph-s{display:block;font-size:8px;font-weight:700;color:var(--faint);margin-top:1px;letter-spacing:-.02em}
+.mx-table .mx-h0{font-size:9px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+table.mx-table thead th.col-on{background:var(--accent-soft)}
+table.mx-table thead th.col-on .ph-i,
+table.mx-table thead th.col-on .ph-s{color:var(--accent-ink)}
+table.mx-table tbody th{padding:7px 5px;text-align:left;background:var(--card-2);vertical-align:middle;overflow:hidden;
+  position:sticky;left:0;z-index:1;border-left:0}
+.mx-tn{display:block;font-family:var(--cond);font-size:8px;font-weight:700;letter-spacing:-.01em;color:var(--ink);line-height:1.2;white-space:nowrap}
+.mx-tk{display:none}
+table.mx-table tr.on th{background:var(--accent-soft)}
+table.mx-table tr.on .mx-tn{color:var(--accent-ink)}
+td.mx-td{padding:0;border-left:1px solid var(--line-2);vertical-align:top}
+td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent)}
+.mx-td .pc-na{display:block;text-align:center;color:var(--faint);font-size:11px;padding:16px 0;opacity:.65}
+.mx-p{display:block;width:100%;min-height:44px;padding:6px 3px;border:0;background:transparent;
+  text-align:left;border-radius:0;transition:background .14s ease}
+.mx-p+.mx-p{border-top:1px dashed var(--line-2)}
+.mx-p:hover{background:color-mix(in srgb,var(--accent-soft) 60%, transparent)}
+.mx-p:active{background:var(--accent-soft)}
+.mx-p.on{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent-line)}
+.mx-n{display:block;font-size:9.5px;font-weight:700;line-height:1.25;color:var(--ink);letter-spacing:-.02em;
+  word-break:keep-all;overflow-wrap:break-word;hyphens:none}
+.mx-n b{font-family:var(--cond);font-weight:700;color:var(--faint);margin-right:3px;letter-spacing:0}
+.mx-p.on .mx-n{color:var(--accent-ink);font-weight:800}
+.mx-p.on .mx-n b{color:var(--accent-ink)}
+.mx-pr{display:block;margin-top:2px;font-family:var(--cond);font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:0;white-space:nowrap}
+.mx-p.on .mx-pr{color:var(--accent-ink);font-weight:800}
+.mx-pr small{display:block;font-size:8px;font-weight:700;color:var(--gold);letter-spacing:0}
+
+/* 전체 가격표 접기/펼치기 */
+.price-all{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.price-all>summary{display:flex;align-items:center;gap:8px;min-height:46px;padding:10px 12px;cursor:pointer;
+  list-style:none;font-size:12px;font-weight:800;color:var(--ink-2);letter-spacing:-.02em}
+.price-all>summary::-webkit-details-marker{display:none}
+.price-all>summary::before{content:"▾";flex:none;font-size:11px;color:var(--faint);transition:transform .18s ease}
+.price-all:not([open])>summary::before{transform:rotate(-90deg)}
+.price-all>summary:focus-visible{outline:2px solid var(--accent-line);outline-offset:-2px}
+.price-all .pa-s{margin-left:auto;font-size:10.5px;color:var(--faint);font-weight:700;font-variant-numeric:tabular-nums}
+.price-all[open]>summary{border-bottom:1px solid var(--line-2);background:var(--card-2)}
+.price-all .price-tools{margin:10px 12px 8px}
+.price-all .price-table-wrap{border-radius:12px;border-color:var(--line-2)}
+.price-all .note{margin:8px 12px 12px}
+@media (min-width:720px){
+  table.mx-table col.mx-col0{width:96px}
+  .mx-table .mx-tn{font-size:13px;letter-spacing:.02em}
+  .mx-tk{display:block;font-size:10px;font-weight:700;color:var(--faint);margin-top:2px;letter-spacing:0}
+  .mx-table .ph-i{font-size:17px}
+  .mx-table .ph-s{font-size:9.5px}
+  .mx-table .mx-h0{font-size:11px}
+  .mx-p{padding:9px 8px}
+  .mx-n{font-size:11.5px}
+  .mx-pr{font-size:14px}
+  .mx-pr small{display:inline;font-size:9.5px}
 }
 
 /* ─────────────── 안경 안팎 시야 · 안구 단면 ─────────────── */
@@ -972,18 +1037,9 @@ table.price-table tfoot td b{display:block;font-family:var(--cond);font-size:11.
       <div class="sec-num" aria-hidden="true">📊</div>
       <div>
         <h2 class="sec-title">한눈에 보는 가격 비교표</h2>
-        <p class="sec-sub">기성 · 맞춤 전 제품을 굴절률별로 한 표에. 가격 칸을 누르면 그 제품이 바로 선택됩니다.</p>
+        <p class="sec-sub">등급(행) × 굴절률(열) 3×3. 제품을 누르면 그 제품과 굴절률이 바로 선택됩니다.</p>
       </div>
       <div class="right"><span class="thin-chip" id="priceNow">—</span></div>
-    </div>
-
-    <div class="price-tools">
-      <div class="seg" id="priceFilter" role="tablist" aria-label="제품 구분 필터">
-        <button class="seg-btn on" type="button" data-pfilter="all" role="tab" aria-selected="true">전체 <b id="pfAll">—</b></button>
-        <button class="seg-btn" type="button" data-pfilter="stock" role="tab" aria-selected="false">기성 <b id="pfStock">—</b></button>
-        <button class="seg-btn" type="button" data-pfilter="custom" role="tab" aria-selected="false">맞춤 <b id="pfCustom">—</b></button>
-      </div>
-      <span class="price-src">All-in-one.pdf p.03–06 · 렌즈 가격(원)</span>
     </div>
 
     <div class="price-pick" id="pricePick">
@@ -996,24 +1052,57 @@ table.price-table tfoot td b{display:block;font-family:var(--cond);font-size:11.
       </div>
     </div>
 
-    <div class="price-table-wrap">
-      <table class="price-table" id="priceTable">
+    <div class="mx-wrap">
+      <table class="mx-table" id="priceMatrix" aria-label="등급 · 굴절률 3×3 가격표">
         <colgroup>
-          <col><col><col><col>
+          <col class="mx-col0"><col><col><col>
         </colgroup>
         <thead>
           <tr>
-            <th scope="col">제품</th>
+            <th scope="col" class="mx-h0">등급</th>
             <th scope="col" data-pcol="1.60"><span class="ph-i">1.60</span><span class="ph-s">기본</span></th>
             <th scope="col" data-pcol="1.67"><span class="ph-i">1.67</span><span class="ph-s">더 얇음</span></th>
             <th scope="col" data-pcol="1.74"><span class="ph-i">1.74</span><span class="ph-s">초고굴절</span></th>
           </tr>
         </thead>
-        <tbody id="priceBody"></tbody>
-        <tfoot id="priceFoot"></tfoot>
+        <tbody id="matrixBody"></tbody>
       </table>
     </div>
-    <p class="note" style="margin-top:8px" data-en-html="※ These are the <b>lens prices</b> listed in KRW on the price sheet; frame and fitting are not included. A dash (—) means no product is listed for that index. The current index column is shaded.">※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. 빈칸(—)은 해당 굴절률에 등록된 제품이 없다는 뜻입니다. 현재 굴절률 열은 은은하게 표시됩니다.</p>
+    <p class="note" style="margin-top:8px" data-en-html="※ Prices are the <b>lens prices</b> on the price sheet (KRW); frame and fitting are not included. A split price such as ₩400,000 / ₩440,000 is the base price and the price with the add-on coating. The current index column is shaded.">※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. ‘₩400,000 / ₩440,000’처럼 두 값이 있는 제품은 기본 가격과 추가 코팅을 더한 가격입니다. 현재 굴절률 열은 은은하게 표시됩니다.</p>
+
+    <details class="price-all" id="priceAll">
+      <summary>
+        <span class="pa-t">전체 가격표 · 맞춤 12종</span>
+        <span class="pa-s" id="priceAllCount">—</span>
+      </summary>
+      <div class="price-tools">
+        <div class="seg" id="priceFilter" role="tablist" aria-label="제품 구분 필터">
+          <button class="seg-btn on" type="button" data-pfilter="all" role="tab" aria-selected="true">전체 <b id="pfAll">—</b></button>
+          <button class="seg-btn" type="button" data-pfilter="stock" role="tab" aria-selected="false">기성 <b id="pfStock">—</b></button>
+          <button class="seg-btn" type="button" data-pfilter="custom" role="tab" aria-selected="false">맞춤 <b id="pfCustom">—</b></button>
+        </div>
+        <span class="price-src">가격표 · 렌즈 가격(원)</span>
+      </div>
+
+      <div class="price-table-wrap">
+        <table class="price-table" id="priceTable">
+          <colgroup>
+            <col><col><col><col>
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">제품</th>
+              <th scope="col" data-pcol="1.60"><span class="ph-i">1.60</span><span class="ph-s">기본</span></th>
+              <th scope="col" data-pcol="1.67"><span class="ph-i">1.67</span><span class="ph-s">더 얇음</span></th>
+              <th scope="col" data-pcol="1.74"><span class="ph-i">1.74</span><span class="ph-s">초고굴절</span></th>
+            </tr>
+          </thead>
+          <tbody id="priceBody"></tbody>
+          <tfoot id="priceFoot"></tfoot>
+        </table>
+      </div>
+      <p class="note" style="margin-top:8px" data-en-html="※ Same prices, listed one product per row. A dash (—) means no product is listed for that index. Custom (made-to-order) lenses are listed here as well.">※ 같은 가격을 제품 한 줄씩 정리한 표입니다. 빈칸(—)은 해당 굴절률에 등록된 제품이 없다는 뜻이며, 맞춤(CUSTOM) 12종도 이 표에 함께 있습니다.</p>
+    </details>
   </section>
 
   <!-- 01 등급 -->
@@ -1508,8 +1597,8 @@ table.price-table tfoot td b{display:block;font-family:var(--cond);font-size:11.
       </details>
       <details>
         <summary><span class="ic">₩</span>표시된 가격은 어떤 기준인가요?<span class="ar">▾</span></summary>
-        <div class="body" data-en-html="They are the <b>lens prices</b> printed in Korean won on the ‘All-in-one’ price sheet (p.03–05). Frame, fitting and options are not included. Where the sheet shows a list-price discount or an add-on amount (BLUEVISION MAX etc.), it is written on the card.">
-          ‘All-in-one’ 가격표(p.03~05)에 원화(Won)로 표기된 <b>렌즈 가격</b>입니다. 안경테 · 가공비 · 옵션은 포함되어 있지 않습니다. 정가 할인과 추가 옵션(BLUEVISION MAX 등) 금액이 표기된 제품은 카드에 함께 적었습니다.
+        <div class="body" data-en-html="They are the <b>lens prices</b> printed in Korean won on the price sheet. Frame, fitting and options are not included. Where a list-price discount or an add-on amount (BlueGuard, BLUEVISION MAX etc.) is listed, it is written on the card.">
+          가격표에 원화(Won)로 표기된 <b>렌즈 가격</b>입니다. 안경테 · 가공비 · 옵션은 포함되어 있지 않습니다. 정가 할인과 추가 옵션(블루가드 · BLUEVISION MAX 등) 금액이 표기된 제품은 카드에 함께 적었습니다.
         </div>
       </details>
     </div>
@@ -1571,7 +1660,7 @@ const singleVisionData = {
     currency: '₩',
     frame: { a: 52, dbl: 18 },
     thicknessNote: '두께는 비교용 추정값이며 실제 렌즈 두께와 다를 수 있습니다.',
-    priceNote: 'All-in-one 가격표에 원화로 표기된 렌즈 가격 · 안경테 제외'
+    priceNote: '가격표에 원화로 표기된 렌즈 가격 · 안경테 제외'
   },
 
   /* ── 굴절률 ── */
@@ -1610,7 +1699,7 @@ const singleVisionData = {
       id: 'basic', name: 'BASIC', ko: '기본',
       tagline: '필요한 기능을 중심으로 합리적으로 선택하는 기본 옵션',
       desc: '필요한 기능을 중심으로 합리적으로 선택할 수 있습니다.',
-      design: '구면 · 기본 설계 중심', index: '1.60 – 1.74',
+      design: '비구면 중심 (제품별)', index: '1.60 – 1.74',
       clarity: '기본', scratch: '기본', ar: '기본', water: '기본',
       blue: '20~21%', thickness: '굴절률에 따라', extra: '—',
       purpose: '단기간 사용 · 입문', target: '필요한 기능부터 합리적으로 고르려는 경우',
@@ -1620,7 +1709,7 @@ const singleVisionData = {
       id: 'standard', name: 'STANDARD', ko: '표준', rec: true, recLabel: '균형',
       tagline: '일상생활에서 편안함과 기능을 균형 있게 선택하는 옵션',
       desc: '일상생활에서 편안함과 기능을 균형 있게 선택할 수 있습니다.',
-      design: '비구면 설계 중심', index: '1.60 – 1.74',
+      design: '비구면 · 양면 비구면', index: '1.60 – 1.74',
       clarity: '향상', scratch: '향상', ar: '향상', water: '발수 · 방오(제품별)',
       blue: '21~34.5%', thickness: '굴절률에 따라', extra: '—',
       purpose: '일상 상시 사용', target: '매일 쓰는 안경에서 균형을 원하는 경우',
@@ -1666,35 +1755,48 @@ const singleVisionData = {
     ]
   },
 
-  /* ── 기성 라인업 (All-in-one.pdf p.03 · 1.60 / p.04 · 1.67 / p.05 · 1.74) ── */
+  /* ── 기성 라인업 (가격표 3×3 — 1.60 / 1.67 / 1.74 × BASIC / STANDARD / PREMIUM) ── */
   lineups: {
     '1.60': [
-      { id: 'davich160', name: 'DAVICH HOYA LENS AS', tier: 'basic', grade: '경제형', price: 50000, blue: 20, material: '1.60', design: 'aspheric',
+      { id: 'davich160', name: 'HOYA BLUE LIGHT 1.60', tier: 'basic', grade: '경제형', price: 50000, blue: 20, material: '1.60', design: 'aspheric',
         feats: ['경제적인 선택', '청광 20% 차단(소재)', '비구면(AS) 설계'] },
-      { id: 'nikonbluv160', name: 'NIKON BLUV AS', tier: 'standard', grade: '균형형', price: 110000, blue: 34.5, material: '1.60', design: 'aspheric',
+      { id: 'nikonbluv160', name: 'NIKON BLUV 1.60', tier: 'standard', grade: '균형형', price: 110000, blue: 34.5, material: '1.60', design: 'aspheric',
         feats: ['균형 잡힌 품질 · 합리적인 가격', '타 브랜드보다 투명하고 파란 반사가 없음', '청광 34.5% 차단(소재 + 코팅)'],
         note: '정가 165,000원 → 33% 할인' },
-      { id: 'eyezen160', name: 'EYEZEN START CZ SPH AS', tier: 'premium', grade: '고급형', price: 152000, blue: null, material: '1.60', design: null,
-        feats: ['고품질 스크래치 코팅(Crizal) — 매일 쓰는 분께 추천', 'Dual Optimized 기술로 더 선명한 시야', '노란 빛이 거의 없는 낮은 청광 반사'] }
+      { id: 'eyezen160', name: 'EYEZEN START 1.60', tier: 'standard', grade: '균형형', price: 152000, blue: null, material: '1.60', design: null,
+        feats: ['고품질 스크래치 코팅(Crizal) — 매일 쓰는 분께 추천', 'Dual Optimized 기술로 더 선명한 시야', '노란 빛이 거의 없는 낮은 청광 반사'] },
+      { id: 'hoyanulux160ep', name: 'HOYA NULUX EP 1.60', tier: 'premium', grade: '프리미엄', price: 220000, blue: null, material: '1.60', design: 'double',
+        feats: ['양면 비구면(DAS) 설계 — 전면·후면 양면에서 수차를 잡아 주변부까지 넓고 선명한 시야', '안구 회선까지 고려한 ATORIC 후면 설계로 중·고도 난시도 옆·대각선 시선에서 어지럼증 최소화', '일반 비구면보다 평평하고 얇아 도수가 높아도 눈 작아 보임·얼굴 윤곽 꺾임(단차) 완화', 'UV 차단 기본 · 호야 고투과 다층 코팅(스크래치·발수 방오) 적용'],
+        note: '프리미엄 양면 비구면(DAS) · HOYA NULUX EP' }
     ],
     '1.67': [
-      { id: 'davich167', name: 'DAVICH HOYA LENS AS', tier: 'basic', grade: '경제형', price: 70000, blue: 20, material: '1.67', design: 'aspheric',
+      { id: 'davich167', name: 'HOYA BLUE LIGHT 1.67', tier: 'basic', grade: '경제형', price: 70000, blue: 20, material: '1.67', design: 'aspheric',
         feats: ['경제적인 선택', '청광 20% 차단(소재)', '비구면(AS) 설계'] },
-      { id: 'asahidas167', name: 'ASAHI SUPERLITE DAS', tier: 'standard', grade: '균형형', price: 120000, blue: 21, material: '1.67', design: 'double',
+      { id: 'asahidas167', name: 'SUPERLIGHT 1.67', tier: 'basic', grade: '경제형', price: 120000, blue: 21, material: '1.67', design: 'double',
         feats: ['청광 21% 차단(소재)', '왜곡을 줄인 양면 비구면 설계(DAS)', '높은 도수 · 새 도수에 적응하기 쉬운 편'] },
-      { id: 'nikonbluv167', name: 'NIKON BLUV AS', tier: 'premium', grade: '고급형', price: 180000, blue: 34.5, material: '1.67', design: 'aspheric',
+      { id: 'nikonbluv167', name: 'NIKON BLUV 1.67', tier: 'standard', grade: '균형형', price: 180000, blue: 34.5, material: '1.67', design: 'aspheric',
         feats: ['균형 잡힌 품질 · 합리적인 가격', '타 브랜드보다 선명하고 파란 반사가 없음', '청광 34.5% 차단(소재 + 코팅)'],
         note: '정가 250,000원 → 28% 할인' },
-      { id: 'hoyanulux167ep', name: '호야 뉴럭스 1.67 EP', tier: 'premium', grade: '프리미엄', price: 270000, blue: null, material: '1.67', design: 'double',
+      { id: 'hoyanulux167ep', name: 'HOYA NULUX EP 1.67', tier: 'premium', grade: '프리미엄', price: 270000, blue: null, material: '1.67', design: 'double',
         feats: ['양면 비구면(DAS) 설계 — 전면·후면 양면에서 수차를 잡아 주변부까지 넓고 선명한 시야', '안구 회선까지 고려한 ATORIC 후면 설계로 중·고도 난시도 옆·대각선 시선에서 어지럼증 최소화', '일반 비구면보다 평평하고 얇아 도수가 높아도 눈 작아 보임·얼굴 윤곽 꺾임(단차) 완화', 'UV 차단 기본 · 호야 고투과 다층 코팅(스크래치·발수 방오) 적용'],
         note: '프리미엄 양면 비구면(DAS) · HOYA NULUX EP' }
     ],
     '1.74': [
-      { id: 'asahiblue174', name: 'ASAHI SUPERBLUE LENS AS 1.74', tier: 'basic', grade: '경제형', price: 105000, blue: 21, material: '1.74', design: 'aspheric',
+      { id: 'asahiblue174', name: 'SUPERBLUE 1.74', tier: 'basic', grade: '경제형', price: 105000, blue: 21, material: '1.74', design: 'aspheric',
         feats: ['경제적인 선택', '청광 21% 차단(소재)', '비구면(AS) 설계'] },
-      { id: 'asahidas174', name: 'ASAHI SUPERLITE DAS', tier: 'standard', grade: '균형형', price: 199000, blue: 21, material: '1.74', design: 'double',
+      { id: 'asahidas174', name: 'SUPERLIGHT 1.74', tier: 'basic', grade: '경제형', price: 199000, blue: 21, material: '1.74', design: 'double',
         feats: ['청광 21% 차단(소재)', '왜곡을 줄인 양면 비구면 설계(DAS)', '높은 도수 · 새 도수에 적응하기 쉬운 편'] },
-      { id: 'myopsee174', name: 'NIKON MYOPSEE 1.74 DAS', tier: 'premium', grade: '고급형', price: 480000, blue: null, material: '1.74', design: 'double',
+      { id: 'bluevision174', name: 'BLUEVISION 1.74', tier: 'standard', grade: '균형형', price: 270000, blue: null, material: '1.74', design: 'double',
+        feats: ['안경테 치수까지 반영한 맞춤 설계 — 균형 잡힌 양안 시야', '부등시 · 고난시에 추천', '청광 옵션 무료(청광 코팅 · 은은한 노란 착색)'],
+        note: '청광 옵션 무료 · 양안 균형 설계' },
+      { id: 'bluevisionmax174', name: 'BLUEVISION MAX 1.74', tier: 'standard', grade: '균형형', price: 350000, blue: null, material: '1.74', design: 'double',
+        feats: ['BLUEVISION + 시야 확대 MAX 설계 포함', '안경테 치수까지 반영한 맞춤 설계 — 균형 잡힌 양안 시야', '부등시 · 고난시에 추천', '청광 옵션 무료(청광 코팅 · 은은한 노란 착색)'],
+        note: '시야 확대 MAX 설계 포함' },
+      { id: 'zeisscv174', name: 'ZEISS CLEARVIEW 1.74', tier: 'premium', grade: '프리미엄', price: 400000, altPrice: 440000,
+        optAdd: 40000, optLabel: '블루가드(BlueGuard) 코팅 추가', blue: null, material: '1.74', design: 'double',
+        feats: ['ClearForm® 프리폼 설계 — 700개 이상의 최적화 포인트', '기존 AS 대비 최대 3배 넓은 선명 시야 · 최대 49% 완만한 커브 · 최대 16% 얇은 두께', 'UVProtect 400nm 100% 자외선 차단', '블루가드(BlueGuard) 코팅 옵션 (+40,000원)'],
+        note: '기본 400,000원 · 블루가드(BlueGuard) 코팅 추가 (+40,000원) = 440,000원' },
+      { id: 'myopsee174', name: 'NIKON MYOPSEE 1.74 DAS', tier: 'premium', grade: '프리미엄', price: 480000, blue: null, material: '1.74', design: 'double',
         feats: ['PURE BLUE 청광 옵션 기본 포함 — 선명한 소재, 파란 반사 없음', '프리미엄 DAS 설계 — AS · 일반 DAS보다 왜곡 적고 얇음', '오래가는 스크래치 방지 코팅'],
         note: 'PURE BLUE 옵션 기본 포함' }
     ]
@@ -1703,7 +1805,7 @@ const singleVisionData = {
   /* ── 고급 맞춤 (All-in-one.pdf p.03 / 04 / 05 아래 맞춤 표) ── */
   customLineups: {
     '1.60': [
-      { id: 'cm160a', name: 'HanmiSwiss BLUE VISION', tier: 'premium', grade: '맞춤 실속', price: 140000, blue: null, material: null, design: null, maxOpt: 50000,
+      { id: 'cm160a', name: 'HanmiSwiss BLUE VISION', tier: 'premium', grade: '맞춤 실속', price: 140000, blue: null, material: null, design: null, optAdd: 50000, optLabel: 'BLUEVISION MAX(시야 확대)',
         feats: ['안경테 치수까지 반영한 맞춤 설계 — 균형 잡힌 양안 시야', '부등시 · 고난시에 추천', '청광 옵션 무료(청광 코팅 · 은은한 노란 착색)', '추가 옵션 +50,000원 BLUEVISION MAX(시야 확대)'],
         note: 'BLUEVISION MAX +50,000원 옵션' },
       { id: 'cm160b', name: 'HOYA MY VISION', tier: 'premium', grade: '맞춤 고급', price: 260000, blue: null, material: null, design: null,
@@ -1714,7 +1816,7 @@ const singleVisionData = {
         feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '최적의 시야 선명도'] }
     ],
     '1.67': [
-      { id: 'cm167a', name: 'HanmiSwiss BLUE VISION', tier: 'premium', grade: '맞춤 실속', price: 200000, blue: null, material: null, design: null, maxOpt: 50000,
+      { id: 'cm167a', name: 'HanmiSwiss BLUE VISION', tier: 'premium', grade: '맞춤 실속', price: 200000, blue: null, material: null, design: null, optAdd: 50000, optLabel: 'BLUEVISION MAX(시야 확대)',
         feats: ['부등시 · 고난시에 추천 — 안경테 치수까지 반영한 맞춤 설계', '균형 잡힌 양안 시야', '청광 옵션 무료(청광 코팅 · 은은한 노란 착색)', '추가 옵션 +50,000원 BLUEVISION MAX(시야 확대)'],
         note: 'BLUEVISION MAX +50,000원 옵션' },
       { id: 'cm167b', name: 'HOYA MY VISION', tier: 'premium', grade: '맞춤 고급', price: 330000, blue: null, material: null, design: null,
@@ -1725,7 +1827,7 @@ const singleVisionData = {
         feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '최적의 시야 선명도'] }
     ],
     '1.74': [
-      { id: 'cm174a', name: 'HanmiSwiss BLUE VISION', tier: 'premium', grade: '맞춤 실속', price: 270000, blue: null, material: null, design: null, maxOpt: 80000,
+      { id: 'cm174a', name: 'HanmiSwiss BLUE VISION', tier: 'premium', grade: '맞춤 실속', price: 270000, blue: null, material: null, design: null, optAdd: 80000, optLabel: 'BLUEVISION MAX(시야 확대)',
         feats: ['부등시 · 고난시에 추천 — 안경테 치수까지 반영한 맞춤 설계', '균형 잡힌 양안 시야', '청광 옵션 무료(청광 코팅 · 은은한 노란 착색)', '추가 옵션 +80,000원 BLUEVISION MAX(시야 확대)'],
         note: 'BLUEVISION MAX +80,000원 옵션 · 도수 범위 S −15.00 ~ +10.00 / C −6.00' },
       { id: 'cm174b', name: 'HOYA MY VISION', tier: 'premium', grade: '맞춤 고급', price: 480000, blue: null, material: null, design: null,
@@ -1774,10 +1876,10 @@ const singleVisionData = {
   /* ── 화면 문구 ── */
   explanation: {
     tierNote: '※ 등급은 제품군을 묶은 표기이고, 실제 설계·코팅 구성은 제품마다 다릅니다. 표의 값은 등록된 제품 표기와 코팅 5단계 구분을 기준으로 정리한 비교이며, 점수·별점 같은 임의 평가는 사용하지 않습니다.',
-    step1: 'BASIC에서 STANDARD로 올라가면 렌즈 설계가 구면에서 비구면으로 바뀌고, 코팅 · 반사방지 · 내구성이 한 단계 올라갑니다. 발수 · 방오는 제품에 따라 함께 들어갑니다.',
-    step2: 'STANDARD에서 PREMIUM으로 올라가면 양면 비구면 · 맞춤 설계가 포함되고, 고급 다층 코팅(Lv.4–5)과 고급 발수 · 방오가 더해집니다. 등록된 맞춤 12종은 모두 이 구간입니다.',
+    step1: 'BASIC에서 STANDARD로 올라가면 코팅 · 반사방지 · 내구성이 한 단계 올라가고, 브랜드 제품의 비구면 설계가 더해집니다. 발수 · 방오는 제품에 따라 함께 들어갑니다.',
+    step2: 'STANDARD에서 PREMIUM으로 올라가면 양면 비구면 · 프리폼 설계 제품이 포함되고, 고급 다층 코팅(Lv.4–5)과 고급 발수 · 방오가 더해집니다. 등록된 맞춤 12종은 모두 이 구간입니다.',
     thicknessNote: '※ 두께는 비교용 추정값이며 실제 렌즈 두께와 다를 수 있습니다. 테 모양 · 가공 방식 · 설계에 따라 달라집니다.',
-    priceNote: '※ 표시 가격은 렌즈 가격이며 <b>안경테 값은 포함되지 않습니다</b>. 제품명 · 등급 · 청광 차단율 · 정가 할인은 ‘All-in-one’ 가격표(p.03~05)에 적힌 값만 사용했습니다.',
+    priceNote: '※ 표시 가격은 렌즈 가격이며 <b>안경테 값은 포함되지 않습니다</b>. 제품명 · 등급 · 청광 차단율 · 정가 할인은 등록된 가격표에 적힌 값만 사용했습니다.',
     disclaimer: '※ 이 화면은 렌즈 선택을 돕기 위한 참고 도구입니다. 두께 · 왜곡 · 코팅 장면은 시뮬레이션이며, 시력·처방에 관한 판단은 검안과 피팅을 거쳐 안경사가 최종 확인합니다.',
     recNote: '※ 이 값은 절대적인 처방이 아니라 <b>추천 참고값</b>입니다. 실제 선택은 도수 · 테 크기 · PD · 피팅 · 제품 설계에 따라 달라질 수 있습니다.'
   },
@@ -2102,7 +2204,7 @@ const SV_EN = {
 "프리미엄": "Premium",
 "필요한 기능을 중심으로 합리적으로 선택하는 기본 옵션.": "A basic option chosen for the functions you need, at a sensible price.",
 "필요한 기능을 중심으로 합리적으로 선택할 수 있습니다.": "Choose the functions you need at a sensible price.",
-"구면 · 기본 설계 중심": "Spherical · standard design",
+"비구면 중심 (제품별)": "Aspheric-led (by product)",
 "향상": "Improved",
 "고급": "Advanced",
 "발수 · 방오(제품별)": "Water & smudge repellent (by product)",
@@ -2118,7 +2220,7 @@ const SV_EN = {
 "균형": "Balanced",
 "일상생활에서 편안함과 기능을 균형 있게 선택하는 옵션.": "An option that balances everyday comfort and function.",
 "일상생활에서 편안함과 기능을 균형 있게 선택할 수 있습니다.": "Balance everyday comfort with the functions you need.",
-"비구면 설계 중심": "Aspheric design",
+"비구면 · 양면 비구면": "Aspheric · double aspheric",
 "일상 상시 사용": "Everyday, all-day wear",
 "매일 쓰는 안경에서 균형을 원하는 경우": "You want balance in the glasses you wear every day",
 "일상 사용에 가장 무난한 구간": "The safest choice for daily wear",
@@ -2337,8 +2439,8 @@ const SV_EN = {
 "가격 ₩50,000~₩480,000": "Price ₩50,000–₩480,000",
 "한 단계 올라가면 무엇이 달라지나요?": "What changes when you move up a step?",
 "프리미엄으로 올라가면 무엇이 추가되나요?": "What does PREMIUM add?",
-"BASIC에서 STANDARD로 올라가면 렌즈 설계가 구면에서 비구면으로 바뀌고, 코팅 · 반사방지 · 내구성이 한 단계 올라갑니다. 발수 · 방오는 제품에 따라 함께 들어갑니다.": "Moving from BASIC to STANDARD changes the design from spherical to aspheric and lifts the coating, anti-reflective and durability one step. Water and smudge repellency comes with some products.",
-"STANDARD에서 PREMIUM으로 올라가면 양면 비구면 · 맞춤 설계가 포함되고, 고급 다층 코팅(Lv.4–5)과 고급 발수 · 방오가 더해집니다. 등록된 맞춤 12종은 모두 이 구간입니다.": "Moving from STANDARD to PREMIUM brings in double aspheric and custom designs, an advanced multilayer coating (Lv.4–5) and advanced water and smudge repellency. All 12 registered custom designs sit in this tier.",
+"BASIC에서 STANDARD로 올라가면 코팅 · 반사방지 · 내구성이 한 단계 올라가고, 브랜드 제품의 비구면 설계가 더해집니다. 발수 · 방오는 제품에 따라 함께 들어갑니다.": "Moving from BASIC to STANDARD lifts the coating, anti-reflective and durability one step and adds branded aspheric designs. Water and smudge repellency comes with some products.",
+"STANDARD에서 PREMIUM으로 올라가면 양면 비구면 · 프리폼 설계 제품이 포함되고, 고급 다층 코팅(Lv.4–5)과 고급 발수 · 방오가 더해집니다. 등록된 맞춤 12종은 모두 이 구간입니다.": "Moving from STANDARD to PREMIUM brings in double-aspheric and freeform designs, an advanced multilayer coating (Lv.4–5) and advanced water and smudge repellency. All 12 registered custom designs sit in this tier.",
 "※ 두께는 비교용 추정값이며 실제 렌즈 두께와 다를 수 있습니다. 테 모양 · 가공 방식 · 설계에 따라 달라집니다.": "※ Thickness is an estimate for comparison and may differ from the real lens. It varies with frame shape, processing and design.",
 "※ 등급은 제품군을 묶은 표기이고, 실제 설계·코팅 구성은 제품마다 다릅니다. 표의 값은 등록된 제품 표기와 코팅 5단계 구분을 기준으로 정리한 비교이며, 점수·별점 같은 임의 평가는 사용하지 않습니다.": "※ A tier is a grouping label; the actual design and coating differ by product. The table compares registered product labels against the five coating grades; no arbitrary scores or star ratings are used.",
 "※ 표시 가격은 렌즈 가격이며 안경테 값은 포함되지 않습니다": "※ Prices are lens prices and do not include the frame",
@@ -2363,7 +2465,7 @@ const SV_EN = {
 "· 고급형": "· Advanced",
 "에서 할 수 있습니다.": ".",
 "입니다. 실제 선택은 도수 · 테 크기 · PD · 피팅 · 제품 설계에 따라 달라질 수 있습니다.": ". The actual choice depends on the prescription, frame size, PD, fitting and product design.",
-". 제품명 · 등급 · 청광 차단율 · 정가 할인은 ‘All-in-one’ 가격표(p.03~05)에 적힌 값만 사용했습니다.": ". Product names, tiers, blue-light rates and list-price discounts use only the values printed on the ‘All-in-one’ price sheet (p.03–05).",
+". 제품명 · 등급 · 청광 차단율 · 정가 할인은 등록된 가격표에 적힌 값만 사용했습니다.": ". Product names, tiers, blue-light rates and list-price discounts use only the values printed on the registered price sheet.",
 "고도수에서는 양면 비구면 설계가 주변부 왜곡 · 두께에 유리한 편입니다.": "At high power a double aspheric design is generally better for peripheral distortion and thickness.",
 "※ 이 값은 절대적인 처방이 아니라": "※ This is not a fixed prescription but a ",
 "비교용 추정값": "estimate",
@@ -2426,10 +2528,32 @@ const SV_EN = {
 "높은 도수": "High powers",
 "새 도수에 적응하기 쉬운 편": "new prescriptions are easier to adapt to",
 "‘일반렌즈’는 무코팅 기준선으로만 쓰는 비교 항목이며, 가격표에 등록된 제품이 아닙니다. ※ 이 화면은 렌즈 선택을 돕기 위한 참고 도구입니다. 두께 · 왜곡 · 코팅 장면은 시뮬레이션이며, 시력·처방에 관한 판단은 검안과 피팅을 거쳐 안경사가 최종 확인합니다.": "‘Plain lens’ is a comparison baseline with no coating and is not a product on the price list. ※ This screen is a reference tool to help choose a lens. Thickness, distortion and coating scenes are simulations; decisions about vision and prescription are confirmed by the optician after an eye exam and fitting.",
-"왜곡 감소 — 앞면을 평탄하게 설계해 주변부 왜곡을 줄이는 것을 목표로 합니다.": "Less distortion — a flatter front surface aimed at reducing peripheral distortion."
+"왜곡 감소 — 앞면을 평탄하게 설계해 주변부 왜곡을 줄이는 것을 목표로 합니다.": "Less distortion — a flatter front surface aimed at reducing peripheral distortion.",
+"블루가드(BlueGuard) 코팅 추가": "BlueGuard coating add-on",
+"블루가드(BlueGuard) 코팅 옵션 (+40,000원)": "BlueGuard coating option (+₩40,000)",
+"BLUEVISION MAX(시야 확대)": "BLUEVISION MAX (wider field of view)",
+"추가 옵션": "Add-on",
+"합계": "Total",
+"ClearForm® 프리폼 설계 — 700개 이상의 최적화 포인트": "ClearForm® freeform design — 700+ optimisation points",
+"기존 AS 대비 최대 3배 넓은 선명 시야 · 최대 49% 완만한 커브 · 최대 16% 얇은 두께": "Up to 3× wider clear vision than plain AS, up to 49% flatter curve, up to 16% thinner",
+"UVProtect 400nm 100% 자외선 차단": "UVProtect — 100% UV blocking down to 400nm",
+"BLUEVISION + 시야 확대 MAX 설계 포함": "BLUEVISION with the MAX wider-field design included",
+"청광 옵션 무료 · 양안 균형 설계": "Blue-light option included · balanced binocular design",
+"시야 확대 MAX 설계 포함": "MAX wider-field design included",
+"기본 400,000원 · 블루가드(BlueGuard) 코팅 추가 (+40,000원) = 440,000원": "Base ₩400,000 · with the BlueGuard coating add-on (+₩40,000) = ₩440,000",
+"등급(행) × 굴절률(열) 3×3. 제품을 누르면 그 제품과 굴절률이 바로 선택됩니다.": "Tiers (rows) × index (columns), 3×3. Tap a product to select it together with its index.",
+"전체 가격표 · 맞춤 12종": "Full price list · 12 custom lenses",
+"가격표 · 렌즈 가격(원)": "Price sheet · lens prices (KRW)",
+"등급 · 굴절률 3×3 가격표": "3×3 price table by tier and index",
 };
 
 const SV_EN_RULES = [
+  /* ── 추가 옵션 문구 (블루가드 · BLUEVISION MAX) ── */
+  [/^추가 옵션 (.+?) \(\+(\d[\d,]*)원\)(?: · (견적에 반영됨|선택 가능))?$/, (m, a, b, c) => 'Add-on ' + (SV_I18N.tr(a) || a) + ' (+₩' + b + ')' + (c ? ' · ' + (c === '견적에 반영됨' ? 'applied to the quote' : 'available') : '')],
+  [/^(.+?) \(\+(\d[\d,]*)원\)$/, (m, a, b) => (SV_I18N.tr(a) || a) + ' (+₩' + b + ')'],
+  [/^(.+?) → 합계 (₩[\d,]+)$/, (m, a, b) => (SV_I18N.tr(a) || a) + ' → total ' + b],
+  [/^합계 (₩[\d,]+)$/, (m, a) => 'Total ' + a],
+  [/^(.+?) \(별도\)$/, (m, a) => (SV_I18N.tr(a) || a) + ' (extra)'],
   /* ── 숫자가 섞인 문장 (위에서부터 먼저 맞는 규칙 하나만 적용) ── */
   [/^(\d+(?:\.\d+)?) · 가장자리 ([\d.]+)mm$/, (m, a, b) => a + ' · edge ' + b + 'mm'],
   [/^▼ (\d+)% 얇아짐 \(1\.60 대비 ([\d.]+)mm\)$/, (m, a, b) => '▼ ' + a + '% thinner (' + b + 'mm vs 1.60)'],
@@ -2678,7 +2802,7 @@ const SV_I18N = (function () {
   const state = {
     sph: -6.00, cyl: -1.25, axis: 175, pd: 64, frameA: 52,
     index: '1.60', design: 'aspheric', tier: 'standard',
-    productId: 'nikonbluv160', custom: false, showCustom: false, optMax: false,
+    productId: 'nikonbluv160', custom: false, showCustom: false, optOn: false,
     scene: 'city', coatScene: 'night',
     framePrice: 0, confirmed: false,
     compare: [], prodOpen: null, cmpMode: 'all', cmpProdMode: 'all', priceFilter: 'all',
@@ -2692,7 +2816,7 @@ const SV_I18N = (function () {
     sph: 'sv.sph', cyl: 'sv.cyl', axis: 'sv.axis', pd: 'sv.pd', frameA: 'sv.frameA',
     index: 'sv.index', design: 'sv.design', tier: 'sv.tier', productId: 'sv.product',
     custom: 'sv.custom', framePrice: 'sv.framePrice', scene: 'sv.scene', coatScene: 'sv.coatScene',
-    showCustom: 'sv.showCustom', compare: 'sv.compare', cmpMode: 'sv.cmpMode', optMax: 'sv.optMax',
+    showCustom: 'sv.showCustom', compare: 'sv.compare', cmpMode: 'sv.cmpMode', optOn: 'sv.optOn',
     cmpProdMode: 'sv.cmpProdMode', stage: 'sv.stage', priceFilter: 'sv.priceFilter'
   };
   function saveState() {
@@ -2703,7 +2827,7 @@ const SV_I18N = (function () {
         productId: state.productId, custom: state.custom ? '1' : '0', framePrice: String(state.framePrice),
         scene: state.scene, coatScene: state.coatScene,
         showCustom: state.showCustom ? '1' : '0', compare: JSON.stringify(state.compare), cmpMode: state.cmpMode,
-        cmpProdMode: state.cmpProdMode, stage: JSON.stringify(state.stage), optMax: state.optMax ? '1' : '0',
+        cmpProdMode: state.cmpProdMode, stage: JSON.stringify(state.stage), optOn: state.optOn ? '1' : '0',
         priceFilter: state.priceFilter
       };
       Object.keys(m).forEach(k => localStorage.setItem(STORE[k], m[k]));
@@ -2727,7 +2851,7 @@ const SV_I18N = (function () {
       const pid = localStorage.getItem(STORE.productId); if (pid && findProduct(pid)) state.productId = pid;
       state.custom = localStorage.getItem(STORE.custom) === '1';
       state.showCustom = localStorage.getItem(STORE.showCustom) === '1';
-      state.optMax = localStorage.getItem(STORE.optMax) === '1';
+      state.optOn = localStorage.getItem(STORE.optOn) === '1';
       const cm = localStorage.getItem(STORE.cmpMode); state.cmpMode = cm === 'diff' ? 'diff' : 'all';
       const cpm = localStorage.getItem(STORE.cmpProdMode); state.cmpProdMode = cpm === 'diff' ? 'diff' : 'all';
       const pf = localStorage.getItem(STORE.priceFilter);
@@ -2812,6 +2936,7 @@ const SV_I18N = (function () {
     if (n.indexOf('nikon') === 0) return 'Nikon';
     if (n.indexOf('hoya') === 0 || n.indexOf('호야') === 0) return 'HOYA';
     if (n.indexOf('hanmiswiss') === 0) return 'HanmiSwiss';
+    if (n.indexOf('zeiss') === 0) return 'ZEISS';
     return null;
   }
   /* 카드 안에 보여줄 항목 (좁은 폭이라 짧은 이름) */
@@ -2867,7 +2992,7 @@ const SV_I18N = (function () {
     if (!hit) return;
     const p = hit.p;
     state.productId = p.id;
-    if (!p.maxOpt) state.optMax = false;
+    if (!p.optAdd) state.optOn = false;
     state.custom = hit.custom;
     if (p.material) state.index = p.material;
     if (p.design && (!opts || opts.applyDesign !== false)) state.design = p.design;
@@ -2898,11 +3023,20 @@ const SV_I18N = (function () {
 
   /* ═════════════ 📊 가격 비교표 ═════════════ */
   const PRICE_COLS = ['1.60', '1.67', '1.74'];
+  const MX_TIERS = ['basic', 'standard', 'premium'];
   const PRICE_ORDER = {
-    stock: ['DAVICH HOYA LENS AS', 'NIKON BLUV AS', 'EYEZEN START CZ SPH AS', 'ASAHI SUPERBLUE LENS AS 1.74', 'ASAHI SUPERLITE DAS', '호야 뉴럭스 1.67 EP', 'NIKON MYOPSEE 1.74 DAS'],
+    stock: ['HOYA BLUE LIGHT 1.60', 'NIKON BLUV 1.60', 'EYEZEN START 1.60', 'HOYA NULUX EP 1.60',
+            'HOYA BLUE LIGHT 1.67', 'SUPERLIGHT 1.67', 'NIKON BLUV 1.67', 'HOYA NULUX EP 1.67',
+            'SUPERBLUE 1.74', 'SUPERLIGHT 1.74', 'BLUEVISION 1.74', 'BLUEVISION MAX 1.74',
+            'ZEISS CLEARVIEW 1.74', 'NIKON MYOPSEE 1.74 DAS'],
     custom: ['HanmiSwiss BLUE VISION', 'HOYA MY VISION', 'Nikon SEEMAX-AP', 'Nikon SEEMAX-INF']
   };
-  /* 표 한 줄 = 같은 제품명의 굴절률별 가격 묶음 (PDF 가격표 순서대로) */
+  /* 가격 표기 — 추가 코팅(블루가드 등)이 따로 있으면 기본가 / 옵션 포함가를 함께 보여줍니다 */
+  const priceText = p => won(p.price) + (p.altPrice ? ' / ' + won(p.altPrice) : '');
+  const priceHTML = p => won(p.price) + (p.altPrice ? '<small class="pr-alt"> / ' + won(p.altPrice) + '</small>' : '');
+  /* 옵션 표기 — 제품 카드 · 견적 체크박스 · 손님용 화면이 모두 같은 문구를 씁니다 */
+  const optText = p => p.optLabel + ' (+' + Number(p.optAdd).toLocaleString('ko-KR') + '원)';
+  /* 표 한 줄 = 같은 제품명의 굴절률별 가격 묶음 (가격표 순서대로) */
   function buildPriceRows() {
     const out = [];
     ['stock', 'custom'].forEach(kind => {
@@ -2922,18 +3056,43 @@ const SV_I18N = (function () {
   const priceCount = kind => PRICE_ROWS.filter(r => r.kind === kind)
     .reduce((n, r) => n + Object.keys(r.cells).length, 0);
 
+  /* ── 3×3 매트릭스 (행 = 등급 · 열 = 굴절률) ── */
+  function matrixCellHTML(tierId, g) {
+    const list = (SV.lineups[g] || []).filter(p => p.tier === tierId).slice().sort((a, b) => a.price - b.price);
+    const colCls = g === state.index ? ' col-on' : '';
+    if (!list.length) return '<td class="mx-td' + colCls + '" data-pcol="' + g + '"><span class="pc-na">—</span></td>';
+    return '<td class="mx-td' + colCls + '" data-pcol="' + g + '">' + list.map((p, i) =>
+      '<button class="mx-p' + (p.id === state.productId ? ' on' : '') + '" type="button" data-pid="' + p.id + '" data-pgroup="' + g + '"' +
+        ' aria-pressed="' + (p.id === state.productId) + '" aria-label="' + p.name + ' · ' + g + ' · ' + priceText(p) + ' 선택">' +
+        '<span class="mx-n"><b aria-hidden="true">' + (i + 1) + '.</b> ' + p.name + '</span>' +
+        '<span class="mx-pr">' + priceHTML(p) + '</span>' +
+      '</button>').join('') + '</td>';
+  }
+  function renderPriceMatrix() {
+    const body = $('#matrixBody');
+    if (!body) return;
+    body.innerHTML = MX_TIERS.map(id => {
+      const t = SV.tiers.find(x => x.id === id) || SV.tiers[0];
+      return '<tr data-mtier="' + id + '"' + (state.tier === id ? ' class="on"' : '') + '>' +
+        '<th scope="row"><span class="mx-tn">' + t.name + '</span><span class="mx-tk">' + t.ko + '</span></th>' +
+        PRICE_COLS.map(g => matrixCellHTML(id, g)).join('') +
+      '</tr>';
+    }).join('');
+    $$('#priceMatrix thead th[data-pcol]').forEach(th => th.classList.toggle('col-on', th.dataset.pcol === state.index));
+  }
+
   function priceCellHTML(p, group) {
     const on = p.id === state.productId;
-    const max = p.maxOpt ? '<span class="pc-x">+MAX ' + Math.round(p.maxOpt / 10000) + '만</span>' : '';
     return '<button class="pcell' + (on ? ' on' : '') + '" type="button" data-pid="' + p.id + '" data-pgroup="' + group + '"' +
-      ' data-tier="' + p.tier + '" aria-pressed="' + on + '" aria-label="' + p.name + ' ' + group + ' ' + won(p.price) + ' 선택">' +
-      '<span class="pc-w">' + won(p.price) + '</span>' +
-      '<span class="pc-t">' + p.tier.toUpperCase() + '</span>' + max +
+      ' data-tier="' + p.tier + '" aria-pressed="' + on + '" aria-label="' + p.name + ' ' + group + ' ' + priceText(p) + ' 선택">' +
+      '<span class="pc-w">' + priceHTML(p) + '</span>' +
+      '<span class="pc-t">' + p.tier.toUpperCase() + '</span>' +
       '<span class="pc-ck" aria-hidden="true">✓</span>' +
     '</button>';
   }
 
   function renderPriceTable() {
+    renderPriceMatrix();
     const body = $('#priceBody');
     if (!body) return;
     const f = state.priceFilter;
@@ -2976,6 +3135,8 @@ const SV_I18N = (function () {
     if (pfAll) pfAll.textContent = all;
     if (pfStock) pfStock.textContent = priceCount('stock');
     if (pfCustom) pfCustom.textContent = priceCount('custom');
+    const pall = $('#priceAllCount');
+    if (pall) pall.textContent = all + '개';
     $$('#priceFilter .seg-btn').forEach(b => {
       const on = b.dataset.pfilter === f;
       b.classList.toggle('on', on);
@@ -2992,8 +3153,8 @@ const SV_I18N = (function () {
     const group = (hit && hit.group && PRICE_COLS.indexOf(hit.group) >= 0) ? hit.group : (p.material || state.index);
     const nameEl = $('#ppName'), metaEl = $('#ppMeta'), nowEl = $('#priceNow');
     if (nameEl) nameEl.textContent = p.name;
-    if (metaEl) metaEl.textContent = group + ' · ' + p.tier.toUpperCase() + ' · ' + won(p.price) +
-      (p.maxOpt ? ' (+MAX ' + Math.round(p.maxOpt / 10000) + '만)' : '');
+    if (metaEl) metaEl.textContent = group + ' · ' + p.tier.toUpperCase() + ' · ' + priceText(p) +
+      (p.optAdd ? ' · ' + optText(p) : '');
     if (nowEl) nowEl.textContent = state.index + ' 열 강조 · ' + p.tier.toUpperCase();
     const cmpBtn = $('#ppCmp');
     if (cmpBtn) {
@@ -3009,6 +3170,15 @@ const SV_I18N = (function () {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       const tr = b.closest('tr');
       if (tr) tr.classList.toggle('on', on);
+    });
+    /* 3×3 매트릭스 — 선택 제품 · 선택 등급 · 현재 굴절률 열 */
+    $$('#priceMatrix thead th[data-pcol]').forEach(th => th.classList.toggle('col-on', th.dataset.pcol === state.index));
+    $$('#priceMatrix tbody td[data-pcol]').forEach(td => td.classList.toggle('col-on', td.dataset.pcol === state.index));
+    $$('#priceMatrix tbody tr').forEach(tr => tr.classList.toggle('on', tr.dataset.mtier === state.tier));
+    $$('#priceMatrix .mx-p').forEach(b => {
+      const on = b.dataset.pid === state.productId;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
 
@@ -3354,7 +3524,7 @@ const SV_I18N = (function () {
       ['청광', p.blue != null ? p.blue + '% 차단 표기' : '차단율 표기 없음'],
       ['가격', won(p.price) + ' (렌즈 가격 · 안경테 제외)']
     ];
-    if (p.maxOpt) rows.push(['추가 옵션', 'BLUEVISION MAX +' + won(p.maxOpt) + ' (시야 확대 · 별도)']);
+    if (p.optAdd) rows.push(['추가 옵션', optText(p) + (p.altPrice ? ' → 합계 ' + won(p.price + p.optAdd) : ' (별도)')]);
     return '<dl class="det-grid">' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('') + '</dl>' +
       '<ul class="det-feats">' + p.feats.map(f => '<li>' + f + '</li>').join('') + '</ul>' +
       (p.note ? '<p class="note" style="margin-top:6px">※ ' + p.note + '</p>' : '') +
@@ -3522,14 +3692,14 @@ const SV_I18N = (function () {
     const items = state.compare.map(id => findProduct(id)).filter(Boolean);
     const rows = [
       ['브랜드', h => brandOf(h.p) || '—'],
-      ['등급', h => '<b>' + h.p.tier.toUpperCase() + '</b> · ' + h.p.grade],
+      ['등급', h => '<b>' + h.p.tier.toUpperCase() + '</b> · <span>' + h.p.grade + '</span>'],
       ['굴절률', h => h.p.material ? h.p.material : h.group + ' 맞춤'],
       ['구분', h => h.custom ? '맞춤' : '기성'],
       ['설계', h => h.p.design ? designObj(h.p.design).ko : '—'],
       ['코팅', h => 'Lv.' + rng2(coatTier(h.p.tier).coat)],
       ['청광', h => h.p.blue != null ? h.p.blue + '%' : '—'],
-      ['가격', h => '<b>' + won(h.p.price) + '</b>'],
-      ['특징', h => h.p.feats.slice(0, 3).join(' · ')],
+      ['가격', h => '<b>' + priceText(h.p) + '</b>'],
+      ['특징', h => h.p.feats.slice(0, 3).map(f => '<span>' + f + '</span>').join(' · ')],
       ['비고', h => h.p.note || '—']
     ];
     const diffRows = rows.filter(r => { const v = items.map(r[1]); return v.some(x => x !== v[0]); });
@@ -3550,7 +3720,7 @@ const SV_I18N = (function () {
         '<table class="cmp cmp-prod' + (items.length >= 4 ? ' wide' : '') + '" style="--n:' + items.length + '"><thead><tr><th scope="col">항목</th>' +
           items.map(h => '<th scope="col"><span class="cp-h">' + h.p.name +
             '<button class="cp-del" type="button" data-cmpdel="' + h.p.id + '" aria-label="' + h.p.name + ' 빼기">✕</button></span>' +
-            '<small style="font-weight:600;color:var(--muted)">' + won(h.p.price) + '</small></th>').join('') +
+            '<small style="font-weight:600;color:var(--muted)">' + priceText(h.p) + '</small></th>').join('') +
         '</tr></thead><tbody>' +
         showRows.map(r => {
           const vals = items.map(r[1]);
@@ -4455,11 +4625,11 @@ const SV_I18N = (function () {
     $('#pickPriceNote').textContent = '렌즈 가격 · ' + p.grade + ' · 안경테 별도';
     const optBox = $('#pickOptBox');
     if (optBox) {
-      optBox.innerHTML = p.maxOpt
-        ? '<label class="opt-row" for="optMaxChk"><input type="checkbox" id="optMaxChk"' + (state.optMax ? ' checked' : '') + '><span>BLUEVISION MAX <b>+' + won(p.maxOpt) + '</b> · 시야 확대 옵션</span></label>'
+      optBox.innerHTML = p.optAdd
+        ? '<label class="opt-row" for="optOnChk"><input type="checkbox" id="optOnChk"' + (state.optOn ? ' checked' : '') + '><span>' + optText(p) + ' <b>합계 ' + won(p.price + p.optAdd) + '</b></span></label>'
         : '';
-      const chk = $('#optMaxChk');
-      if (chk) chk.addEventListener('change', () => { state.optMax = chk.checked; saveState(); renderQuote(); });
+      const chk = $('#optOnChk');
+      if (chk) chk.addEventListener('change', () => { state.optOn = chk.checked; saveState(); renderQuote(); });
     }
     renderQuote();
   }
@@ -4467,9 +4637,9 @@ const SV_I18N = (function () {
     const p = currentProduct();
     if (!p) return;
     const frame = Math.max(0, Number(state.framePrice) || 0);
-    const opt = (state.optMax && p.maxOpt) ? p.maxOpt : 0;
+    const opt = (state.optOn && p.optAdd) ? p.optAdd : 0;
     $('#qLens').textContent = won(p.price);
-    $('#qOpts').textContent = designObj(state.design).ko + ' · ' + state.tier.toUpperCase() + (opt ? ' · BLUEVISION MAX +' + won(opt) : '');
+    $('#qOpts').textContent = designObj(state.design).ko + ' · ' + state.tier.toUpperCase() + (opt ? ' · ' + p.optLabel + ' +' + won(opt) : '');
     $('#qTotal').textContent = won(p.price + frame + opt);    const st = $('#qState');
     st.classList.toggle('on', state.confirmed);
     st.querySelector('span:last-child').textContent = state.confirmed
@@ -4547,7 +4717,7 @@ const SV_I18N = (function () {
         '<ul class="g-list">' +
           '<li>' + state.index + ' · ' + d.ko + ' · ' + coat.name + '</li>' +
           '<li>' + (p.blue != null ? '청광 ' + p.blue + '% 차단 표기' : '청광 차단율 표기 없음') + '</li>' +
-          (p.maxOpt ? '<li>추가 옵션 BLUEVISION MAX +' + won(p.maxOpt) + (state.optMax ? ' · 견적에 반영됨' : ' · 선택 가능') + '</li>' : '') +
+          (p.optAdd ? '<li>추가 옵션 ' + optText(p) + (state.optOn ? ' · 견적에 반영됨' : ' · 선택 가능') + '</li>' : '') +
           '<li>안경테 값은 별도입니다</li>' +
         '</ul>' +
       '</div>' +
@@ -5175,6 +5345,12 @@ const SV_I18N = (function () {
     }));
     $('#priceBody').addEventListener('click', e => {
       const cell = e.target.closest('.pcell');
+      if (!cell) return;
+      pickFromPriceTable(cell.dataset.pid, cell.dataset.pgroup);
+    });
+    const mxBody = $('#matrixBody');
+    if (mxBody) mxBody.addEventListener('click', e => {
+      const cell = e.target.closest('.mx-p');
       if (!cell) return;
       pickFromPriceTable(cell.dataset.pid, cell.dataset.pgroup);
     });
