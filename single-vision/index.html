@@ -381,9 +381,16 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .grid-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .grid-cell{border-radius:12px;overflow:hidden;border:1px solid var(--line-2);background:#0d1b2c;position:relative;min-width:0}
 .grid-cell svg{width:100%;height:auto;display:block;aspect-ratio:1/1}
-.grid-cell .cap{position:absolute;left:0;right:0;bottom:0;padding:4px 6px 5px;font-size:10px;font-weight:800;color:#eaf3ff;
-  background:linear-gradient(180deg,transparent,rgba(4,12,24,.78));display:flex;justify-content:space-between;gap:4px}
-.grid-cell .cap span{font-family:var(--mono);font-weight:500;color:rgba(234,243,255,.78);font-size:9px}
+.grid-cell .cap{position:absolute;left:0;right:0;bottom:0;padding:4px 6px 5px;font-size:9.5px;font-weight:800;color:#eaf3ff;
+  background:linear-gradient(180deg,transparent,rgba(4,12,24,.82));display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.grid-cell .cap b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.grid-cell .cap span{font-family:var(--mono);font-weight:500;color:rgba(234,243,255,.78);font-size:8.5px;white-space:nowrap;flex:none}
+.grid-cell .gbadge{position:absolute;left:5px;top:5px;z-index:3;display:inline-flex;align-items:baseline;gap:2px;
+  padding:2px 5px 2px 4px;border-radius:6px;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:-.2px;
+  color:#ffd7a3;background:rgba(6,16,30,.72);border:1px solid rgba(255,196,120,.5);backdrop-filter:blur(2px)}
+.grid-cell .gbadge b{font-family:var(--font);font-weight:800;font-size:8.5px;opacity:.85}
+.grid-cell .gbadge.mid{color:#c6e6ff;border-color:rgba(140,200,255,.42)}
+.grid-cell .gbadge.low{color:#a8f0cf;border-color:rgba(140,240,200,.38)}
 .grid-cell.on{outline:2px solid var(--accent);outline-offset:-2px}
 
 /* 눈 비교 */
@@ -1048,6 +1055,14 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 .svv-card .cap{display:flex;align-items:center;gap:6px;padding:7px 10px 8px;font-size:12px;font-weight:800;color:#eaf4ff;background:rgba(6,16,30,.94)}
 .svv-card.light .cap{color:var(--ink);background:var(--card-2)}
 .svv-card .cap small{font-size:10px;font-weight:700;color:#9fb6cf;margin-left:auto;text-align:right}
+.svv-card .g-meter{display:flex;align-items:center;gap:7px;padding:0 10px 9px;background:rgba(6,16,30,.94);
+  font-size:10px;font-weight:700;color:#9fb6cf;font-family:var(--font)}
+.svv-card .g-meter span{white-space:nowrap}
+.svv-card .g-meter i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.13);overflow:hidden}
+.svv-card .g-meter i s{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ff9d6b,#ffd78a)}
+.svv-card .g-meter i s.mid{background:linear-gradient(90deg,#7fc3f5,#c6e6ff)}
+.svv-card .g-meter i s.low{background:linear-gradient(90deg,#7ce0b4,#a8f0cf)}
+.svv-card .g-meter b{font-family:var(--mono);font-size:10.5px;color:#ffd7a3}
 .svv-card.light .cap small{color:var(--muted)}
 .svv-note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:10px}
 .svv-stage{margin-top:10px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
@@ -1533,7 +1548,7 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
         <button class="zoom-btn" type="button" data-zoom="grid">🔍 크게 보기</button>
       </div>
       <div class="grid-row" id="gridRow"></div>
-      <p class="note" style="margin-top:8px">비교용 시뮬레이션입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.</p>
+      <p class="note" style="margin-top:8px">비교용 시뮬레이션입니다. 옅은 선은 휘지 않은 기준 격자, 밝은 선은 렌즈를 통과한 격자이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.</p>
     </div>
 
     <div class="cmp-stage">
@@ -2011,19 +2026,19 @@ const singleVisionData = {
   /* ── 설계 ── */
   design: [
     {
-      id: 'spheric', ko: '구면', en: 'SPHERIC', short: 'SP', k: 0.36, blur: 3.4, clear: 20, clearR: 0.48,
+      id: 'spheric', ko: '구면', en: 'SPHERIC', short: 'SP', k: 0.36, gw: 0.36, gblur: 1.0, blur: 3.4, clear: 20, clearR: 0.48,
       desc: '앞면이 일정한 구면 곡선을 가진 기본 설계입니다.',
       points: ['기본적인 렌즈 설계', '주변부로 갈수록 왜곡이 커지는 편', '가장 합리적인 가격대'],
       easy: '기본 설계'
     },
     {
-      id: 'aspheric', ko: '비구면', en: 'ASPHERIC', short: 'AS', k: 0.17, blur: 1.8, clear: 28, clearR: 0.64,
+      id: 'aspheric', ko: '비구면', en: 'ASPHERIC', short: 'AS', k: 0.17, gw: 0.14, gblur: 0.35, blur: 1.8, clear: 28, clearR: 0.64,
       desc: '앞면을 평탄하게 설계해 주변부 왜곡을 줄이는 것을 목표로 합니다.',
       points: ['앞면을 평탄하게 설계', '주변부 왜곡 감소', '얇고 평평한 외관'],
       easy: '주변부 왜곡 감소'
     },
     {
-      id: 'double', ko: '양면 비구면', en: 'DOUBLE ASPHERIC', short: 'DAS', k: 0.05, blur: 0.75, clear: 38, clearR: 0.82,
+      id: 'double', ko: '양면 비구면', en: 'DOUBLE ASPHERIC', short: 'DAS', k: 0.05, gw: 0.022, gblur: 0, blur: 0.75, clear: 38, clearR: 0.82,
       desc: '앞·뒤 표면을 모두 최적화해 더 얇고 자연스러운 시야를 목표로 합니다.',
       points: ['앞·뒤 표면 최적화', '최소 두께 설계', '광학적 왜곡을 더 효과적으로 감소'],
       easy: '더 얇은 설계 · 주변부 왜곡 감소'
@@ -2420,6 +2435,7 @@ const SV_EN = {
 "격자 왜곡 비교": "Grid distortion comparison",
 "도수가 높을수록 차이가 커집니다": "The difference grows with the prescription",
 "비교용 시뮬레이션입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.": "This is a simulation for comparison. In real wear, distortion varies with the prescription, lens diameter, pupillary distance and frame fitting.",
+"비교용 시뮬레이션입니다. 옅은 선은 휘지 않은 기준 격자, 밝은 선은 렌즈를 통과한 격자이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.": "A simulation for comparison. The faint lines are the undistorted reference grid, the bright lines the grid seen through the lens, and the % how far the edge grid is pushed. In real wear, distortion varies with the prescription, lens diameter, pupillary distance and frame fitting.",
 "눈 크기 · 주변부 왜곡": "Eye size · peripheral distortion",
 "근시 렌즈는 눈을 작게, 원시 렌즈는 크게 보이게 하는 배율 효과가 있습니다. 설계에 따라 주변부에서 눈이 일그러지는 정도가 달라집니다. (비교용 시뮬레이션)": "Minus lenses make the eye look smaller and plus lenses larger. How much the eye stretches at the edge depends on the design. (simulation for comparison)",
 "👀 실제로 보면?": "👀 What you actually see",
@@ -4424,47 +4440,92 @@ const SV_I18N = (function () {
     $('#designNow').textContent = designObj(state.design).ko + ' 선택';
   }
 
-  function warpGrid(k) {
-    const N = 9, pts = [];
-    const warp = (x, y) => {
-      const dx = x - 50, dy = y - 50;
-      const d = Math.sqrt(dx * dx + dy * dy) || 1e-6;
-      const r = Math.min(1, d / 50);
-      const s = 1 + k * r * r;
-      return [50 + dx * s, 50 + dy * s];
-    };
-    const line = (x1, y1, x2, y2) => {
-      const out = [];
-      for (let i = 0; i <= 24; i++) {
-        const t = i / 24;
-        const p = warp(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t);
-        out.push(p[0].toFixed(1) + ',' + p[1].toFixed(1));
-      }
-      pts.push('<polyline points="' + out.join(' ') + '" fill="none" stroke="#dff1ff" stroke-width=".5" stroke-opacity=".62"/>');
-    };
-    for (let i = 0; i <= N; i++) { const v = i * 10; line(v, -12, v, 112); line(-12, v, 112, v); }
-    return pts.join('');
+  /* ── 격자 왜곡 ──
+     렌즈 밖은 휘지 않은 기준 격자(옅은 선), 렌즈 안은 도수·설계에 따라 휜 격자(밝은 선).
+     설계별 gw(가장자리 휨) × 도수 × 근시/원시 방향으로 휨의 방향과 세기를 정한다. */
+  function gridSign() { return state.sph > 0 ? 1 : -1; }
+  function gridAmp(d) { return Math.min(.56, d.gw * clamp(powerEq() / 6, .45, 1.85)); }
+  function gridPct(d) { return Math.max(3, Math.round(gridAmp(d) * 100)); }
+  function gridTone(d) { const p = gridPct(d); return p >= 55 ? 'hi' : p >= 20 ? 'mid' : 'low'; }
+  function gridWarpPoint(x, y, cx, cy, R, T) {
+    /* 중심은 그대로 두고 가장자리로 갈수록 배율이 달라진다 — 격자선이 활처럼 휜다.
+       T<0(근시) : 가장자리로 갈수록 칸이 작아지며 안쪽으로 말려 들어간다
+       T>0(원시) : 가장자리로 갈수록 칸이 커지며 밖으로 볼록하게 부푼다 */
+    const dx = x - cx, dy = y - cy;
+    const r2 = Math.min(1, (dx * dx + dy * dy) / (R * R));
+    const s = 1 + T * r2 * (1.15 - 0.15 * r2);
+    return [cx + dx * s, cy + dy * s];
   }
-  function gridFactor() { return Math.pow(clamp(powerEq() / 6, 0, 2), 0.9); }
+  function gridPolys(cx, cy, R, T, o) {
+    const span = o.span, step = o.step, n = Math.round(span / step);
+    const attr = ' fill="none" stroke="' + o.c + '" stroke-width="' + o.w + '" stroke-opacity="' + o.op + '" stroke-linecap="round"' + (o.dash ? ' stroke-dasharray="' + o.dash + '"' : '');
+    let out = '';
+    /* 격자는 늘 중심(0)을 지나도록 — 기준선과 왜곡 격자가 같은 자리에서 출발해 비교가 쉽다 */
+    for (let i = -n; i <= n; i++) {
+      const v = i * step;
+      const a = [], b = [];
+      for (let t = -span; t <= span + .01; t += span / 14) {
+        let p = gridWarpPoint(cx + v, cy + t, cx, cy, R, T);
+        a.push(p[0].toFixed(1) + ',' + p[1].toFixed(1));
+        p = gridWarpPoint(cx + t, cy + v, cx, cy, R, T);
+        b.push(p[0].toFixed(1) + ',' + p[1].toFixed(1));
+      }
+      out += '<polyline points="' + a.join(' ') + '"' + attr + '/><polyline points="' + b.join(' ') + '"' + attr + '/>';
+    }
+    return out;
+  }
   function gridCellSVG(d, big) {
-    const k = d.k * gridFactor() * (state.sph > 0 ? 1 : -1) * 1.1;
+    const u = 'g' + (++uidSeq);
     const ring = (54 - 30 * d.clear / 100);
-    return '<svg viewBox="-14 -14 128 128"' + (big ? ' class="big"' : '') + ' role="img" aria-label="' + d.ko + ' 격자 왜곡 비교">' +
-      '<rect x="-14" y="-14" width="128" height="128" fill="#0d1b2c"/>' +
-      '<circle cx="50" cy="50" r="49" fill="#12293f" opacity=".7"/>' +
-      warpGrid(k) +
-      '<circle cx="50" cy="50" r="49" fill="none" stroke="#7fc3f5" stroke-width="' + (big ? '.7' : '1') + '" stroke-opacity=".5"/>' +
-      '<circle cx="50" cy="50" r="' + ring + '" fill="none" stroke="#9fe7c9" stroke-width=".8" stroke-dasharray="3 3" stroke-opacity=".55"/>' +
-    '</svg>';
+    const T = gridAmp(d) * gridSign();
+    const bl = big ? (d.gblur || 0) * 1.1 : 0;
+    const vig = clamp(.05 + d.gw * .38, .05, .32);
+    let defs = '<defs>' +
+      '<clipPath id="' + u + 'c"><circle cx="50" cy="50" r="49"/></clipPath>' +
+      '<radialGradient id="' + u + 'v" cx=".5" cy=".5" r=".5">' +
+        '<stop offset=".5" stop-color="#08131f" stop-opacity="0"/>' +
+        '<stop offset="1" stop-color="#08131f" stop-opacity="' + vig.toFixed(2) + '"/></radialGradient>';
+    if (bl > .04) defs +=
+      '<filter id="' + u + 'b" x="-14%" y="-14%" width="128%" height="128%"><feGaussianBlur stdDeviation="' + bl.toFixed(2) + '"/></filter>' +
+      '<radialGradient id="' + u + 'm" cx=".5" cy=".5" r=".5"><stop offset=".8" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>' +
+      '<mask id="' + u + 'k"><circle cx="50" cy="50" r="49" fill="url(#' + u + 'm)"/></mask>';
+    defs += '</defs>';
+    const gstep = big ? 12 : 15;
+    const refGrid = gridPolys(50, 50, 49, 0, { span: 64, step: gstep, c: '#5c8bb0', w: big ? .55 : .45, op: .6, dash: big ? '4 3' : '3 3' });
+    const refLens = big ? gridPolys(50, 50, 49, 0, { span: 64, step: gstep, c: '#8db3ce', w: .55, op: .5, dash: '4 3' }) : '';
+    /* 오목(축소) 쪽은 격자를 더 넓게 그려야 렌즈 끝까지 채워진다 */
+    const lspan = T < -.02 ? Math.min(120, 64 / (1 + T)) : 64;
+    const lensGrid = gridPolys(50, 50, 49, T, { span: lspan, step: gstep, c: '#eaf8ff', w: big ? .95 : .8, op: 1 });
+    let s = '<svg viewBox="-14 -14 128 128"' + (big ? ' class="big"' : '') + ' role="img" aria-label="' + d.ko + ' — ' + SV_L('가장자리 격자 휨', 'edge grid bend') + ' ' + gridPct(d) + '%">' + defs;
+    s += '<rect x="-14" y="-14" width="128" height="128" fill="#0b1727"/>';
+    s += refGrid;
+    s += '<circle cx="50" cy="50" r="49" fill="#0d1e31"/>';
+    s += '<g clip-path="url(#' + u + 'c)" opacity=".9">' + refLens + '</g>';
+    s += '<g clip-path="url(#' + u + 'c)">' + lensGrid + '</g>';
+    if (bl > .04) s += '<g clip-path="url(#' + u + 'c)" mask="url(#' + u + 'k)" filter="url(#' + u + 'b)" opacity=".3">' + lensGrid + '</g>';
+    s += '<circle cx="50" cy="50" r="49" fill="url(#' + u + 'v)"/>';
+    s += '<circle cx="50" cy="50" r="49" fill="none" stroke="#7fc3f5" stroke-width="' + (big ? '.9' : '1') + '" stroke-opacity=".55"/>';
+    s += '<circle cx="50" cy="50" r="' + ring + '" fill="none" stroke="#9fe7c9" stroke-width=".8" stroke-dasharray="3 3" stroke-opacity=".5"/>';
+    s += '</svg>';
+    return s;
   }
   function gridHint(d) {
     return state.design === d.id ? '현재 선택' : (d.id === 'spheric' ? '왜곡 큼' : d.id === 'aspheric' ? '완만' : '거의 곧음');
+  }
+  function gridBadge(d) {
+    return '<span class="gbadge ' + gridTone(d) + '"><b>' + SV_L('휨', 'bend') + '</b>' + gridPct(d) + '%</span>';
+  }
+  function gridMeter(d) {
+    const p = gridPct(d);
+    return '<div class="g-meter"><span>' + SV_L('가장자리 격자 휨', 'Edge grid bend') + '</span>' +
+      '<i><s class="' + gridTone(d) + '" style="width:' + Math.min(100, p) + '%"></s></i><b>' + p + '%</b></div>';
   }
   function renderGrid() {
     $('#gridRow').innerHTML = SV.design.map(d => {
       const on = state.design === d.id;
       return '<div class="grid-cell' + (on ? ' on' : '') + '" data-design="' + d.id + '">' +
         gridCellSVG(d, false) +
+        gridBadge(d) +
         '<button class="zoom-mini" type="button" data-zoom="grid" data-design="' + d.id + '" aria-label="' + d.ko + ' 격자 왜곡 크게 보기">⤢</button>' +
         '<div class="cap"><b>' + d.ko + '</b><span>' + gridHint(d) + '</span></div>' +
       '</div>';
@@ -4769,8 +4830,8 @@ const SV_I18N = (function () {
   const VIEWER_NOTE = {
     scene: ['같은 장면·같은 도수에서 구면 · 비구면 · 양면 비구면을 나란히 비교합니다. 테 안쪽은 렌즈를 통과한 시야, 테 밖은 맨눈에 가까운 주변 시야입니다. (비교용 시뮬레이션)',
       'Spheric, aspheric and double aspheric on the same scene at the same power. Inside the rim is the view through the lens; outside it is the near-naked peripheral view. (Simulated for comparison.)'],
-    grid: ['도수가 높을수록 차이가 커집니다. 격자의 직선이 어디까지 곧게 유지되는지 확인합니다. (비교용 시뮬레이션)',
-      'The difference grows with power. Look at how far the straight lines stay straight. (Simulated for comparison.)'],
+    grid: ['옅은 선은 휘지 않은 기준 격자, 밝은 선은 렌즈를 통과한 격자입니다. 가장자리로 갈수록 격자가 얼마나 밀리는지 비교해 보세요 — 도수가 높을수록 차이가 커집니다. (비교용 시뮬레이션)',
+      'The faint lines are the undistorted reference; the bright lines are the grid seen through the lens. Compare how far the edge is pushed — the difference grows with power. (Simulated for comparison.)'],
     eye: ['실제 인물 사진 위에 안경테와 렌즈 배율을 얹었습니다. 눈 크기와 관자놀이 옆선의 꺾임을 비교해 보세요. (비교용 시뮬레이션)',
       'A real portrait with the frame and lens magnification applied. Compare the eye size and the step along the temple-side face line. (Simulated for comparison.)'],
     stage: ['체감 비교용 시뮬레이션입니다. 안경테를 눌러 좌 · 우 렌즈를 고르고, 아래에서 장면과 비교 기준을 바꿔 보세요.',
@@ -4810,7 +4871,8 @@ const SV_I18N = (function () {
     else { media = gridCellSVG(d, true); hint = gridHint(d); }
     return '<figure class="' + cls + (on ? ' on' : '') + '" style="margin:0">' +
       '<div class="media">' + media + '</div>' +
-      '<figcaption class="cap">' + d.ko + '<small>' + hint + '</small></figcaption></figure>';
+      '<figcaption class="cap">' + d.ko + '<small>' + hint + '</small></figcaption>' +
+      (kind === 'grid' ? gridMeter(d) : '') + '</figure>';
   }
   function renderViewer() {
     if (!VIEWER.open) return;
@@ -5120,26 +5182,10 @@ const SV_I18N = (function () {
 
   function stgGrid(designId) {
     const d = designObj(designId);
-    const k = d.k * 1.4;
-    const cx = 50, cy = 50, half = 56;
-    const warp = (x, y) => {
-      const dx = x - cx, dy = y - cy, r = Math.sqrt(dx * dx + dy * dy) / half;
-      const s = 1 + k * r * r;
-      return [cx + dx * s, cy + dy * s];
-    };
-    const step = half / 4;
-    let out = '';
-    for (let i = -4; i <= 4; i++) {
-      const v = i * step;
-      let a = [], b = [];
-      for (let t = -half; t <= half + .01; t += half / 9) {
-        const p = warp(cx + v, cy + t); a.push(p[0].toFixed(1) + ',' + p[1].toFixed(1));
-        const q = warp(cx + t, cy + v); b.push(q[0].toFixed(1) + ',' + q[1].toFixed(1));
-      }
-      out += '<polyline points="' + a.join(' ') + '" fill="none" stroke="#eaf6ff" stroke-opacity=".55" stroke-width=".8"/>';
-      out += '<polyline points="' + b.join(' ') + '" fill="none" stroke="#eaf6ff" stroke-opacity=".55" stroke-width=".8"/>';
-    }
-    return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + out + '</svg>';
+    const T = gridAmp(d) * gridSign();
+    const span = T < -.02 ? Math.min(110, 61 / (1 + T)) : 61;
+    return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      gridPolys(50, 50, 50, T, { span: span, step: 12.5, c: '#eaf6ff', w: .9, op: .72 }) + '</svg>';
   }
 
   /* 표면 효과 — 스크래치 · 지문 · 물방울 · 반사광 */
