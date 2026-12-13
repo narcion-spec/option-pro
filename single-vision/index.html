@@ -379,18 +379,19 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .stage-head .t{font-size:13px;font-weight:800}
 .stage-head .s{font-size:11px;color:var(--muted);margin-left:auto;font-family:var(--mono)}
 .grid-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.grid-cell{border-radius:12px;overflow:hidden;border:1px solid var(--line-2);background:#0d1b2c;position:relative;min-width:0}
+/* 격자 왜곡 카드 — 흰 비교 시트 느낌(중심은 짙은 남색 선, 바깥선은 설계 강조색) */
+.grid-cell{border-radius:12px;overflow:hidden;border:1px solid rgba(15,23,42,.12);background:#f6f9fc;position:relative;min-width:0;
+  box-shadow:0 1px 2px rgba(14,38,66,.06),0 8px 20px -16px rgba(14,38,66,.45)}
 .grid-cell svg{width:100%;height:auto;display:block;aspect-ratio:1/1}
-.grid-cell .cap{position:absolute;left:0;right:0;bottom:0;padding:4px 6px 5px;font-size:9.5px;font-weight:800;color:#eaf3ff;
-  background:linear-gradient(180deg,transparent,rgba(4,12,24,.82));display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.grid-cell .cap{position:absolute;left:0;right:0;bottom:0;padding:5px 7px 6px;font-size:9.5px;font-weight:800;color:#0f172a;
+  background:linear-gradient(180deg,rgba(246,249,252,0),rgba(246,249,252,.95) 42%);display:flex;justify-content:space-between;align-items:baseline;gap:4px}
 .grid-cell .cap b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.grid-cell .cap span{font-family:var(--mono);font-weight:500;color:rgba(234,243,255,.78);font-size:8.5px;white-space:nowrap;flex:none}
-.grid-cell .gbadge{position:absolute;left:5px;top:5px;z-index:3;display:inline-flex;align-items:baseline;gap:2px;
-  padding:2px 5px 2px 4px;border-radius:6px;font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:-.2px;
-  color:#ffd7a3;background:rgba(6,16,30,.72);border:1px solid rgba(255,196,120,.5);backdrop-filter:blur(2px)}
-.grid-cell .gbadge b{font-family:var(--font);font-weight:800;font-size:8.5px;opacity:.85}
-.grid-cell .gbadge.mid{color:#c6e6ff;border-color:rgba(140,200,255,.42)}
-.grid-cell .gbadge.low{color:#a8f0cf;border-color:rgba(140,240,200,.38)}
+.grid-cell .cap span{font-family:var(--mono);font-weight:700;color:#5b6b7f;font-size:8.5px;white-space:nowrap;flex:none}
+.grid-cell .gbadge{position:absolute;left:6px;top:6px;z-index:3;display:inline-flex;align-items:center;gap:3px;
+  padding:3px 6px 3px 5px;border-radius:7px;font-family:var(--mono);font-size:9px;font-weight:800;letter-spacing:-.2px;
+  color:#b91c1c;background:#fee2e2;border:1px solid rgba(239,68,68,.4);box-shadow:0 1px 2px rgba(14,38,66,.08)}
+.grid-cell .gbadge b{font-family:var(--font);font-weight:800;font-size:9px;opacity:.9}
+.grid-cell .gbadge .dot{width:5px;height:5px;border-radius:50%;flex:none;display:block}
 .grid-cell.on{outline:2px solid var(--accent);outline-offset:-2px}
 
 /* 눈 비교 */
@@ -685,7 +686,7 @@ table.cmp-prod tbody td b{color:var(--ink)}
 .l-glare{position:absolute;pointer-events:none;mix-blend-mode:screen}
 .l-glare svg,.l-fx svg{width:100%;height:100%;display:block}
 .l-fx{position:absolute;inset:0;pointer-events:none}
-.l-grid{position:absolute;inset:0;pointer-events:none;opacity:.8;mix-blend-mode:screen}
+.l-grid{position:absolute;inset:0;pointer-events:none;opacity:.94}
 .l-grid svg{width:100%;height:100%;display:block}
 .l-sheen{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.7;
   background:linear-gradient(118deg,rgba(255,255,255,.16) 0 10%,rgba(255,255,255,0) 30% 68%,rgba(255,255,255,.1) 92%)}
@@ -986,10 +987,10 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 .zoom-btn:hover{border-color:var(--accent)}
 .zoom-btn:active{transform:translateY(1px)}
 .stage-head .zoom-btn{margin-left:8px}
-.zoom-mini{position:absolute;right:5px;top:5px;z-index:3;width:26px;height:26px;border-radius:8px;
-  border:1px solid rgba(255,255,255,.34);background:rgba(6,16,30,.5);color:#eaf4ff;display:grid;place-items:center;
-  font-size:12px;line-height:1;padding:0}
-.zoom-mini:hover{background:rgba(10,26,48,.8);border-color:rgba(255,255,255,.55)}
+.zoom-mini{position:absolute;right:6px;top:6px;z-index:3;width:28px;height:28px;border-radius:8px;
+  border:1px solid rgba(15,23,42,.16);background:rgba(255,255,255,.88);color:#334155;display:grid;place-items:center;
+  font-size:12px;line-height:1;padding:0;box-shadow:0 1px 2px rgba(14,38,66,.08)}
+.zoom-mini:hover{background:#fff;border-color:rgba(15,23,42,.32)}
 .stage-zoom{position:absolute;right:9px;bottom:9px;z-index:4;display:inline-flex;align-items:center;gap:5px;min-height:34px;
   padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.36);background:rgba(6,16,30,.5);color:#eaf4ff;
   font-size:11px;font-weight:800;letter-spacing:-.02em}
@@ -1008,6 +1009,14 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
     padding:2px 1px 6px;-webkit-overflow-scrolling:touch;margin-top:10px}
   .eye-row::-webkit-scrollbar{display:none}
   .eye-cell{flex:0 0 84%;scroll-snap-align:center}
+  /* 격자 비교도 모바일에서는 한 장씩 크게 — 선 색과 휨이 또렷이 보이도록 */
+  .grid-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+    padding:2px 1px 6px;-webkit-overflow-scrolling:touch}
+  .grid-row::-webkit-scrollbar{display:none}
+  .grid-cell{flex:0 0 84%;scroll-snap-align:center}
+  .grid-cell .cap{font-size:10.5px;padding:6px 9px 7px}
+  .grid-cell .cap span{font-size:9.5px}
+  .grid-cell .gbadge{font-size:10px;padding:3px 7px}
   .eye-cell .lb{font-size:11px;padding:5px 8px 7px}
   .eye-cell .lb small{font-size:9.5px}
   .swipe-note{display:block}
@@ -1064,6 +1073,17 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 .svv-card .g-meter i s.low{background:linear-gradient(90deg,#7ce0b4,#a8f0cf)}
 .svv-card .g-meter b{font-family:var(--mono);font-size:10.5px;color:#ffd7a3}
 .svv-card.light .cap small{color:var(--muted)}
+/* 격자 왜곡 크게 보기 — 흰 비교 시트 */
+.svv-grid.one{grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.svv-grid.one{max-width:680px;margin-left:auto;margin-right:auto}}
+.svv-card.sheetgrid{background:#fff;border-color:#dbe4ee;box-shadow:0 2px 6px rgba(14,38,66,.06),0 22px 44px -30px rgba(14,38,66,.55)}
+.svv-card.sheetgrid .media{background:#f6f9fc}
+.svv-card.sheetgrid .cap{color:#0f172a;background:#f6f9fc;border-top:1px solid #e8eef6}
+.svv-card.sheetgrid .cap small{color:#5b6b7f}
+.svv-card.sheetgrid .g-meter{background:#f6f9fc;color:#5b6b7f}
+.svv-card.sheetgrid .g-meter i{background:#e2e9f2}
+.svv-card.sheetgrid .g-meter b{font-family:var(--mono)}
+.svv-card.sheetgrid.on{box-shadow:0 0 0 2px var(--accent),0 22px 44px -30px rgba(14,38,66,.55)}
 .svv-note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:10px}
 .svv-stage{margin-top:10px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 .svv-stage .stage-wrap{aspect-ratio:4/3;border-radius:0}
@@ -1548,7 +1568,8 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
         <button class="zoom-btn" type="button" data-zoom="grid">🔍 크게 보기</button>
       </div>
       <div class="grid-row" id="gridRow"></div>
-      <p class="note" style="margin-top:8px">비교용 시뮬레이션입니다. 옅은 선은 휘지 않은 기준 격자, 밝은 선은 렌즈를 통과한 격자이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.</p>
+      <p class="note swipe-note" style="margin-top:6px">옆으로 넘겨 3가지를 나란히 비교할 수 있습니다.</p>
+      <p class="note" style="margin-top:8px">비교용 시뮬레이션입니다. 옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.</p>
     </div>
 
     <div class="cmp-stage">
@@ -2027,18 +2048,21 @@ const singleVisionData = {
   design: [
     {
       id: 'spheric', ko: '구면', en: 'SPHERIC', short: 'SP', k: 0.36, gw: 0.36, gblur: 1.0, blur: 3.4, clear: 20, clearR: 0.48,
+      acc: '#ef4444', accInk: '#b91c1c', accSoft: '#fee2e2', rimW: 1.35,
       desc: '앞면이 일정한 구면 곡선을 가진 기본 설계입니다.',
       points: ['기본적인 렌즈 설계', '주변부로 갈수록 왜곡이 커지는 편', '가장 합리적인 가격대'],
       easy: '기본 설계'
     },
     {
       id: 'aspheric', ko: '비구면', en: 'ASPHERIC', short: 'AS', k: 0.17, gw: 0.14, gblur: 0.35, blur: 1.8, clear: 28, clearR: 0.64,
+      acc: '#3b82f6', accInk: '#1d4ed8', accSoft: '#dbeafe', rimW: 1.0,
       desc: '앞면을 평탄하게 설계해 주변부 왜곡을 줄이는 것을 목표로 합니다.',
       points: ['앞면을 평탄하게 설계', '주변부 왜곡 감소', '얇고 평평한 외관'],
       easy: '주변부 왜곡 감소'
     },
     {
       id: 'double', ko: '양면 비구면', en: 'DOUBLE ASPHERIC', short: 'DAS', k: 0.05, gw: 0.022, gblur: 0, blur: 0.75, clear: 38, clearR: 0.82,
+      acc: '#10b981', accInk: '#047857', accSoft: '#d1fae5', rimW: 0.8,
       desc: '앞·뒤 표면을 모두 최적화해 더 얇고 자연스러운 시야를 목표로 합니다.',
       points: ['앞·뒤 표면 최적화', '최소 두께 설계', '광학적 왜곡을 더 효과적으로 감소'],
       easy: '더 얇은 설계 · 주변부 왜곡 감소'
@@ -2435,7 +2459,7 @@ const SV_EN = {
 "격자 왜곡 비교": "Grid distortion comparison",
 "도수가 높을수록 차이가 커집니다": "The difference grows with the prescription",
 "비교용 시뮬레이션입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.": "This is a simulation for comparison. In real wear, distortion varies with the prescription, lens diameter, pupillary distance and frame fitting.",
-"비교용 시뮬레이션입니다. 옅은 선은 휘지 않은 기준 격자, 밝은 선은 렌즈를 통과한 격자이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.": "A simulation for comparison. The faint lines are the undistorted reference grid, the bright lines the grid seen through the lens, and the % how far the edge grid is pushed. In real wear, distortion varies with the prescription, lens diameter, pupillary distance and frame fitting.",
+"비교용 시뮬레이션입니다. 옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.": "A simulation for comparison. The faint grey lines are the undistorted reference grid, the dark lines inside the lens are the grid seen through the lens. The design colours (spheric red · aspheric blue · double aspheric green) mark the outer grid lines that bend most toward the edge, and the % is how far the edge grid is pushed. In real wear, distortion varies with the prescription, lens diameter, pupillary distance and frame fitting.",
 "눈 크기 · 주변부 왜곡": "Eye size · peripheral distortion",
 "근시 렌즈는 눈을 작게, 원시 렌즈는 크게 보이게 하는 배율 효과가 있습니다. 설계에 따라 주변부에서 눈이 일그러지는 정도가 달라집니다. (비교용 시뮬레이션)": "Minus lenses make the eye look smaller and plus lenses larger. How much the eye stretches at the edge depends on the design. (simulation for comparison)",
 "👀 실제로 보면?": "👀 What you actually see",
@@ -4458,10 +4482,18 @@ const SV_I18N = (function () {
   }
   function gridPolys(cx, cy, R, T, o) {
     const span = o.span, step = o.step, n = Math.round(span / step);
-    const attr = ' fill="none" stroke="' + o.c + '" stroke-width="' + o.w + '" stroke-opacity="' + o.op + '" stroke-linecap="round"' + (o.dash ? ' stroke-dasharray="' + o.dash + '"' : '');
+    const dash = o.dash ? ' stroke-dasharray="' + o.dash + '"' : '';
+    const attrOf = (c, w, op) => ' fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-opacity="' + op + '" stroke-linecap="round"' + dash;
+    const baseAttr = attrOf(o.c, o.w, o.op);
+    /* 중심에서 hlDist칸 이상 떨어진 바깥선은 설계 강조색으로 — 가운데 2칸(중심 ±1선)만 기본색 */
+    const hlDist = o.hlDist == null ? 1e6 : o.hlDist;
+    const hlAttr = o.hl ? attrOf(o.hl, o.hlW == null ? o.w : o.hlW, o.hlOp == null ? o.op : o.hlOp) : baseAttr;
     let out = '';
     /* 격자는 늘 중심(0)을 지나도록 — 기준선과 왜곡 격자가 같은 자리에서 출발해 비교가 쉽다 */
     for (let i = -n; i <= n; i++) {
+      const isHl = Math.abs(i) >= hlDist;
+      if (o.onlyHl && !isHl) continue;
+      const attr = isHl ? hlAttr : baseAttr;
       const v = i * step;
       const a = [], b = [];
       for (let t = -span; t <= span + .01; t += span / 14) {
@@ -4480,32 +4512,38 @@ const SV_I18N = (function () {
     const T = gridAmp(d) * gridSign();
     const bl = big ? (d.gblur || 0) * 1.1 : 0;
     const vig = clamp(.05 + d.gw * .38, .05, .32);
+    /* 설계별 강조색 — 구면 빨강 · 비구면 파랑 · 양면 비구면 초록 (바깥 격자선·렌즈 테두리) */
+    const acc = d.acc || '#ef4444';
+    const rimW = d.rimW || 1.2;
     let defs = '<defs>' +
       '<clipPath id="' + u + 'c"><circle cx="50" cy="50" r="49"/></clipPath>' +
       '<radialGradient id="' + u + 'v" cx=".5" cy=".5" r=".5">' +
-        '<stop offset=".5" stop-color="#08131f" stop-opacity="0"/>' +
-        '<stop offset="1" stop-color="#08131f" stop-opacity="' + vig.toFixed(2) + '"/></radialGradient>';
+        '<stop offset=".45" stop-color="#7f93ad" stop-opacity="0"/>' +
+        '<stop offset="1" stop-color="#7f93ad" stop-opacity="' + (vig * .55).toFixed(2) + '"/></radialGradient>';
     if (bl > .04) defs +=
       '<filter id="' + u + 'b" x="-14%" y="-14%" width="128%" height="128%"><feGaussianBlur stdDeviation="' + bl.toFixed(2) + '"/></filter>' +
       '<radialGradient id="' + u + 'm" cx=".5" cy=".5" r=".5"><stop offset=".8" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>' +
       '<mask id="' + u + 'k"><circle cx="50" cy="50" r="49" fill="url(#' + u + 'm)"/></mask>';
     defs += '</defs>';
     const gstep = big ? 12 : 15;
-    const refGrid = gridPolys(50, 50, 49, 0, { span: 64, step: gstep, c: '#5c8bb0', w: big ? .55 : .45, op: .6, dash: big ? '4 3' : '3 3' });
-    const refLens = big ? gridPolys(50, 50, 49, 0, { span: 64, step: gstep, c: '#8db3ce', w: .55, op: .5, dash: '4 3' }) : '';
+    /* 렌즈 밖: 흰 바탕에 옅은 회색 기준 격자 — 격자가 휘었는지 한눈에 비교하는 바탕 */
+    const refGrid = gridPolys(50, 50, 49, 0, { span: 64, step: gstep, c: '#c6d3e2', w: big ? .5 : .42, op: .9 });
     /* 오목(축소) 쪽은 격자를 더 넓게 그려야 렌즈 끝까지 채워진다 */
     const lspan = T < -.02 ? Math.min(120, 64 / (1 + T)) : 64;
-    const lensGrid = gridPolys(50, 50, 49, T, { span: lspan, step: gstep, c: '#eaf8ff', w: big ? .95 : .8, op: 1 });
+    /* 렌즈 안: 가운데 2칸은 짙은 남색, 중심에서 2칸 이상 떨어진 바깥선은 설계 강조색 */
+    const lensGrid = gridPolys(50, 50, 49, T, {
+      span: lspan, step: gstep, c: '#1e293b', w: big ? .7 : .55, op: 1,
+      hl: acc, hlDist: 2, hlW: big ? 1.1 : .85
+    });
     let s = '<svg viewBox="-14 -14 128 128"' + (big ? ' class="big"' : '') + ' role="img" aria-label="' + d.ko + ' — ' + SV_L('가장자리 격자 휨', 'edge grid bend') + ' ' + gridPct(d) + '%">' + defs;
-    s += '<rect x="-14" y="-14" width="128" height="128" fill="#0b1727"/>';
+    s += '<rect x="-14" y="-14" width="128" height="128" fill="#f6f9fc"/>';
     s += refGrid;
-    s += '<circle cx="50" cy="50" r="49" fill="#0d1e31"/>';
-    s += '<g clip-path="url(#' + u + 'c)" opacity=".9">' + refLens + '</g>';
+    s += '<circle cx="50" cy="50" r="49" fill="#ffffff"/>';
     s += '<g clip-path="url(#' + u + 'c)">' + lensGrid + '</g>';
-    if (bl > .04) s += '<g clip-path="url(#' + u + 'c)" mask="url(#' + u + 'k)" filter="url(#' + u + 'b)" opacity=".3">' + lensGrid + '</g>';
+    if (bl > .04) s += '<g clip-path="url(#' + u + 'c)" mask="url(#' + u + 'k)" filter="url(#' + u + 'b)" opacity=".22">' + lensGrid + '</g>';
     s += '<circle cx="50" cy="50" r="49" fill="url(#' + u + 'v)"/>';
-    s += '<circle cx="50" cy="50" r="49" fill="none" stroke="#7fc3f5" stroke-width="' + (big ? '.9' : '1') + '" stroke-opacity=".55"/>';
-    s += '<circle cx="50" cy="50" r="' + ring + '" fill="none" stroke="#9fe7c9" stroke-width=".8" stroke-dasharray="3 3" stroke-opacity=".5"/>';
+    s += '<circle cx="50" cy="50" r="49" fill="none" stroke="' + acc + '" stroke-width="' + (big ? rimW * 1.15 : rimW).toFixed(2) + '" stroke-opacity=".95"/>';
+    s += '<circle cx="50" cy="50" r="' + ring + '" fill="none" stroke="#b6c4d3" stroke-width=".5" stroke-opacity=".55"/>';
     s += '</svg>';
     return s;
   }
@@ -4513,12 +4551,15 @@ const SV_I18N = (function () {
     return state.design === d.id ? '현재 선택' : (d.id === 'spheric' ? '왜곡 큼' : d.id === 'aspheric' ? '완만' : '거의 곧음');
   }
   function gridBadge(d) {
-    return '<span class="gbadge ' + gridTone(d) + '"><b>' + SV_L('휨', 'bend') + '</b>' + gridPct(d) + '%</span>';
+    const acc = d.acc || '#ef4444';
+    return '<span class="gbadge ' + gridTone(d) + '" style="color:' + (d.accInk || acc) + ';background:' + (d.accSoft || '#fee2e2') +
+      ';border-color:' + acc + '66"><i class="dot" style="background:' + acc + '"></i><b>' + SV_L('휨', 'bend') + '</b>' + gridPct(d) + '%</span>';
   }
   function gridMeter(d) {
-    const p = gridPct(d);
+    const p = gridPct(d), acc = d.acc || '#ef4444';
     return '<div class="g-meter"><span>' + SV_L('가장자리 격자 휨', 'Edge grid bend') + '</span>' +
-      '<i><s class="' + gridTone(d) + '" style="width:' + Math.min(100, p) + '%"></s></i><b>' + p + '%</b></div>';
+      '<i><s class="' + gridTone(d) + '" style="width:' + Math.min(100, p) + '%;background:' + acc + '"></s></i>' +
+      '<b style="color:' + (d.accInk || acc) + '">' + p + '%</b></div>';
   }
   function renderGrid() {
     $('#gridRow').innerHTML = SV.design.map(d => {
@@ -4830,8 +4871,8 @@ const SV_I18N = (function () {
   const VIEWER_NOTE = {
     scene: ['같은 장면·같은 도수에서 구면 · 비구면 · 양면 비구면을 나란히 비교합니다. 테 안쪽은 렌즈를 통과한 시야, 테 밖은 맨눈에 가까운 주변 시야입니다. (비교용 시뮬레이션)',
       'Spheric, aspheric and double aspheric on the same scene at the same power. Inside the rim is the view through the lens; outside it is the near-naked peripheral view. (Simulated for comparison.)'],
-    grid: ['옅은 선은 휘지 않은 기준 격자, 밝은 선은 렌즈를 통과한 격자입니다. 가장자리로 갈수록 격자가 얼마나 밀리는지 비교해 보세요 — 도수가 높을수록 차이가 커집니다. (비교용 시뮬레이션)',
-      'The faint lines are the undistorted reference; the bright lines are the grid seen through the lens. Compare how far the edge is pushed — the difference grows with power. (Simulated for comparison.)'],
+    grid: ['옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선입니다. 가장자리로 갈수록 격자가 얼마나 밀리는지 비교해 보세요 — 도수가 높을수록 차이가 커집니다. (비교용 시뮬레이션)',
+      'The faint grey lines are the undistorted reference; the dark lines inside the lens are the grid seen through the lens. The design colours (spheric red · aspheric blue · double aspheric green) mark the outer grid lines that bend most toward the edge. Compare how far the edge is pushed — the difference grows with power. (Simulated for comparison.)'],
     eye: ['실제 인물 사진 위에 안경테와 렌즈 배율을 얹었습니다. 눈 크기와 관자놀이 옆선의 꺾임을 비교해 보세요. (비교용 시뮬레이션)',
       'A real portrait with the frame and lens magnification applied. Compare the eye size and the step along the temple-side face line. (Simulated for comparison.)'],
     stage: ['체감 비교용 시뮬레이션입니다. 안경테를 눌러 좌 · 우 렌즈를 고르고, 아래에서 장면과 비교 기준을 바꿔 보세요.',
@@ -4868,6 +4909,7 @@ const SV_I18N = (function () {
     let media = '', cls = 'svv-card', hint = '';
     if (kind === 'scene') { media = sceneSVG(state.scene, designId, 'big'); hint = gridHint(d); }
     else if (kind === 'eye') { cls += ' light'; media = eyeSVG(d); hint = eyeVerdict(d.id); }
+    else if (kind === 'grid') { cls += ' sheetgrid'; media = gridCellSVG(d, true); hint = gridHint(d); }
     else { media = gridCellSVG(d, true); hint = gridHint(d); }
     return '<figure class="' + cls + (on ? ' on' : '') + '" style="margin:0">' +
       '<div class="media">' + media + '</div>' +
@@ -4899,7 +4941,7 @@ const SV_I18N = (function () {
       if (VIEWER.mode === 'one') html += svvDesignChips();
       html += svvState(kind);
       const list = VIEWER.mode === 'one' ? [VIEWER.design || state.design] : SV.design.map(x => x.id);
-      html += '<div class="svv-grid">' + list.map(id => svvCard(kind, id)).join('') + '</div>';
+      html += '<div class="svv-grid' + (kind === 'grid' && VIEWER.mode === 'one' ? ' one' : '') + '">' + list.map(id => svvCard(kind, id)).join('') + '</div>';
       html += '<p class="svv-note">' + SV_L(VIEWER_NOTE[kind][0], VIEWER_NOTE[kind][1]) + '</p>';
     }
     $('#svvBody').innerHTML = html;
@@ -5184,8 +5226,11 @@ const SV_I18N = (function () {
     const d = designObj(designId);
     const T = gridAmp(d) * gridSign();
     const span = T < -.02 ? Math.min(110, 61 / (1 + T)) : 61;
-    return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-      gridPolys(50, 50, 50, T, { span: span, step: 12.5, c: '#eaf6ff', w: .9, op: .72 }) + '</svg>';
+    const acc = d.acc || '#ef4444';
+    const base = { span: span, step: 16.6, w: .75, op: .85 };
+    /* 사진 위에서도 읽히도록 바깥 강조선은 설계 색을 두께 있게 */
+    const lines = gridPolys(50, 50, 50, T, Object.assign({}, base, { c: '#eaf6ff', hl: acc, hlDist: 2, hlW: .95, hlOp: .95, op: .8 }));
+    return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>';
   }
 
   /* 표면 효과 — 스크래치 · 지문 · 물방울 · 반사광 */
