@@ -5428,7 +5428,7 @@ const SV_I18N = (function () {
     let bri = 1 - .04 * veil;
     let sat = 1;
     let glow = .42 + .78 * veil;       /* 빛무리 밝기 */
-    let rad = .50 + .70 * veil;        /* 빛무리 반경 */
+    let rad = .34 + .86 * veil;        /* 빛무리 반경 — 저반사는 기본의 1/3 수준으로 좁아집니다 */
     let halo = sc.light || '#fff3de';
     let cast = 'transparent', castA = 0;
     let shade = 'transparent', shadeA = 0;
