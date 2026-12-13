@@ -82,9 +82,9 @@ h1,h2,h3,h4,p{margin:0}
 .brand-t{font-weight:800;font-size:15.5px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand-s{font-size:11px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
 @media (max-width:430px){.brand-s{display:none}.topbar .btn-sm{padding:0 11px}.topbar .wrap{gap:8px}}
-.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex:none}
 /* 🌐 언어 전환 — 8개 이동 탭과 겹치지 않게 상단 바 안쪽에만 */
-.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;background:var(--card-3);border:1px solid var(--line);border-radius:11px;flex:none}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;background:var(--card-3);border:1px solid var(--line);border-radius:11px;flex:none;margin-left:auto}
 .lang-btn{
   border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:11.5px;font-weight:800;
   letter-spacing:.02em;line-height:1;padding:7px 6px;border-radius:8px;cursor:pointer;touch-action:manipulation;
@@ -119,8 +119,48 @@ html[lang="en"] .ev-lbl text{font-size:8px}
 .btn-lg{min-height:54px;padding:0 22px;font-size:16px;border-radius:14px}
 .btn[disabled]{opacity:.5;pointer-events:none}
 
+/* ─────────────── 🧾 텍스프리 숏컷 · 📱 QR ─────────────── */
+.tf-tools{display:flex;align-items:center;gap:7px;min-width:0}
+.btn-tf{
+  min-height:34px;padding:0 11px;gap:6px;border-radius:10px;font-size:12.5px;font-weight:800;
+  background:var(--card-3);color:var(--ink-2);text-decoration:none;white-space:nowrap;
+}
+.btn-tf .em{font-style:normal;font-size:13.5px;line-height:1;flex:none}
+.btn-tf:hover{background:var(--card);border-color:var(--accent-line);color:var(--accent-ink)}
+.btn-tf:active{transform:translateY(1px)}
+.btn-tf[aria-expanded="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}
+/* 좁은 화면 — 1줄: 브랜드 + 언어 / 2줄: 텍스프리·QR·손님에게 보여주기 */
+@media (max-width:620px){
+  .topbar .wrap{flex-wrap:wrap;gap:6px 8px;padding-top:8px;padding-bottom:8px}
+  .topbar-actions{flex:1 1 100%;justify-content:space-between;gap:8px;min-width:0}
+  .topbar .btn-tf{gap:6px;padding:0 10px;min-height:38px}
+  #tfLink{flex:1 1 auto;min-width:0}
+  #qrBtn{flex:0 0 auto}
+  #openSheetBtn{flex:0 0 auto}
+}
+
+/* ─────────────── 🧾 텍스프리 QR 모달 ─────────────── */
+.qr-modal{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(8,18,32,.58);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.qr-modal.on{display:flex}
+.qr-card{position:relative;width:min(430px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;text-align:center;
+  background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-lg);padding:24px 20px 20px}
+.qr-x{position:absolute;top:9px;right:9px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card-2);color:var(--muted);font-size:15px;display:grid;place-items:center}
+.qr-x:hover{background:var(--card-3);color:var(--ink-2)}
+.qr-k{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-ink);font-size:11px;font-weight:800;letter-spacing:.04em}
+.qr-title{font-size:20px;font-weight:800;letter-spacing:-.035em;line-height:1.3;margin-top:11px}
+.qr-frame{margin:15px auto 0;width:min(258px,72vw);padding:12px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.qr-frame img{width:100%;height:auto;border-radius:9px}
+.qr-lead{font-size:12.5px;line-height:1.55;color:var(--muted);margin-top:13px;word-break:keep-all}
+.qr-open{width:100%;margin-top:15px;min-height:50px;font-size:14.5px}
+@media (max-width:430px){.qr-card{padding:20px 16px 16px}.qr-title{font-size:18px}.qr-frame{width:min(232px,68vw)}}
+@media (prefers-reduced-motion:no-preference){.qr-card{animation:qrIn .16s ease-out}}
+@keyframes qrIn{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+
 /* ─────────────── 이동 칩 ─────────────── */
-.jump{position:sticky;top:60px;z-index:44;background:var(--bg);
+.jump{position:sticky;top:var(--topbar-h,60px);z-index:44;background:var(--bg);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-2)}
 @supports not (backdrop-filter:blur(2px)){.jump{background:var(--bg)}}
 /* 탭 바는 가로로 흐르지 않고 한눈에 들어오게 고정 — 누를 때 화면이 밀리지 않습니다 */
@@ -1223,10 +1263,18 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
         <div class="brand-s" data-en-html="Lens Guide">Single Vision Lens Guide</div>
       </div>
     </div>
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+      <button class="lang-btn on" type="button" data-lang="ko" aria-pressed="true" title="Korean">KR</button>
+      <button class="lang-btn" type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+    </div>
     <div class="topbar-actions">
-      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
-        <button class="lang-btn on" type="button" data-lang="ko" aria-pressed="true" title="Korean">KR</button>
-        <button class="lang-btn" type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+      <div class="tf-tools">
+        <a class="btn btn-sm btn-tf" id="tfLink" href="../tax-refund/" target="_blank" rel="noopener" title="텍스프리(세금 환급) 안내">
+          <span class="em" aria-hidden="true">🧾</span><span class="lbl" data-en-html="Tax Free">텍스프리</span>
+        </a>
+        <button class="btn btn-sm btn-tf" id="qrBtn" type="button" aria-haspopup="dialog" aria-controls="qrModal" aria-expanded="false" title="텍스프리 QR 코드">
+          <span class="em" aria-hidden="true">📱</span><span class="lbl">QR</span>
+        </button>
       </div>
       <button class="btn btn-primary btn-sm" id="openSheetBtn" type="button"><i class="bi" aria-hidden="true">👤</i> <span>손님에게 보여주기</span></button>
     </div>
@@ -2020,6 +2068,22 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
   <div class="svv-body" id="svvBody"></div>
 </div>
 
+<!-- 🧾 텍스프리 안내 — QR 코드 -->
+<div class="qr-modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle" aria-describedby="qrLead">
+  <div class="qr-card">
+    <button class="qr-x" type="button" id="qrCloseBtn" aria-label="닫기">✕</button>
+    <div class="qr-k"><span aria-hidden="true">🧾</span> <span data-en-html="Tax Free">텍스프리</span></div>
+    <h2 class="qr-title" id="qrTitle" data-en-html="Tax refund guide">텍스프리 · 세금 환급 안내</h2>
+    <div class="qr-frame">
+      <img src="assets/tax-refund-qr.png" width="760" height="760" alt="텍스프리 안내 페이지로 연결되는 QR 코드">
+    </div>
+    <p class="qr-lead" id="qrLead" data-en-html="Scan the code with a camera to open the tax refund guide in four languages (한국어 · English · 中文 · 日本語).">카메라로 스캔하면 4개 국어(한국어·English·中文·日本語) 세금 환급 안내 페이지가 열립니다</p>
+    <a class="btn btn-primary qr-open" href="../tax-refund/" target="_blank" rel="noopener">
+      <span data-en-html="Open the guide page">안내 페이지 바로 열기</span> <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 /* ══════════════════════════════════════════════════════════════════
@@ -2370,6 +2434,10 @@ const SV_EN = {
 "손님용 화면": "Customer view",
 "안경사 화면과 같은 내용을 쉽게 보여줍니다": "The same content, laid out simply for your customer",
 "닫기": "Close",
+"텍스프리": "Tax Free",
+"텍스프리(세금 환급) 안내": "Tax refund guide",
+"텍스프리 QR 코드": "Tax Free QR code",
+"텍스프리 안내 페이지로 연결되는 QR 코드": "QR code linking to the tax refund guide",
 "구역 이동": "Jump to section",
 "가격 비교표": "Price table",
 "등급·제품": "Tiers",
@@ -5720,6 +5788,27 @@ const SV_I18N = (function () {
     $('#openSheetBtn').focus({ preventScroll: true });
   }
 
+  /* ═════════════ 🧾 텍스프리 QR ═════════════ */
+  let qrOpen = false, qrLast = null;
+  function openQr() {
+    if (qrOpen) return;
+    qrLast = document.activeElement;
+    qrOpen = true;
+    $('#qrModal').classList.add('on');
+    $('#qrBtn').setAttribute('aria-expanded', 'true');
+    document.body.classList.add('lock');
+    $('#qrCloseBtn').focus({ preventScroll: true });
+  }
+  function closeQr() {
+    if (!qrOpen) return;
+    qrOpen = false;
+    $('#qrModal').classList.remove('on');
+    $('#qrBtn').setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('lock');
+    const l = qrLast || $('#qrBtn');
+    if (l && l.focus) { try { l.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
+  }
+
   /* ═════════════ 토스트 ═════════════ */
   let toastTimer = 0;
   function toast(msg) {
@@ -6260,8 +6349,13 @@ const SV_I18N = (function () {
     $('#openSheetBtn').addEventListener('click', openSheet);
     $('#closeSheetBtn').addEventListener('click', closeSheet);
     $('#sheet').addEventListener('click', e => { if (e.target === $('#sheet')) closeSheet(); });
+    /* 텍스프리 QR */
+    $('#qrBtn').addEventListener('click', openQr);
+    $('#qrCloseBtn').addEventListener('click', closeQr);
+    $('#qrModal').addEventListener('click', e => { if (e.target === $('#qrModal')) closeQr(); });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
+      if (qrOpen) { closeQr(); return; }
       if (VIEWER.open) { closeViewer(); return; }
       if ($('#cmpSheet').classList.contains('on')) { closeCompare(); return; }
       if (sheetOpen) closeSheet();
@@ -6429,7 +6523,9 @@ const SV_I18N = (function () {
   /* 탭 바 높이가 바뀌면 구역 여백만 갱신 (위치는 그대로) */
   function syncStick() {
     const tb = $('.topbar'), jp = $('.jump');
-    const h = (tb ? tb.offsetHeight : 0) + (jp ? jp.offsetHeight : 0);
+    const th = tb ? tb.offsetHeight : 60;
+    document.documentElement.style.setProperty('--topbar-h', th + 'px');
+    const h = th + (jp ? jp.offsetHeight : 0);
     document.documentElement.style.setProperty('--stick', h + 'px');
   }
 
@@ -6484,6 +6580,7 @@ const SV_I18N = (function () {
     renderAll();
     bind();
     syncStick();
+    if (window.ResizeObserver && $('.topbar')) new ResizeObserver(() => syncStick()).observe($('.topbar'));
     initReveal();
     SV_I18N.observe();
     SV_I18N.applyAll();
