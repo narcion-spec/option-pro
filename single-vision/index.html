@@ -2351,24 +2351,24 @@ const singleVisionData = {
       { id: 'tint', ko: '청광 · 변색', scene: 'daily', hint: '색이 있는 장면에서 착색 · 변색 차이를 봅니다.' }
     ],
     coats: [
-      { id: 'co-base', ko: '기본코팅', sub: '단일층', glare: .75, scratchN: 12, smudge: .85, drop: .85 },
-      { id: 'co-ar', ko: '저반사', sub: '반사방지', glare: .2, scratchN: 9, smudge: .7, drop: .9 },
-      { id: 'co-hydro', ko: '발수 · 방오', sub: '방수 · 방오', glare: .55, scratchN: 7, smudge: .16, drop: .22 }
+      { id: 'co-base', ko: '기본코팅', sub: '단일층', glare: .97, scratchN: 12, smudge: .92, drop: .92 },
+      { id: 'co-ar', ko: '저반사', sub: '반사방지', glare: .13, scratchN: 9, smudge: .34, drop: .7 },
+      { id: 'co-hydro', ko: '발수 · 방오', sub: '방수 · 방오', glare: .34, scratchN: 7, smudge: .14, drop: .2 }
     ],
     scenes: [
       /* refl: 렌즈 표면에 비치는 반사광 위치(렌즈 좌표 0–100, %) · 세기 · 종류
          두 렌즈는 같은 평면에 있으므로 반사 위치는 좌·우가 같습니다. */
-      { id: 'night', ko: '야간 도로', file: 'assets/coat-night.webp', glare: [60, 12], gs: 1, alt: '비 내린 밤 도로와 가로등 · 자동차 전조등', light: '#ffd79a',
+      { id: 'night', ko: '야간 도로', file: 'assets/coat-night.webp', glare: [60, 12], gs: 1, vk: 1, alt: '비 내린 밤 도로와 가로등 · 자동차 전조등', light: '#ffd79a',
         refl: [[60.5, 10.8, 1, 'point'], [44, 58, .95, 'point'], [36, 52, .4, 'point'], [56.5, 50, .35, 'point'], [70, 47, .35, 'point']] },
-      { id: 'street', ko: '낮 거리', file: 'assets/scene-street.webp', glare: [62, 6], gs: .55, alt: '햇살 드는 상가 거리와 도로', light: '#fff4e0',
+      { id: 'street', ko: '낮 거리', file: 'assets/scene-street.webp', glare: [62, 6], gs: .55, vk: .5, alt: '햇살 드는 상가 거리와 도로', light: '#fff4e0',
         refl: [[46, 10, .8, 'soft'], [74, 24, .45, 'soft']] },
-      { id: 'avenue', ko: '가로수길', file: 'assets/coat-scratch.webp', glare: [84, 6], gs: .6, alt: '가로수가 늘어선 맑은 도로', light: '#fff7e8',
+      { id: 'avenue', ko: '가로수길', file: 'assets/coat-scratch.webp', glare: [84, 6], gs: .6, vk: .52, alt: '가로수가 늘어선 맑은 도로', light: '#fff7e8',
         refl: [[50, 8, .85, 'soft'], [82, 34, .35, 'soft']] },
-      { id: 'daily', ko: '일상 · 화면', file: 'assets/scene-daily.webp', glare: [33, 4], gs: .55, alt: '창가 책상 위의 노트북과 휴대폰', light: '#fff6e8',
+      { id: 'daily', ko: '일상 · 화면', file: 'assets/scene-daily.webp', glare: [33, 4], gs: .55, vk: .55, alt: '창가 책상 위의 노트북과 휴대폰', light: '#fff6e8',
         refl: [[40, 8, .85, 'soft'], [63, 28, .35, 'soft']] },
-      { id: 'water', ko: '물가', file: 'assets/scene-water.webp', glare: [87, 33], gs: .85, alt: '잔잔한 호수와 능선', light: '#f4f9ff',
+      { id: 'water', ko: '물가', file: 'assets/scene-water.webp', glare: [87, 33], gs: .85, vk: .5, alt: '잔잔한 호수와 능선', light: '#f4f9ff',
         refl: [[55, 12, .8, 'soft'], [30, 76, .4, 'soft']] },
-      { id: 'macro', ko: '어두운 질감', file: 'assets/coat-fingerprint.webp', glare: [22, 26], gs: .32, alt: '검은 천의 매크로 질감', light: '#ffe9c9',
+      { id: 'macro', ko: '어두운 질감', file: 'assets/coat-fingerprint.webp', glare: [22, 26], gs: .32, vk: .85, alt: '검은 천의 매크로 질감', light: '#ffe9c9',
         refl: [[26, 18, .7, 'point'], [70, 62, .3, 'point']] }
     ],
     tints: [
@@ -5092,6 +5092,7 @@ const SV_I18N = (function () {
       '<filter id="fine' + u + '"><feGaussianBlur stdDeviation=".4"/></filter>' +
       '<linearGradient id="ns' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a30"/><stop offset="1" stop-color="#1d3049"/></linearGradient>' +
       '<radialGradient id="bg' + u + '" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#1b2c44"/><stop offset="1" stop-color="#0a1424"/></radialGradient>' +
+      '<radialGradient id="veil' + u + '" cx=".5" cy=".44" r=".74"><stop offset="0" stop-color="#ffe6b8" stop-opacity=".30"/><stop offset=".55" stop-color="#ffdca0" stop-opacity=".14"/><stop offset="1" stop-color="#ffd79a" stop-opacity=".04"/></radialGradient>' +
     '</defs>';
   }
 
@@ -5124,22 +5125,21 @@ const SV_I18N = (function () {
       /* 렌즈 표면의 반사(글레어) — 코팅 등급에 따라 번짐 정도 */
       const g = t.glare;
       const L = 0.35 + 0.65 * g;
-      fx += '<g opacity="' + L.toFixed(2) + '">' +
-        '<circle cx="150" cy="84" r="78" fill="url(#glare' + u + ')" opacity="' + (0.42 * g).toFixed(2) + '"/>' +
-        '<ellipse cx="150" cy="86" rx="' + (18 + 62 * g).toFixed(1) + '" ry="' + (10 + 40 * g).toFixed(1) + '" fill="url(#glare' + u + ')" filter="url(#glow' + u + ')"/>' +
-        '<circle cx="150" cy="84" r="' + (5 + 14 * g).toFixed(1) + '" fill="#fff8dd" opacity="' + (0.34 + 0.28 * g).toFixed(2) + '" filter="url(#soft' + u + ')"/>' +
-        starSpikes(150, 84, 12 + 55 * g, g > .8 ? 18 : g > .4 ? 12 : 8, 0.9) +
-        '</g>';
+      /* 표면 베일 — 코팅이 약할수록 렌즈 전체가 뿌옇게 뜨고 빛이 크게 번집니다
+         (직선 별빛 모양은 쓰지 않고, 실제 할레이션처럼 부드러운 빛무리만) */
+      fx += '<circle cx="150" cy="100" r="76" fill="url(#veil' + u + ')" opacity="' + (0.3 + 0.7 * g).toFixed(2) + '"/>' +
+        '<ellipse cx="150" cy="86" rx="' + (22 + 74 * g).toFixed(1) + '" ry="' + (13 + 46 * g).toFixed(1) + '" fill="url(#glare' + u + ')" opacity="' + (0.10 + 0.22 * g).toFixed(2) + '" filter="url(#glow' + u + ')"/>' +
+        '<ellipse cx="150" cy="86" rx="' + (14 + 40 * g).toFixed(1) + '" ry="' + (8 + 24 * g).toFixed(1) + '" fill="url(#glare' + u + ')" opacity="' + (0.22 + 0.4 * g).toFixed(2) + '" filter="url(#soft' + u + ')"/>' +
+        '<circle cx="150" cy="84" r="' + (4 + 12 * g).toFixed(1) + '" fill="#fff8dd" opacity="' + (0.34 + 0.28 * g).toFixed(2) + '" filter="url(#soft' + u + ')"/>';
       if (g > .8) {
-        /* 내부 반사(고스트) + 광원 번짐 */
-        fx += '<g opacity=".55"><circle cx="104" cy="152" r="9" fill="#cfe4ff" filter="url(#soft' + u + ')"/>' +
-          '<circle cx="198" cy="134" r="6" fill="#d8e9ff" filter="url(#soft' + u + ')"/>' +
-          '<circle cx="136" cy="120" r="4" fill="#bcd8ff" filter="url(#soft' + u + ')"/></g>' +
-          '<ellipse cx="150" cy="84" rx="80" ry="46" fill="url(#glare' + u + ')" opacity=".16"/>';
+        /* 내부 반사(고스트) — 약한 코팅에서 보이는 흐린 상 */
+        fx += '<g opacity=".5"><circle cx="104" cy="152" r="10" fill="#cfe4ff" filter="url(#soft' + u + ')"/>' +
+          '<circle cx="198" cy="134" r="7" fill="#d8e9ff" filter="url(#soft' + u + ')"/>' +
+          '<circle cx="136" cy="120" r="5" fill="#bcd8ff" filter="url(#soft' + u + ')"/></g>';
       } else if (g > .4) {
-        fx += '<g opacity=".32"><circle cx="150" cy="84" r="26" fill="none" stroke="#ffe9b5" stroke-width="1.6"/></g>';
+        fx += '<g opacity=".22"><circle cx="150" cy="84" r="20" fill="none" stroke="#ffe9b5" stroke-width="1.2"/></g>';
       } else {
-        fx += '<circle cx="150" cy="84" r="3.4" fill="#fffdf2"/><circle cx="150" cy="84" r="15" fill="none" stroke="#ffeec2" stroke-width=".9" opacity=".55"/>';
+        fx += '<circle cx="150" cy="84" r="2.6" fill="#fffdf2"/>';
       }
     }
 
@@ -5343,27 +5343,53 @@ const SV_I18N = (function () {
   function stgSmudges(k, u) {
     if (k <= .05) return '';
     const blobs = [[33, 63, 8.5, 6], [58, 52, 6.5, 4.6], [46, 71, 5.5, 4], [67, 40, 5, 3.6], [28, 44, 4.5, 3.4]];
-    const n = k > .8 ? 4 : k > .4 ? 3 : 2;
-    let s = '<defs><radialGradient id="sm' + u + '"><stop offset="0" stop-color="#e0e9f2" stop-opacity="' + (.035 + .07 * k).toFixed(3) + '"/>' +
-      '<stop offset=".55" stop-color="#c6d3df" stop-opacity="' + (.015 + .04 * k).toFixed(3) + '"/><stop offset="1" stop-color="#c6d3df" stop-opacity="0"/></radialGradient></defs>';
+    const n = k > .8 ? 5 : k > .4 ? 3 : 2;
+    const sc = .55 + .55 * k;
+    let s = '<defs><radialGradient id="sm' + u + '"><stop offset="0" stop-color="#eef5fc" stop-opacity="' + (.03 + .13 * k).toFixed(3) + '"/>' +
+      '<stop offset=".55" stop-color="#cfdbe7" stop-opacity="' + (.015 + .07 * k).toFixed(3) + '"/><stop offset="1" stop-color="#c6d3df" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="sf' + u + '"><stop offset="0" stop-color="#e6eef7" stop-opacity="' + (.01 + .09 * k).toFixed(3) + '"/>' +
+      '<stop offset=".7" stop-color="#dde7f2" stop-opacity="' + (.005 + .04 * k).toFixed(3) + '"/><stop offset="1" stop-color="#dde7f2" stop-opacity="0"/></radialGradient></defs>';
+    /* 지문 안개 — 기본코팅일수록 렌즈 전체에 넓고 뿌옇게 남습니다 */
+    if (k > .55) s += '<ellipse cx="46" cy="56" rx="' + (40 + 6 * k).toFixed(1) + '" ry="' + (34 + 6 * k).toFixed(1) + '" fill="url(#sf' + u + ')"/>';
     for (let i = 0; i < n; i++) {
       const b = blobs[i];
-      s += '<ellipse cx="' + b[0] + '" cy="' + b[1] + '" rx="' + (b[2] * (.8 + .35 * k)).toFixed(1) + '" ry="' + (b[3] * (.8 + .35 * k)).toFixed(1) +
+      s += '<ellipse cx="' + b[0] + '" cy="' + b[1] + '" rx="' + (b[2] * sc).toFixed(1) + '" ry="' + (b[3] * sc).toFixed(1) +
         '" fill="url(#sm' + u + ')" transform="rotate(' + (i * 23 - 14) + ' ' + b[0] + ' ' + b[1] + ')"/>';
     }
     return s;
   }
+  /* 물방울 — 발수 · 방오는 동글게 맺히고(비드), 일반 · 기본코팅은 번지고 흐릅니다 */
   function stgDrops(k, u) {
     if (k <= .05) return '';
-    const spots = [[36, 30, 6], [62, 40, 4.6], [44, 56, 7], [68, 66, 3.8], [33, 70, 5], [55, 76, 6], [72, 22, 3]];
-    const count = k > .8 ? 7 : k > .4 ? 6 : 4;
-    const round = k > .8 ? 1 : k > .4 ? .7 : .4;
-    let s = '<defs><radialGradient id="dr' + u + '" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".72"/>' +
-      '<stop offset=".55" stop-color="#e6f2ff" stop-opacity=".4"/><stop offset="1" stop-color="#b6d2ea" stop-opacity=".16"/></radialGradient></defs>';
-    for (let i = 0; i < count; i++) {
-      const p = spots[i], rx = p[2] * (.6 + .3 * round), ry = p[2] * (.36 + .5 * round);
-      s += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" fill="url(#dr' + u + ')" opacity="' + (.18 + .16 * round).toFixed(2) + '"/>';
-      s += '<ellipse cx="' + (p[0] - rx * .3).toFixed(1) + '" cy="' + (p[1] - ry * .36).toFixed(1) + '" rx="' + (rx * .2).toFixed(1) + '" ry="' + (ry * .18).toFixed(1) + '" fill="#fff" opacity="' + (.16 + .18 * round).toFixed(2) + '"/>';
+    const bead = k < .45;
+    let s = '';
+    if (bead) {
+      const spots = [[33, 28, 3.2], [45, 38, 2.6], [56, 30, 3.8], [38, 52, 3], [50, 58, 4.2], [63, 50, 2.5], [43, 70, 3.3], [57, 72, 2.7], [30, 62, 2.4]];
+      s += '<defs><radialGradient id="dr' + u + '" cx=".46" cy=".42" r=".52"><stop offset="0" stop-color="#dff1ff" stop-opacity=".10"/>' +
+        '<stop offset=".62" stop-color="#eaf7ff" stop-opacity=".12"/><stop offset=".84" stop-color="#ffffff" stop-opacity=".62"/>' +
+        '<stop offset=".94" stop-color="#cfe6f7" stop-opacity=".2"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="dh' + u + '"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>';
+      for (let i = 0; i < spots.length; i++) {
+        const p = spots[i], r = p[2];
+        /* 바닥 그림자 → 맑은 물방울(테두리가 밝은 렌즈 역할) → 작은 하이라이트 */
+        s += '<ellipse cx="' + p[0] + '" cy="' + (p[1] + r * .72).toFixed(1) + '" rx="' + (r * .9).toFixed(1) + '" ry="' + (r * .3).toFixed(1) + '" fill="#0a1a2a" opacity=".16"/>';
+        s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r.toFixed(1) + '" fill="url(#dr' + u + ')"/>';
+        s += '<circle cx="' + (p[0] - r * .3).toFixed(1) + '" cy="' + (p[1] - r * .34).toFixed(1) + '" r="' + (r * .26).toFixed(1) + '" fill="url(#dh' + u + ')"/>';
+      }
+    } else {
+      const spots = [[34, 30, 12, 5.6, -18], [50, 41, 14, 6.4, 12], [40, 57, 10, 4.8, 26], [60, 63, 13, 5.6, -8], [32, 69, 9, 4.4, -30]];
+      s += '<defs><radialGradient id="ds' + u + '" cx=".46" cy=".42" r=".62"><stop offset="0" stop-color="#ffffff" stop-opacity="' + (.30 + .14 * k).toFixed(2) + '"/>' +
+        '<stop offset=".45" stop-color="#e8f2fa" stop-opacity="' + (.19 + .10 * k).toFixed(2) + '"/><stop offset=".8" stop-color="#cddceb" stop-opacity="' + (.08 + .06 * k).toFixed(2) + '"/><stop offset="1" stop-color="#c2d2e2" stop-opacity="0"/></radialGradient>' +
+        '<filter id="db' + u + '" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation=".75"/></filter></defs>';
+      for (let i = 0; i < spots.length; i++) {
+        const p = spots[i], rx = p[2] * (.85 + .3 * k), ry = p[3] * (.85 + .3 * k);
+        /* 번진 물 — 흐릿하게 퍼진 얼룩 3겹 (경계를 지워 물처럼) */
+        s += '<g filter="url(#db' + u + ')" transform="rotate(' + p[4] + ' ' + p[0] + ' ' + p[1] + ')">' +
+          '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" fill="url(#ds' + u + ')"/>' +
+          '<ellipse cx="' + (p[0] + rx * .35).toFixed(1) + '" cy="' + (p[1] + ry * .5).toFixed(1) + '" rx="' + (rx * .62).toFixed(1) + '" ry="' + (ry * .6).toFixed(1) + '" fill="url(#ds' + u + ')" opacity=".7"/>' +
+          '<ellipse cx="' + (p[0] - rx * .45).toFixed(1) + '" cy="' + (p[1] - ry * .3).toFixed(1) + '" rx="' + (rx * .5).toFixed(1) + '" ry="' + (ry * .55).toFixed(1) + '" fill="url(#ds' + u + ')" opacity=".6"/>' +
+          '</g>';
+      }
     }
     return s;
   }
@@ -5372,17 +5398,72 @@ const SV_I18N = (function () {
      코팅의 은은한 반사색, 렌즈 안쪽에 맺히는 흐린 고스트, 표면에 엉긴 보케.
      (인위적인 직선 별빛·방사형 스포크 그래픽은 사용하지 않습니다.) */
   const STG_TONE = {
-    plain:    { halo: '#ffd59a', core: '#fff8e8', ghost: '#c4d8ff', veil: 1.00, ghostK: 1.00, sheen: 'rgba(255,240,214,.16)' },
-    basic:    { halo: '#ffdda8', core: '#fff7e6', ghost: '#cfe0f6', veil: .80, ghostK: .70, sheen: 'rgba(255,243,222,.12)' },
-    standard: { halo: '#eaf0dd', core: '#fbfff6', ghost: '#9fe8c6', veil: .52, ghostK: .45, sheen: 'rgba(158,236,202,.09)' },
-    premium:  { halo: '#ece4ff', core: '#faf7ff', ghost: '#b6a4ff', veil: .36, ghostK: .32, sheen: 'rgba(178,160,255,.08)' },
-    ar:       { halo: '#e4f0ff', core: '#f8fbff', ghost: '#9dbdff', veil: .26, ghostK: .28, sheen: 'rgba(150,192,255,.07)' },
-    arsoft:   { halo: '#eaf2e6', core: '#fbfff4', ghost: '#bcd8c2', veil: .48, ghostK: .50, sheen: 'rgba(190,232,204,.09)' }
+    plain:    { halo: '#ffd59a', core: '#fff8e8', ghost: '#c4d8ff', veil: 1.00, ghostK: 1.00, sheen: 'rgba(255,242,214,.26)' },
+    basic:    { halo: '#ffdda8', core: '#fff7e6', ghost: '#cfe0f6', veil: .92, ghostK: .80, sheen: 'rgba(255,243,220,.22)' },
+    standard: { halo: '#eaf0dd', core: '#fbfff6', ghost: '#9fe8c6', veil: .52, ghostK: .45, sheen: 'rgba(158,236,202,.12)' },
+    premium:  { halo: '#ece4ff', core: '#faf7ff', ghost: '#b6a4ff', veil: .30, ghostK: .26, sheen: 'rgba(178,160,255,.10)' },
+    ar:       { halo: '#e4f0ff', core: '#f8fbff', ghost: '#9dbdff', veil: .18, ghostK: .20, sheen: 'rgba(150,196,255,.09)' },
+    arsoft:   { halo: '#eaf2e6', core: '#fbfff4', ghost: '#bcd8c2', veil: .42, ghostK: .44, sheen: 'rgba(190,232,204,.11)' }
   };
   function stgToneId(cfg) {
     const surf = stgSurf(cfg);
     if (state.stage.axis === 'coat') return surf.id === 'co-ar' ? 'ar' : surf.id === 'co-hydro' ? 'arsoft' : 'basic';
     return STG_TONE[surf.id] ? surf.id : 'basic';
+  }
+  /* ── 체감 광학 모델 ────────────────────────────────────────────────
+     같은 사진이라도 렌즈에 따라 ① 표면 베일(대비 저하) ② 빛 번짐 반경
+     ③ 반사광 세기 ④ 색 온도 ⑤ 착색이 달라집니다. 매장에서 좌·우를
+     한눈에 비교할 수 있도록 그 차이를 크게 잡았습니다.
+     (체감 비교용 시뮬레이션이며 실제 제품 성능과 다를 수 있습니다.) */
+  function stgOpt(cfg) {
+    const ax = state.stage.axis;
+    const surf = stgSurf(cfg);
+    const sc = stgScene();
+    const tn = stgTint(cfg.tint);
+    const g = (surf.glare == null ? .6 : surf.glare);
+    /* 0..1 — 베일의 세기: 코팅 · 등급의 반사 억제력에서 나옵니다
+       (장면 밝기에 따라 눈에 보이는 정도가 달라져 낮 장면은 낮춥니다) */
+    let veil = clamp((g - .08) / .95, 0, 1) * (sc.vk == null ? 1 : sc.vk);
+    let ctr = 1.05 - .34 * veil;       /* 베일이 끼면 검은 부분이 뜨고 대비가 죽습니다 */
+    let bri = 1 - .04 * veil;
+    let sat = 1;
+    let glow = .42 + .78 * veil;       /* 빛무리 밝기 */
+    let rad = .50 + .70 * veil;        /* 빛무리 반경 */
+    let halo = sc.light || '#fff3de';
+    let cast = 'transparent', castA = 0;
+    let shade = 'transparent', shadeA = 0;
+    let tintCol = tn.color, tintA = tn.a;
+    let edge = .014 + .05 * veil;      /* 렌즈 살 두께(지름 대비) */
+
+    if (ax === 'tint') {
+      veil = Math.min(veil, .6);
+      if (cfg.tint === 'blue') {
+        /* 청광차단 — 차갑고 눈부신 청백색이 따뜻하고 편안한 톤으로 */
+        veil *= .85; glow *= .6; rad *= .76; halo = '#ffc482';
+        ctr *= 1.05; sat = 1.08;
+        tintCol = '#ffc46a'; tintA = .33;
+        cast = 'radial-gradient(120% 100% at 50% 45%,rgba(255,190,105,.12),rgba(255,205,140,.04) 65%,transparent)'; castA = 1;
+      } else if (cfg.tint === 'none') {
+        /* 일반 — 눈부신 차가운 빛이 그대로 남고 번짐도 큽니다 */
+        veil = Math.min(1, veil * 1.12); glow *= 1.45; rad *= 1.16; halo = '#e6f1ff';
+        cast = 'radial-gradient(120% 100% at 50% 44%,rgba(178,212,255,.24),rgba(150,190,255,.06) 68%,transparent)'; castA = 1;
+      } else {
+        /* 변색 — 선글라스처럼 빛이 확 가라앉습니다 */
+        veil *= .55; glow *= .5; rad *= .72; ctr = Math.min(1.2, ctr + .14); sat = 1.05;
+        tintA = cfg.tint === 'gray' ? .62 : .58;
+        shade = 'linear-gradient(180deg,rgba(8,14,24,.30),rgba(8,14,24,.02) 52%,rgba(8,14,24,.14))'; shadeA = 1;
+      }
+    }
+    if (surf.id === 'co-ar') { halo = '#dfe8ff'; }
+    if (surf.id === 'co-hydro') { halo = '#e8f3ff'; }
+    if (surf.id === 'plain') { edge = .07; }
+
+    const haze = clamp(.02 + .40 * veil, 0, .46);
+    const sho = .26 + .7 * veil;
+    const eg = .42 + .45 * veil;
+    return { veil: veil, ctr: ctr, bri: bri, sat: sat, glow: glow, rad: rad, halo: halo,
+      cast: cast, castA: castA, shade: shade, shadeA: shadeA, tintCol: tintCol, tintA: tintA,
+      edge: edge, haze: haze, sho: sho, eg: eg };
   }
   function stgSeed(id) {
     let h = 7;
@@ -5392,10 +5473,12 @@ const SV_I18N = (function () {
   function stgGlare(side, box) {
     const cfg = state.stage.side[side];
     const sc = stgScene();
+    const o = stgOpt(cfg);
     const s = clamp(stgGlareAmt(cfg) / 1.15, 0, 1);
-    if (s <= .04) return '';
+    if (s <= .03) return '';
     const tn = STG_TONE[stgToneId(cfg)] || STG_TONE.basic;
-    const lc = sc.light || '#fff3de';   /* 번짐은 그 빛의 색을 따릅니다 (코팅 색은 고스트·반사광에만) */
+    const lc = o.halo;                 /* 번짐은 그 빛의 색을 따릅니다 (코팅 색은 고스트 · 반사광에만) */
+    const vk = clamp(o.veil, .05, 1);
     const src = (sc.refl && sc.refl.length) ? sc.refl : [[55, 45, .9, 'point']];
     const u = 'g' + (++stgUid);
     const W = box.w, H = box.h, B = box.lw || W * .3;
@@ -5412,16 +5495,16 @@ const SV_I18N = (function () {
       '<radialGradient id="hg' + u + '"><stop offset="0" stop-color="' + tn.ghost + '" stop-opacity=".8"/>' +
       '<stop offset=".6" stop-color="' + tn.ghost + '" stop-opacity=".24"/>' +
       '<stop offset="1" stop-color="' + tn.ghost + '" stop-opacity="0"/></radialGradient>' +
-      '<radialGradient id="hv' + u + '" cx=".5" cy=".44" r=".74">' +
-      '<stop offset="0" stop-color="' + lc + '" stop-opacity="' + ((.012 + .03 * s) * tn.veil).toFixed(3) + '"/>' +
-      '<stop offset=".56" stop-color="' + lc + '" stop-opacity="' + ((.005 + .014 * s) * tn.veil).toFixed(3) + '"/>' +
-      '<stop offset="1" stop-color="' + lc + '" stop-opacity="0"/></radialGradient>';
-    /* 표면 전체에 깔리는 은은한 빛 안개 — 렌즈 원 안에서만 보입니다 */
-    let body = '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (B * .66).toFixed(1) + '" fill="url(#hv' + u + ')"/>';
-    /* 하늘·창 같은 면광원은 렌즈 위쪽이 밝아지는 얼룩으로 깔립니다 */
+      '<radialGradient id="hv' + u + '" cx=".5" cy=".46" r=".78">' +
+      '<stop offset="0" stop-color="' + lc + '" stop-opacity="' + ((.02 + .17 * s) * vk).toFixed(3) + '"/>' +
+      '<stop offset=".58" stop-color="' + lc + '" stop-opacity="' + ((.008 + .09 * s) * vk).toFixed(3) + '"/>' +
+      '<stop offset="1" stop-color="' + lc + '" stop-opacity="' + (.04 * vk).toFixed(3) + '"/></radialGradient>';
+    /* 표면 전체에 깔리는 빛 안개 — 렌즈 원 안에서만 보입니다 */
+    let body = '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (B * .74).toFixed(1) + '" fill="url(#hv' + u + ')"/>';
+    /* 하늘 · 창 같은 면광원은 렌즈 위쪽이 밝아지는 얼룩으로 깔립니다 */
     defs += '<linearGradient id="lw' + u + '" gradientUnits="userSpaceOnUse" x1="' + cx.toFixed(1) + '" y1="' + (cy - B * .52).toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + (cy + B * .5).toFixed(1) + '">' +
-      '<stop offset="0" stop-color="' + lc + '" stop-opacity="' + ((.008 + .028 * s) * tn.veil).toFixed(3) + '"/>' +
-      '<stop offset=".55" stop-color="' + lc + '" stop-opacity="' + ((.003 + .012 * s) * tn.veil).toFixed(3) + '"/>' +
+      '<stop offset="0" stop-color="' + lc + '" stop-opacity="' + ((.012 + .11 * s) * vk).toFixed(3) + '"/>' +
+      '<stop offset=".55" stop-color="' + lc + '" stop-opacity="' + ((.004 + .05 * s) * vk).toFixed(3) + '"/>' +
       '<stop offset="1" stop-color="' + tn.halo + '" stop-opacity="0"/></linearGradient>';
     body += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (B * .5).toFixed(1) + '" fill="url(#lw' + u + ')"/>';
     src.forEach(function (p, i) {
@@ -5429,39 +5512,31 @@ const SV_I18N = (function () {
       const k = clamp((p[2] == null ? 1 : p[2]) * s, 0, 1);
       if (k <= .03) return;
       if ((p[3] || 'point') === 'point') {
-        /* 여러 겹으로 번지는 빛무리 — 넓은 베일 → 중간 헤일로 → 점상 코어 */
-        body += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (B * (.12 + .16 * k)).toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + (.3 + .5 * k).toFixed(2) + '"/>';
-        body += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (B * (.04 + .07 * k)).toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + (.24 + .42 * k).toFixed(2) + '"/>';
+        /* 넓게 번지는 베일 → 중간 헤일로 → 점상 코어 (저반사는 반경이 눈에 띄게 줄어듭니다) */
+        if (vk > .12) body += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (B * (.26 + .40 * k) * o.rad).toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + ((.10 + .22 * k) * vk).toFixed(2) + '"/>';
+        body += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (B * (.12 + .16 * k) * o.rad).toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + (.3 + .5 * k).toFixed(2) + '"/>';
+        body += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (B * (.035 + .07 * k)).toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + (.24 + .42 * k).toFixed(2) + '"/>';
         body += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (B * (.009 + .018 * k)).toFixed(1) + '" fill="url(#hc' + u + ')" opacity="' + (.46 + .44 * k).toFixed(2) + '"/>';
         /* 가로로 살짝 늘어난 번짐 — 경계 없는 부드러운 타원 */
-        if (k > .3) body += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (B * (.06 + .09 * k)).toFixed(1) + '" ry="' + (B * (.01 + .016 * k)).toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + (.12 + .2 * k).toFixed(2) + '"/>';
+        if (k > .3) body += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (B * (.06 + .09 * k) * o.rad).toFixed(1) + '" ry="' + (B * (.01 + .016 * k)).toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + (.12 + .2 * k).toFixed(2) + '"/>';
         /* 렌즈 광축을 기준으로 반대쪽에 맺히는 흐린 고스트 */
-        if (k > .25) body += '<circle cx="' + (2 * cx - x).toFixed(1) + '" cy="' + (2 * cy - y).toFixed(1) + '" r="' + (B * (.012 + .02 * k)).toFixed(1) + '" fill="url(#hg' + u + ')" opacity="' + (.07 + .18 * k * tn.ghostK).toFixed(2) + '"/>';
+        if (k > .25) body += '<circle cx="' + (2 * cx - x).toFixed(1) + '" cy="' + (2 * cy - y).toFixed(1) + '" r="' + (B * (.012 + .024 * k)).toFixed(1) + '" fill="url(#hg' + u + ')" opacity="' + (.06 + .26 * k * tn.ghostK).toFixed(2) + '"/>';
         /* 표면 먼지 · 물기에 엉긴 흐릿한 보케 */
         const rnd = mulberry(stgSeed(sc.id) + 31 * i);
         for (let j = 0; j < 4; j++) {
           const a = rnd() * 6.283, d = B * (.09 + rnd() * .16);
           const bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d * .72;
           const r = B * (.006 + rnd() * .013);
-          body += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + (.05 + rnd() * .09 * (0.4 + k)).toFixed(3) + '"/>';
+          body += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + (.03 + rnd() * .05 * (0.4 + k)).toFixed(3) + '"/>';
         }
       } else {
         /* 면광원(하늘 · 창) 반사 — 점이 아닌 넓고 고른 베일 */
-        body += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (B * (.42 + .2 * k)).toFixed(1) + '" ry="' + (B * (.28 + .14 * k)).toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + (.12 + .18 * k).toFixed(2) + '"/>';
-        body += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (B * (.24 + .12 * k)).toFixed(1) + '" ry="' + (B * (.16 + .08 * k)).toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + (.1 + .16 * k).toFixed(2) + '"/>';
+        body += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (B * (.42 + .2 * k) * o.rad).toFixed(1) + '" ry="' + (B * (.28 + .14 * k) * o.rad).toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + ((.12 + .18 * k) * (.5 + .5 * vk)).toFixed(2) + '"/>';
+        body += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="' + (B * (.24 + .12 * k) * o.rad).toFixed(1) + '" ry="' + (B * (.16 + .08 * k) * o.rad).toFixed(1) + '" fill="url(#hb' + u + ')" opacity="' + ((.1 + .16 * k) * (.5 + .5 * vk)).toFixed(2) + '"/>';
       }
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="presentation" aria-hidden="true"><defs>' + defs + '</defs>' + body + '</svg>';
   }
-  function stgFxSVG(cfg) {
-    const t = stgSurf(cfg);
-    const sc = stgScene();
-    const u = 'f' + (++stgUid);
-    const drops = sc.id === 'water' ? stgDrops(t.drop, u) : '';
-    return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
-      stgSmudges(t.smudge, u) + drops + stgScratches(t.scratchN, 1729 + Math.round(t.scratchN * 13)) + '</svg>';
-  }
-
   /* 브리지 — 두 렌즈를 잇는 금속 다리(살짝 처지는 곡선 + 상단 하이라이트) */
   function stgBridgeSVG() {
     return '<svg class="bridge" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true">' +
@@ -5471,6 +5546,15 @@ const SV_I18N = (function () {
       '<path d="M1 30 Q50 3 99 30" fill="none" stroke="url(#svBrg)" stroke-width="13" stroke-linecap="round"/>' +
       '<path d="M8 26 Q50 7 92 26" fill="none" stroke="rgba(255,250,236,.3)" stroke-width="3" stroke-linecap="round"/>' +
       '</svg>';
+  }
+
+  function stgFxSVG(cfg) {
+    const t = stgSurf(cfg);
+    const sc = stgScene();
+    const u = 'f' + (++stgUid);
+    const drops = sc.id === 'water' ? stgDrops(t.drop, u) : '';
+    return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      stgSmudges(t.smudge, u) + drops + stgScratches(t.scratchN, 1729 + Math.round(t.scratchN * 13)) + '</svg>';
   }
 
   /* 무대 마크업 */
@@ -5483,18 +5567,23 @@ const SV_I18N = (function () {
     const sideKo = side === 'L' ? '왼쪽' : '오른쪽';
     const on = state.stage.focus === side;
     const tone = STG_TONE[stgToneId(cfg)] || STG_TONE.basic;
+    const o = stgOpt(cfg);
     return '<div class="rim' + (on ? ' on' : '') + '" data-lens="' + side + '" role="button" tabindex="0" aria-pressed="' + on + '" aria-label="' + sideKo + ' 렌즈 · ' + label + '">' +
         '<span class="lens-tag">' + label + '</span>' +
-        '<div class="lens" data-blur="' + df.blur + '" data-ghost="' + df.ghost + '" style="--sheen-a:' + tone.sheen + '">' +
+        '<div class="lens" data-blur="' + df.blur + '" data-ghost="' + df.ghost + '" style="--sheen-a:' + tone.sheen + ';--sho:' + o.sho.toFixed(2) + ';--hz:' + o.haze.toFixed(3) + ';--ctr:' + o.ctr.toFixed(3) + ';--bri:' + o.bri.toFixed(3) + ';--sat:' + o.sat.toFixed(3) + ';--eg:' + o.eg.toFixed(2) + ';--egw:' + (o.edge * 150).toFixed(2) + 'px">' +
           '<img class="l-copy l-img" src="' + sc.file + '" alt="' + sc.alt + ' — ' + sideKo + ' ' + label + ' 렌즈로 본 모습 (체감 비교용)">' +
           '<img class="l-copy l-blur" src="' + sc.file + '" alt="" aria-hidden="true">' +
           '<img class="l-copy l-ghost" src="' + sc.file + '" alt="" aria-hidden="true">' +
-          '<div class="l-tint" aria-hidden="true" style="--tint:' + tn.color + ';--ta:' + tn.a + '"></div>' +
+          '<img class="l-copy l-haze" src="' + sc.file + '" alt="" aria-hidden="true">' +
+          '<div class="l-tint" aria-hidden="true" style="--tint:' + o.tintCol + ';--ta:' + o.tintA + '"></div>' +
+          '<div class="l-cast" aria-hidden="true" style="--cast:' + o.cast + ';--cast-a:' + o.castA + '"></div>' +
+          '<div class="l-shade" aria-hidden="true" style="--shade:' + o.shade + ';--shade-a:' + o.shadeA + '"></div>' +
           '<div class="l-glare" aria-hidden="true"></div>' +
           '<div class="l-fx" aria-hidden="true">' + stgFxSVG(cfg) + '</div>' +
           '<div class="l-grid" aria-hidden="true">' + (state.stage.axis === 'design' ? stgGrid(cfg.design) : '') + '</div>' +
           '<div class="l-edge" aria-hidden="true" style="--v:' + df.vign.toFixed(2) + '"></div>' +
           '<div class="l-sheen" aria-hidden="true"></div>' +
+          '<div class="l-thick" aria-hidden="true"></div>' +
           '<div class="l-edgeglass" aria-hidden="true"></div>' +
         '</div>' +
       '</div>';
@@ -5570,13 +5659,20 @@ const SV_I18N = (function () {
       }
       /* 안경테 살 두께를 렌즈 크기에 비례시키기 */
       rim.style.setProperty('--rw', Math.max(2.4, lr.width * .015).toFixed(2) + 'px');
+      /* 광학 효과도 렌즈 실제 크기에 맞춰 (베일 번짐 반경 · 렌즈 살 두께) */
+      const lw = lr.width;
+      const cfgL = state.stage.side[rim.dataset.lens];
+      const oL = stgOpt(cfgL);
+      lens.style.setProperty('--hz-blur', (lw * (.02 + .26 * oL.veil)).toFixed(1) + 'px');
+      lens.style.setProperty('--egw', Math.max(.8, lw * oL.edge).toFixed(2) + 'px');
       const k = clamp(lr.width / 220, .7, 1.9);
       const bl = lens.querySelector('.l-blur');
-      if (bl) bl.style.setProperty('--blur', ((parseFloat(lens.dataset.blur) || 0) * k * 2.2).toFixed(2) + 'px');
+      if (bl) bl.style.setProperty('--blur', ((parseFloat(lens.dataset.blur) || 0) * k * 4.0).toFixed(2) + 'px');
       const gh = lens.querySelector('.l-ghost');
       if (gh) {
-        gh.style.setProperty('--go', Math.min(.6, (parseFloat(lens.dataset.ghost) || 0) * 1.7).toFixed(2));
-        gh.style.setProperty('--gx', (lr.width * .02).toFixed(1) + 'px');
+        /* 주변부 이중상 — 설계에 따라 어긋나는 정도가 다릅니다 */
+        gh.style.setProperty('--go', Math.min(.72, (parseFloat(lens.dataset.ghost) || 0) * 2.1).toFixed(2));
+        gh.style.setProperty('--gx', (lr.width * (.008 + .16 * (parseFloat(lens.dataset.ghost) || 0))).toFixed(1) + 'px');
       }
     });
   }
@@ -5602,16 +5698,27 @@ const SV_I18N = (function () {
     lens.dataset.ghost = df.ghost;
     const rr = clamp(df.blur / 3.4, 0, 1);
     const bl = lens.querySelector('.l-blur');
-    if (bl) bl.style.setProperty('--mask', (52 - 15 * rr).toFixed(0) + '%');
+    if (bl) bl.style.setProperty('--mask', (48 - 20 * rr).toFixed(0) + '%');
     const gh = lens.querySelector('.l-ghost');
-    if (gh) gh.style.setProperty('--gmask', (58 - 16 * rr).toFixed(0) + '%');
+    if (gh) gh.style.setProperty('--gmask', (56 - 18 * rr).toFixed(0) + '%');
+    const o = stgOpt(cfg);
     const tint = lens.querySelector('.l-tint');
-    if (tint) { tint.style.setProperty('--tint', tn.color); tint.style.setProperty('--ta', tn.a); }
+    if (tint) { tint.style.setProperty('--tint', o.tintCol); tint.style.setProperty('--ta', o.tintA); }
+    const castEl = lens.querySelector('.l-cast');
+    if (castEl) { castEl.style.setProperty('--cast', o.cast); castEl.style.setProperty('--cast-a', o.castA); }
+    const shadeEl = lens.querySelector('.l-shade');
+    if (shadeEl) { shadeEl.style.setProperty('--shade', o.shade); shadeEl.style.setProperty('--shade-a', o.shadeA); }
     const edgeEl = lens.querySelector('.l-edge');
     if (edgeEl) edgeEl.style.setProperty('--v', df.vign.toFixed(2));
     /* 표면 반사광은 배치(stgLayout)에서 사진 좌표로 다시 그립니다 */
     const tone = STG_TONE[stgToneId(cfg)] || STG_TONE.basic;
     lens.style.setProperty('--sheen-a', tone.sheen);
+    lens.style.setProperty('--sho', o.sho.toFixed(2));
+    lens.style.setProperty('--hz', o.haze.toFixed(3));
+    lens.style.setProperty('--ctr', o.ctr.toFixed(3));
+    lens.style.setProperty('--bri', o.bri.toFixed(3));
+    lens.style.setProperty('--sat', o.sat.toFixed(3));
+    lens.style.setProperty('--eg', o.eg.toFixed(2));
     const fx = lens.querySelector('.l-fx');
     if (fx) fx.innerHTML = stgFxSVG(cfg);
     const grid = lens.querySelector('.l-grid');
