@@ -2359,17 +2359,17 @@ const singleVisionData = {
     scenes: [
       /* refl: 렌즈 표면에 비치는 반사광 위치(렌즈 좌표 0–100, %) · 세기 · 종류
          두 렌즈는 같은 평면에 있으므로 반사 위치는 좌·우가 같습니다. */
-      { id: 'night', ko: '야간 도로', file: 'assets/coat-night.webp', glare: [60, 12], gs: 1, alt: '비 내린 밤 도로와 가로등 · 자동차 전조등',
+      { id: 'night', ko: '야간 도로', file: 'assets/coat-night.webp', glare: [60, 12], gs: 1, alt: '비 내린 밤 도로와 가로등 · 자동차 전조등', light: '#ffd79a',
         refl: [[60.5, 10.8, 1, 'point'], [44, 58, .95, 'point'], [36, 52, .4, 'point'], [56.5, 50, .35, 'point'], [70, 47, .35, 'point']] },
-      { id: 'street', ko: '낮 거리', file: 'assets/scene-street.webp', glare: [62, 6], gs: .55, alt: '햇살 드는 상가 거리와 도로',
+      { id: 'street', ko: '낮 거리', file: 'assets/scene-street.webp', glare: [62, 6], gs: .55, alt: '햇살 드는 상가 거리와 도로', light: '#fff4e0',
         refl: [[46, 10, .8, 'soft'], [74, 24, .45, 'soft']] },
-      { id: 'avenue', ko: '가로수길', file: 'assets/coat-scratch.webp', glare: [84, 6], gs: .6, alt: '가로수가 늘어선 맑은 도로',
+      { id: 'avenue', ko: '가로수길', file: 'assets/coat-scratch.webp', glare: [84, 6], gs: .6, alt: '가로수가 늘어선 맑은 도로', light: '#fff7e8',
         refl: [[50, 8, .85, 'soft'], [82, 34, .35, 'soft']] },
-      { id: 'daily', ko: '일상 · 화면', file: 'assets/scene-daily.webp', glare: [33, 4], gs: .55, alt: '창가 책상 위의 노트북과 휴대폰',
+      { id: 'daily', ko: '일상 · 화면', file: 'assets/scene-daily.webp', glare: [33, 4], gs: .55, alt: '창가 책상 위의 노트북과 휴대폰', light: '#fff6e8',
         refl: [[40, 8, .85, 'soft'], [63, 28, .35, 'soft']] },
-      { id: 'water', ko: '물가', file: 'assets/scene-water.webp', glare: [87, 33], gs: .85, alt: '잔잔한 호수와 능선',
+      { id: 'water', ko: '물가', file: 'assets/scene-water.webp', glare: [87, 33], gs: .85, alt: '잔잔한 호수와 능선', light: '#f4f9ff',
         refl: [[55, 12, .8, 'soft'], [30, 76, .4, 'soft']] },
-      { id: 'macro', ko: '어두운 질감', file: 'assets/coat-fingerprint.webp', glare: [22, 26], gs: .32, alt: '검은 천의 매크로 질감',
+      { id: 'macro', ko: '어두운 질감', file: 'assets/coat-fingerprint.webp', glare: [22, 26], gs: .32, alt: '검은 천의 매크로 질감', light: '#ffe9c9',
         refl: [[26, 18, .7, 'point'], [70, 62, .3, 'point']] }
     ],
     tints: [
@@ -5396,15 +5396,16 @@ const SV_I18N = (function () {
     const s = clamp(stgGlareAmt(cfg) / 1.15, 0, 1);
     if (s <= .04) return '';
     const tn = STG_TONE[stgToneId(cfg)] || STG_TONE.basic;
+    const lc = sc.light || '#fff3de';   /* 번짐은 그 빛의 색을 따릅니다 (코팅 색은 고스트·반사광에만) */
     const src = (sc.refl && sc.refl.length) ? sc.refl : [[55, 45, .9, 'point']];
     const u = 'g' + (++stgUid);
     const W = box.w, H = box.h, B = box.lw || W * .3;
     const cx = -box.ox + B / 2, cy = -box.oy + B / 2;  /* 렌즈 중심(사진 좌표) */
     let defs =
-      '<radialGradient id="hb' + u + '"><stop offset="0" stop-color="' + tn.halo + '" stop-opacity="1"/>' +
-      '<stop offset=".3" stop-color="' + tn.halo + '" stop-opacity=".52"/>' +
-      '<stop offset=".62" stop-color="' + tn.halo + '" stop-opacity=".2"/>' +
-      '<stop offset="1" stop-color="' + tn.halo + '" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="hb' + u + '"><stop offset="0" stop-color="' + lc + '" stop-opacity="1"/>' +
+      '<stop offset=".3" stop-color="' + lc + '" stop-opacity=".52"/>' +
+      '<stop offset=".62" stop-color="' + lc + '" stop-opacity=".2"/>' +
+      '<stop offset="1" stop-color="' + lc + '" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="hc' + u + '"><stop offset="0" stop-color="' + tn.core + '" stop-opacity="1"/>' +
       '<stop offset=".42" stop-color="#fff" stop-opacity=".5"/>' +
       '<stop offset=".74" stop-color="#fff" stop-opacity=".12"/>' +
@@ -5413,15 +5414,15 @@ const SV_I18N = (function () {
       '<stop offset=".6" stop-color="' + tn.ghost + '" stop-opacity=".24"/>' +
       '<stop offset="1" stop-color="' + tn.ghost + '" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="hv' + u + '" cx=".5" cy=".44" r=".74">' +
-      '<stop offset="0" stop-color="' + tn.halo + '" stop-opacity="' + ((.012 + .03 * s) * tn.veil).toFixed(3) + '"/>' +
-      '<stop offset=".56" stop-color="' + tn.halo + '" stop-opacity="' + ((.005 + .014 * s) * tn.veil).toFixed(3) + '"/>' +
-      '<stop offset="1" stop-color="' + tn.halo + '" stop-opacity="0"/></radialGradient>';
+      '<stop offset="0" stop-color="' + lc + '" stop-opacity="' + ((.012 + .03 * s) * tn.veil).toFixed(3) + '"/>' +
+      '<stop offset=".56" stop-color="' + lc + '" stop-opacity="' + ((.005 + .014 * s) * tn.veil).toFixed(3) + '"/>' +
+      '<stop offset="1" stop-color="' + lc + '" stop-opacity="0"/></radialGradient>';
     /* 표면 전체에 깔리는 은은한 빛 안개 — 렌즈 원 안에서만 보입니다 */
     let body = '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (B * .66).toFixed(1) + '" fill="url(#hv' + u + ')"/>';
     /* 하늘·창 같은 면광원은 렌즈 위쪽이 밝아지는 얼룩으로 깔립니다 */
     defs += '<linearGradient id="lw' + u + '" gradientUnits="userSpaceOnUse" x1="' + cx.toFixed(1) + '" y1="' + (cy - B * .52).toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + (cy + B * .5).toFixed(1) + '">' +
-      '<stop offset="0" stop-color="' + tn.halo + '" stop-opacity="' + ((.008 + .028 * s) * tn.veil).toFixed(3) + '"/>' +
-      '<stop offset=".55" stop-color="' + tn.halo + '" stop-opacity="' + ((.003 + .012 * s) * tn.veil).toFixed(3) + '"/>' +
+      '<stop offset="0" stop-color="' + lc + '" stop-opacity="' + ((.008 + .028 * s) * tn.veil).toFixed(3) + '"/>' +
+      '<stop offset=".55" stop-color="' + lc + '" stop-opacity="' + ((.003 + .012 * s) * tn.veil).toFixed(3) + '"/>' +
       '<stop offset="1" stop-color="' + tn.halo + '" stop-opacity="0"/></linearGradient>';
     body += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (B * .5).toFixed(1) + '" fill="url(#lw' + u + ')"/>';
     src.forEach(function (p, i) {
