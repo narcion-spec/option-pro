@@ -494,7 +494,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .ccard p{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45;min-height:32px}
 .coat-panels{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
 .coat-panel{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--card-2);min-width:0}
-.coat-panel svg{width:100%;height:auto;display:block;aspect-ratio:300/200}
+.coat-panel svg,.coat-panel img{width:100%;height:auto;display:block;aspect-ratio:1344/756;object-fit:cover}
+.coat-panel{cursor:zoom-in}
+@media (max-width:600px){.coat-panels{grid-template-columns:minmax(0,1fr);gap:9px}
+  .coat-panel .lb{font-size:12px;padding:6px 4px 7px}}
 .coat-panel .lb{padding:5px 4px 6px;text-align:center;font-family:var(--cond);font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--ink-2)}
 .coat-panel.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 .meters{margin-top:10px;padding:13px;border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
@@ -975,7 +978,8 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 .ev-hint{margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.5}
 .ev-dist{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;min-width:0;margin-top:2px}
 .ev-dist::-webkit-scrollbar{display:none}
-.ev-eye{margin-top:10px;border-radius:12px;border:1px solid var(--line-2);background:var(--card-2);padding:4px 4px 0;overflow:hidden}
+.ev-eye{margin-top:10px;border-radius:12px;border:1px solid var(--line-2);background:#e9f0f7;padding:0;overflow:hidden}
+.ev-eye svg.ev-svg{aspect-ratio:980/620}
 .ev-eye svg{width:100%;height:auto;display:block}
 .ev-eye .ev-lbl text{fill:var(--muted)}
 .ev-eye .ev-tick{stroke:var(--faint);opacity:.75}
@@ -1160,6 +1164,34 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 .svv-stage .stage-zoom{display:none}
 @media (min-width:760px){.svv-stage .stage-wrap{aspect-ratio:16/8}}
 @media (max-width:760px){.svv-body{padding:10px 10px calc(26px + env(safe-area-inset-bottom))}}
+
+/* ⛶ 전체화면 — 코팅 4장면 · 안구 단면 */
+.svv-card .media img{display:block;width:100%;height:auto;aspect-ratio:1344/756;object-fit:cover}
+.svv-card.big .media img{aspect-ratio:auto}
+.svv-grid.svv-coat-grid{grid-template-columns:minmax(0,1fr)}
+@media (min-width:820px){.svv-grid.svv-coat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+.svv-grid.svv-coat-grid.one{grid-template-columns:minmax(0,1fr);max-width:none}
+.svv-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+@media (min-width:640px){.svv-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.svv-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:46px;padding:6px 4px;
+  border-radius:12px;border:1px solid var(--line);background:var(--card-2);color:var(--muted);
+  font-size:12px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.svv-tab small{font-size:9.5px;font-weight:700;opacity:.7}
+.svv-tab.on{background:var(--accent);border-color:transparent;color:#fff}
+.svv-tab.on small{opacity:.85}
+.svv-card .svv-tier-badge{position:absolute;left:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;
+  padding:4px 9px;border-radius:999px;background:rgba(6,16,30,.62);color:#eaf4ff;font-size:10.5px;font-weight:800;letter-spacing:.05em}
+.svv-card .svv-tier-badge small{font-size:9.5px;font-weight:700;opacity:.8;letter-spacing:0}
+.svv-eye-wrap{margin-top:10px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#e9f0f7}
+.svv-eye-wrap svg{display:block;width:100%;height:auto;aspect-ratio:980/620}
+.svv-eye-ctrl{margin-top:10px;padding:10px 11px 11px;border-radius:13px;border:1px solid var(--line-2);background:var(--card-2)}
+.svv-eye-ctrl .ev-sph{margin-top:0}
+.svv-eye-ctrl .ev-dist{margin-top:0}
+.svv-eye-ctrl .opt-row{margin-top:9px}
+.svv-eye-btn{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.svv-eye-btn button{flex:1 1 auto;min-height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--card);color:var(--muted);font-size:12px;font-weight:800}
+.svv-eye-btn button.on{background:var(--accent);border-color:transparent;color:#fff}
 
 /* ═════════════ 첫 화면 등급 선택 (손님용) ═════════════ */
 .choose{padding:24px 0 4px;scroll-margin-top:calc(var(--stick,126px) + 8px)}
@@ -1708,6 +1740,7 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
       <div class="stage-head">
         <span class="t">👁 안구 단면 — 초점이 맺히는 곳</span>
         <span class="s" id="evEyeMeta">—</span>
+        <button class="zoom-btn" type="button" id="evFsBtn">⛶ 전체화면</button>
       </div>
       <div class="ev-dist" id="evDist" role="tablist" aria-label="보는 거리 선택">
         <button class="stab on" type="button" role="tab" aria-selected="true" data-evdist="5">원거리 5m</button>
@@ -1814,6 +1847,7 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
       <div class="stage-head">
         <span class="t" id="coatSceneTitle">🌙 야간 시야</span>
         <span class="s">같은 장면 · 코팅 등급만 다르게</span>
+        <button class="zoom-btn" type="button" id="coatFsBtn">⛶ 전체화면</button>
       </div>
       <div class="scene-tabs" id="coatTabs" role="tablist" aria-label="코팅 장면 선택">
         <button class="stab on" type="button" data-cscene="night" role="tab" aria-selected="true">🌙 야간 시야</button>
@@ -3089,6 +3123,8 @@ const SV_EN = {
 "가격표 · 렌즈 가격(원)": "Price sheet · lens prices (KRW)",
 "등급 · 굴절률 3×3 가격표": "3×3 price table by tier and index",
 "🔍 크게 보기": "🔍 Zoom in",
+"⛶ 전체화면": "⛶ Fullscreen",
+"전체화면": "Fullscreen",
 "⤢ 크게 보기": "⤢ Zoom in",
 "3가지 비교": "Compare 3",
 "1개 크게": "Single lens",
@@ -4972,12 +5008,14 @@ const SV_I18N = (function () {
   }
 
   /* ═════════════ 🔍 크게 보기 ═════════════ */
-  const VIEWER = { open: false, kind: 'scene', mode: 'all', design: null, last: null };
+  const VIEWER = { open: false, kind: 'scene', mode: 'all', design: null, tier: null, last: null };
   const VIEWER_TITLE = {
     scene: ['👀 실제로 보면?', '👀 What you actually see'],
     grid: ['격자 왜곡 비교', 'Grid distortion comparison'],
     eye: ['눈 크기 · 주변부 왜곡', 'Eye size · peripheral distortion'],
-    stage: ['실사 비교 — 안경테 좌·우 렌즈', 'Real-photo comparison — left/right lens']
+    stage: ['실사 비교 — 안경테 좌·우 렌즈', 'Real-photo comparison — left/right lens'],
+    coat4: ['코팅 4장면 — BASIC · STANDARD · PREMIUM', 'Coating scenes — BASIC · STANDARD · PREMIUM'],
+    eyefocus: ['안구 단면 — 초점이 맺히는 곳', 'Eye section — where the focus lands']
   };
   const VIEWER_NOTE = {
     scene: ['같은 장면·같은 도수에서 구면 · 비구면 · 양면 비구면을 나란히 비교합니다. 테 안쪽은 렌즈를 통과한 시야, 테 밖은 맨눈에 가까운 주변 시야입니다. (비교용 시뮬레이션)',
@@ -4989,6 +5027,36 @@ const SV_I18N = (function () {
     stage: ['체감 비교용 시뮬레이션입니다. 안경테를 눌러 좌 · 우 렌즈를 고르고, 아래에서 장면과 비교 기준을 바꿔 보세요.',
       'A simulation for comparison. Tap a lens to select the left or right side, and change the scene or compare axis below.']
   };
+  VIEWER_NOTE.coat4 = ['같은 장면을 코팅 등급만 바꿔 촬영한 비교 이미지입니다. 등급을 눌러 한 장씩 크게 볼 수도 있습니다. (비교용 예시 이미지)',
+    'The same scene through three coating grades. Tap a grade to see it alone, larger. (Illustrative comparison images.)'];
+  VIEWER_NOTE.eyefocus = ['빛이 각막 · 수정체를 지나 망막 어디에 모이는지 보여주는 단순화 모델입니다. 실제 초점은 눈의 조절력 · 동공 크기 · 렌즈 설계에 따라 달라집니다.',
+    'A simplified model of where light passing the cornea and crystalline lens meets the retina. Real focus depends on accommodation, pupil size and lens design.'];
+  function svvCoatTabs() {
+    const names = { night: ['🌙 야간 시야', 'Night driving'], scratch: ['✨ 스크래치', 'Scratches'], smudge: ['👆 지문·오염', 'Smudges'], water: ['💧 물방울', 'Water drops'] };
+    return '<div class="svv-tabs" role="tablist" aria-label="코팅 장면 선택">' +
+      Object.keys(names).map(id => {
+        const on = state.coatScene === id;
+        return '<button class="svv-tab' + (on ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-fscene="' + id + '">' +
+          names[id][0] + '<small>' + SV_L(names[id][1]) + '</small></button>';
+      }).join('') + '</div>';
+  }
+  function svvCoatGrid() {
+    const list = VIEWER.mode === 'one' ? [VIEWER.tier || state.tier] : SV.coating.tiers.map(t => t.id);
+    return '<div class="svv-grid svv-coat-grid' + (VIEWER.mode === 'one' ? ' one' : '') + '">' +
+      list.map(id => {
+        const t = coatTier(id), on = id === state.tier;
+        return '<figure class="svv-card big' + (on ? ' on' : '') + '" data-ftier="' + id + '" style="margin:0">' +
+          '<div class="media"><span class="svv-tier-badge">' + t.name + ' <small>' + t.ko + '</small></span>' + coatPhoto(state.coatScene, id, { eager: true }) + '</div>' +
+          '<figcaption class="cap">' + t.name + '<small>' + (t.scene[state.coatScene] || '') + '</small></figcaption>' +
+          '</figure>';
+      }).join('') + '</div>';
+  }
+  function svvCoatTierChips() {
+    return '<div class="svv-row"><span class="svv-k">' + SV_L('등급') + '</span><div class="svv-chips">' +
+      SV.coating.tiers.map(t => '<button class="svv-chip' + ((VIEWER.tier || state.tier) === t.id ? ' on' : '') + '" type="button" data-ftier-chip="' + t.id + '" aria-pressed="' +
+        ((VIEWER.tier || state.tier) === t.id) + '">' + t.name + '<small>' + t.ko + '</small></button>').join('') +
+      '</div></div>';
+  }
   function svvSceneChips() {
     return '<div class="svv-row"><span class="svv-k">' + SV_L('장면') + '</span><div class="svv-chips">' +
       Object.keys(SV.scenes).map(id => {
@@ -5031,20 +5099,59 @@ const SV_I18N = (function () {
     if (!VIEWER.open) return;
     const kind = VIEWER.kind;
     const v = $('#svViewer');
-    v.classList.toggle('has-seg', kind !== 'stage');
+    v.classList.toggle('has-seg', kind !== 'stage' && kind !== 'eyefocus');
     $('#svvTitle').textContent = '🔍 ' + SV_L(VIEWER_TITLE[kind][0], VIEWER_TITLE[kind][1]);
     const sc = SV.scenes[state.scene] || SV.scenes.city;
     const head = 'SPH ' + fmtSph(state.sph) + ' · ' + (state.sph > 0 ? SV_L('원시') : SV_L('근시')) + ' · ' +
       (kind === 'scene' || kind === 'stage' ? sc.ko + ' · ' : '');
     $('#svvSub').textContent = kind === 'stage'
       ? head + SV_L('왼쪽') + ' ' + stgLabel(state.stage.side.L) + ' · ' + SV_L('오른쪽') + ' ' + stgLabel(state.stage.side.R)
-      : head + designObj(VIEWER.mode === 'one' ? (VIEWER.design || state.design) : state.design).ko;
+      : kind === 'coat4'
+        ? SV.coatingScenes[state.coatScene].ko + ' · ' + SV_L('BASIC → PREMIUM')
+        : kind === 'eyefocus'
+          ? evDistLabel() + ' · SPH ' + fmtSph(state.sph) + ' · ' + (evCorrected ? SV_L('교정 렌즈 착용', 'corrected') : SV_L('안경 벗음', 'glasses off'))
+          : head + designObj(VIEWER.mode === 'one' ? (VIEWER.design || state.design) : state.design).ko;
     $$('#svvSeg button').forEach(b => {
       const on = b.dataset.vmode === VIEWER.mode;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     let html = '';
+    if (kind === 'coat4') {
+      html = svvCoatTabs();
+      if (VIEWER.mode === 'one') html += svvCoatTierChips();
+      html += svvCoatGrid();
+      html += '<p class="svv-note">' + SV_L(VIEWER_NOTE.coat4[0], VIEWER_NOTE.coat4[1]) + '</p>';
+      $('#svvBody').innerHTML = html;
+      if (VIEWER.mode === 'all') {
+        $$('#svvBody [data-fscene]').forEach(b => {
+          const on = b.dataset.fscene === state.coatScene;
+          b.classList.toggle('on', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+      return;
+    }
+    if (kind === 'eyefocus') {
+      html = '<div class="svv-eye-wrap" id="fsEye"></div>' +
+        '<div class="svv-eye-ctrl">' +
+          '<div class="ev-dist" id="fsDist" role="tablist" aria-label="보는 거리 선택">' +
+            '<button class="stab" type="button" role="tab" data-evdist="5">' + SV_L('원거리 5m', 'Far 5m') + '</button>' +
+            '<button class="stab" type="button" role="tab" data-evdist="0.6">' + SV_L('중간 60cm', 'Mid 60cm') + '</button>' +
+            '<button class="stab" type="button" role="tab" data-evdist="0.4">' + SV_L('근거리 40cm', 'Near 40cm') + '</button>' +
+          '</div>' +
+          '<div class="ev-sph"><span class="k">SPH</span>' +
+            '<input type="range" id="fsSph" min="-12" max="8" step="0.25" value="' + state.sph + '" aria-label="' + SV_L('안구 단면에 적용할 SPH', 'SPH for the eye section') + '">' +
+            '<span class="v" id="fsSphVal">' + fmtSph(state.sph) + '</span></div>' +
+          '<label class="opt-row" for="fsCorrect"><input type="checkbox" id="fsCorrect"' + (evCorrected ? ' checked' : '') + '>' +
+            '<span>' + SV_L('교정 렌즈(안경)를 쓴 상태로 보기', 'View with the corrective lens (glasses) on') + '</span></label>' +
+        '</div>' +
+        '<div class="ev-state" id="fsState"></div>' +
+        '<p class="svv-note">' + SV_L(VIEWER_NOTE.eyefocus[0], VIEWER_NOTE.eyefocus[1]) + '</p>';
+      $('#svvBody').innerHTML = html;
+      renderVision();
+      return;
+    }
     if (kind === 'stage') {
       html = '<div class="svv-stage" id="svvStageMount"></div><p class="svv-note">' + SV_L(VIEWER_NOTE.stage[0], VIEWER_NOTE.stage[1]) + '</p>';
     } else {
@@ -5104,154 +5211,27 @@ const SV_I18N = (function () {
     }));
   }
 
-  /* 코팅 장면 */
-  function coatDefs(u) {
-    return '<defs>' +
-      '<clipPath id="cl' + u + '"><circle cx="150" cy="100" r="78"/></clipPath>' +
-      '<radialGradient id="glass' + u + '" cx=".38" cy=".3" r=".78"><stop offset="0" stop-color="#fbfdff"/><stop offset=".6" stop-color="#e6eef7"/><stop offset="1" stop-color="#c9d8e8"/></radialGradient>' +
-      '<linearGradient id="sheen' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".72" stop-color="#b9e3ff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient>' +
-      '<linearGradient id="rim' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f7ff"/><stop offset=".45" stop-color="#9bd9bd"/><stop offset="1" stop-color="#cfb9ff"/></linearGradient>' +
-      '<radialGradient id="glare' + u + '"><stop offset="0" stop-color="#fffdf0" stop-opacity=".95"/><stop offset=".25" stop-color="#ffe9b5" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>' +
-      '<radialGradient id="drop' + u + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff" stop-opacity=".8"/><stop offset=".55" stop-color="#dff1ff" stop-opacity=".5"/><stop offset="1" stop-color="#a9cbe8" stop-opacity=".3"/></radialGradient>' +
-      '<radialGradient id="smudge' + u + '"><stop offset="0" stop-color="#8ea5bd" stop-opacity=".92"/><stop offset=".55" stop-color="#a9bccf" stop-opacity=".55"/><stop offset="1" stop-color="#dbe5ef" stop-opacity="0"/></radialGradient>' +
-      '<filter id="soft' + u + '" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>' +
-      '<filter id="glow' + u + '" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8"/></filter>' +
-      '<filter id="fine' + u + '"><feGaussianBlur stdDeviation=".4"/></filter>' +
-      '<linearGradient id="ns' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a30"/><stop offset="1" stop-color="#1d3049"/></linearGradient>' +
-      '<radialGradient id="bg' + u + '" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#1b2c44"/><stop offset="1" stop-color="#0a1424"/></radialGradient>' +
-      '<radialGradient id="veil' + u + '" cx=".5" cy=".44" r=".74"><stop offset="0" stop-color="#ffe6b8" stop-opacity=".30"/><stop offset=".55" stop-color="#ffdca0" stop-opacity=".14"/><stop offset="1" stop-color="#ffd79a" stop-opacity=".04"/></radialGradient>' +
-    '</defs>';
+  /* 코팅 장면 — 실사 사진(장면 × 등급). 이미지는 assets/coat-{장면}-{등급}.webp */
+  function coatPhotoSrc(sceneId, tierId) {
+    return 'assets/coat-' + sceneId + '-' + tierId + '.webp';
   }
-
-  function starSpikes(cx, cy, len, n, op) {
-    let out = '';
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + 0.2;
-      const l = len * (i % 3 === 0 ? 1 : i % 2 ? .62 : .8);
-      out += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(a) * l).toFixed(1) + '" y2="' + (cy + Math.sin(a) * l).toFixed(1) +
-        '" stroke="#fff4cf" stroke-width="' + (i % 3 === 0 ? 1.6 : .9) + '" stroke-opacity="' + op + '" stroke-linecap="round"/>';
-    }
-    return out;
-  }
-
-  function coatScene(sceneId, tierId) {
-    const t = SV.coating.tiers.find(x => x.id === tierId) || SV.coating.tiers[1];
-    const u = 'k' + (++uidSeq);
-    let inner = '', fx = '', backdrop = '';
-    const R = 78, CX = 150, CY = 100;
-    /* 배경은 실사 사진을 그대로 쓰고, 렌즈 표면 효과만 등급별로 얹는다 */
-    const photoFile = (SV.coatingScenes[sceneId] && SV.coatingScenes[sceneId].file) || '';
-    const photoTag = photoFile
-      ? '<image href="' + photoFile + '" x="0" y="0" width="300" height="200" preserveAspectRatio="xMidYMid slice"/>'
-      : '';
-
-    if (sceneId === 'night') {
-      backdrop = '<rect width="300" height="200" fill="#091322"/>' + photoTag +
-        '<rect width="300" height="200" fill="#061020" opacity=".1"/>';
-      inner = backdrop;
-      /* 렌즈 표면의 반사(글레어) — 코팅 등급에 따라 번짐 정도 */
-      const g = t.glare;
-      const L = 0.35 + 0.65 * g;
-      /* 표면 베일 — 코팅이 약할수록 렌즈 전체가 뿌옇게 뜨고 빛이 크게 번집니다
-         (직선 별빛 모양은 쓰지 않고, 실제 할레이션처럼 부드러운 빛무리만) */
-      fx += '<circle cx="150" cy="100" r="76" fill="url(#veil' + u + ')" opacity="' + (0.3 + 0.7 * g).toFixed(2) + '"/>' +
-        '<ellipse cx="150" cy="86" rx="' + (22 + 74 * g).toFixed(1) + '" ry="' + (13 + 46 * g).toFixed(1) + '" fill="url(#glare' + u + ')" opacity="' + (0.10 + 0.22 * g).toFixed(2) + '" filter="url(#glow' + u + ')"/>' +
-        '<ellipse cx="150" cy="86" rx="' + (14 + 40 * g).toFixed(1) + '" ry="' + (8 + 24 * g).toFixed(1) + '" fill="url(#glare' + u + ')" opacity="' + (0.22 + 0.4 * g).toFixed(2) + '" filter="url(#soft' + u + ')"/>' +
-        '<circle cx="150" cy="84" r="' + (4 + 12 * g).toFixed(1) + '" fill="#fff8dd" opacity="' + (0.34 + 0.28 * g).toFixed(2) + '" filter="url(#soft' + u + ')"/>';
-      if (g > .8) {
-        /* 내부 반사(고스트) — 약한 코팅에서 보이는 흐린 상 */
-        fx += '<g opacity=".5"><circle cx="104" cy="152" r="10" fill="#cfe4ff" filter="url(#soft' + u + ')"/>' +
-          '<circle cx="198" cy="134" r="7" fill="#d8e9ff" filter="url(#soft' + u + ')"/>' +
-          '<circle cx="136" cy="120" r="5" fill="#bcd8ff" filter="url(#soft' + u + ')"/></g>';
-      } else if (g > .4) {
-        fx += '<g opacity=".22"><circle cx="150" cy="84" r="20" fill="none" stroke="#ffe9b5" stroke-width="1.2"/></g>';
-      } else {
-        fx += '<circle cx="150" cy="84" r="2.6" fill="#fffdf2"/>';
-      }
-    }
-
-    if (sceneId === 'scratch') {
-      backdrop = '<rect width="300" height="200" fill="#dfe8f2"/>' + photoTag +
-        '<rect width="300" height="200" fill="#0b1622" opacity=".2"/>';
-      const rnd = mulberry(1729 + Math.round(t.scratchN * 13));
-      let lines = '';
-      for (let i = 0; i < t.scratchN; i++) {
-        const x1 = 76 + rnd() * 150, y1 = 24 + rnd() * 152;
-        const len = 14 + rnd() * 52, ang = (rnd() - .5) * 1.4 + (i % 2 ? .5 : -.6);
-        const x2 = x1 + Math.cos(ang) * len, y2 = y1 + Math.sin(ang) * len;
-        const cx1 = x1 + (x2 - x1) * .5 + (rnd() - .5) * 14, cy1 = y1 + (y2 - y1) * .5 + (rnd() - .5) * 14;
-        lines += '<path d="M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Q' + cx1.toFixed(1) + ' ' + cy1.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) +
-          '" fill="none" stroke="#ffffff" stroke-width="' + (0.8 + rnd() * 1.4) + '" stroke-opacity="' + (0.6 + rnd() * .4) + '" stroke-linecap="round"/>';
-      }
-      inner = backdrop;
-      fx += lines;
-      if (t.scratchN > 9) fx += '<ellipse cx="150" cy="110" rx="62" ry="52" fill="#ffffff" opacity=".14" filter="url(#soft' + u + ')"/>';
-    }
-
-    if (sceneId === 'smudge') {
-      backdrop = '<rect width="300" height="200" fill="#e2ebf4"/>' + photoTag +
-        '<rect width="300" height="200" fill="#0b1622" opacity=".06"/>';
-      const blobs = [
-        [126, 76, 26, 18], [176, 118, 22, 15], [140, 138, 18, 12], [186, 66, 14, 10], [112, 112, 12, 9]
-      ];
-      inner = backdrop;
-      const n = t.smudge > .8 ? 5 : t.smudge > .4 ? 4 : 2;
-      let s = '';
-      for (let i = 0; i < n; i++) {
-        const b = blobs[i];
-        s += '<ellipse cx="' + b[0] + '" cy="' + b[1] + '" rx="' + b[2] + '" ry="' + b[3] + '" fill="url(#smudge' + u + ')" opacity="' + Math.min(1, 0.75 + 0.5 * t.smudge) + '" transform="rotate(' + (i * 17 - 12) + ' ' + b[0] + ' ' + b[1] + ')"/>';
-        /* 지문 윤곽 — 얇은 호 몇 개만 */
-        s += '<g opacity="' + (0.22 + 0.3 * t.smudge) + '" fill="none" stroke="#8ea4bb" stroke-width=".7">';
-        s += '<path d="M' + (b[0] - b[2] * .6) + ' ' + (b[1] + b[3] * .2) + ' q' + (b[2] * .5) + ' ' + (-b[3] * .7) + ' ' + (b[2] * 1.1) + ' ' + (b[3] * .05) + '"/>';
-        s += '<path d="M' + (b[0] - b[2] * .45) + ' ' + (b[1] - b[3] * .25) + ' q' + (b[2] * .45) + ' ' + (-b[3] * .5) + ' ' + (b[2] * .85) + ' 0"/>';
-        s += '</g>';
-      }
-      fx += s;
-    }
-
-    if (sceneId === 'water') {
-      backdrop = '<rect width="300" height="200" fill="#dbe9f5"/>' + photoTag +
-        '<rect width="300" height="200" fill="#0b1622" opacity=".06"/>';
-      inner = backdrop;
-      const spots = [[112, 66, 15], [172, 74, 11], [136, 104, 18], [186, 118, 9], [116, 140, 12], [164, 148, 14], [198, 92, 7], [92, 96, 8]];
-      const count = t.drop > .8 ? 8 : t.drop > .4 ? 7 : 6;
-      const flat = t.drop > .8 ? 1 : t.drop > .4 ? .72 : .45;   /* 1 = 둥근 방울 */
-      let s = '';
-      for (let i = 0; i < count; i++) {
-        const p = spots[i];
-        const rx = p[2] * (0.75 + 0.35 * flat), ry = p[2] * (0.45 + 0.6 * flat);
-        s += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" fill="url(#drop' + u + ')" opacity="' + (0.55 + 0.4 * flat) + '"/>';
-        s += '<ellipse cx="' + (p[0] - rx * .28) + '" cy="' + (p[1] - ry * .32) + '" rx="' + (rx * .26).toFixed(1) + '" ry="' + (ry * .24).toFixed(1) + '" fill="#fff" opacity="' + (0.5 + 0.4 * flat) + '"/>';
-        if (flat < .6) s += '<ellipse cx="' + p[0] + '" cy="' + (p[1] + ry * .5) + '" rx="' + (rx * .8) + '" ry="2" fill="#b9cde0" opacity=".35"/>';
-      }
-      fx += s;
-    }
-
-    return '<svg viewBox="0 0 300 200" role="img" aria-label="' + t.name + ' 코팅 · ' + SV.coatingScenes[sceneId].ko + '">' +
-      coatDefs(u) +
-      '<rect width="300" height="200" fill="url(#bg' + u + ')"/>' +
-      '<ellipse cx="150" cy="184" rx="66" ry="7" fill="#000" opacity=".28"/>' +
-      '<g clip-path="url(#cl' + u + ')">' +
-        '<rect width="300" height="200" fill="#16233a"/>' +
-        '<g transform="translate(0 0)">' + inner + '</g>' +
-        fx +
-        '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="url(#sheen' + u + ')" opacity=".55"/>' +
-        '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none" stroke="url(#rim' + u + ')" stroke-width="2" opacity=".8"/>' +
-      '</g>' +
-      '<circle cx="' + CX + '" cy="' + CY + '" r="' + (R + 1) + '" fill="none" stroke="url(#rim' + u + ')" stroke-width="2.2"/>' +
-      '<path d="M96 52 A74 74 0 0 1 138 28" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".45"/>' +
-    '</svg>';
+  function coatPhoto(sceneId, tierId, opts) {
+    const t = coatTier(tierId), sc = SV.coatingScenes[sceneId] || SV.coatingScenes.night, o = opts || {};
+    const alt = sc.ko + ' · ' + t.name + ' 코팅 — ' + (t.scene[sceneId] || '');
+    return '<img class="cp-photo" src="' + coatPhotoSrc(sceneId, tierId) + '" width="1344" height="756" alt="' + alt +
+      '" loading="' + (o.eager ? 'eager' : 'lazy') + '" decoding="async">';
   }
 
   function renderCoatPanels() {
+    const scene = state.coatScene;
     $('#coatPanels').innerHTML = SV.coating.tiers.map(t =>
       '<div class="coat-panel' + (state.tier === t.id ? ' on' : '') + '" data-cpanel="' + t.id + '">' +
-        coatScene(state.coatScene, t.id) +
+        coatPhoto(scene, t.id) +
         '<div class="lb">' + t.name + '</div>' +
       '</div>'
     ).join('');
-    const sc = SV.coatingScenes[state.coatScene];
-    $('#coatSceneTitle').textContent = { night: '🌙 야간 시야', scratch: '✨ 스크래치', smudge: '👆 지문·오염', water: '💧 물방울' }[state.coatScene];
+    const sc = SV.coatingScenes[scene];
+    $('#coatSceneTitle').textContent = { night: '🌙 야간 시야', scratch: '✨ 스크래치', smudge: '👆 지문·오염', water: '💧 물방울' }[scene];
     $('#coatDesc').textContent = sc.desc;
     $$('#coatPanels .coat-panel').forEach(p => p.addEventListener('click', () => {
       state.tier = p.dataset.cpanel;
@@ -5260,6 +5240,12 @@ const SV_I18N = (function () {
       if (pr) { state.productId = pr.id; if (pr.design) state.design = pr.design; }
       saveState(); renderAll();
     }));
+    $$('#coatTabs .stab').forEach(b => {
+      const on = b.dataset.cscene === scene;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (VIEWER.open && VIEWER.kind === 'coat4') renderViewer();
   }
 
   function renderMeters() {
@@ -6095,6 +6081,10 @@ const SV_I18N = (function () {
   function evDistLabel() {
     return evDist >= 1 ? '원거리 5m' : evDist >= 0.5 ? '중간 60cm' : '근거리 40cm';
   }
+  function evSetDist(d) {
+    evDist = d;
+    renderVision();
+  }
   function evGeom() {
     const st = $('#evStage');
     if (!st) return null;
@@ -6157,33 +6147,130 @@ const SV_I18N = (function () {
     const R = 1 / (60 + M);
     return (f - R) * 1000;
   }
-  function evEyeAnatomy(inner) {
-    return '<svg viewBox="0 0 320 158" role="img" aria-label="안구 단면 — 렌즈 · 각막 · 수정체 · 망막">' +
-      /* 안경렌즈 */
-      '<rect x="10" y="30" width="9" height="90" rx="4.5" fill="#e4f0fd" stroke="#7aa6cf" stroke-width="1.2"/>' +
-      /* 안구 */
-      '<circle cx="200" cy="75" r="58" fill="#e9f2fa" stroke="#98b8d2" stroke-width="1.6"/>' +
-      /* 각막 */
-      '<path d="M150 45 Q121 75 150 105 Z" fill="#f7fcff" stroke="#8fb4d0" stroke-width="1.8" stroke-linejoin="round"/>' +
-      /* 홍채 · 동공 */
-      '<path d="M160 50 v16" stroke="#5f7f9a" stroke-width="3.5" stroke-linecap="round"/>' +
-      '<path d="M160 84 v16" stroke="#5f7f9a" stroke-width="3.5" stroke-linecap="round"/>' +
-      /* 수정체 */
-      '<ellipse cx="166" cy="75" rx="7.5" ry="21" fill="#dcefff" stroke="#8fb4d0" stroke-width="1.3"/>' +
-      /* 시신경 */
-      '<path d="M248 101 q17 5 26 19" fill="none" stroke="#dcc9b4" stroke-width="8" stroke-linecap="round"/>' +
-      /* 망막 */
-      '<path d="M230 32 A54 54 0 0 1 230 118" fill="none" stroke="#e0926c" stroke-width="4.4" stroke-linecap="round"/>' +
-      '<circle cx="254" cy="75" r="2.2" fill="#c9754a" opacity=".65"/>' +
-      inner +
-      '<g class="ev-tick" stroke-width="1" stroke-dasharray="2 2">' +
-        '<path d="M14 134 v6"/><path d="M136 134 v6"/><path d="M166 134 v6"/><path d="M240 134 v6"/>' +
-      '</g>' +
-      '<g class="ev-lbl" font-size="9" font-family="Pretendard,sans-serif" text-anchor="middle">' +
-        '<text x="16" y="150">' + SV_T('렌즈', 'Lens') + '</text><text x="132" y="150">' + SV_T('각막', 'Cornea') + '</text>' +
-        '<text x="186" y="150">' + SV_T('수정체', 'Crystalline') + '</text><text x="248" y="150">' + SV_T('망막', 'Retina') + '</text>' +
-      '</g>' +
-    '</svg>';
+  /* ─── 안구 단면 — 실사 3D 단면 위에 렌즈 · 빛 광선 · 초점을 정확한 좌표로 ───
+     좌표계는 assets/eye-section.webp (980 × 620) 픽셀과 1:1입니다. */
+  const EYE = {
+    W: 980, H: 620,
+    cX: 158, cY: 306,     /* 각막 꼭짓점 (광축 출발) */
+    pX: 232,              /* 동공면 */
+    lensX: 305, lensY: 305, /* 수정체 중심 */
+    rX: 690, rY: 300,     /* 광축이 망막에 닿는 점 */
+    glassX: 80            /* 교정 렌즈 위치 */
+  };
+  function eyeY(x) { return EYE.cY + (EYE.rY - EYE.cY) * (x - EYE.cX) / (EYE.rX - EYE.cX); }
+
+  function evDefs() {
+    return '<defs>' +
+      '<filter id="evGlowFar" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="11"/></filter>' +
+      '<filter id="evGlowNear" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="3.2"/></filter>' +
+      '<filter id="evBlurSpot" x="-140%" y="-140%" width="380%" height="380%"><feGaussianBlur stdDeviation="8"/></filter>' +
+      '<radialGradient id="evFocusG"><stop offset="0" stop-color="#3df5c6" stop-opacity=".9"/><stop offset=".42" stop-color="#2fe3b6" stop-opacity=".34"/><stop offset="1" stop-color="#2fe3b6" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="evBlurG"><stop offset="0" stop-color="#ffc79b" stop-opacity=".95"/><stop offset=".45" stop-color="#ff9257" stop-opacity=".52"/><stop offset="1" stop-color="#ff7a45" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="evGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset=".5" stop-color="#dff2ff" stop-opacity=".26"/><stop offset="1" stop-color="#bfe0ff" stop-opacity=".44"/></linearGradient>' +
+      '</defs>';
+  }
+
+  /* 교정 렌즈 — 오목(−) / 볼록(+) 단면 */
+  function evGlass(sph, corrected) {
+    const cx = EYE.glassX, cy = eyeY(cx), hh = 132, y0 = cy - hh, y1 = cy + hh;
+    if (!corrected) {
+      return '<g class="ev-glass off" opacity=".5">' +
+        '<path d="M' + (cx - 16) + ' ' + y0 + ' Q' + (cx - 6) + ' ' + cy + ' ' + (cx - 16) + ' ' + y1 + ' L' + (cx + 16) + ' ' + y1 +
+        ' Q' + (cx + 6) + ' ' + cy + ' ' + (cx + 16) + ' ' + y0 + ' Z" fill="none" stroke="#9db8d2" stroke-width="2" stroke-dasharray="7 7"/>' +
+        '<text x="' + cx + '" y="' + (y1 + 40) + '" text-anchor="middle" font-size="21" font-weight="800" fill="#41637f" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-family="Pretendard,sans-serif">' +
+        SV_T('안경 없음', 'No glasses') + '</text>' +
+        '</g>';
+    }
+    const minus = sph < 0;
+    const d = minus
+      ? 'M' + (cx - 18) + ' ' + y0 + ' Q' + (cx - 6) + ' ' + cy + ' ' + (cx - 18) + ' ' + y1 + ' L' + (cx + 18) + ' ' + y1 +
+        ' Q' + (cx + 6) + ' ' + cy + ' ' + (cx + 18) + ' ' + y0 + ' Z'
+      : 'M' + (cx - 18) + ' ' + y0 + ' Q' + (cx - 40) + ' ' + cy + ' ' + (cx - 18) + ' ' + y1 + ' L' + (cx + 18) + ' ' + y1 +
+        ' Q' + (cx + 40) + ' ' + cy + ' ' + (cx + 18) + ' ' + y0 + ' Z';
+    return '<g class="ev-glass on">' +
+      '<path d="' + d + '" fill="url(#evGlass)" stroke="#bfe3ff" stroke-width="2.4" stroke-opacity=".95"/>' +
+      '<path d="M' + (cx - 8) + ' ' + (y0 + 26) + ' Q' + (cx - 2) + ' ' + (cy - 40) + ' ' + (cx - 8) + ' ' + (y0 + 96) + '" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity=".55" stroke-linecap="round"/>' +
+      '<text x="' + cx + '" y="' + (y1 + 40) + '" text-anchor="middle" font-size="21" font-weight="800" fill="#1b4f74" stroke="#ffffff" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-family="Pretendard,sans-serif">' +
+      SV_T('교정 렌즈 · ', 'Lens · ') + (minus ? SV_T('오목', 'concave') : SV_T('볼록', 'convex')) + '</text>' +
+      '</g>';
+  }
+
+  /* 빛 광선 — 등급별 밝기 · 초점 상태별 색 */
+  function evRays(off, corrected, sph) {
+    const R = EYE.rX;
+    const sharp = Math.abs(off) < 0.15;
+    const fx = clamp(R + off * 26, 470, 838);
+    const col = sharp ? '#12d6a0' : '#ff7a45';
+    const core = sharp ? '#eafff8' : '#ffe4d2';
+    const srcX = -(1400 * evDist) - 60;         /* 가까울수록 광원이 가까워 광선이 퍼져 들어옴 */
+    const ap = sharp ? 1 : 1 + Math.min(.5, Math.abs(off) * .1);
+    const gA = (corrected ? 46 : 0) * ap;
+    const cA = (corrected ? 40 : 44) * ap;
+    const lA = (corrected ? 31 : 33) * ap;
+    const ks = [1, .52, 0, -.52, -1];
+    let paths = '';
+    ks.forEach(k => {
+      const pts = [[srcX, eyeY(srcX)]];
+      if (corrected) pts.push([EYE.glassX, eyeY(EYE.glassX) + k * gA]);
+      pts.push([EYE.cX, eyeY(EYE.cX) + k * cA]);
+      pts.push([EYE.pX, eyeY(EYE.pX) + k * (cA + lA) / 2]);
+      const yL = eyeY(EYE.lensX) + k * lA;
+      pts.push([EYE.lensX, yL]);
+      pts.push([fx, eyeY(fx)]);
+      if (Math.abs(fx - EYE.lensX) > 2) {
+        const m = (eyeY(fx) - yL) / (fx - EYE.lensX);
+        pts.push([R, eyeY(fx) + m * (R - fx)]);
+      }
+      paths += '<path d="M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + '"/>';
+    });
+    let mark = '';
+    const fy = eyeY(fx), ry = eyeY(R);
+    if (sharp) {
+      mark += '<circle cx="' + fx.toFixed(1) + '" cy="' + fy.toFixed(1) + '" r="34" fill="url(#evFocusG)"/>' +
+        '<circle cx="' + fx.toFixed(1) + '" cy="' + fy.toFixed(1) + '" r="13" fill="' + col + '" opacity=".55" filter="url(#evGlowNear)"/>' +
+        '<circle cx="' + fx.toFixed(1) + '" cy="' + fy.toFixed(1) + '" r="6.5" fill="' + core + '"/>' +
+        '<circle cx="' + fx.toFixed(1) + '" cy="' + fy.toFixed(1) + '" r="3" fill="#ffffff"/>' +
+        '<circle cx="' + R + '" cy="' + ry.toFixed(1) + '" r="4.5" fill="' + core + '"/>';
+    } else {
+      const sp = Math.min(58, 13 + Math.abs(off) * 13);
+      mark += '<ellipse cx="' + R + '" cy="' + ry.toFixed(1) + '" rx="60" ry="' + (sp * 1.05).toFixed(1) + '" transform="translate(-36 0)" fill="url(#evBlurG)" opacity=".62" filter="url(#evBlurSpot)"/>' +
+        '<ellipse cx="' + (R - 6) + '" cy="' + ry.toFixed(1) + '" rx="24" ry="' + (sp * .92).toFixed(1) + '" fill="url(#evBlurG)" opacity=".9" filter="url(#evBlurSpot)"/>' +
+        '<line x1="' + (R - 2) + '" y1="' + (ry - sp).toFixed(1) + '" x2="' + (R - 2) + '" y2="' + (ry + sp).toFixed(1) + '" stroke="' + col + '" stroke-width="3.4" stroke-linecap="round" opacity=".8"/>' +
+        '<circle cx="' + fx.toFixed(1) + '" cy="' + fy.toFixed(1) + '" r="7" fill="none" stroke="' + col + '" stroke-width="2" stroke-dasharray="4 4" opacity=".85"/>' +
+        '<circle cx="' + fx.toFixed(1) + '" cy="' + fy.toFixed(1) + '" r="2.6" fill="' + col + '"/>';
+    }
+    const spL = sharp ? 30 : Math.min(58, 13 + Math.abs(off) * 13);
+    const label = '<text x="' + clamp(fx, 452, 900).toFixed(1) + '" y="' + Math.min(556, fy + spL + 34).toFixed(1) +
+      '" text-anchor="middle" font-size="23" font-weight="800" fill="' + (sharp ? '#0a8f6c' : '#d4611f') +
+      '" stroke="#ffffff" stroke-width="6" paint-order="stroke" stroke-linejoin="round" font-family="Pretendard,sans-serif">' +
+      SV_T('초점', 'Focus') + '</text>';
+    return '<g class="ev-beam" filter="url(#evGlowFar)" stroke="' + col + '" stroke-width="16" stroke-opacity=".34" fill="none" stroke-linecap="round">' + paths + '</g>' +
+      '<g filter="url(#evGlowNear)" stroke="' + col + '" stroke-width="7" stroke-opacity=".62" fill="none" stroke-linecap="round">' + paths + '</g>' +
+      '<g stroke="' + core + '" stroke-width="2.5" stroke-opacity=".98" fill="none" stroke-linecap="round">' + paths + '</g>' +
+      mark + label;
+  }
+
+  function evLabels() {
+    const l = (x1, y1, x2, y2, tx, ty, txt, anchor) =>
+      '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#7c97b0" stroke-width="1.8" stroke-dasharray="3 4" opacity=".9"/>' +
+      '<circle cx="' + x1 + '" cy="' + y1 + '" r="4.4" fill="#1d4767"/>' +
+      '<text x="' + tx + '" y="' + ty + '" text-anchor="' + (anchor || 'start') + '">' + txt + '</text>';
+    return '<g class="ev-lab" font-family="Pretendard,Pretendard Variable,sans-serif" font-weight="800" font-size="25"' +
+      ' fill="#12314a" stroke="#ffffff" stroke-width="6.5" paint-order="stroke" stroke-linejoin="round">' +
+      l(168, 300, 132, 236, 124, 228, SV_T('각막', 'Cornea'), 'end') +
+      l(305, 300, 330, 196, 338, 188, SV_T('수정체', 'Lens'), 'start') +
+      l(684, 246, 706, 168, 714, 160, SV_T('망막', 'Retina'), 'start') +
+      l(742, 392, 792, 474, 800, 486, SV_T('시신경', 'Optic nerve'), 'start') +
+      '</g>';
+  }
+
+  function evEyeAnatomy(inner, corrected, sph) {
+    return '<svg class="ev-svg" viewBox="0 0 980 620" preserveAspectRatio="xMidYMid meet" role="img"' +
+      ' aria-label="' + SV_T('안구 단면 실사 — 각막 · 수정체 · 망막 · 시신경과 빛이 맺히는 초점', 'Anatomical eye section — cornea, lens, retina, optic nerve and the focal point') + '">' +
+      evDefs() +
+      '<image href="assets/eye-section.webp" x="0" y="0" width="980" height="620"/>' +
+      inner + evGlass(sph, corrected) + evLabels() +
+      '</svg>';
   }
   function renderVision() {
     const bg = $('#evBg');
@@ -6197,59 +6284,67 @@ const SV_I18N = (function () {
     }
     evPlace();
 
-    const sphIn = $('#evSph');
-    if (sphIn) {
-      if (parseFloat(sphIn.value) !== state.sph) sphIn.value = state.sph;
-      paintRange(sphIn);
-    }
-    if ($('#evSphVal')) $('#evSphVal').textContent = fmtSph(state.sph);
-    if ($('#evEyeMeta')) $('#evEyeMeta').textContent = evDistLabel() + ' · ' +
-      (evCorrected ? fmtSph(state.sph) + ' 교정' : '안경 벗음');
+    /* 컨트롤 동기화 — 카드와 전체화면이 같은 상태를 봅니다 */
+    ['evSph', 'fsSph'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (parseFloat(el.value) !== state.sph) el.value = state.sph;
+      paintRange(el);
+    });
+    ['evSphVal', 'fsSphVal'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = fmtSph(state.sph);
+    });
+    ['evCorrect', 'fsCorrect'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.checked = evCorrected;
+    });
+    ['evDist', 'fsDist'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      $$('#' + id + ' .stab').forEach(function (b) {
+        const on = Math.abs((parseFloat(b.dataset.evdist) || 5) - evDist) < 0.001;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    });
+    const metaTxt = evDistLabel() + ' · ' + (evCorrected ? fmtSph(state.sph) + SV_T(' 교정', ' corrected') : SV_T('안경 벗음', 'glasses off'));
+    ['evEyeMeta', 'fsEyeMeta'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = metaTxt;
+    });
+    if (VIEWER.open && VIEWER.kind === 'eyefocus' && $('#svvSub')) $('#svvSub').textContent = metaTxt;
 
-    /* 안구 단면 */
+    /* 안구 단면 — 실사 배경 + 광선 */
     const off = evFocusOffset();
     const sharp = Math.abs(off) < 0.15;
-    const col = sharp ? '#0f8f70' : '#dd8a1c';
-    const RET = 254;
-    const fx = clamp(RET + off * 6, 170, 300);
-    let rays = '';
-    [54, 75, 96].forEach(function (y0) {
-      const slope = (75 - y0) / (fx - 19);
-      const y1 = 75 + slope * (RET - fx);
-      rays += '<line x1="19" y1="' + y0 + '" x2="' + RET + '" y2="' + y1.toFixed(1) + '" stroke="' + col +
-        '" stroke-width="1.5" opacity=".6" stroke-linecap="round"/>';
+    const html = evEyeAnatomy(evRays(off, evCorrected, state.sph), evCorrected, state.sph);
+    ['evEye', 'fsEye'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
     });
-    const spread = Math.max(1.4, Math.abs(off) * 2.4);
-    const inner = rays +
-      '<circle cx="' + fx.toFixed(1) + '" cy="75" r="13" fill="' + col + '" opacity=".10"/>' +
-      '<circle cx="' + fx.toFixed(1) + '" cy="75" r="3.4" fill="' + col + '"/>' +
-      '<line x1="' + RET + '" y1="' + (75 - spread).toFixed(1) + '" x2="' + RET + '" y2="' + (75 + spread).toFixed(1) +
-        '" stroke="' + col + '" stroke-width="3.2" stroke-linecap="round" opacity=".95"/>' +
-      '<text x="' + (fx - 8).toFixed(1) + '" y="70" font-size="8.5" font-family="Pretendard,sans-serif"' +
-        ' fill="' + col + '" text-anchor="end" font-weight="700" stroke="#f4f9fd" stroke-width="2.6"' +
-        ' paint-order="stroke" stroke-linejoin="round">초점</text>';
-    const eye = $('#evEye');
-    if (eye) eye.innerHTML = evEyeAnatomy(inner);
 
-    const st = $('#evState');
-    if (st) {
-      let main, sub;
-      if (sharp) {
-        main = '초점이 망막에 맺힙니다 — 선명하게 보입니다';
-        sub = evCorrected
-          ? '지금 거리(' + evDistLabel() + ')에서는 조절 없이도 초점이 맞는 상태입니다.'
-          : '안경 없이도 이 거리에서는 초점이 맞습니다.';
-      } else if (off > 0) {
-        main = '초점이 망막보다 ' + off.toFixed(1) + 'mm 뒤에 맺힙니다 — 흐려 보입니다';
-        sub = '빛이 망막 뒤에서 모입니다. 눈의 조절력이 수정체를 두껍게 해 일부 당겨 줄 수 있지만, 오래 보면 피로가 쌓일 수 있습니다.';
-      } else {
-        main = '초점이 망막보다 ' + Math.abs(off).toFixed(1) + 'mm 앞에 맺힙니다 — 흐려 보입니다';
-        sub = '빛이 망막에 닿기 전에 모여 버린 상태입니다. 조절로는 보완되지 않아 흐려 보입니다.';
-      }
-      st.className = 'ev-state' + (sharp ? '' : ' blur');
-      st.innerHTML = '<span class="dot" aria-hidden="true"></span><span>' + main +
-        '<small>' + sub + '</small></span>';
+    let main, sub;
+    if (sharp) {
+      main = SV_T('초점이 망막에 정확히 맺힙니다 — 선명하게 보입니다', 'The focus lands exactly on the retina — sharp vision');
+      sub = evCorrected
+        ? SV_T('지금 거리(' + evDistLabel() + ')에서는 조절 없이도 초점이 맞는 상태입니다.', 'At ' + evDistLabel() + ' the focus is already correct without accommodation.')
+        : SV_T('안경 없이도 이 거리에서는 초점이 맞습니다.', 'Without glasses the focus is already correct at this distance.');
+    } else if (off > 0) {
+      main = SV_T('초점이 망막보다 ' + off.toFixed(1) + 'mm 뒤에 맺힙니다 — 흐려 보입니다', 'The focus lands ' + off.toFixed(1) + 'mm behind the retina — blurred');
+      sub = SV_T('빛이 망막 뒤에서 모입니다. 눈의 조절력이 수정체를 두껍게 해 일부 당겨 줄 수 있지만, 오래 보면 피로가 쌓일 수 있습니다.',
+        'The rays meet behind the retina. Accommodation can thicken the crystalline lens to pull it forward, but it tires the eye over time.');
+    } else {
+      main = SV_T('초점이 망막보다 ' + Math.abs(off).toFixed(1) + 'mm 앞에 맺힙니다 — 흐려 보입니다', 'The focus lands ' + Math.abs(off).toFixed(1) + 'mm in front of the retina — blurred');
+      sub = SV_T('빛이 망막에 닿기 전에 모여 버린 상태입니다. 조절로는 보완되지 않아 흐려 보입니다.',
+        'The rays meet before they reach the retina, so the image is blurred.');
     }
+    ['evState', 'fsState'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'ev-state' + (sharp ? '' : ' blur');
+      el.innerHTML = '<span class="dot" aria-hidden="true"></span><span>' + main + '<small>' + sub + '</small></span>';
+    });
   }
 
   /* ═════════════ 유해광선(UV · 청광) ═════════════ */
@@ -6593,6 +6688,44 @@ const SV_I18N = (function () {
         VIEWER.design = ds.dataset.vdesign;
         state.design = ds.dataset.vdesign;
         saveState(); renderAll();
+        return;
+      }
+      const fsc = e.target.closest('[data-fscene]');
+      if (fsc) {
+        state.coatScene = fsc.dataset.fscene;
+        saveState(); renderCoatPanels();
+        return;
+      }
+      const ftc = e.target.closest('[data-ftier-chip]');
+      if (ftc) {
+        VIEWER.tier = ftc.dataset.ftierChip || ftc.getAttribute('data-ftier-chip');
+        selectTier(VIEWER.tier, false);
+        renderViewer();
+        return;
+      }
+      const fcard = e.target.closest('[data-ftier]');
+      if (fcard) {
+        VIEWER.tier = fcard.getAttribute('data-ftier');
+        VIEWER.mode = 'one';
+        selectTier(VIEWER.tier, false);
+        renderViewer();
+        return;
+      }
+      const fdist = e.target.closest('[data-evdist]');
+      if (fdist) {
+        evSetDist(parseFloat(fdist.getAttribute('data-evdist')) || 5);
+      }
+    });
+    $('#svvBody').addEventListener('input', e => {
+      if (e.target && e.target.id === 'fsSph') {
+        state.sph = clamp(Math.round(parseFloat(e.target.value) * 4) / 4, -20, 12);
+        saveState(); renderLive();
+      }
+    });
+    $('#svvBody').addEventListener('change', e => {
+      if (e.target && e.target.id === 'fsCorrect') {
+        evCorrected = e.target.checked;
+        renderVision();
       }
     });
     /* 장면 이미지 · 눈 비교 카드를 눌러도 크게 보기 */
@@ -6608,6 +6741,12 @@ const SV_I18N = (function () {
       const c = e.target.closest('.eye-cell');
       if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openViewer('eye', { design: c.dataset.design }); }
     });
+
+    /* ⛶ 전체화면 — 코팅 4장면 · 안구 단면 */
+    const coatFs = $('#coatFsBtn');
+    if (coatFs) coatFs.addEventListener('click', () => { VIEWER.tier = state.tier; openViewer('coat4', { mode: 'all' }); });
+    const evFs = $('#evFsBtn');
+    if (evFs) evFs.addEventListener('click', () => openViewer('eyefocus'));
 
     /* 손님용 */
     $('#openSheetBtn').addEventListener('click', openSheet);
@@ -6705,13 +6844,7 @@ const SV_I18N = (function () {
 
     /* 👁 보는 거리 · SPH */
     $$('#evDist .stab').forEach(b => b.addEventListener('click', () => {
-      evDist = parseFloat(b.dataset.evdist) || 5;
-      $$('#evDist .stab').forEach(x => {
-        const on = x === b;
-        x.classList.toggle('on', on);
-        x.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      renderVision();
+      evSetDist(parseFloat(b.dataset.evdist) || 5);
     }));
     const evSph = $('#evSph');
     if (evSph) evSph.addEventListener('input', () => {
