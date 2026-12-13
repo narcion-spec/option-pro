@@ -5439,14 +5439,15 @@ const SV_I18N = (function () {
       veil = Math.min(veil, .6);
       if (cfg.tint === 'blue') {
         /* 청광차단 — 차갑고 눈부신 청백색이 따뜻하고 편안한 톤으로 */
-        veil *= .85; glow *= .6; rad *= .76; halo = '#ffc482';
+        veil *= .8; glow *= .52; rad *= .7; halo = '#ffc482';
         ctr *= 1.05; sat = 1.08;
         tintCol = '#ffc46a'; tintA = .33;
         cast = 'radial-gradient(120% 100% at 50% 45%,rgba(255,190,105,.12),rgba(255,205,140,.04) 65%,transparent)'; castA = 1;
       } else if (cfg.tint === 'none') {
         /* 일반 — 눈부신 차가운 빛이 그대로 남고 번짐도 큽니다 */
-        veil = Math.min(1, veil * 1.12); glow *= 1.45; rad *= 1.16; halo = '#e6f1ff';
-        cast = 'radial-gradient(120% 100% at 50% 44%,rgba(178,212,255,.24),rgba(150,190,255,.06) 68%,transparent)'; castA = 1;
+        veil = Math.min(1, veil * 1.2); glow *= 1.6; rad *= 1.38; halo = '#e8f3ff';
+        ctr *= .97;
+        cast = 'radial-gradient(120% 100% at 50% 44%,rgba(176,212,255,.30),rgba(150,190,255,.08) 68%,transparent)'; castA = 1;
       } else {
         /* 변색 — 선글라스처럼 빛이 확 가라앉습니다 */
         veil *= .55; glow *= .5; rad *= .72; ctr = Math.min(1.2, ctr + .14); sat = 1.05;
