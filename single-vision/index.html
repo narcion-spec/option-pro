@@ -722,8 +722,8 @@ table.cmp-prod tbody td b{color:var(--ink)}
 .lens{position:absolute;inset:0;border-radius:50%;overflow:hidden;isolation:isolate;background:#0b1524;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 -16px 24px -18px rgba(2,8,18,.7)}
 .l-copy{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;pointer-events:none;max-width:none}
-.l-blur{filter:blur(var(--blur,0px));-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent var(--mask,46%),#000 100%);mask-image:radial-gradient(circle at 50% 50%,transparent var(--mask,46%),#000 100%)}
-.l-ghost{opacity:var(--go,0);filter:blur(1.1px);-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent var(--gmask,52%),#000 100%);mask-image:radial-gradient(circle at 50% 50%,transparent var(--gmask,52%),#000 100%);transform:translateX(var(--gx,0))}
+.l-blur{filter:blur(var(--blur,0px));-webkit-mask-image:radial-gradient(circle at var(--lcx,50%) var(--lcy,50%),rgba(0,0,0,0) var(--mb0,52%),#000 var(--mb1,70%));mask-image:radial-gradient(circle at var(--lcx,50%) var(--lcy,50%),rgba(0,0,0,0) var(--mb0,52%),#000 var(--mb1,70%))}
+.l-ghost{opacity:var(--go,0);filter:blur(var(--gb,1.1px));-webkit-mask-image:radial-gradient(circle at var(--lcx,50%) var(--lcy,50%),rgba(0,0,0,0) var(--mg0,40%),#000 var(--mg1,58%));mask-image:radial-gradient(circle at var(--lcx,50%) var(--lcy,50%),rgba(0,0,0,0) var(--mg0,40%),#000 var(--mg1,58%));transform:scale(var(--gs,1))}
 .l-tint{position:absolute;inset:0;background:var(--tint,transparent);opacity:var(--ta,0);mix-blend-mode:multiply}
 .l-edge{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(4,10,20,0) 40%,rgba(4,10,20,var(--v,.2)) 100%)}
 .l-glare{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;pointer-events:none;mix-blend-mode:screen;z-index:3}
@@ -5663,6 +5663,15 @@ const SV_I18N = (function () {
       const lw = lr.width;
       const cfgL = state.stage.side[rim.dataset.lens];
       const oL = stgOpt(cfgL);
+      /* 마스크 좌표는 사진 요소(무대 크기) 기준 픽셀 — 렌즈 중심과 반지름으로 잡습니다 */
+      const lcx = (-ox + lw / 2), lcy = (-oy + lr.height / 2), R = lw / 2;
+      lens.style.setProperty('--lcx', lcx.toFixed(1) + 'px');
+      lens.style.setProperty('--lcy', lcy.toFixed(1) + 'px');
+      const rrL = clamp((parseFloat(lens.dataset.blur) || 0) / 3.4, 0, 1);
+      lens.style.setProperty('--mb0', (R * (.42 + .44 * (1 - rrL))).toFixed(1) + 'px');
+      lens.style.setProperty('--mb1', (R * 1.02).toFixed(1) + 'px');
+      lens.style.setProperty('--mg0', (R * (.3 + .52 * (1 - rrL))).toFixed(1) + 'px');
+      lens.style.setProperty('--mg1', (R * (.72 + .34 * (1 - rrL))).toFixed(1) + 'px');
       lens.style.setProperty('--hz-blur', (lw * (.02 + .26 * oL.veil)).toFixed(1) + 'px');
       lens.style.setProperty('--egw', Math.max(.8, lw * oL.edge).toFixed(2) + 'px');
       const k = clamp(lr.width / 220, .7, 1.9);
@@ -5670,9 +5679,13 @@ const SV_I18N = (function () {
       if (bl) bl.style.setProperty('--blur', ((parseFloat(lens.dataset.blur) || 0) * k * 4.0).toFixed(2) + 'px');
       const gh = lens.querySelector('.l-ghost');
       if (gh) {
-        /* 주변부 이중상 — 설계에 따라 어긋나는 정도가 다릅니다 */
-        gh.style.setProperty('--go', Math.min(.72, (parseFloat(lens.dataset.ghost) || 0) * 2.1).toFixed(2));
-        gh.style.setProperty('--gx', (lr.width * (.008 + .16 * (parseFloat(lens.dataset.ghost) || 0))).toFixed(1) + 'px');
+        /* 주변부 이중상 — 설계에 따라 가장자리로 갈수록 어긋나는 정도가 다릅니다
+           (렌즈 중심 기준 확대 → 주변부가 퍼져 보이는 배율 오차) */
+        const gk = parseFloat(lens.dataset.ghost) || 0;
+        gh.style.setProperty('--go', Math.min(.8, gk * 2.3).toFixed(2));
+        gh.style.setProperty('--gs', (1 + .24 * gk).toFixed(3));
+        gh.style.setProperty('--gb', (1 + 2.6 * gk).toFixed(2) + 'px');
+        gh.style.transformOrigin = (-ox + lw / 2).toFixed(1) + 'px ' + (-oy + lr.height / 2).toFixed(1) + 'px';
       }
     });
   }
@@ -5697,10 +5710,10 @@ const SV_I18N = (function () {
     lens.dataset.blur = df.blur;
     lens.dataset.ghost = df.ghost;
     const rr = clamp(df.blur / 3.4, 0, 1);
-    const bl = lens.querySelector('.l-blur');
-    if (bl) bl.style.setProperty('--mask', (48 - 20 * rr).toFixed(0) + '%');
-    const gh = lens.querySelector('.l-ghost');
-    if (gh) gh.style.setProperty('--gmask', (56 - 18 * rr).toFixed(0) + '%');
+    /* 주변부 흐림 · 이중상은 렌즈 원 안에서만 (렌즈 중심 · 반지름 기준 좌표) */
+    lens.dataset.rr = rr.toFixed(3);
+    lens.style.setProperty('--lcx', '50%');
+    lens.style.setProperty('--lcy', '50%');
     const o = stgOpt(cfg);
     const tint = lens.querySelector('.l-tint');
     if (tint) { tint.style.setProperty('--tint', o.tintCol); tint.style.setProperty('--ta', o.tintA); }
