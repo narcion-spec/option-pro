@@ -952,6 +952,74 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
   .mx-pr small{display:inline;font-size:9.5px}
 }
 
+/* ─────────────── ☀️ 변색 렌즈 가격표 (가격표 탭) ─────────────── */
+#priceNormal[hidden],#priceTrans[hidden],#priceSubNormal[hidden],#priceSubTrans[hidden],#priceNow[hidden]{display:none!important}
+.price-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.seg-tabs{gap:3px}
+.seg-tabs .seg-btn{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;letter-spacing:-.01em}
+.seg-tabs .seg-btn.on{color:var(--accent-ink);box-shadow:0 1px 2px rgba(14,38,66,.18),inset 0 0 0 1px var(--accent-line)}
+.seg-tabs .seg-btn:focus-visible{outline:2px solid var(--accent-line);outline-offset:1px}
+/* 가격표 종류 탭 — 두 개를 나란히, 손가락으로 누르기 좋은 크기 */
+.price-tabs .seg-tabs{display:flex;flex:1 1 100%;max-width:100%}
+.price-tabs .seg-tabs .seg-btn{flex:1 1 0;justify-content:center;min-height:40px;padding:0 10px;font-size:13px;font-weight:800}
+.price-tabs .seg-tabs .seg-btn+.seg-btn{box-shadow:none}
+.price-tabs .seg-tabs .seg-btn.on{box-shadow:0 1px 2px rgba(14,38,66,.18),inset 0 0 0 1px var(--accent-line)}
+/* 변색 안에서 기성 / 맞춤 서브 탭 */
+.trx-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.trx-tools .seg{flex:none;max-width:100%}
+.trx-tools .seg-btn{min-height:32px;padding:0 10px;font-size:11.5px}
+.trx-block[hidden]{display:none!important}
+/* 변색 탭일 때는 일반 가격표의 굴절률 칩을 숨깁니다 */
+#price.trans-on #priceNow{display:none}
+.price-panel[hidden]{display:none!important}
+
+.trx-block+.trx-block{margin-top:14px}
+.trx-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin:0 0 7px}
+.trx-head .t{font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);word-break:keep-all}
+.trx-head .t em{font-style:normal;font-family:var(--cond);font-size:10.5px;font-weight:700;letter-spacing:.07em;color:var(--faint);margin-left:5px}
+.trx-head .s{margin-left:auto;font-size:10px;font-weight:700;color:var(--faint);letter-spacing:-.01em}
+.trx-wrap{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+table.trx-table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.trx-table th,table.trx-table td{border-bottom:1px solid var(--line-2);border-left:1px solid var(--line-2);min-width:0}
+table.trx-table tr>*:first-child{border-left:0}
+table.trx-table tbody tr:last-child>*{border-bottom:0}
+table.trx-table thead th{padding:6px 2px;background:var(--card-2);text-align:center}
+table.trx-table thead th:first-child{text-align:left;padding-left:6px;font-size:9px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.trx-hi{display:block;font-family:var(--cond);font-size:14px;font-weight:700;color:var(--ink);letter-spacing:.02em}
+.trx-hs{display:block;font-size:8px;font-weight:700;color:var(--faint);margin-top:1px;letter-spacing:-.02em}
+table.trx-table col.trx-c0{width:78px}
+table.trx-table tbody th{padding:7px 4px;text-align:left;background:var(--card-2);vertical-align:middle;overflow:hidden}
+table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle}
+.trx-n{display:block;font-family:var(--cond);font-size:9px;font-weight:700;line-height:1.15;color:var(--ink);letter-spacing:-.02em;overflow-wrap:break-word}
+.trx-k{display:block;font-size:8.5px;font-weight:700;color:var(--muted);margin-top:2px;letter-spacing:-.01em}
+.trx-br{display:block;font-family:var(--cond);font-size:8px;font-weight:700;color:var(--faint);margin-top:1px;letter-spacing:.02em}
+.trx-p{display:block;font-family:var(--cond);font-size:12px;font-weight:700;color:var(--ink);letter-spacing:0;white-space:nowrap;line-height:1.25}
+.trx-p+.trx-t+.trx-p{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line-2)}
+.trx-t{display:block;font-size:8px;font-weight:700;color:var(--faint);letter-spacing:-.02em;margin-top:1px;white-space:nowrap}
+.trx-na{display:block;text-align:center;font-size:11px;color:var(--faint);opacity:.7}
+.trx-notes{margin:8px 2px 0;padding:0;list-style:none;display:grid;gap:5px}
+.trx-notes li{display:flex;align-items:flex-start;gap:6px;font-size:10.5px;line-height:1.45;color:var(--ink-2);letter-spacing:-.01em;word-break:keep-all}
+.trx-notes li b{flex:none;white-space:nowrap;font-family:var(--cond);font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--accent-ink);
+  padding:1px 5px;border-radius:6px;background:var(--accent-soft);border:1px solid var(--accent-line)}
+@media (min-width:720px){
+  .price-tabs .seg-tabs{flex:0 0 auto;width:auto}
+  .price-tabs .seg-tabs .seg-btn{flex:0 0 auto;padding:0 24px;min-height:44px;font-size:14px}
+  .trx-tools .seg-btn{min-height:34px;font-size:12px;padding:0 13px}
+  table.trx-table col.trx-c0{width:104px}
+  table.trx-table thead th:first-child{font-size:10.5px;padding-left:10px}
+  .trx-hi{font-size:17px}
+  .trx-hs{font-size:9.5px}
+  table.trx-table tbody th{padding:9px 9px}
+  table.trx-table tbody td{padding:9px 4px}
+  .trx-n{font-size:12.5px;letter-spacing:.01em}
+  .trx-k{font-size:9.5px}
+  .trx-br{font-size:9px}
+  .trx-p{font-size:15px}
+  .trx-t{font-size:9px}
+  .trx-notes li{font-size:11.5px}
+  .trx-notes li b{font-size:10.5px}
+}
+
 /* ─────────────── 안경 안팎 시야 · 안구 단면 ─────────────── */
 .ev-stage{position:relative;margin-top:2px;border-radius:13px;overflow:hidden;border:1px solid var(--line-2);
   background:#0b1524;aspect-ratio:16/10;touch-action:pan-y;user-select:none;-webkit-user-select:none;
@@ -1404,11 +1472,22 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
       <div class="sec-num" aria-hidden="true">📊</div>
       <div>
         <h2 class="sec-title">한눈에 보는 가격 비교표</h2>
-        <p class="sec-sub">등급(행) × 굴절률(열) 3×3. 제품을 누르면 그 제품과 굴절률이 바로 선택됩니다.</p>
+        <p class="sec-sub" id="priceSubNormal">등급(행) × 굴절률(열) 3×3. 제품을 누르면 그 제품과 굴절률이 바로 선택됩니다.</p>
+        <p class="sec-sub" id="priceSubTrans" hidden>변색 렌즈 가격표 — 기성 변색 3등급과 맞춤 변색 3종을 굴절률별로 비교합니다.</p>
       </div>
       <div class="right"><span class="thin-chip" id="priceNow">—</span></div>
     </div>
 
+    <!-- 가격표 탭 — 👓 일반 렌즈 · ☀️ 변색 렌즈 -->
+    <div class="price-tabs">
+      <div class="seg seg-tabs" id="priceSeg" role="tablist" aria-label="가격표 종류">
+        <button class="seg-btn on" type="button" role="tab" id="priceTabNormal" aria-selected="true" aria-controls="priceNormal" data-price-tab="normal">👓 일반 렌즈</button>
+        <button class="seg-btn" type="button" role="tab" id="priceTabTrans" aria-selected="false" aria-controls="priceTrans" data-price-tab="trans" tabindex="-1">☀️ 변색 렌즈</button>
+      </div>
+      <span class="price-src" id="priceSrcNote">렌즈 가격(원) · 안경테 별도</span>
+    </div>
+
+    <div class="price-panel" id="priceNormal" role="tabpanel" aria-labelledby="priceTabNormal">
     <div class="price-pick" id="pricePick">
       <span class="pp-k">선택</span>
       <span class="pp-n" id="ppName">—</span>
@@ -1470,6 +1549,116 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
       </div>
       <p class="note" style="margin-top:8px" data-en-html="※ Same prices, listed one product per row. A dash (—) means no product is listed for that index. Custom (made-to-order) lenses are listed here as well.">※ 같은 가격을 제품 한 줄씩 정리한 표입니다. 빈칸(—)은 해당 굴절률에 등록된 제품이 없다는 뜻이며, 맞춤(CUSTOM) 12종도 이 표에 함께 있습니다.</p>
     </details>
+    </div>
+
+    <!-- ☀️ 변색 렌즈 가격표 -->
+    <div class="price-panel" id="priceTrans" role="tabpanel" aria-labelledby="priceTabTrans" hidden>
+
+      <div class="trx-tools">
+        <div class="seg" id="trxSeg" role="tablist" aria-label="변색 렌즈 구분">
+          <button class="seg-btn on" type="button" role="tab" aria-selected="true" data-trx="all">전체 <b>6</b></button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-trx="stock">기성 변색 <b>3</b></button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-trx="custom">맞춤 변색 <b>3</b></button>
+        </div>
+        <span class="price-src">기성 3등급 · 맞춤 3종</span>
+      </div>
+
+      <div class="trx-block" data-trx-group="stock">
+        <div class="trx-head">
+          <div class="t">기성 변색<em>STOCK · TRANS</em></div>
+          <span class="s">등급 × 굴절률</span>
+        </div>
+        <div class="trx-wrap">
+          <table class="trx-table" aria-label="기성 변색 렌즈 등급 · 굴절률 가격표">
+            <colgroup><col class="trx-c0"><col><col><col></colgroup>
+            <thead>
+              <tr>
+                <th scope="col">등급</th>
+                <th scope="col"><span class="trx-hi">1.60</span><span class="trx-hs">기본</span></th>
+                <th scope="col"><span class="trx-hi">1.67</span><span class="trx-hs">더 얇음</span></th>
+                <th scope="col"><span class="trx-hi">1.74</span><span class="trx-hs">초고굴절</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-en-html='<span class="trx-n">BASIC</span><span class="trx-k">Basic</span>'><span class="trx-n">BASIC</span><span class="trx-k">기본형</span></th>
+                <td><span class="trx-p">₩120,000</span></td>
+                <td><span class="trx-p">₩140,000</span></td>
+                <td><span class="trx-p">₩350,000</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-en-html='<span class="trx-n">STANDARD</span><span class="trx-k">Standard</span>'><span class="trx-n">STANDARD</span><span class="trx-k">표준형</span></th>
+                <td><span class="trx-p">₩180,000</span><span class="trx-t">(구면)</span><span class="trx-p">₩270,000</span><span class="trx-t">(비구면)</span></td>
+                <td><span class="trx-p">₩180,000</span></td>
+                <td><span class="trx-p">₩380,000</span></td>
+              </tr>
+              <tr>
+                <th scope="row" data-en-html='<span class="trx-n">PREMIUM</span><span class="trx-k">Premium</span>'><span class="trx-n">PREMIUM</span><span class="trx-k">고급형</span></th>
+                <td><span class="trx-p">₩280,000</span></td>
+                <td><span class="trx-p">₩330,000</span></td>
+                <td><span class="trx-na">—</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="trx-notes">
+          <li><b>BASIC</b><span>가성비 실속형 변색 · 변색 렌즈 입문용</span></li>
+          <li><b>STANDARD</b><span>브랜드 스핀 변색(니콘 BLUV / 호야 등) · 균일한 착색, 빠른 탈색, 청광 차단 강화</span></li>
+          <li><b>PREMIUM</b><span>최신 하이엔드 변색(트랜지션스 Gen S 등) · 선글라스급 진한 농도, 가장 빠른 탈색, 깨끗한 실내 투명도</span></li>
+        </ul>
+      </div>
+
+      <div class="trx-block" data-trx-group="custom">
+        <div class="trx-head">
+          <div class="t">맞춤 변색<em>CUSTOM · TRANS</em></div>
+          <span class="s">제품 × 굴절률</span>
+        </div>
+        <div class="trx-wrap">
+          <table class="trx-table" aria-label="맞춤 변색 렌즈 제품 · 굴절률 가격표">
+            <colgroup><col class="trx-c0"><col><col><col><col></colgroup>
+            <thead>
+              <tr>
+                <th scope="col">제품</th>
+                <th scope="col"><span class="trx-hi">1.56</span><span class="trx-hs">얇음</span></th>
+                <th scope="col"><span class="trx-hi">1.60</span><span class="trx-hs">기본</span></th>
+                <th scope="col"><span class="trx-hi">1.67</span><span class="trx-hs">더 얇음</span></th>
+                <th scope="col"><span class="trx-hi">1.74</span><span class="trx-hs">초고굴절</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><span class="trx-n">BLUEVISION</span><span class="trx-br">한미스위스</span></th>
+                <td><span class="trx-p">₩149,000</span></td>
+                <td><span class="trx-p">₩190,000</span></td>
+                <td><span class="trx-p">₩250,000</span></td>
+                <td><span class="trx-p">₩320,000</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="trx-n">BLUEVISION MAX</span><span class="trx-br">한미스위스</span></th>
+                <td><span class="trx-p">₩200,000</span></td>
+                <td><span class="trx-p">₩240,000</span></td>
+                <td><span class="trx-p">₩300,000</span></td>
+                <td><span class="trx-p">₩400,000</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="trx-n">MY VISION</span><span class="trx-br">HOYA</span></th>
+                <td><span class="trx-p">₩280,000</span></td>
+                <td><span class="trx-p">₩350,000</span></td>
+                <td><span class="trx-p">₩420,000</span></td>
+                <td><span class="trx-na">—</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="trx-notes">
+          <li><b>BLUEVISION</b><span>안경테 치수 · 초점 반영 내면 비구면 설계 · 양안 균형 시야 실속형 맞춤 변색</span></li>
+          <li><b>BLUEVISION MAX</b><span>BLUEVISION + MAX 시야 확대 설계 · 주변부 왜곡 · 울렁거림 감소(고난시 · 부등시 추천)</span></li>
+          <li><b>MY VISION</b><span>호야 정밀 가공 + 강력한 스크래치 방지 코팅 + 프리미엄 변색 기술</span></li>
+        </ul>
+      </div>
+
+      <p class="note" style="margin-top:10px" data-en-html="※ Prices are the <b>lens prices</b> of photochromic lenses (KRW); frame and fitting are not included. For STANDARD 1.60 both the spherical and the aspheric price are shown. A dash (—) means no product is listed for that index.">※ 표시 가격은 변색 렌즈의 <b>렌즈 가격</b>(원)이며 안경테 · 가공비는 포함되지 않습니다. 표준형 1.60은 구면 · 비구면 가격을 함께 적었습니다. 빈칸(—)은 해당 굴절률에 등록된 제품이 없다는 뜻입니다.</p>
+    </div>
   </section>
 
   <!-- 01 등급 -->
@@ -3195,6 +3384,31 @@ const SV_EN = {
 "상담 내용 초기화": "Reset consultation",
 "코팅 · 추가 옵션": "Coating & add-ons",
 "렌즈 가격 · 안경테 별도": "Lens price · frame not included",
+
+/* ── ☀️ 변색 렌즈 가격표 탭 ── */
+"👓 일반 렌즈": "👓 Regular lenses",
+"☀️ 변색 렌즈": "☀️ Photochromic",
+"가격표 종류": "Price table type",
+"렌즈 가격(원) · 안경테 별도": "Lens price (KRW) · frame extra",
+"변색 렌즈 구분": "Photochromic range",
+"기성 3등급 · 맞춤 3종": "Stock 3 tiers · custom 3",
+"변색 렌즈 가격표 — 기성 변색 3등급과 맞춤 변색 3종을 굴절률별로 비교합니다.": "Photochromic price table — 3 stock tiers and 3 custom products compared by index.",
+"기성 변색": "Stock photochromic",
+"맞춤 변색": "Custom photochromic",
+"등급 × 굴절률": "Tier × index",
+"제품 × 굴절률": "Product × index",
+"얇음": "Thin",
+"(구면)": "(Spherical)",
+"(비구면)": "(Aspheric)",
+"한미스위스": "Hanmi Swiss",
+"기성 변색 렌즈 등급 · 굴절률 가격표": "Stock photochromic prices by tier and index",
+"맞춤 변색 렌즈 제품 · 굴절률 가격표": "Custom photochromic prices by product and index",
+"가성비 실속형 변색 · 변색 렌즈 입문용": "Value-first photochromic · a good first photochromic lens",
+"브랜드 스핀 변색(니콘 BLUV / 호야 등) · 균일한 착색, 빠른 탈색, 청광 차단 강화": "Brand spin photochromic (Nikon BLUV / HOYA and others) · even tint, quick fade-back, stronger blue-light blocking",
+"최신 하이엔드 변색(트랜지션스 Gen S 등) · 선글라스급 진한 농도, 가장 빠른 탈색, 깨끗한 실내 투명도": "Latest high-end photochromic (Transitions Gen S and others) · sunglasses-dark tint, fastest fade-back, clearest indoor transparency",
+"안경테 치수 · 초점 반영 내면 비구면 설계 · 양안 균형 시야 실속형 맞춤 변색": "Back-surface aspheric design built from frame size and fitting point · balanced binocular vision, value custom photochromic",
+"BLUEVISION + MAX 시야 확대 설계 · 주변부 왜곡 · 울렁거림 감소(고난시 · 부등시 추천)": "BLUEVISION plus MAX wide-view design · less peripheral distortion and swim (recommended for high astigmatism or anisometropia)",
+"호야 정밀 가공 + 강력한 스크래치 방지 코팅 + 프리미엄 변색 기술": "HOYA precision processing + strong scratch-resistant coating + premium photochromic technology",
 };
 
 const SV_EN_RULES = [
@@ -3466,6 +3680,7 @@ const SV_I18N = (function () {
     scene: 'city', coatScene: 'night',
     framePrice: 0, confirmed: false,
     compare: [], prodOpen: null, cmpMode: 'all', cmpProdMode: 'all', priceFilter: 'all',
+    priceTab: 'normal', trxTab: 'all',
     stage: {
       axis: 'tier', scene: 'night', manualScene: false, focus: 'R',
       side: { L: { tier: 'standard', design: 'aspheric', tint: 'none', coat: 'co-base' }, R: { tier: 'premium', design: 'spheric', tint: 'none', coat: 'co-hydro' } }
@@ -3803,6 +4018,39 @@ const SV_I18N = (function () {
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     syncPricePick();
+  }
+
+  /* ── 가격표 탭 — 👓 일반 렌즈 / ☀️ 변색 렌즈 ── */
+  function setPriceTab(kind) {
+    const t = kind === 'trans' ? 'trans' : 'normal';
+    state.priceTab = t;
+    const normal = $('#priceNormal'), trans = $('#priceTrans');
+    if (normal) normal.hidden = (t !== 'normal');
+    if (trans) trans.hidden = (t !== 'trans');
+    const subN = $('#priceSubNormal'), subT = $('#priceSubTrans');
+    if (subN) subN.hidden = (t !== 'normal');
+    if (subT) subT.hidden = (t !== 'trans');
+    const sec = $('#price');
+    if (sec) sec.classList.toggle('trans-on', t === 'trans');
+    $$('#priceSeg .seg-btn').forEach(b => {
+      const on = b.dataset.priceTab === t;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+
+  /* ── 변색 탭 안의 서브 탭 — 전체 / 기성 변색 / 맞춤 변색 ── */
+  function setTrxTab(kind) {
+    const t = (kind === 'stock' || kind === 'custom') ? kind : 'all';
+    state.trxTab = t;
+    $$('#trxSeg .seg-btn').forEach(b => {
+      const on = b.dataset.trx === t;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    $$('#priceTrans .trx-block').forEach(el => { el.hidden = (t !== 'all' && el.dataset.trxGroup !== t); });
   }
 
   /* 선택 · 굴절률 열 표시만 맞춤 (표 전체를 다시 그리지 않음) */
@@ -6874,6 +7122,32 @@ const SV_I18N = (function () {
       renderBlue();
     });
 
+    /* 📊 가격표 탭 — 👓 일반 렌즈 / ☀️ 변색 렌즈 (누르면 화면이 통째로 바뀜) */
+    $$('#priceSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.priceTab === state.priceTab) return;
+      setPriceTab(b.dataset.priceTab);
+      /* 탭 줄이 화면 위로 지나간 상태라면 가격표 머리로 돌려 세로 위치만 맞춥니다 (가로 이동 없음) */
+      const seg = $('#priceSeg');
+      if (seg) {
+        const top = seg.getBoundingClientRect().top;
+        if (top < stickOffset()) scrollToId('price');
+      }
+    }));
+    $('#priceSeg').addEventListener('keydown', e => {
+      const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+      if (keys.indexOf(e.key) < 0) return;
+      e.preventDefault();
+      const next = e.key === 'ArrowRight' || e.key === 'End' ? 'trans' : 'normal';
+      setPriceTab(next);
+      const b = $('#priceSeg .seg-btn.on');
+      if (b) b.focus();
+    });
+
+    /* ☀️ 변색 서브 탭 — 전체 / 기성 / 맞춤 */
+    $$('#trxSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+      setTrxTab(b.dataset.trx);
+    }));
+
     /* 📊 가격 비교표 — 필터 · 가격 셀 선택 · 선택 카드 */
     $$('#priceFilter .seg-btn').forEach(b => b.addEventListener('click', () => {
       const v = b.dataset.pfilter;
@@ -6979,6 +7253,8 @@ const SV_I18N = (function () {
     if (parseFloat($('#frameRange').value) !== state.frameA) $('#frameRange').value = state.frameA;
     renderAll();
     bind();
+    setPriceTab(state.priceTab);
+    setTrxTab(state.trxTab);
     syncStick();
     if (window.ResizeObserver && $('.topbar')) new ResizeObserver(() => syncStick()).observe($('.topbar'));
     initReveal();
