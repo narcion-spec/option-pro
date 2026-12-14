@@ -9059,8 +9059,14 @@ document.addEventListener('keydown', e => {
 /* ══════════ 시작 ══════════ */
 buildCards(cardsA, 'A');
 buildCards(cardsB, 'B');
-pdEl.value = String(clamp(S.pd, 56, 72));
-faEl.value = String(clamp(S.A, 46, 58));
+/* 시작값의 숫자 라벨도 같이 맞춘다 — 저장된 PD·테 크기나 /fx/ 에서 넘어온 값이
+   64·52 가 아니면 라벨만 기본값으로 남던 문제 */
+S.pd = clamp(S.pd, 56, 72);
+S.A = clamp(S.A, 46, 58);
+pdEl.value = String(S.pd);
+faEl.value = String(S.A);
+$('#l3dPdVal').innerHTML = S.pd + '<em>mm</em>';
+$('#l3dFaVal').innerHTML = S.A + '<em>mm</em>';
 onPower(S.sph, false);
 paintRange(pdEl); paintRange(faEl);
 syncCards();
