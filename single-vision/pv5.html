@@ -1483,7 +1483,7 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
 .l3d-col-hd .d{width:7px;height:7px;border-radius:50%}
 .l3d-col-hd b{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
 .l3d-col-hd i{font-style:normal;margin-left:auto;font-size:10px;color:var(--faint);font-weight:600}
-.l3d-svg{display:block;width:100%;height:auto;overflow:visible}
+.l3d-svg{display:block;width:100%;max-width:360px;height:auto;margin:0 auto;overflow:visible}
 .l3d-metric{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:5px 0;border-top:1px solid var(--line-2)}
 .l3d-metric:first-of-type{border-top:0}
 .l3d-metric .lb{font-size:11px;color:var(--muted)}
@@ -1503,6 +1503,8 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
   .l3d-dock{padding:15px 16px}
   .l3d-sheet{padding:14px 18px 18px}
   .l3d-hint{bottom:58px}
+  .l3d-sheet-body{max-width:900px;margin:0 auto}
+  .l3d-cols.two .l3d-svg{max-width:100%}
 }
 @media (min-width:1180px){
   .l3d-grid{grid-template-columns:minmax(0,1fr) 352px}
@@ -7780,9 +7782,9 @@ let dirty = true, sheetOpen = false, rebuildTimer = 0, visible = true, booted = 
 
 const VIEWS = {
   iso: { az: 0.44, el: 0.24, zoom: 1.00, fy: 0 },
-  top: { az: -0.45, el: 0.90, zoom: 1.10, fy: -18 },
-  side: { az: 1.36, el: 0.09, zoom: 0.92, fy: 0 },
-  front: { az: 0, el: 0.02, zoom: 0.92, fy: 0 }
+  top: { az: -0.45, el: 0.78, zoom: 0.84, fy: 0 },
+  side: { az: 1.36, el: 0.09, zoom: 0.95, fy: 0 },
+  front: { az: 0, el: 0.02, zoom: 0.95, fy: 0 }
 };
 const FOCUS_Z = -14;
 const rot = { az: 0.44, el: 0.24 };
