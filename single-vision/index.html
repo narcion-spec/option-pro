@@ -1493,6 +1493,89 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
 .l3d-metric .vl.warn{color:var(--warn)}
 .l3d-sub{margin:8px 0 2px;font-size:9.5px;color:var(--faint)}
 
+/* ── 🎨 두께 히트맵 토글 · 범례 ── */
+.l3d-heat{position:absolute;right:9px;top:9px;z-index:5;display:inline-flex;align-items:center;gap:5px;
+  height:29px;padding:0 10px;border-radius:10px;border:1px solid rgba(122,164,214,.32);
+  background:rgba(9,20,38,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:#bed0e8;font-size:11px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease}
+.l3d-heat .ic{font-size:12px;line-height:1}
+.l3d-heat.on{border-color:rgba(255,158,116,.6);color:#fff;
+  background:linear-gradient(100deg,rgba(38,86,230,.72),rgba(24,166,192,.6) 45%,rgba(255,122,60,.74));
+  box-shadow:0 0 0 1px rgba(255,168,124,.18),0 10px 22px -14px rgba(255,120,60,.85)}
+.l3d-legend{position:absolute;right:9px;top:44px;z-index:5;width:152px;padding:5px 7px 5px;border-radius:10px;
+  display:grid;gap:3px;background:rgba(9,20,38,.68);border:1px solid rgba(122,164,214,.28);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;
+  font-family:var(--mono);font-size:9px;font-weight:700;color:#dfeaf8;font-variant-numeric:tabular-nums}
+.l3d-legend .lg-bar{height:6px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
+  background:linear-gradient(90deg,#1f4bff,#1e8bff 16%,#1fd6c9 34%,#9ede3c 52%,#ffd62e 68%,#ff9a2b 84%,#ff2f36)}
+.l3d-legend .lg-row{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.l3d-legend .lg-row em{font-style:normal;font-family:var(--font);font-weight:700;color:#93a9c6;letter-spacing:-.02em}
+.l3d-legend .lg-row .lo{color:#9db8ff}
+.l3d-legend .lg-row .hi{color:#ff9ea1}
+
+/* ── 📱 손님용 모드 ── */
+.l3d-guestbtn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;border-radius:12px;
+  border:1px dashed var(--accent-line);background:linear-gradient(180deg,var(--accent-soft),rgba(0,0,0,0));
+  color:var(--accent-ink);font-size:12.5px;font-weight:800;letter-spacing:-.02em;
+  transition:transform .15s ease,border-color .15s ease}
+.l3d-guestbtn small{font-size:10px;font-weight:700;color:var(--faint);letter-spacing:-.02em}
+.l3d-guestbtn:active{transform:scale(.99)}
+.l3dg{position:absolute;inset:0;z-index:6;display:none;pointer-events:none}
+#lens3d.is-guest .l3dg{display:block}
+.l3dg-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:9px 11px;
+  background:linear-gradient(180deg,rgba(4,10,20,.74),rgba(4,10,20,0));pointer-events:none}
+.l3dg-brand{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:#eaf2fc;letter-spacing:-.02em}
+.l3dg-brand .dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,#4ea8ff,#ff7a45);flex:none}
+.l3dg-x{margin-left:auto;width:38px;height:38px;flex:none;border-radius:50%;border:1px solid rgba(190,208,232,.28);
+  background:rgba(10,22,40,.7);color:#eaf2fc;font-size:15px;font-weight:800;line-height:1;pointer-events:auto;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.l3dg-sum{position:absolute;left:11px;top:56px;display:grid;gap:3px;padding:8px 11px 9px;border-radius:13px;pointer-events:none;
+  background:rgba(8,18,34,.64);border:1px solid rgba(122,164,214,.26);box-shadow:0 14px 34px -22px #000;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.l3dg-sum .r{display:flex;align-items:baseline;gap:5px;font-size:10.5px;font-weight:700;color:#a7bcd6;white-space:nowrap}
+.l3dg-sum .r b{font-family:var(--mono);font-size:14px;color:#fff;font-variant-numeric:tabular-nums}
+.l3dg-sum .r b.good{color:#7fe6c8}
+.l3dg-sum .r b.warn{color:#ffc38a}
+.l3dg-sum .r em{font-style:normal;font-family:var(--font);font-size:9.5px;font-weight:700;color:#7f95b3}
+.l3dg-sum .r.hd{color:#dce9f8}
+.l3dg-sum .r.hd b{font-size:12.5px;color:#dce9f8}
+.l3dg-bar{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(12px + env(safe-area-inset-bottom));
+  width:max-content;max-width:min(1060px,calc(100% - 22px));
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;
+  padding:7px;border-radius:17px;pointer-events:auto;
+  background:rgba(8,18,34,.74);border:1px solid rgba(122,164,214,.26);box-shadow:0 26px 54px -32px #000;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.l3dg-grp{display:flex;align-items:center;gap:3px;padding:3px;border-radius:12px;background:rgba(255,255,255,.055)}
+.l3dg-b{min-height:34px;padding:0 11px;border-radius:9px;border:1px solid transparent;background:none;color:#c6d7ec;
+  font-size:11.5px;font-weight:800;white-space:nowrap;letter-spacing:-.02em;transition:background .16s ease,color .16s ease,border-color .16s ease}
+.l3dg-b.on{border-color:rgba(122,178,255,.6);background:linear-gradient(180deg,rgba(78,168,255,.44),rgba(78,168,255,.15));color:#fff}
+.l3dg-b.sep{border-color:rgba(190,208,232,.26)}
+.l3dg-b.heaton{border-color:rgba(255,158,116,.6);color:#fff;
+  background:linear-gradient(100deg,rgba(38,86,230,.7),rgba(24,166,192,.58) 45%,rgba(255,122,60,.72))}
+/* 전체화면 — 같은 캔버스를 화면 가득 (새로 만들지 않아 끊김이 없습니다) */
+html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
+#lens3d.is-guest{position:fixed!important;inset:0;z-index:150;margin:0;padding:0;display:block;
+  background:#050d1a;overflow:hidden;transform:none!important;opacity:1!important}
+#lens3d.is-guest .sec-head{display:none}
+#lens3d.is-guest .l3d{margin:0;border:0;border-radius:0;height:100%;box-shadow:none;background:#050d1a;overflow:hidden;
+  animation:l3dgIn .3s cubic-bezier(.22,.8,.24,1) both}
+#lens3d.is-guest .l3d-grid{height:100%;grid-template-columns:minmax(0,1fr)!important}
+#lens3d.is-guest .l3d-dock{display:none}
+#lens3d.is-guest .l3d-stage{height:100%!important;min-height:0!important;border:0!important}
+#lens3d.is-guest .l3d-views,
+#lens3d.is-guest .l3d-badges,
+#lens3d.is-guest .l3d-sec,
+#lens3d.is-guest .l3d-hint,
+#lens3d.is-guest .l3d-heat{display:none!important}
+#lens3d.is-guest .l3d-legend{top:56px;left:auto;right:11px;width:146px;z-index:7}
+#lens3d.is-guest.is-guest-out .l3d{animation:l3dgOut .2s ease both}
+@keyframes l3dgIn{from{opacity:0;transform:scale(.992)}to{opacity:1;transform:none}}
+@keyframes l3dgOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.996)}}
+@media (prefers-reduced-motion:reduce){
+  #lens3d.is-guest .l3d,#lens3d.is-guest.is-guest-out .l3d{animation:none}
+}
+
 @media (min-width:620px){
   .l3d-stage{height:360px}
   .l3d-cols.two{grid-template-columns:1fr 1fr}
@@ -1508,6 +1591,18 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
 }
 @media (min-width:1180px){
   .l3d-grid{grid-template-columns:minmax(0,1fr) 352px}
+}
+@media (max-width:640px){
+  .l3d-heat{height:27px;padding:0 8px;font-size:10px}
+  .l3d-legend{top:41px;width:132px;font-size:8.5px}
+  .l3d-legend .lg-bar{height:5px}
+  .l3d-guestbtn small{display:none}
+  .l3d-guestbtn{min-height:42px;font-size:12px}
+  .l3dg-bar{gap:4px;padding:5px;border-radius:15px}
+  .l3dg-b{min-height:31px;padding:0 8px;font-size:10.5px}
+  .l3dg-sum{top:52px;padding:7px 9px}
+  .l3dg-sum .r b{font-size:12.5px}
+  #lens3d.is-guest .l3d-legend{top:52px;width:128px}
 }
 @media (max-width:430px){
   .l3d-stage{height:274px}
@@ -2283,6 +2378,11 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
             <button class="l3dv" type="button" data-view="side">측면</button>
             <button class="l3dv" type="button" data-view="front">정면</button>
           </div>
+          <button class="l3d-heat" id="l3dHeatBtn" type="button" aria-pressed="false" aria-label="두께 히트맵 켜기"><span class="ic" aria-hidden="true">🎨</span><span class="tx">두께 히트맵</span></button>
+          <div class="l3d-legend is-hide" id="l3dLegend" role="img" aria-label="두께 히트맵 범례">
+            <span class="lg-bar" aria-hidden="true"></span>
+            <span class="lg-row"><span class="lo"><b id="l3dLgLo">1.0</b>mm <em>파랑</em></span><span class="hi"><b id="l3dLgHi">5.2</b>mm <em>빨강</em></span></span>
+          </div>
           <div class="l3d-hint" id="l3dHint">손가락으로 돌려 보세요 · 두 손가락으로 확대</div>
           <div class="l3d-badges" id="l3dBadges"></div>
           <div class="l3d-tags is-hide" id="l3dTags" aria-hidden="true">
@@ -2291,9 +2391,39 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
           </div>
           <div class="l3d-load" id="l3dLoad"><div><div class="spin"></div><span>3D 안경테를 준비하고 있습니다</span></div></div>
           <button class="l3d-sec" id="l3dSecBtn" type="button" aria-controls="l3dSheet" aria-expanded="false"><span class="ic" aria-hidden="true">🔍</span><span class="tx">단면 확대</span></button>
+
+          <!-- 📱 손님용 모드 — 3D 위에만 얹는 플로팅 조작 (같은 캔버스를 전체화면으로) -->
+          <div class="l3dg" id="l3dGuestUI">
+            <div class="l3dg-top">
+              <span class="l3dg-brand"><span class="dot" aria-hidden="true"></span>3D 두께 비교</span>
+              <button class="l3dg-x" type="button" id="l3dGuestX" aria-label="닫기">✕</button>
+            </div>
+            <div class="l3dg-sum" id="l3dGuestSum" aria-live="polite"></div>
+            <div class="l3dg-bar" role="group" aria-label="손님용 조작">
+              <div class="l3dg-grp" role="group" aria-label="시점 전환">
+                <button class="l3dg-b" type="button" data-gview="top">위에서</button>
+                <button class="l3dg-b on" type="button" data-gview="iso">3D 사선</button>
+                <button class="l3dg-b" type="button" data-gview="side">측면</button>
+                <button class="l3dg-b" type="button" data-gview="front">정면</button>
+              </div>
+              <div class="l3dg-grp" role="group" aria-label="굴절률">
+                <button class="l3dg-b" type="button" data-gidx="1.56">1.56</button>
+                <button class="l3dg-b on" type="button" data-gidx="1.60">1.60</button>
+                <button class="l3dg-b" type="button" data-gidx="1.67">1.67</button>
+                <button class="l3dg-b" type="button" data-gidx="1.74">1.74</button>
+              </div>
+              <div class="l3dg-grp">
+                <button class="l3dg-b sep" type="button" id="l3dGFrame">⇄ 뿔테</button>
+                <button class="l3dg-b" type="button" id="l3dGHeat" aria-pressed="false"><span aria-hidden="true">🎨</span> 히트맵 Off</button>
+                <button class="l3dg-b sep" type="button" id="l3dGuestBack">상담창으로 복귀</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="l3d-dock">
+          <button class="l3d-guestbtn" id="l3dGuestBtn" type="button" aria-pressed="false"><span aria-hidden="true">📱</span> 손님용 모드 <small>전체화면으로 크게 보기</small></button>
+
           <div class="l3d-blk">
             <div class="l3d-h"><span class="l3d-k">안경테 종류</span><span class="l3d-v" id="l3dFrameVal">메탈</span></div>
             <div class="l3d-seg" id="l3dFrameSeg" role="group" aria-label="안경테 종류">
@@ -2958,6 +3088,21 @@ const SV_EN = {
 "3D 안경테를 준비하고 있습니다": "Preparing the 3D frame",
 "단면 확대": "Cross-section",
 "🔍 단면 확대": "🔍 Cross-section",
+"두께 히트맵": "Thickness heatmap",
+"두께 히트맵 켜기": "Turn on the thickness heatmap",
+"두께 히트맵 끄기": "Turn off the thickness heatmap",
+"두께 히트맵 범례": "Thickness heatmap legend",
+"파랑": "Blue",
+"빨강": "Red",
+"히트맵 On": "Heatmap on",
+"히트맵 Off": "Heatmap off",
+"손님용 모드": "Customer mode",
+"전체화면으로 크게 보기": "Show it fullscreen",
+"3D 두께 비교": "3D thickness compare",
+"손님용 조작": "Customer controls",
+"⇄ 뿔테": "⇄ Horn",
+"⇄ 메탈": "⇄ Metal",
+"상담창으로 복귀": "Back to the consultation",
 "가운데": "Centre",
 "테 밖 돌출": "Out of rim",
 "안경테": "Frame",
@@ -7619,6 +7764,7 @@ const S = {
   frame: 'metal',
   idx: seedIdx, idxL: seedIdx, idxR: (seedIdx === '1.74' ? '1.67' : '1.74'),
   compare: false,
+  heat: false,
   view: 'iso'
 };
 
@@ -7643,6 +7789,7 @@ const protrusionOf = et => Math.max(0, et / 2 - rimHalf());
 const baseET = () => thickOf(BY['1.56'].n).et;
 
 const num = (v, d = 2) => (Math.round(v * 100) / 100).toFixed(d);
+const isEN = () => document.documentElement.lang === 'en';
 const mm = (v, d = 2) => num(v, d) + '<em>mm</em>';
 const pow = v => (Math.abs(v) < 0.005 ? '0.00' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2));
 const frameName = () => (S.frame === 'horn' ? '뿔테' : '메탈');
@@ -7676,6 +7823,8 @@ function syncCards() {
   $('#l3dCmpBtn').setAttribute('aria-pressed', S.compare ? 'true' : 'false');
   $('#l3dIdxState').textContent = S.compare ? '왼쪽 · 오른쪽 따로 고르기' : '';
   $('#l3dNow').textContent = frameName() + ' · ' + (S.compare ? (S.idxL + ' / ' + S.idxR) : S.idx);
+  /* 손님용 모드 원터치 칩도 같은 값으로 */
+  $$('#l3dGuestUI .l3dg-b[data-gidx]').forEach(b => b.classList.toggle('on', b.dataset.gidx === a));
 }
 
 function paintCardNumbers() {
@@ -8157,10 +8306,13 @@ function buildFrame() {
     writeLens(mesh, o.cur.ct, o.cur.et);
   });
   geo.dispose();
+  if (S.heat) applyHeat();
+  paintFrameBtn();
 }
 
 function disposeTree(obj) {
   const shared = Object.values(MAT);
+  if (HEAT_MATS) HEAT_MATS.forEach(m => shared.push(m));
   obj.traverse(o => {
     if (o.geometry) o.geometry.dispose();
     if (o.material) {
@@ -8194,6 +8346,7 @@ function retarget() {
     LENSOBJ.R.edge.color.setHex(cR); LENSOBJ.R.edge.emissive.setHex(cR);
     LENSOBJ.L.edge.color.setHex(cL); LENSOBJ.L.edge.emissive.setHex(cL);
   }
+  if (S.heat) applyHeat();
   paintCardNumbers();
   paintBadges();
   syncCards();
@@ -8223,6 +8376,8 @@ function updateTags() {
 
 let lastBadges = '';
 function paintBadges() {
+  paintGuest();
+  if (S.heat) paintLegend();
   const idL = S.compare ? S.idxL : S.idx;
   const idR = S.compare ? S.idxR : S.idx;
   const tL = LENSOBJ.L.cur, tR = LENSOBJ.R.cur;
@@ -8328,7 +8483,7 @@ function bindInput(canvas) {
 }
 
 function pickLens(cx, cy) {
-  if (!renderer || !camera) return;
+  if (!renderer || !camera || guest) return;
   const r = $('#l3dCanvas').getBoundingClientRect();
   const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   const ray = new THREE.Raycaster();
@@ -8337,18 +8492,27 @@ function pickLens(cx, cy) {
   if (hits.length) openSheet();
 }
 
+/* 손님용 전체화면에서는 '위에서'가 잘리지 않도록 살짝 물러서고 초점을 올립니다 */
+const VIEW_GUEST = { top: { z: 1.34, fy: -34 } };
+
 function setView(v) {
   const p = VIEWS[v]; if (!p) return;
   S.view = v;
   let target = p.az;
   while (target - rot.az > Math.PI) target -= Math.PI * 2;
   while (rot.az - target > Math.PI) target += Math.PI * 2;
-  rotT.az = target; rotT.el = p.el; zoomT = p.zoom; focYT = p.fy || 0;
+  const gk = guest ? VIEW_GUEST[v] : null;
+  rotT.az = target; rotT.el = p.el;
+  zoomT = p.zoom * (gk ? gk.z : 1);
+  focYT = (p.fy || 0) + (gk ? gk.fy : 0);
   easing = true; auto = false; vel = { x: 0, y: 0 };
   setViewActive(v);
   dirty = true;
 }
-function setViewActive(v) { $$('#lens3d .l3dv').forEach(b => b.classList.toggle('on', b.dataset.view === v)); }
+function setViewActive(v) {
+  $$('#lens3d .l3dv').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $$('#l3dGuestUI .l3dg-b[data-gview]').forEach(b => b.classList.toggle('on', b.dataset.gview === v));
+}
 
 /* ───────── 리사이즈 · 카메라 ───────── */
 function resize() {
@@ -8359,7 +8523,8 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   const fov = camera.fov * Math.PI / 180;
-  const need = 214;
+  /* 손님용 전체화면 — 같은 구도로 조금 더 크게 (화면 가득) */
+  const need = guest ? (camera.aspect < 1 ? 168 : 200) : 214;
   baseDist = Math.max(260, need / (2 * Math.tan(fov / 2) * Math.min(camera.aspect, 1.45)));
   if (camera.aspect < 1) baseDist *= 1.14;
   camera.updateProjectionMatrix();
@@ -8422,6 +8587,7 @@ function loop(now) {
     }
   }
   if (animating) {
+    if (S.heat) { const hd = heatDomain(); paintHeat(LENSOBJ.L.mesh, hd); paintHeat(LENSOBJ.R.mesh, hd); }
     dirty = true;
     paintBadges();
     if (sheetOpen && now - sheetT > 120) { sheetT = now; paintSheet(); }
@@ -8445,6 +8611,211 @@ function loop(now) {
     dirty = false;
   }
 }
+
+/* ══════════ 🎨 두께 히트맵 ══════════ */
+/* 렌즈 표면 두께(가운데 ~ 가장자리)를 파랑 → 초록/노랑 → 주황/빨강 그라이데션으로 */
+const HEAT_STOPS = [
+  [0.00, 0x1f4bff], [0.16, 0x1e8bff], [0.34, 0x1fd6c9], [0.52, 0x9ede3c],
+  [0.68, 0xffd62e], [0.84, 0xff9a2b], [1.00, 0xff2f36]
+];
+let HEAT_LUT = null, HEAT_MATS = null;
+
+/* 색 기준 범위 — 지금 보이는 렌즈(들)의 가운데 ~ 가장자리 두께 */
+function heatDomain() {
+  const ids = S.compare ? [S.idxL, S.idxR] : [S.idx];
+  let lo = Infinity, hi = 0;
+  ids.forEach(id => {
+    const t = thickOf(BY[id].n);
+    if (t.ct < lo) lo = t.ct;
+    if (t.et > hi) hi = t.et;
+  });
+  lo = Math.max(0.5, Math.floor(lo * 10) / 10);
+  hi = Math.min(11, Math.ceil(hi * 10) / 10);
+  if (hi - lo < 0.6) hi = lo + 0.6;
+  return { lo, hi };
+}
+function heatLUT() {
+  if (HEAT_LUT) return HEAT_LUT;
+  const stops = HEAT_STOPS.map(([p, h]) => ({ p, c: new THREE.Color(h) }));
+  const n = 256, out = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const k = i / (n - 1);
+    let j = 0;
+    while (j < stops.length - 2 && k > stops[j + 1].p) j++;
+    const a = stops[j], b = stops[j + 1];
+    const f = (k - a.p) / ((b.p - a.p) || 1);
+    out[i * 3] = a.c.r + (b.c.r - a.c.r) * f;
+    out[i * 3 + 1] = a.c.g + (b.c.g - a.c.g) * f;
+    out[i * 3 + 2] = a.c.b + (b.c.b - a.c.b) * f;
+  }
+  HEAT_LUT = out;
+  return out;
+}
+function heatMat() {
+  if (HEAT_MATS) return HEAT_MATS[0];
+  HEAT_MATS = [new THREE.MeshStandardMaterial({
+    vertexColors: true, metalness: 0.10, roughness: 0.34, envMapIntensity: 0.75,
+    side: THREE.DoubleSide
+  })];
+  return HEAT_MATS[0];
+}
+/* 꼭짓점마다 실제 두께(mm)를 읽어 색을 다시 계산 — 도수·굴절률·테 변경 시 즉시 */
+function paintHeat(mesh, dom) {
+  if (!mesh || !THREE) return;
+  const g = mesh.geometry;
+  const pos = g.attributes.position.array;
+  let col = g.attributes.color;
+  if (!col || col.array.length !== pos.length) {
+    col = new THREE.BufferAttribute(new Float32Array(pos.length), 3);
+    g.setAttribute('color', col);
+  }
+  const arr = col.array, L = heatLUT();
+  const d = dom || heatDomain();
+  const span = Math.max(0.2, d.hi - d.lo);
+  const BI = FRONT_COUNT;
+  for (let i = 0; i < FRONT_COUNT; i++) {
+    const th = (pos[i * 3 + 2] - pos[(BI + i) * 3 + 2]) / THICK_GAIN;
+    let ci = Math.round(((th - d.lo) / span) * 255);
+    ci = ci < 0 ? 0 : (ci > 255 ? 255 : ci);
+    ci *= 3;
+    const a = i * 3, b = (BI + i) * 3;
+    arr[a] = arr[b] = L[ci];
+    arr[a + 1] = arr[b + 1] = L[ci + 1];
+    arr[a + 2] = arr[b + 2] = L[ci + 2];
+  }
+  col.needsUpdate = true;
+}
+
+function applyHeat() {
+  if (!THREE || !LENSOBJ.L.mesh) return;
+  const hm = S.heat ? heatMat() : null;
+  const dom = heatDomain();
+  ['L', 'R'].forEach(k => {
+    const o = LENSOBJ[k];
+    if (!o.mesh) return;
+    if (hm) { o.mesh.material = [hm, hm]; paintHeat(o.mesh, dom); }
+    else { o.mesh.material = [o.glass, o.edge]; }
+  });
+  const btn = $('#l3dHeatBtn');
+  if (btn) {
+    btn.classList.toggle('on', S.heat);
+    btn.setAttribute('aria-pressed', S.heat ? 'true' : 'false');
+    btn.setAttribute('aria-label', isEN()
+      ? (S.heat ? 'Turn off thickness heatmap' : 'Turn on thickness heatmap')
+      : (S.heat ? '두께 히트맵 끄기' : '두께 히트맵 켜기'));
+  }
+  const gb = $('#l3dGHeat');
+  if (gb) {
+    gb.classList.toggle('heaton', S.heat);
+    gb.setAttribute('aria-pressed', S.heat ? 'true' : 'false');
+    const t = S.heat ? '히트맵 On' : '히트맵 Off';
+    if (gb.dataset.ko !== t) {
+      gb.dataset.ko = t;
+      gb.innerHTML = '<span aria-hidden="true">🎨</span> ' + t;
+    }
+  }
+  const lg = $('#l3dLegend');
+  if (lg) lg.classList.toggle('is-hide', !S.heat);
+  paintLegend();
+  dirty = true;
+}
+
+function paintLegend() {
+  const lg = $('#l3dLegend');
+  if (!lg) return;
+  const d = heatDomain();
+  const lo = num(d.lo, 1), hi = num(d.hi, 1);
+  $('#l3dLgLo').textContent = lo;
+  $('#l3dLgHi').textContent = hi;
+  lg.setAttribute('aria-label', isEN()
+    ? 'Thickness heatmap legend: ' + lo + 'mm blue to ' + hi + 'mm red'
+    : '두께 히트맵 범례 ' + lo + 'mm 파랑부터 ' + hi + 'mm 빨강');
+}
+
+function setHeat(on) {
+  S.heat = !!on;
+  applyHeat();
+  if (S.heat) $('#l3dHint').classList.add('off');
+  dirty = true;
+}
+$('#l3dHeatBtn').addEventListener('click', () => setHeat(!S.heat));
+$('#l3dGHeat').addEventListener('click', () => setHeat(!S.heat));
+
+/* ══════════ 📱 손님용 모드 ══════════ */
+let guest = false, guestTimer = 0, lastGuest = '', guestScroll = 0;
+
+function paintFrameBtn() {
+  const b = $('#l3dGFrame');
+  if (!b) return;
+  const t = S.frame === 'horn' ? '⇄ 메탈' : '⇄ 뿔테';
+  if (b.dataset.ko !== t) { b.dataset.ko = t; b.textContent = t; }
+}
+
+function paintGuest() {
+  const el = $('#l3dGuestSum');
+  if (!el) return;
+  const row = (lb, v, cls) => '<div class="r"><em>' + lb + '</em><b class="' + (cls || '') + '">' + v + '</b>mm</div>';
+  let html;
+  if (S.compare) {
+    html = '<div class="r hd"><b>' + S.idxL + ' / ' + S.idxR + '</b><em>' + frameName() + '</em></div>'
+      + row('왼쪽', num(LENSOBJ.L.cur.et))
+      + row('오른쪽', num(LENSOBJ.R.cur.et));
+  } else {
+    const t = LENSOBJ.L.cur, pr = protrusionOf(t.et);
+    html = '<div class="r hd"><b>' + S.idx + '</b><em>' + frameName() + '</em></div>'
+      + row('가장자리', num(t.et))
+      + row('테 밖 돌출', num(pr), pr <= 0.02 ? 'good' : 'warn');
+  }
+  if (html !== lastGuest) { lastGuest = html; el.innerHTML = html; }
+}
+
+function setGuest(on) {
+  if (on && !guest) guestScroll = window.scrollY;
+  guest = !!on;
+  const sec = $('#lens3d');
+  sec.classList.toggle('is-guest', guest);
+  document.documentElement.classList.toggle('sv-guest', guest);
+  document.body.classList.toggle('sv-guest', guest);
+  const gb = $('#l3dGuestBtn');
+  if (gb) gb.setAttribute('aria-pressed', guest ? 'true' : 'false');
+  if (guest) {
+    if (sheetOpen) closeSheet();
+    paintGuest();
+    paintFrameBtn();
+    if (S.heat) paintLegend();
+    $('#l3dHint').classList.add('off');
+    auto = false;
+    setView('iso');
+  }
+  requestAnimationFrame(() => {
+    /* 화면을 떠날 때 같은 자리에 다시 서도록 스크롤을 되돌립니다 */
+    if (!guest && guestScroll) window.scrollTo(0, guestScroll);
+    resize();
+    dirty = true;
+  });
+  if (guest) setTimeout(() => { resize(); dirty = true; }, 320);
+}
+function openGuest() { if (!guest) setGuest(true); }
+function closeGuest() {
+  if (!guest) return;
+  clearTimeout(guestTimer);
+  const sec = $('#lens3d');
+  if (reduceMotion) { setGuest(false); return; }
+  sec.classList.add('is-guest-out');
+  guestTimer = setTimeout(() => {
+    sec.classList.remove('is-guest-out');
+    setGuest(false);
+  }, 190);
+}
+$('#l3dGuestBtn').addEventListener('click', openGuest);
+$('#l3dGuestX').addEventListener('click', closeGuest);
+$('#l3dGuestBack').addEventListener('click', closeGuest);
+$('#l3dGFrame').addEventListener('click', () => setFrame(S.frame === 'horn' ? 'metal' : 'horn'));
+$$('#l3dGuestUI .l3dg-b[data-gview]').forEach(b => b.addEventListener('click', () => setView(b.dataset.gview)));
+$$('#l3dGuestUI .l3dg-b[data-gidx]').forEach(b => b.addEventListener('click', () => {
+  if (S.compare) S.idxL = b.dataset.gidx; else S.idx = b.dataset.gidx;
+  syncCards(); retarget();
+}));
 
 /* ══════════ 단면 확대 ══════════ */
 function defs(uid, color) {
@@ -8592,7 +8963,11 @@ if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
 }
 $('#l3dSecBtn').addEventListener('click', () => { sheetOpen ? closeSheet() : openSheet(); });
 $('#l3dSheetX').addEventListener('click', closeSheet);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (guest) { closeGuest(); return; }
+  if (sheetOpen) closeSheet();
+});
 
 /* ══════════ 시작 ══════════ */
 buildCards(cardsA, 'A');
