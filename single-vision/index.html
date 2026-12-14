@@ -186,7 +186,7 @@ html[lang="en"] .ev-lbl text{font-size:8px}
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-2)}
 @supports not (backdrop-filter:blur(2px)){.jump{background:var(--bg)}}
 /* 탭 바는 가로로 흐르지 않고 한눈에 들어오게 고정 — 누를 때 화면이 밀리지 않습니다 */
-.jump-scroll{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 16px;min-width:0;overflow:visible}
+.jump-scroll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 16px;min-width:0;overflow:visible}
 .jchip{
   min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 6px;border-radius:999px;
   border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:10.5px;font-weight:700;white-space:nowrap;
@@ -1382,6 +1382,144 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
 .sum-acts{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
 .sum-acts .btn{flex:1 1 150px}
 @media (max-width:430px){.sum-acts .btn{flex:1 1 100%}}
+/* ─────────────── 3D 두께 비교 ─────────────── */
+/* 숨긴 구역 — DOM 은 그대로 두고 화면에서만 감춥니다 (기존 스크립트가 ID 를 계속 참조) */
+#rx[hidden],#index[hidden],#pick[hidden],#ppQuote[hidden],.flow a[hidden]{display:none!important}
+.is-hide{display:none!important}
+.l3d{margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+.l3d-grid{display:grid;grid-template-columns:minmax(0,1fr)}
+.l3d-stage{position:relative;height:318px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(78% 62% at 50% 34%,#17325c 0%,#0d1e3a 46%,#071124 100%),linear-gradient(180deg,#071124,#0b1a33)}
+#l3dCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1;cursor:grab;
+  transition:opacity .26s ease}
+#l3dCanvas:active{cursor:grabbing}
+.l3d-veil{position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(60% 50% at 50% 40%,rgba(90,160,255,.10),transparent 70%),
+             radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(3,8,17,.5) 100%)}
+.l3d-views{position:absolute;left:9px;top:9px;z-index:4;display:flex;gap:3px;padding:3px;border-radius:12px;
+  background:rgba(8,18,34,.6);border:1px solid rgba(140,180,235,.2);max-width:calc(100% - 18px);flex-wrap:wrap}
+.l3dv{height:27px;padding:0 9px;border-radius:8px;border:0;background:none;color:#bed0e8;font-size:11px;font-weight:700;white-space:nowrap}
+.l3dv.on{background:linear-gradient(180deg,rgba(78,168,255,.42),rgba(78,168,255,.16));color:#fff}
+.l3d-hint{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);z-index:4;pointer-events:none;
+  font-size:10.5px;color:#a8c2e2;background:rgba(8,18,34,.6);border:1px solid rgba(140,180,235,.2);
+  padding:5px 11px;border-radius:99px;white-space:nowrap;transition:opacity .45s}
+.l3d-hint.off{opacity:0}
+.l3d-badges{position:absolute;left:9px;bottom:9px;z-index:4;display:flex;flex-direction:column;gap:4px;max-width:calc(100% - 122px)}
+.l3d-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9px;font-size:10.5px;color:#bed0e8;
+  background:rgba(8,18,34,.62);border:1px solid rgba(140,180,235,.2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.l3d-badge .d{width:6px;height:6px;border-radius:50%;flex:none}
+.l3d-badge b{color:#fff;font-family:var(--mono);font-size:11px}
+.l3d-badge i{font-style:normal;color:#7f95b3;font-size:9.5px}
+.l3d-badge.good{border-color:rgba(52,201,163,.55)}
+.l3d-badge.good b{color:#7fe6c8}
+.l3d-sec{position:absolute;right:9px;bottom:9px;z-index:5;height:35px;padding:0 12px;border-radius:11px;border:0;
+  display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#04101f;
+  background:linear-gradient(180deg,#a8dcff,#63b6ff 55%,#3d93e6);
+  box-shadow:0 8px 24px -12px rgba(80,170,255,.95),0 0 0 1px rgba(190,230,255,.45) inset}
+.l3d-load{position:absolute;inset:0;z-index:3;display:grid;place-items:center;color:#8ba3c2;font-size:12px;text-align:center;
+  background:rgba(7,17,36,.5);transition:opacity .4s,visibility .4s}
+.l3d-load.off{opacity:0;visibility:hidden;pointer-events:none}
+.l3d-load .spin{width:24px;height:24px;margin:0 auto 9px;border-radius:50%;border:2px solid rgba(120,170,230,.25);border-top-color:#6fb6ff;animation:l3dSpin 1s linear infinite}
+@keyframes l3dSpin{to{transform:rotate(360deg)}}
+.l3d-tags{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.l3d-tag{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;
+  font-size:10.5px;font-weight:800;color:#eaf4ff;background:rgba(7,17,34,.8);white-space:nowrap;font-variant-numeric:tabular-nums;
+  box-shadow:0 6px 18px -10px rgba(0,0,0,.9);transition:opacity .25s}
+.l3d-tag .d{width:6px;height:6px;border-radius:50%;flex:none}
+.l3d-tag b{font-family:var(--mono);font-size:11px;color:#fff}
+.l3d-tag.l{border:1px solid rgba(124,198,251,.55)}
+.l3d-tag.r{border:1px solid rgba(255,190,122,.55)}
+
+/* 조작 패널 */
+.l3d-dock{padding:13px 14px 15px;display:grid;gap:11px;align-content:start;background:var(--card)}
+.l3d-blk{display:grid;gap:5px;min-width:0}
+.l3d-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.l3d-k{font-size:11px;font-weight:800;color:var(--muted)}
+.l3d-k.s{font-weight:600;color:var(--faint);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l3d-v{font-family:var(--mono);font-size:14.5px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.l3d-v em{font-style:normal;font-size:9.5px;color:var(--faint);margin-left:2px;font-weight:600}
+.l3d-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.l3d-seg button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card-2);color:var(--ink-2);
+  font-size:13px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 4px;
+  transition:background .16s,border-color .16s,color .16s}
+.l3d-seg button small{font-size:9.5px;font-weight:600;color:var(--faint);letter-spacing:-.02em}
+.l3d-seg button.on{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-ink);
+  box-shadow:0 6px 18px -14px var(--accent)}
+.l3d-seg button.on small{color:var(--accent-ink);opacity:.8}
+.l3d-fnote{margin:1px 0 0;font-size:10.5px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.l3d-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.l3d-dock input[type=range]{height:30px}
+.l3d-chips{display:flex;gap:4px;flex-wrap:wrap}
+.l3d-chip{min-height:26px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--card-2);
+  font-size:10.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s,color .15s}
+.l3d-chip.on{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-ink)}
+.l3d-chips.sm .l3d-chip{flex:1;padding:0 3px;font-size:9.5px}
+.l3d-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.l3d-card{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 1px 5px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card-2);color:var(--ink-2);transition:background .16s,border-color .16s}
+.l3d-card .n{font-family:var(--mono);font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.03em}
+.l3d-card .tag{font-size:8.5px;color:var(--faint);letter-spacing:-.02em}
+.l3d-card .mm{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--accent-ink);margin-top:1px}
+.l3d-card .mm em{font-style:normal;font-size:8px;color:var(--faint);margin-left:1px}
+.l3d-card.on{border-color:var(--accent-line);background:var(--accent-soft);box-shadow:0 7px 18px -14px var(--accent)}
+.l3d-card.on .n{color:var(--ink)}
+.l3d-clbl{display:flex;align-items:center;gap:5px;margin:1px 0 0;font-size:9.5px;font-weight:800;color:var(--muted)}
+.l3d-clbl .d{width:6px;height:6px;border-radius:50%}
+.l3d-cmpbtn{width:100%;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);
+  color:var(--ink-2);font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.l3d-cmpbtn.on{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent-ink)}
+.l3d .note{font-size:10px;line-height:1.5;color:var(--faint)}
+
+/* 단면 확대 (페이지 안에서 펼쳐지는 패널) */
+.l3d-sheet{border-top:1px solid var(--line);background:var(--card-2);padding:12px 14px 15px}
+.l3d-sheet-hd{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.l3d-sheet-hd b{font-size:13.5px;font-weight:800;color:var(--ink)}
+.l3d-sheet-hd .sub{font-size:10.5px;color:var(--faint);font-weight:600}
+.l3d-sheet-x{margin-left:auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+  color:var(--muted);font-size:13px;display:grid;place-items:center}
+.l3d-cols{display:grid;gap:10px}
+.l3d-col{border:1px solid var(--line);border-radius:13px;padding:9px 11px 11px;background:var(--card);min-width:0}
+.l3d-col-hd{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:11px;font-weight:800;color:var(--ink-2)}
+.l3d-col-hd .d{width:7px;height:7px;border-radius:50%}
+.l3d-col-hd b{font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+.l3d-col-hd i{font-style:normal;margin-left:auto;font-size:10px;color:var(--faint);font-weight:600}
+.l3d-svg{display:block;width:100%;max-width:360px;height:auto;margin:0 auto;overflow:visible}
+.l3d-metric{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:5px 0;border-top:1px solid var(--line-2)}
+.l3d-metric:first-of-type{border-top:0}
+.l3d-metric .lb{font-size:11px;color:var(--muted)}
+.l3d-metric .vl{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.l3d-metric .vl em{font-style:normal;font-size:9.5px;color:var(--faint);margin-left:1px;font-weight:600}
+.l3d-metric .vl.good{color:var(--good)}
+.l3d-metric .vl.warn{color:var(--warn)}
+.l3d-sub{margin:8px 0 2px;font-size:9.5px;color:var(--faint)}
+
+@media (min-width:620px){
+  .l3d-stage{height:360px}
+  .l3d-cols.two{grid-template-columns:1fr 1fr}
+}
+@media (min-width:880px){
+  .l3d-grid{grid-template-columns:minmax(0,1fr) 324px}
+  .l3d-stage{height:auto;min-height:452px;border-right:1px solid var(--line)}
+  .l3d-dock{padding:15px 16px}
+  .l3d-sheet{padding:14px 18px 18px}
+  .l3d-hint{bottom:58px}
+  .l3d-sheet-body{max-width:900px;margin:0 auto}
+  .l3d-cols.two .l3d-svg{max-width:100%}
+}
+@media (min-width:1180px){
+  .l3d-grid{grid-template-columns:minmax(0,1fr) 352px}
+}
+@media (max-width:430px){
+  .l3d-stage{height:274px}
+  .l3dv{padding:0 7px;font-size:10.5px}
+  .l3d-sec{padding:0 11px;font-size:14px}
+  .l3d-sec .tx{display:none}
+  .l3d-hint{bottom:auto;top:46px;font-size:10px}
+  .l3d-badges{max-width:calc(100% - 74px)}
+}
+@media (prefers-reduced-motion:reduce){
+  #l3dCanvas{transition:none}
+}
 </style>
 </head>
 <body>
@@ -1419,12 +1557,10 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
   <div class="jump-scroll">
     <a class="jchip" href="#price"><b>📊</b> 가격 비교표</a>
     <a class="jchip" href="#tiers"><b>01</b> 등급·제품</a>
-    <a class="jchip" href="#rx"><b>02</b> 도수</a>
-    <a class="jchip" href="#index"><b>03</b> 굴절률·두께</a>
     <a class="jchip" href="#design"><b>04</b> 설계</a>
     <a class="jchip" href="#coating"><b>05</b> 코팅</a>
     <a class="jchip" href="#stage"><b>06</b> 실사 비교</a>
-    <a class="jchip" href="#pick"><b>07</b> 선택·견적</a>
+    <a class="jchip" href="#lens3d"><b>🕶️</b> 3D 두께</a>
   </div>
 </nav>
 
@@ -1459,11 +1595,11 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
   <div class="flow" style="margin-top:14px" aria-label="진행 순서">
       <a href="#choose"><span class="k">Step 01</span><span class="v"><span>◆</span> 등급</span><span class="d">BASIC · STANDARD · PREMIUM</span></a>
       <a href="#tierProds"><span class="k">Step 02</span><span class="v"><span>▤</span> 제품 · 브랜드</span><span class="d">등급별 등록 제품</span></a>
-      <a href="#index"><span class="k">Step 03</span><span class="v"><span>▮</span> 굴절률 · 두께</span><span class="d">1.60 – 1.74</span></a>
+      <a href="#index" hidden><span class="k">Step 03</span><span class="v"><span>▮</span> 굴절률 · 두께</span><span class="d">1.60 – 1.74</span></a>
       <a href="#design"><span class="k">Step 04</span><span class="v"><span>◎</span> 렌즈 설계</span><span class="d">구면 · 비구면 · 양면</span></a>
       <a href="#coating"><span class="k">Step 05</span><span class="v"><span>✦</span> 코팅</span><span class="d">야간 · 스크래치 · 물방울</span></a>
       <a href="#stage"><span class="k">Step 06</span><span class="v"><span>👓</span> 실사 비교</span><span class="d">안경테 좌·우 렌즈</span></a>
-      <a href="#pick"><span class="k">Step 07</span><span class="v"><span>₩</span> 선택 · 견적</span><span class="d">합계 계산</span></a>
+      <a href="#pick" hidden><span class="k">Step 07</span><span class="v"><span>₩</span> 선택 · 견적</span><span class="d">합계 계산</span></a>
     </div>
 
   <!-- 📊 가격 비교표 -->
@@ -1494,7 +1630,7 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
       <span class="pp-m" id="ppMeta">—</span>
       <div class="pp-act">
         <button class="pbtn" type="button" id="ppCmp">비교함 담기</button>
-        <button class="pbtn" type="button" id="ppQuote">견적 보기 →</button>
+        <button class="pbtn" type="button" id="ppQuote" hidden>견적 보기 →</button>
       </div>
     </div>
 
@@ -1723,7 +1859,7 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
       </div>
       <button class="btn btn-soft btn-sm" type="button" id="fitApply">이 등급으로 맞추기</button>
     </div>
-    <p class="note" style="margin-top:8px">※ 참고값은 02 도수에 입력된 값으로 계산됩니다. 직접 입력·수정은 <a href="#rx">02 도수</a>에서 할 수 있습니다.</p>
+    <p class="note" style="margin-top:8px">※ 참고값은 지금 적용된 도수 · PD · 테 크기로 계산됩니다. 이 값은 아래 🕶️ 3D 두께에서 바꿀 수 있습니다.</p>
 
     <!-- 07 · 08 실제 제품 · 브랜드 -->
     <div class="lineup-head" id="tierProds">
@@ -1744,7 +1880,7 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
   </section>
 
   <!-- 02 도수 -->
-  <section class="sec reveal" id="rx">
+  <section class="sec reveal" id="rx" hidden>
     <div class="sec-head">
       <div class="sec-num">02</div>
       <div>
@@ -1815,7 +1951,7 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
   </section>
 
   <!-- 03 굴절률 -->
-  <section class="sec reveal" id="index">
+  <section class="sec reveal" id="index" hidden>
     <div class="sec-head">
       <div class="sec-num">03</div>
       <div>
@@ -2125,8 +2261,108 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
     <p class="note" id="stageNote" style="margin-top:8px"></p>
   </section>
 
+  <!-- 07 · 🕶️ 3D 안경테 · 렌즈 두께 -->
+  <section class="sec reveal" id="lens3d">
+    <div class="sec-head">
+      <div class="sec-num">07</div>
+      <div>
+        <h2 class="sec-title">3D로 보는 안경테 · 렌즈 두께</h2>
+        <p class="sec-sub" data-en-html="Turn the frame and see how far the lens edge comes out of the rim. A thick <b>horn-rim</b> hides the edge that a thin <b>metal</b> frame shows — switch and compare on the spot.">안경테를 돌려 보면서 렌즈 가장자리가 테 밖으로 얼마나 나오는지 확인하세요. 두꺼운 <b>뿔테</b>는 얇은 <b>메탈</b> 테가 드러내는 가장자리를 가려 줍니다 — 눌러서 바로 비교해 보세요.</p>
+      </div>
+      <div class="right"><span class="thin-chip" id="l3dNow">메탈 · 1.60</span></div>
+    </div>
+
+    <div class="l3d">
+      <div class="l3d-grid">
+        <div class="l3d-stage" id="l3dStage">
+          <canvas id="l3dCanvas" aria-label="3D 안경테와 렌즈 두께 — 드래그해서 돌려 보기"></canvas>
+          <div class="l3d-veil" aria-hidden="true"></div>
+          <div class="l3d-views" role="group" aria-label="시점 전환">
+            <button class="l3dv" type="button" data-view="iso">3D 사선</button>
+            <button class="l3dv" type="button" data-view="top">위에서</button>
+            <button class="l3dv" type="button" data-view="side">측면</button>
+            <button class="l3dv" type="button" data-view="front">정면</button>
+          </div>
+          <div class="l3d-hint" id="l3dHint">손가락으로 돌려 보세요 · 두 손가락으로 확대</div>
+          <div class="l3d-badges" id="l3dBadges"></div>
+          <div class="l3d-tags is-hide" id="l3dTags" aria-hidden="true">
+            <span class="l3d-tag l" id="l3dTagL"></span>
+            <span class="l3d-tag r" id="l3dTagR"></span>
+          </div>
+          <div class="l3d-load" id="l3dLoad"><div><div class="spin"></div><span>3D 안경테를 준비하고 있습니다</span></div></div>
+          <button class="l3d-sec" id="l3dSecBtn" type="button" aria-controls="l3dSheet" aria-expanded="false"><span class="ic" aria-hidden="true">🔍</span><span class="tx">단면 확대</span></button>
+        </div>
+
+        <div class="l3d-dock">
+          <div class="l3d-blk">
+            <div class="l3d-h"><span class="l3d-k">안경테 종류</span><span class="l3d-v" id="l3dFrameVal">메탈</span></div>
+            <div class="l3d-seg" id="l3dFrameSeg" role="group" aria-label="안경테 종류">
+              <button type="button" data-frame="metal" aria-pressed="true">메탈 <small>얇은 금속 테</small></button>
+              <button type="button" data-frame="horn" aria-pressed="false">뿔테 <small>두꺼운 아세테이트</small></button>
+            </div>
+            <p class="l3d-fnote" id="l3dFrameNote">림 단면 1.3mm · 가장자리가 테 밖으로 나옵니다.</p>
+          </div>
+
+          <div class="l3d-blk">
+            <div class="l3d-h"><span class="l3d-k">도수 (SPH)</span><span class="l3d-v" id="l3dPwVal">−6.00<em>D</em></span></div>
+            <input type="range" id="l3dPw" min="-10" max="6" step="0.25" value="-6" aria-label="도수">
+            <div class="l3d-chips" id="l3dPwChips">
+              <button class="l3d-chip" type="button" data-pw="-2">−2.00</button>
+              <button class="l3d-chip" type="button" data-pw="-4">−4.00</button>
+              <button class="l3d-chip" type="button" data-pw="-6">−6.00</button>
+              <button class="l3d-chip" type="button" data-pw="-9">−9.00</button>
+              <button class="l3d-chip" type="button" data-pw="2">+2.00</button>
+            </div>
+          </div>
+
+          <div class="l3d-two">
+            <div class="l3d-blk">
+              <div class="l3d-h"><span class="l3d-k">PD</span><span class="l3d-v" id="l3dPdVal">64<em>mm</em></span></div>
+              <input type="range" id="l3dPd" min="56" max="72" step="1" value="64" aria-label="PD">
+              <div class="l3d-chips sm">
+                <button class="l3d-chip" type="button" data-pd="60">좁게</button>
+                <button class="l3d-chip" type="button" data-pd="64">보통</button>
+                <button class="l3d-chip" type="button" data-pd="68">넓게</button>
+              </div>
+            </div>
+            <div class="l3d-blk">
+              <div class="l3d-h"><span class="l3d-k">테 크기 A</span><span class="l3d-v" id="l3dFaVal">52<em>mm</em></span></div>
+              <input type="range" id="l3dFa" min="46" max="58" step="1" value="52" aria-label="테 크기">
+              <div class="l3d-chips sm">
+                <button class="l3d-chip" type="button" data-fa="48">소형</button>
+                <button class="l3d-chip" type="button" data-fa="52">표준</button>
+                <button class="l3d-chip" type="button" data-fa="56">대형</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="l3d-blk">
+            <div class="l3d-h"><span class="l3d-k">굴절률</span><span class="l3d-k s" id="l3dIdxState"></span></div>
+            <div class="l3d-clbl is-hide" id="l3dLblA"><span class="d" style="background:#7cc4ff"></span>왼쪽 렌즈</div>
+            <div class="l3d-cards" id="l3dCardsA"></div>
+            <div class="is-hide" id="l3dCmpWrap">
+              <div class="l3d-clbl"><span class="d" style="background:#ffbf85"></span>오른쪽 렌즈</div>
+              <div class="l3d-cards" id="l3dCardsB"></div>
+            </div>
+            <button class="l3d-cmpbtn" type="button" id="l3dCmpBtn" aria-pressed="false">⇄ 좌·우 비교</button>
+          </div>
+
+          <p class="note">※ 비교용 추정값입니다. 3D 화면의 두께는 차이를 알아보기 쉽게 확대해 그립니다.</p>
+        </div>
+      </div>
+
+      <div class="l3d-sheet is-hide" id="l3dSheet">
+        <div class="l3d-sheet-hd">
+          <b>단면 확대</b><span class="sub" id="l3dSheetSub"></span>
+          <button class="l3d-sheet-x" type="button" id="l3dSheetX" aria-label="닫기">✕</button>
+        </div>
+        <div id="l3dSheetBody"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- 07 선택 -->
-  <section class="sec reveal" id="pick">
+  <section class="sec reveal" id="pick" hidden>
     <div class="sec-head">
       <div class="sec-num">07</div>
       <div>
@@ -2691,6 +2927,58 @@ const singleVisionData = {
    · 영어에서는 숫자·단위·제품명까지 원문 그대로 두고 문구만 바꿉니다.
    ══════════════════════════════════════════════════════════════════ */
 const SV_EN = {
+"3D로 보는 안경테 · 렌즈 두께": "3D frame · lens thickness",
+"3D 두께": "3D thickness",
+"안경테 종류": "Frame type",
+"메탈": "Metal",
+"뿔테": "Horn-rim",
+"얇은 금속 테": "thin metal",
+"두꺼운 아세테이트": "thick acetate",
+"도수 (SPH)": "Rx (SPH)",
+"좁게": "Narrow",
+"보통": "Medium",
+"넓게": "Wide",
+"소형": "Small",
+"대형": "Large",
+"왼쪽 렌즈": "Left lens",
+"오른쪽 렌즈": "Right lens",
+"왼쪽 · 오른쪽 따로 고르기": "Pick left and right separately",
+"좌·우 비교": "L · R compare",
+"⇄ 좌·우 비교": "⇄ L · R compare",
+"중굴절": "Mid-index",
+"고굴절": "High-index",
+"시점 전환": "View",
+"※ 참고값은 지금 적용된 도수 · PD · 테 크기로 계산됩니다. 이 값은 아래 🕶️ 3D 두께에서 바꿀 수 있습니다.": "※ The suggestion is calculated from the Rx, PD and frame size in use. You can change them in 3D thickness below.",
+"3D 사선": "3D",
+"위에서": "Top",
+"측면": "Side",
+"정면": "Front",
+"손가락으로 돌려 보세요 · 두 손가락으로 확대": "Drag to turn · pinch to zoom",
+"드래그해서 돌려 보세요 · 휠로 확대": "Drag to turn · scroll to zoom",
+"3D 안경테를 준비하고 있습니다": "Preparing the 3D frame",
+"단면 확대": "Cross-section",
+"🔍 단면 확대": "🔍 Cross-section",
+"가운데": "Centre",
+"테 밖 돌출": "Out of rim",
+"안경테": "Frame",
+"림 단면": "Rim section",
+"뿔테 림": "Horn rim",
+"림": "Rim",
+"가장자리 두께 (ET)": "Edge thickness (ET)",
+"가운데 두께 (CT)": "Centre thickness (CT)",
+"1.56 기준": "1.56 reference",
+"지금": "Now",
+"림 안쪽": "inside the rim",
+"가려짐": "Covered",
+"가장자리가 테 밖으로 나옵니다.": "The edge comes out of the rim.",
+"가장자리를 모두 가려 줍니다.": "The rim covers the whole edge.",
+"가장자리를 대부분 가려 줍니다.": "The rim covers most of the edge.",
+"3D 안경테와 렌즈 두께 — 드래그해서 돌려 보기": "3D frame and lens thickness — drag to turn",
+"3D 안경테와 렌즈 두께": "3D frame and lens thickness",
+"렌즈 전체 단면": "Full lens cross-section",
+"테 밖 돌출 단면": "Edge protrusion cross-section",
+"비교용 추정값입니다. 3D 화면의 두께는 차이를 알아보기 쉽게 확대해 그립니다.": "Estimates for comparison. The 3D view exaggerates thickness so the difference is easy to see.",
+"※ 비교용 추정값입니다. 3D 화면의 두께는 차이를 알아보기 쉽게 확대해 그립니다.": "※ Estimates for comparison. The 3D view exaggerates thickness so the difference is easy to see.",
 "일반 단초점 렌즈": "Single Vision",
 "일반 단초점": "Single Vision",
 "단초점": "Single vision",
@@ -3769,7 +4057,7 @@ const SV_I18N = (function () {
   }
   function scrollToId(id) {
     const el = document.getElementById(id);
-    if (!el) return;
+    if (!el || el.hasAttribute('hidden')) return;
     const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - stickOffset());
     /* 먼 구역은 애니메이션 없이 바로 — 긴 스크롤로 화면이 훑고 지나가지 않게 */
     const far = Math.abs(top - window.scrollY) > window.innerHeight * 1.5;
@@ -7188,7 +7476,7 @@ const SV_I18N = (function () {
 
   /* 구역 표시 */
   function paintJump() {
-    const secs = ['price', 'tiers', 'rx', 'index', 'design', 'coating', 'stage', 'pick'];
+    const secs = ['price', 'tiers', 'design', 'coating', 'stage', 'lens3d'];
     let cur = null;
     const y = window.scrollY + stickOffset() + 24;
     secs.forEach(id => { const el = document.getElementById(id); if (el && el.offsetTop <= y) cur = id; });
@@ -7269,9 +7557,1052 @@ const SV_I18N = (function () {
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(equalizeChooseCards);
   }
 
+  /* 🕶️ 3D 두께 섹션과 값 공유 — 같은 도수 · PD · 테 크기로 계산합니다 */
+  window.SV_3D_BRIDGE = {
+    getRx: function () {
+      return { sph: state.sph, cyl: state.cyl, axis: state.axis, pd: state.pd, frameA: state.frameA, index: state.index, tier: state.tier };
+    },
+    setRx: function (p) {
+      if (!p) return;
+      if (typeof p.sph === 'number') state.sph = clamp(Math.round(p.sph * 4) / 4, -20, 12);
+      if (typeof p.pd === 'number') state.pd = clamp(p.pd, 48, 80);
+      if (typeof p.frameA === 'number') state.frameA = clamp(p.frameA, 44, 58);
+      saveState();
+      renderLive();
+    }
+  };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
+</script>
+
+<script type="module">
+/* ══════════════════ 🕶️ 3D 안경테 · 렌즈 두께 ══════════════════ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+const IDX = [
+  { id: '1.56', n: 1.56, tag: '일반' },
+  { id: '1.60', n: 1.60, tag: '표준' },
+  { id: '1.67', n: 1.67, tag: '중굴절' },
+  { id: '1.74', n: 1.74, tag: '고굴절' }
+];
+const BY = Object.fromEntries(IDX.map(i => [i.id, i]));
+const DBL = 18;                 /* 브리지(코폭) mm */
+const LENS_C = 0xb6d8f6;
+const THICK_GAIN = 2.2;         /* 화면 두께 확대 배율 */
+const BULGE = 1.4;
+
+/* 안경테 두 종류 — 림 단면 깊이가 곧 가장자리를 가려 주는 정도 */
+const FRAME = {
+  metal: { rimR: 0.62, rimW: 0.62, depth: 1.3, bridge: 0.86, temple: 1.15, hinge: [2.3, 4.0, 2.9], tip: 1.9, inner: 1.0 },
+  horn: { rimR: 2.60, rimW: 3.10, depth: 5.2, bridge: 1.95, temple: 2.15, hinge: [3.4, 6.2, 4.6], tip: 2.3, inner: 0.966 }
+};
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 페이지 상태와의 연결 (single-vision 이 있으면 도수·PD·테 크기를 함께 씁니다) */
+const BR = () => { try { return window.SV_3D_BRIDGE || null; } catch (e) { return null; } };
+const seed = (() => { const b = BR(); try { return b && b.getRx ? b.getRx() : null; } catch (e) { return null; } })();
+const seedIdx = (seed && BY[seed.index]) ? seed.index : '1.60';
+
+const S = {
+  sph: (seed && typeof seed.sph === 'number') ? Math.round(seed.sph * 4) / 4 : -6,
+  cyl: (seed && typeof seed.cyl === 'number') ? seed.cyl : 0,
+  axis: (seed && typeof seed.axis === 'number') ? seed.axis : 0,
+  pd: (seed && typeof seed.pd === 'number') ? seed.pd : 64,
+  A: (seed && typeof seed.frameA === 'number') ? seed.frameA : 52,
+  frame: 'metal',
+  idx: seedIdx, idxL: seedIdx, idxR: (seedIdx === '1.74' ? '1.67' : '1.74'),
+  compare: false,
+  view: 'iso'
+};
+
+/* ══════════ 두께 계산 — 페이지(/single-vision)와 같은 식 ══════════ */
+function dHope() { const r = S.axis * Math.PI / 180; return S.sph + S.cyl * Math.sin(r) * Math.sin(r); }
+function thickOf(n) {
+  const dH = dHope();
+  const off = (S.A + DBL - S.pd) / 2;
+  const rN = Math.max(5, S.A / 2 - off);
+  const rT = Math.max(5, S.A / 2 + off);
+  const q = 2000 * (n - 1);
+  const sagN = Math.abs(dH) * rN * rN / q;
+  const sagT = Math.abs(dH) * rT * rT / q;
+  let center, edgeN, edgeT;
+  if (dH <= 0) { center = 1.0; edgeN = center + sagN; edgeT = center + sagT; }
+  else { center = 1.2 + Math.max(sagN, sagT); edgeN = Math.max(1.0, center - sagN); edgeT = Math.max(1.0, center - sagT); }
+  return { ct: center, et: Math.max(edgeN, edgeT) };
+}
+const F = () => FRAME[S.frame];
+const rimHalf = () => F().depth / 2;
+const protrusionOf = et => Math.max(0, et / 2 - rimHalf());
+const baseET = () => thickOf(BY['1.56'].n).et;
+
+const num = (v, d = 2) => (Math.round(v * 100) / 100).toFixed(d);
+const mm = (v, d = 2) => num(v, d) + '<em>mm</em>';
+const pow = v => (Math.abs(v) < 0.005 ? '0.00' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2));
+const frameName = () => (S.frame === 'horn' ? '뿔테' : '메탈');
+
+/* ══════════ 굴절률 카드 ══════════ */
+function buildCards(host, key) {
+  host.innerHTML = '';
+  IDX.forEach(it => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'l3d-card';
+    b.dataset.idx = it.id;
+    b.innerHTML = `<span class="n">${it.id}</span><span class="tag">${it.tag}</span><span class="mm"><span>–</span><em>mm</em></span>`;
+    b.addEventListener('click', () => {
+      if (S.compare) { if (key === 'B') S.idxR = it.id; else S.idxL = it.id; }
+      else S.idx = it.id;
+      syncCards(); retarget();
+    });
+    host.appendChild(b);
+  });
+}
+const cardsA = $('#l3dCardsA'), cardsB = $('#l3dCardsB');
+
+function syncCards() {
+  const a = S.compare ? S.idxL : S.idx;
+  $$('.l3d-card', cardsA).forEach(c => c.classList.toggle('on', c.dataset.idx === a));
+  $$('.l3d-card', cardsB).forEach(c => c.classList.toggle('on', c.dataset.idx === S.idxR));
+  $('#l3dCmpWrap').classList.toggle('is-hide', !S.compare);
+  $('#l3dLblA').classList.toggle('is-hide', !S.compare);
+  $('#l3dCmpBtn').classList.toggle('on', S.compare);
+  $('#l3dCmpBtn').setAttribute('aria-pressed', S.compare ? 'true' : 'false');
+  $('#l3dIdxState').textContent = S.compare ? '왼쪽 · 오른쪽 따로 고르기' : '';
+  $('#l3dNow').textContent = frameName() + ' · ' + (S.compare ? (S.idxL + ' / ' + S.idxR) : S.idx);
+}
+
+function paintCardNumbers() {
+  $$('.l3d-card', cardsA).forEach(c => {
+    c.querySelector('.mm span').textContent = num(thickOf(BY[c.dataset.idx].n).et);
+  });
+  $$('.l3d-card', cardsB).forEach(c => {
+    c.querySelector('.mm span').textContent = num(thickOf(BY[c.dataset.idx].n).et);
+  });
+}
+
+/* ══════════ 조작 ══════════ */
+const pwEl = $('#l3dPw'), pdEl = $('#l3dPd'), faEl = $('#l3dFa');
+
+function paintRange(el) {
+  if (!el) return;
+  const min = parseFloat(el.min), max = parseFloat(el.max);
+  const p = ((parseFloat(el.value) - min) / (max - min)) * 100;
+  el.style.setProperty('--p', clamp(p, 0, 100).toFixed(1) + '%');
+}
+function onPower(v, push) {
+  S.sph = v;
+  pwEl.value = String(v);
+  paintRange(pwEl);
+  $('#l3dPwVal').innerHTML = pow(v) + '<em>D</em>';
+  $$('#l3dPwChips .l3d-chip').forEach(c => c.classList.toggle('on', Math.abs(Number(c.dataset.pw) - v) < 1e-6));
+  retarget();
+  if (push) pushRx();
+}
+pwEl.addEventListener('input', () => onPower(Number(pwEl.value), false));
+pwEl.addEventListener('change', () => pushRx());
+$$('#l3dPwChips .l3d-chip').forEach(c => c.addEventListener('click', () => onPower(Number(c.dataset.pw), true)));
+
+pdEl.addEventListener('input', () => {
+  S.pd = Number(pdEl.value);
+  paintRange(pdEl);
+  $('#l3dPdVal').innerHTML = S.pd + '<em>mm</em>';
+  retarget();
+});
+pdEl.addEventListener('change', () => pushRx());
+faEl.addEventListener('input', () => {
+  S.A = Number(faEl.value);
+  paintRange(faEl);
+  $('#l3dFaVal').innerHTML = S.A + '<em>mm</em>';
+  retarget();
+  rebuildSoon();
+});
+faEl.addEventListener('change', () => pushRx());
+
+$$('#lens3d .l3d-chip[data-pd]').forEach(c => c.addEventListener('click', () => {
+  pdEl.value = c.dataset.pd;
+  pdEl.dispatchEvent(new Event('input'));
+  pushRx();
+}));
+$$('#lens3d .l3d-chip[data-fa]').forEach(c => c.addEventListener('click', () => {
+  faEl.value = c.dataset.fa;
+  faEl.dispatchEvent(new Event('input'));
+  pushRx();
+}));
+
+$('#l3dCmpBtn').addEventListener('click', () => {
+  S.compare = !S.compare;
+  syncCards(); retarget();
+  if (sheetOpen) paintSheet();
+});
+
+/* 안경테 메탈 ↔ 뿔테 — 잠깐 흐려졌다가 새 테로 */
+let swapTimer = 0;
+function setFrame(next) {
+  if (next !== 'metal' && next !== 'horn') return;
+  if (S.frame === next) return;
+  const cvs = $('#l3dCanvas');
+  $$('#l3dFrameSeg button').forEach(b => {
+    const on = b.dataset.frame === next;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $('#l3dFrameVal').textContent = next === 'horn' ? '뿔테' : '메탈';
+  cvs.style.opacity = '0.35';
+  clearTimeout(swapTimer);
+  swapTimer = setTimeout(() => {
+    S.frame = next;
+    buildFrame();
+    paintBadges();
+    if (sheetOpen) paintSheet();
+    updateTags();
+    syncCards();
+    dirty = true;
+    requestAnimationFrame(() => { cvs.style.opacity = '1'; });
+  }, reduceMotion ? 0 : 130);
+}
+$$('#l3dFrameSeg button').forEach(b => b.addEventListener('click', () => setFrame(b.dataset.frame)));
+
+/* 페이지로 값 넘기기 — 도수·PD·테 크기는 위쪽 가격표·두께 계산과 같은 값입니다 */
+let pushTimer = 0;
+function pushRx() {
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    const b = BR();
+    if (!b || !b.setRx) return;
+    try { b.setRx({ sph: S.sph, pd: S.pd, frameA: S.A }); } catch (e) { /* 무시 */ }
+  }, 60);
+}
+
+/* ══════════ 3D ══════════ */
+const LENSOBJ = {
+  L: { cur: { ct: 1, et: 1 }, tgt: { ct: 1, et: 1 }, mesh: null, glass: null, edge: null, color: 0x4ea8ff },
+  R: { cur: { ct: 1, et: 1 }, tgt: { ct: 1, et: 1 }, mesh: null, glass: null, edge: null, color: 0xffbe7a }
+};
+
+let THREE = null, renderer = null, scene = null, camera = null, rig = null, frameGroup = null;
+let dirty = true, sheetOpen = false, rebuildTimer = 0, visible = true, booted = false;
+
+const VIEWS = {
+  iso: { az: 0.44, el: 0.24, zoom: 1.00, fy: 0 },
+  top: { az: -0.45, el: 0.78, zoom: 0.84, fy: 0 },
+  side: { az: 1.36, el: 0.09, zoom: 0.95, fy: 0 },
+  front: { az: 0, el: 0.02, zoom: 0.95, fy: 0 }
+};
+const FOCUS_Z = -14;
+const rot = { az: 0.44, el: 0.24 };
+const rotT = { az: 0.44, el: 0.24 };
+let focY = 0, focYT = 0;
+const EL_MIN = -0.34, EL_MAX = 1.38;
+let easing = false;
+let zoom = 1, zoomT = 1;
+let auto = !reduceMotion, autoSpeed = 0.22;
+let baseDist = 300;
+
+async function boot() {
+  if (booted) return;
+  booted = true;
+  try {
+    THREE = await import('../lens-3d-demo/vendor/three.module.min.js');
+  } catch (e1) {
+    try {
+      THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
+    } catch (e2) {
+      $('#l3dLoad').innerHTML = '<div><span>3D 엔진을 불러오지 못했습니다.<br>인터넷 연결을 확인한 뒤 새로고침해 주세요.</span></div>';
+      return;
+    }
+  }
+  try { init(); } catch (err) {
+    console.error(err);
+    $('#l3dLoad').innerHTML = '<div><span>이 브라우저에서는 3D 화면을 열 수 없습니다.</span></div>';
+  }
+}
+
+function makeEnv(r) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 0, 256);
+  grd.addColorStop(0, '#0b1a33'); grd.addColorStop(0.42, '#1a3a63');
+  grd.addColorStop(0.52, '#0a1628'); grd.addColorStop(1, '#04080f');
+  g.fillStyle = grd; g.fillRect(0, 0, 512, 256);
+  const blob = (x, y, rx, ry, a) => {
+    const rg = g.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry));
+    rg.addColorStop(0, `rgba(255,255,255,${a})`); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.save(); g.translate(x, y); g.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry)); g.translate(-x, -y);
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, Math.max(rx, ry), 0, Math.PI * 2); g.fill(); g.restore();
+  };
+  blob(96, 54, 130, 62, 0.98);
+  blob(392, 66, 92, 50, 0.62);
+  blob(250, 196, 190, 58, 0.20);
+  blob(20, 140, 70, 90, 0.16);
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(r);
+  const env = pm.fromEquirectangular(tex).texture;
+  pm.dispose(); tex.dispose();
+  return env;
+}
+
+function init() {
+  const canvas = $('#l3dCanvas');
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault(), false);
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+
+  scene = new THREE.Scene();
+  scene.environment = makeEnv(renderer);
+
+  camera = new THREE.PerspectiveCamera(26, 1, 1, 3000);
+  rig = new THREE.Group();
+  scene.add(rig);
+
+  scene.add(new THREE.HemisphereLight(0x93b8ff, 0x050a14, 0.75));
+  const key = new THREE.DirectionalLight(0xffffff, 2.5); key.position.set(70, 120, 160); scene.add(key);
+  const fill = new THREE.DirectionalLight(0x86b8ff, 1.35); fill.position.set(-160, 10, 90); scene.add(fill);
+  const rimA = new THREE.DirectionalLight(0x59c8ff, 2.6); rimA.position.set(-70, 80, -150); scene.add(rimA);
+  const rimB = new THREE.DirectionalLight(0xffb782, 1.25); rimB.position.set(110, -50, -130); scene.add(rimB);
+  const top = new THREE.DirectionalLight(0xffffff, 1.1); top.position.set(0, 200, 20); scene.add(top);
+
+  buildFrame();
+  bindInput(canvas);
+
+  const ro = new ResizeObserver(() => resize());
+  ro.observe($('#l3dStage'));
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => {
+      es.forEach(e => { visible = e.isIntersecting; if (visible) { resize(); dirty = true; } });
+    }, { rootMargin: '120px' }).observe($('#l3dStage'));
+  }
+  resize();
+  retarget();
+  syncCards();
+  paintCardNumbers();
+  paintBadges();
+  $('#l3dLoad').classList.add('off');
+
+  last = performance.now();
+  requestAnimationFrame(loop);
+}
+
+/* ───────── 재질 ───────── */
+const MAT = {};
+function tortoiseTex() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#0c0805'; g.fillRect(0, 0, 512, 512);
+  let s = 20261214;
+  const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+  const pal = ['#301c0c', '#3f240e', '#1d1208', '#5a3413', '#241609', '#6b4218'];
+  for (let i = 0; i < 74; i++) {
+    const x = rnd() * 512, y = rnd() * 512, r = 20 + rnd() * 84;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    const col = pal[(rnd() * pal.length) | 0];
+    grd.addColorStop(0, col + 'e6');
+    grd.addColorStop(0.5, col + '80');
+    grd.addColorStop(1, 'rgba(8,5,2,0)');
+    g.fillStyle = grd;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  for (let i = 0; i < 18; i++) {           /* 밝은 거복등 결 — 아주 드물게 */
+    const x = rnd() * 512, y = rnd() * 512, r = 12 + rnd() * 34;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    grd.addColorStop(0, 'rgba(150,96,40,.34)');
+    grd.addColorStop(1, 'rgba(120,74,28,0)');
+    g.fillStyle = grd;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  for (let i = 0; i < 22; i++) {           /* 결 */
+    g.strokeStyle = `rgba(6,4,2,${0.2 + rnd() * 0.28})`;
+    g.lineWidth = 2 + rnd() * 10;
+    g.beginPath();
+    const y0 = rnd() * 512;
+    g.moveTo(-20, y0);
+    g.bezierCurveTo(160, y0 + (rnd() - .5) * 110, 340, y0 + (rnd() - .5) * 110, 532, y0 + (rnd() - .5) * 80);
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+function mats() {
+  if (MAT.metal) return MAT;
+  MAT.metal = new THREE.MeshStandardMaterial({ color: 0xccd8e8, metalness: 1, roughness: 0.24, envMapIntensity: 1.55 });
+  MAT.metalDark = new THREE.MeshStandardMaterial({ color: 0x8f9dae, metalness: 1, roughness: 0.38, envMapIntensity: 1.15 });
+  MAT.acetate = new THREE.MeshPhysicalMaterial({ color: 0x1b1310, metalness: 0, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.16, envMapIntensity: 1.0 });
+  MAT.horn = new THREE.MeshPhysicalMaterial({ map: tortoiseTex(), color: 0xffffff, metalness: 0, roughness: 0.3, clearcoat: 0.85, clearcoatRoughness: 0.12, envMapIntensity: 0.85, reflectivity: 0.5 });
+  MAT.hornDark = new THREE.MeshPhysicalMaterial({ color: 0x0d0906, metalness: 0, roughness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.14, envMapIntensity: 0.9 });
+  MAT.pad = new THREE.MeshPhysicalMaterial({ color: 0xc3d2e2, metalness: 0, roughness: 0.42, clearcoat: 0.55, transparent: true, opacity: 0.82 });
+  return MAT;
+}
+function glassMat(color) {
+  return new THREE.MeshPhysicalMaterial({
+    color, metalness: 0, roughness: 0.035, transparent: true, opacity: 0.30, depthWrite: false,
+    clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 3.0, side: THREE.DoubleSide, ior: 1.6
+  });
+}
+function edgeMat(color) {
+  return new THREE.MeshPhysicalMaterial({
+    color, metalness: 0, roughness: 0.18, transparent: true, opacity: 0.56, depthWrite: false,
+    clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.45, emissive: new THREE.Color(color),
+    emissiveIntensity: 0.06, side: THREE.DoubleSide, ior: 1.6
+  });
+}
+
+/* ───────── 렌즈 형상 ───────── */
+const R_RINGS = 22, R_SEG = 128;
+const FRONT_COUNT = 1 + R_RINGS * (R_SEG + 1);
+
+function makeLensGeometry() {
+  const vertCount = FRONT_COUNT * 2;
+  const pos = new Float32Array(vertCount * 3);
+  const idx = [];
+  const ring = (r, j) => 1 + (r - 1) * (R_SEG + 1) + j;
+  const B = FRONT_COUNT;
+
+  for (let j = 0; j < R_SEG; j++) {
+    const a = ring(1, j), b = ring(1, j + 1);
+    idx.push(0, a, b);
+    idx.push(B, B + b, B + a);
+  }
+  for (let r = 1; r < R_RINGS; r++) {
+    for (let j = 0; j < R_SEG; j++) {
+      const v00 = ring(r, j), v01 = ring(r, j + 1), v10 = ring(r + 1, j), v11 = ring(r + 1, j + 1);
+      idx.push(v00, v10, v11, v00, v11, v01);
+      idx.push(B + v00, B + v11, B + v10, B + v00, B + v01, B + v11);
+    }
+  }
+  const iFront = idx.length;
+  for (let j = 0; j < R_SEG; j++) {
+    const fA = ring(R_RINGS, j), fB = ring(R_RINGS, j + 1);
+    idx.push(fA, B + fA, B + fB, fA, B + fB, fB);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.addGroup(0, iFront, 0);
+  geo.addGroup(iFront, idx.length - iFront, 1);
+  return geo;
+}
+
+function writeLens(mesh, ct, et) {
+  const geo = mesh.geometry;
+  const arr = geo.attributes.position.array;
+  const A = S.A, B = A * 0.72, P = 2.8;
+  const halfT = et * THICK_GAIN / 2;
+  const ctV = ct * THICK_GAIN, etV = et * THICK_GAIN;
+  const BI = FRONT_COUNT;
+
+  arr[0] = 0; arr[1] = 0; arr[2] = halfT + BULGE;
+  arr[BI * 3] = 0; arr[BI * 3 + 1] = 0; arr[BI * 3 + 2] = halfT + BULGE - ctV;
+
+  for (let r = 1; r <= R_RINGS; r++) {
+    const u = r / R_RINGS;
+    const t = etV + (ctV - etV) * (1 - u * u);
+    const zf = halfT + BULGE * (1 - u * u);
+    for (let j = 0; j <= R_SEG; j++) {
+      const ang = j / R_SEG * Math.PI * 2;
+      const c = Math.cos(ang), s = Math.sin(ang);
+      const x = Math.sign(c) * Math.pow(Math.abs(c), 2 / P) * (A / 2) * u;
+      const y = Math.sign(s) * Math.pow(Math.abs(s), 2 / P) * (B / 2) * u;
+      const fi = (1 + (r - 1) * (R_SEG + 1) + j) * 3;
+      arr[fi] = x; arr[fi + 1] = y; arr[fi + 2] = zf;
+      const bi = (BI + 1 + (r - 1) * (R_SEG + 1) + j) * 3;
+      arr[bi] = x; arr[bi + 1] = y; arr[bi + 2] = zf - t;
+    }
+  }
+  geo.attributes.position.needsUpdate = true;
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+}
+
+function tubeAlong(points, radius, mat, seg) {
+  const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.5);
+  const g = new THREE.TubeGeometry(curve, seg || 64, radius, 10, false);
+  return new THREE.Mesh(g, mat);
+}
+function subCurve(curve, t0, t1, n) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) pts.push(curve.getPoint(t0 + (t1 - t0) * i / n));
+  return pts;
+}
+function seRing(cx, rx, ry, P, N, V3) {
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const ang = i / N * Math.PI * 2;
+    const c = Math.cos(ang), s = Math.sin(ang);
+    const x = cx + Math.sign(c) * Math.pow(Math.abs(c), 2 / P) * rx;
+    const y = Math.sign(s) * Math.pow(Math.abs(s), 2 / P) * ry;
+    pts.push(V3 ? new THREE.Vector3(x, y, 0) : new THREE.Vector2(x, y));
+  }
+  return pts;
+}
+
+function buildFrame() {
+  const M = mats();
+  if (frameGroup) { rig.remove(frameGroup); disposeTree(frameGroup); }
+  frameGroup = new THREE.Group();
+  frameGroup.position.z = 46;
+  rig.add(frameGroup);
+
+  const A = S.A, B = A * 0.72, P = 2.8;
+  const cxL = -(A / 2 + DBL / 2), cxR = (A / 2 + DBL / 2);
+  const horn = S.frame === 'horn';
+  const f = FRAME[S.frame];
+
+  /* ── 림 (테) ── */
+  [cxL, cxR].forEach(cx => {
+    if (horn) {
+      /* 두꺼운 아세테이트 림 — 앞뒤로 깊은 판(플레이트)으로 렌즈 가장자리를 덮습니다 */
+      const outer = seRing(cx, A / 2 + f.rimW, B / 2 + f.rimW, P, 96, false);
+      const inner = seRing(cx, (A / 2) * f.inner, (B / 2) * f.inner, P, 96, false);
+      const shape = new THREE.Shape(outer);
+      shape.holes.push(new THREE.Path(inner));
+      const g = new THREE.ExtrudeGeometry(shape, {
+        depth: f.depth, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.42,
+        bevelSegments: 2, steps: 1, curveSegments: 1
+      });
+      g.translate(0, 0, -f.depth / 2);
+      frameGroup.add(new THREE.Mesh(g, M.horn));
+    } else {
+      const pts = seRing(cx, A / 2, B / 2, P, 80, true);
+      const curve = new THREE.CatmullRomCurve3(pts, true, 'centripetal');
+      const g = new THREE.TubeGeometry(curve, 200, f.rimR, 10, true);
+      frameGroup.add(new THREE.Mesh(g, M.metal));
+    }
+  });
+
+  /* ── 브리지 ── */
+  const outlineX = y => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(y) / (B / 2)), P)), 1 / P) * (A / 2);
+  const brY = B * (horn ? 0.235 : 0.20);
+  const k = horn ? 0.97 : 1;
+  const brInL = cxL + outlineX(brY) * k, brInR = cxR - outlineX(brY) * k;
+  const bz = horn ? f.depth * 0.42 : 1.1;
+  frameGroup.add(tubeAlong([
+    new THREE.Vector3(brInL, brY, bz),
+    new THREE.Vector3(brInL + 3.2, brY * 1.28, bz + 1.1),
+    new THREE.Vector3(0, brY * (horn ? 1.38 : 1.44), bz + 1.6),
+    new THREE.Vector3(brInR - 3.2, brY * 1.28, bz + 1.1),
+    new THREE.Vector3(brInR, brY, bz)
+  ], f.bridge, horn ? M.horn : M.metal, 90));
+
+  /* ── 코받침 ── */
+  [cxL, cxR].forEach((cx, i) => {
+    const dir = i === 0 ? 1 : -1;
+    const inner = cx + dir * (A / 2) * 0.99;
+    const padX = cx + dir * (A / 2) - dir * 3.2;
+    frameGroup.add(tubeAlong([
+      new THREE.Vector3(inner, -B * 0.06, 0.1),
+      new THREE.Vector3(inner - dir * 1.4, -B * 0.13, -2.4),
+      new THREE.Vector3(padX, -B * 0.17, -4.9)
+    ], horn ? 1.15 : 0.5, horn ? M.hornDark : M.metalDark, 26));
+    const pad = new THREE.Mesh(new THREE.SphereGeometry(horn ? 2.9 : 2.4, 18, 14), horn ? M.hornDark : M.pad);
+    pad.scale.set(horn ? 0.5 : 0.46, horn ? 1.25 : 1.2, horn ? 0.42 : 0.36);
+    pad.position.set(padX - dir * 0.8, -B * 0.215, -5.6);
+    pad.rotation.z = dir * 0.22;
+    pad.rotation.x = -0.12;
+    frameGroup.add(pad);
+  });
+
+  /* ── 템플(다리) ── */
+  [cxL, cxR].forEach((cx, i) => {
+    const dir = i === 0 ? -1 : 1;
+    const hx = cx + dir * (A / 2 + (horn ? f.rimW * 0.72 : 0));
+    const hy = B * 0.24;
+
+    const hg = new THREE.BoxGeometry(f.hinge[0], f.hinge[1], f.hinge[2]);
+    const hinge = new THREE.Mesh(hg, horn ? M.hornDark : M.metal);
+    hinge.position.set(hx + dir * 0.2, hy, -1.3);
+    hinge.rotation.z = dir * 0.05;
+    frameGroup.add(hinge);
+
+    const arm = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(hx + dir * 0.9, hy, -2.6),
+      new THREE.Vector3(hx + dir * 2.0, hy + 0.3, -11),
+      new THREE.Vector3(hx + dir * 3.4, hy + 0.1, -44),
+      new THREE.Vector3(hx + dir * 4.2, hy - 2.4, -82),
+      new THREE.Vector3(hx + dir * 3.6, hy - 6.6, -108)
+    ], false, 'catmullrom', 0.5);
+    frameGroup.add(new THREE.Mesh(new THREE.TubeGeometry(arm, 90, f.temple, horn ? 14 : 10, false), horn ? M.horn : M.metal));
+
+    const tipPts = subCurve(arm, horn ? 0.52 : 0.60, 1.0, 12);
+    const tip = new THREE.CatmullRomCurve3(tipPts, false, 'catmullrom', 0.5);
+    frameGroup.add(new THREE.Mesh(new THREE.TubeGeometry(tip, 48, f.tip, 12, false), horn ? M.hornDark : M.acetate));
+  });
+
+  /* ── 렌즈 ── */
+  const geo = makeLensGeometry();
+  [['L', cxL], ['R', cxR]].forEach(([key, cx]) => {
+    const o = LENSOBJ[key];
+    o.glass = glassMat(LENS_C);
+    o.edge = edgeMat((S.compare && key === 'R') ? o.color : (S.compare ? LENSOBJ.L.color : LENS_C));
+    const mesh = new THREE.Mesh(geo.clone(), [o.glass, o.edge]);
+    mesh.position.x = cx;
+    mesh.userData.side = key;
+    frameGroup.add(mesh);
+    o.mesh = mesh;
+    writeLens(mesh, o.cur.ct, o.cur.et);
+  });
+  geo.dispose();
+}
+
+function disposeTree(obj) {
+  const shared = Object.values(MAT);
+  obj.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      const arr = Array.isArray(o.material) ? o.material : [o.material];
+      arr.forEach(m => { if (shared.indexOf(m) < 0) m.dispose(); });
+    }
+  });
+}
+
+function rebuildSoon() {
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(() => {
+    if (!frameGroup) return;
+    buildFrame();
+    paintBadges();
+    dirty = true;
+  }, 130);
+}
+
+/* ───────── 목표 두께 → 애니메이션 ───────── */
+function retarget() {
+  const idL = S.compare ? S.idxL : S.idx;
+  const idR = S.compare ? S.idxR : S.idx;
+  const tL = thickOf(BY[idL].n), tR = thickOf(BY[idR].n);
+  LENSOBJ.L.tgt = tL; LENSOBJ.R.tgt = tR;
+  if (LENSOBJ.R.glass) {
+    const cR = S.compare ? LENSOBJ.R.color : LENS_C;
+    const cL = S.compare ? LENSOBJ.L.color : LENS_C;
+    LENSOBJ.R.glass.color.setHex(LENS_C);
+    LENSOBJ.L.glass.color.setHex(LENS_C);
+    LENSOBJ.R.edge.color.setHex(cR); LENSOBJ.R.edge.emissive.setHex(cR);
+    LENSOBJ.L.edge.color.setHex(cL); LENSOBJ.L.edge.emissive.setHex(cL);
+  }
+  paintCardNumbers();
+  paintBadges();
+  syncCards();
+  if (sheetOpen) paintSheet();
+  dirty = true;
+}
+
+const tagsEl = $('#l3dTags'), tagL = $('#l3dTagL'), tagR = $('#l3dTagR');
+function updateTags() {
+  if (!S.compare || !camera || !frameGroup) { tagsEl.classList.add('is-hide'); return; }
+  tagsEl.classList.remove('is-hide');
+  const st = $('#l3dStage');
+  const w = st.clientWidth, h = st.clientHeight;
+  const yy = S.A * 0.72 * 0.5 + 7;
+  [['L', tagL, '왼쪽'], ['R', tagR, '오른쪽']].forEach(([key, el, name]) => {
+    const cx = key === 'L' ? -(S.A / 2 + DBL / 2) : (S.A / 2 + DBL / 2);
+    const v = new THREE.Vector3(cx, yy, 0);
+    frameGroup.localToWorld(v);
+    v.project(camera);
+    const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
+    el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    el.style.opacity = v.z < 1 ? '1' : '0';
+    const t = LENSOBJ[key].cur;
+    el.innerHTML = `<span class="d" style="background:${key === 'L' ? '#7cc4ff' : '#ffbf85'}"></span>${name} <b>${BY[S.compare ? (key === 'L' ? S.idxL : S.idxR) : S.idx].id}</b> · ${num(t.et)}mm`;
+  });
+}
+
+let lastBadges = '';
+function paintBadges() {
+  const idL = S.compare ? S.idxL : S.idx;
+  const idR = S.compare ? S.idxR : S.idx;
+  const tL = LENSOBJ.L.cur, tR = LENSOBJ.R.cur;
+  let html;
+  if (S.compare) {
+    html = `<div class="l3d-badge"><span class="d" style="background:#7cc4ff"></span><i>왼쪽</i><b>${idL}</b><b>${num(tL.et)}</b><i>mm</i></div>`
+      + `<div class="l3d-badge"><span class="d" style="background:#ffbf85"></span><i>오른쪽</i><b>${idR}</b><b>${num(tR.et)}</b><i>mm</i></div>`;
+  } else {
+    const pr = protrusionOf(tL.et);
+    html = `<div class="l3d-badge"><span class="d" style="background:#7cc4ff"></span><b>${idL}</b><i>가장자리</i><b>${num(tL.et)}</b><i>mm</i><i>·</i><i>가운데</i><b>${num(tL.ct)}</b><i>mm</i></div>`
+      + `<div class="l3d-badge ${pr <= 0.02 ? 'good' : ''}"><b>${frameName()}</b><i>테 밖 돌출</i><b>${num(pr)}</b><i>mm</i></div>`;
+  }
+  if (html === lastBadges) return;
+  lastBadges = html;
+  $('#l3dBadges').innerHTML = html;
+  const note = $('#l3dFrameNote');
+  if (note) {
+    const pr = protrusionOf(LENSOBJ.L.cur.et);
+    note.innerHTML = '<span>림 단면</span> ' + F().depth.toFixed(1) + 'mm · <span>'
+      + (S.frame === 'horn'
+        ? (pr <= 0.02 ? '가장자리를 모두 가려 줍니다.' : '가장자리를 대부분 가려 줍니다.')
+        : '가장자리가 테 밖으로 나옵니다.') + '</span>';
+  }
+}
+
+/* ───────── 입력 ───────── */
+const pointers = new Map();
+let dragging = false, tapStart = null, lastMv = { x: 0, y: 0 }, vel = { x: 0, y: 0 };
+let pinchDist = 0, pinchZoom = 1;
+
+function bindInput(canvas) {
+  const el = canvas;
+  el.addEventListener('pointerdown', e => {
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragging = true; easing = false; auto = false;
+      tapStart = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
+      lastMv = { x: e.clientX, y: e.clientY };
+      vel = { x: 0, y: 0 };
+    } else if (pointers.size === 2) {
+      const [a, b] = Array.from(pointers.values());
+      pinchDist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      pinchZoom = zoom;
+      dragging = false;
+    }
+    $('#l3dHint').classList.add('off');
+  });
+
+  el.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size >= 2) {
+      const [a, b] = Array.from(pointers.values());
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      zoomT = clamp(pinchZoom * (pinchDist / d), 0.5, 2.1);
+      zoom = zoomT; dirty = true;
+      return;
+    }
+    if (!dragging) return;
+    const dx = e.clientX - lastMv.x, dy = e.clientY - lastMv.y;
+    lastMv = { x: e.clientX, y: e.clientY };
+    if (tapStart) tapStart.moved += Math.abs(dx) + Math.abs(dy);
+    const k = 0.0062;
+    rot.az += dx * k;
+    rot.el = clamp(rot.el + dy * k, EL_MIN, EL_MAX);
+    rotT.az = rot.az; rotT.el = rot.el;
+    vel = { x: dx * k, y: dy * k };
+    setViewActive(null);
+    dirty = true;
+  });
+
+  const end = e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) {
+      const wasTap = tapStart && tapStart.moved < 7 && performance.now() - tapStart.t < 430;
+      dragging = false;
+      if (wasTap) pickLens(e.clientX, e.clientY);
+      tapStart = null;
+    } else if (pointers.size === 1) {
+      const p = Array.from(pointers.values())[0];
+      lastMv = { x: p.x, y: p.y };
+      dragging = true; vel = { x: 0, y: 0 };
+    }
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoomT = clamp(zoomT * (1 + Math.sign(e.deltaY) * 0.10), 0.5, 2.1);
+    dirty = true;
+  }, { passive: false });
+
+  $$('#lens3d .l3dv').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+
+  $('#l3dStage').addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeSheet();
+    if (e.key === 'ArrowLeft') { rotT.az -= 0.12; easing = true; setViewActive(null); dirty = true; }
+    if (e.key === 'ArrowRight') { rotT.az += 0.12; easing = true; setViewActive(null); dirty = true; }
+  });
+}
+
+function pickLens(cx, cy) {
+  if (!renderer || !camera) return;
+  const r = $('#l3dCanvas').getBoundingClientRect();
+  const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects([LENSOBJ.L.mesh, LENSOBJ.R.mesh].filter(Boolean), false);
+  if (hits.length) openSheet();
+}
+
+function setView(v) {
+  const p = VIEWS[v]; if (!p) return;
+  S.view = v;
+  let target = p.az;
+  while (target - rot.az > Math.PI) target -= Math.PI * 2;
+  while (rot.az - target > Math.PI) target += Math.PI * 2;
+  rotT.az = target; rotT.el = p.el; zoomT = p.zoom; focYT = p.fy || 0;
+  easing = true; auto = false; vel = { x: 0, y: 0 };
+  setViewActive(v);
+  dirty = true;
+}
+function setViewActive(v) { $$('#lens3d .l3dv').forEach(b => b.classList.toggle('on', b.dataset.view === v)); }
+
+/* ───────── 리사이즈 · 카메라 ───────── */
+function resize() {
+  if (!renderer) return;
+  const st = $('#l3dStage');
+  const w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const fov = camera.fov * Math.PI / 180;
+  const need = 214;
+  baseDist = Math.max(260, need / (2 * Math.tan(fov / 2) * Math.min(camera.aspect, 1.45)));
+  if (camera.aspect < 1) baseDist *= 1.14;
+  camera.updateProjectionMatrix();
+  const fx = FOCUS_Z * Math.sin(rot.az), fz = FOCUS_Z * Math.cos(rot.az);
+  camera.position.set(fx, focY + Math.sin(rot.el) * baseDist * zoom, fz + Math.cos(rot.el) * baseDist * zoom);
+  camera.lookAt(fx, focY, fz);
+  dirty = true;
+}
+
+/* ───────── 루프 ───────── */
+let last = 0, sheetT = 0;
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  last = now;
+  if (!renderer) return;
+
+  if (easing) {
+    const f = 1 - Math.exp(-dt * 7.4);
+    rot.az += (rotT.az - rot.az) * f;
+    rot.el += (rotT.el - rot.el) * f;
+    focY += (focYT - focY) * f;
+    if (Math.abs(rotT.az - rot.az) < 0.0022 && Math.abs(rotT.el - rot.el) < 0.0008) {
+      rot.az = rotT.az; rot.el = rotT.el; easing = false;
+    }
+    dirty = true;
+  } else if (!dragging) {
+    if (Math.abs(vel.x) > 1e-4 || Math.abs(vel.y) > 1e-4) {
+      rot.az += vel.x; rot.el = clamp(rot.el + vel.y, EL_MIN, EL_MAX);
+      vel.x *= 0.93; vel.y *= 0.93;
+      rotT.az = rot.az; rotT.el = rot.el;
+      dirty = true;
+    } else if (auto) {
+      rot.az += autoSpeed * dt;
+      rotT.az = rot.az;
+      dirty = true;
+    }
+  }
+  if (Math.abs(zoomT - zoom) > 0.0015) {
+    zoom += (zoomT - zoom) * (1 - Math.exp(-dt * 9));
+    dirty = true;
+  }
+
+  if (rig) rig.rotation.y = rot.az;
+
+  let animating = false;
+  for (const key of ['L', 'R']) {
+    const o = LENSOBJ[key];
+    const f = 1 - Math.exp(-dt * 7.2);
+    const dct = o.tgt.ct - o.cur.ct, det = o.tgt.et - o.cur.et;
+    if (Math.abs(dct) > 0.0004 || Math.abs(det) > 0.0004) {
+      o.cur.ct += dct * f; o.cur.et += det * f;
+      if (o.mesh) writeLens(o.mesh, o.cur.ct, o.cur.et);
+      animating = true;
+    } else if (Math.abs(dct) + Math.abs(det) > 0) {
+      o.cur.ct = o.tgt.ct; o.cur.et = o.tgt.et;
+      if (o.mesh) writeLens(o.mesh, o.cur.ct, o.cur.et);
+      animating = true;
+    }
+  }
+  if (animating) {
+    dirty = true;
+    paintBadges();
+    if (sheetOpen && now - sheetT > 120) { sheetT = now; paintSheet(); }
+  }
+
+  if (camera) {
+    const d = baseDist * zoom;
+    const fx = FOCUS_Z * Math.sin(rot.az), fz = FOCUS_Z * Math.cos(rot.az);
+    const py = Math.sin(rot.el) * d, pz = Math.cos(rot.el) * d;
+    if (Math.abs(camera.position.y - (focY + py)) > 0.008 || Math.abs(camera.position.z - (fz + pz)) > 0.008
+      || Math.abs(camera.position.x - fx) > 0.008) {
+      camera.position.set(fx, focY + py, fz + pz);
+      camera.lookAt(fx, focY, fz);
+      dirty = true;
+    }
+  }
+
+  if (dirty && visible) {
+    renderer.render(scene, camera);
+    updateTags();
+    dirty = false;
+  }
+}
+
+/* ══════════ 단면 확대 ══════════ */
+function defs(uid, color) {
+  return `<defs>
+    <linearGradient id="e${uid}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${color}" stop-opacity=".22"/>
+      <stop offset="1" stop-color="${color}" stop-opacity=".62"/>
+    </linearGradient>
+    <linearGradient id="p${uid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${color}" stop-opacity=".55"/>
+      <stop offset="1" stop-color="${color}" stop-opacity=".16"/>
+    </linearGradient>
+    <radialGradient id="m${uid}" cx="34%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#f2f8ff"/><stop offset="52%" stop-color="#a9bacf"/><stop offset="1" stop-color="#586a80"/>
+    </radialGradient>
+    <radialGradient id="h${uid}" cx="34%" cy="26%" r="80%">
+      <stop offset="0" stop-color="#6d4522"/><stop offset="45%" stop-color="#3a2313"/><stop offset="1" stop-color="#150d08"/>
+    </radialGradient>
+    <marker id="${uid}a" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M8 0 L0 4 L8 8z" fill="var(--muted)"/></marker>
+    <marker id="${uid}b" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8z" fill="var(--muted)"/></marker>
+  </defs>`;
+}
+
+function svgProfile(t, color, uid, base) {
+  const W = 300, H = 118, cx = 150, cy = 62, HW = 106, zs = 7.2;
+  const shape = (tt) => {
+    const zf = u => tt.et / 2 + BULGE * (1 - u * u);
+    const zb = u => zf(u) - (tt.et + (tt.ct - tt.et) * (1 - u * u));
+    const N = 44;
+    let d = '';
+    for (let i = 0; i <= N; i++) {
+      const u = -1 + 2 * i / N;
+      d += (i ? 'L' : 'M') + (cx + u * HW).toFixed(1) + ' ' + (cy - zf(u) * zs).toFixed(1);
+    }
+    for (let i = N; i >= 0; i--) {
+      const u = -1 + 2 * i / N;
+      d += 'L' + (cx + u * HW).toFixed(1) + ' ' + (cy - zb(u) * zs).toFixed(1);
+    }
+    return d + 'Z';
+  };
+  const dBase = base ? shape(base) : '';
+  const dNow = shape(t);
+  return `<svg class="l3d-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="렌즈 전체 단면">
+  ${defs(uid, color)}
+  <line x1="${cx - HW}" y1="${cy}" x2="${cx + HW}" y2="${cy}" stroke="var(--faint)" stroke-width="1" stroke-dasharray="2 4" opacity=".4"/>
+  ${base ? `<path d="${dBase}" fill="none" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>` : ''}
+  <path d="${dNow}" fill="url(#p${uid})" stroke="${color}" stroke-width="1.6" stroke-linejoin="round"/>
+  <text x="${cx - HW}" y="${H - 6}" font-size="9" fill="var(--faint)" letter-spacing=".04em">가운데</text>
+  <text x="${cx + HW}" y="${H - 6}" font-size="9" fill="var(--faint)" text-anchor="end" letter-spacing=".04em">가장자리</text>
+  <g font-size="9" fill="var(--muted)">
+    <line x1="${cx + 36}" y1="12" x2="${cx + 52}" y2="12" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <text x="${cx + 57}" y="15">1.56 기준</text>
+    <line x1="${cx + 36}" y1="26" x2="${cx + 52}" y2="26" stroke="${color}" stroke-width="1.6"/>
+    <text x="${cx + 57}" y="29" fill="var(--ink)">지금 ${num(t.et)}</text>
+  </g>
+</svg>`;
+}
+
+function svgEdge(t, color, uid) {
+  const horn = S.frame === 'horn';
+  const W = 300, H = 128, cy = 62, zs = 11.4;
+  const ET = t.et, half = ET / 2 * zs, halfL = ET * 0.84 / 2 * zs;
+  const rimCx = 150, rimR = horn ? Math.max(17, F().depth / 2 * zs * 0.92) : 8.0, x0 = 14;
+  const px = rimCx + rimR + 40;
+  const d = `M${x0},${cy - halfL} Q${(x0 + rimCx) / 2},${cy - half - 1.2} ${rimCx},${cy - half}`
+    + ` L${rimCx},${cy + half} Q${(x0 + rimCx) / 2},${cy + half + 1.2} ${x0},${cy + halfL} Z`;
+  const pTop = cy - half, rTop = cy - rimR;
+  const my = (pTop + rTop) / 2;
+  const pr = protrusionOf(ET);
+  const covered = pr <= 0.02;
+  return `<svg class="l3d-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="테 밖 돌출 단면">
+  ${defs(uid, color)}
+  <line x1="${rimCx}" y1="${cy}" x2="${W - 6}" y2="${cy}" stroke="var(--faint)" stroke-width="1" stroke-dasharray="2 3" opacity=".4"/>
+  <path d="${d}" fill="url(#e${uid})" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>
+  <ellipse cx="${rimCx}" cy="${cy}" rx="${rimR}" ry="${rimR}" fill="url(#${horn ? 'h' : 'm'}${uid})" stroke="${horn ? 'rgba(255,225,190,.5)' : '#e2eefb'}" stroke-width=".9"/>
+  ${covered
+      ? `<text x="${px - 6}" y="${my + 3}" font-size="11" font-weight="700" fill="var(--good)" font-family="JetBrains Mono,monospace">가려짐</text>
+         <text x="${px - 6}" y="${my + 15}" font-size="8.5" fill="var(--faint)">림 안쪽</text>`
+      : `<line x1="${rimCx + rimR * 0.5}" y1="${rTop}" x2="${px + 4}" y2="${rTop}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>
+         <line x1="${rimCx}" y1="${pTop}" x2="${px + 4}" y2="${pTop}" stroke="${color}" stroke-width="1" stroke-dasharray="2 3" opacity=".7"/>
+         <line x1="${px}" y1="${rTop}" x2="${px}" y2="${pTop}" stroke="var(--warn)" stroke-width="1.2" marker-start="url(#${uid}a)" marker-end="url(#${uid}b)"/>
+         <text x="${px + 7}" y="${my + 2}" font-size="11" font-weight="700" fill="var(--warn)" font-family="JetBrains Mono,monospace">${num(pr)}<tspan font-size="8">mm</tspan></text>
+         <text x="${px + 7}" y="${my + 14}" font-size="8.5" fill="var(--faint)">테 밖 돌출</text>`}
+  <text x="${x0}" y="${cy + 2.5}" font-size="9" fill="var(--ink-2)" opacity=".85">렌즈</text>
+  <text x="${rimCx}" y="${H - 5}" font-size="8.5" fill="var(--faint)" text-anchor="middle"><tspan>${horn ? '뿔테 림' : '림'}</tspan><tspan> 단면</tspan><tspan> · ×${zs.toFixed(1)}</tspan></text>
+</svg>`;
+}
+
+function metric(label, value, unit, cls) {
+  return `<div class="l3d-metric"><span class="lb">${label}</span><span class="vl ${cls || ''}">${value}<em>${unit || ''}</em></span></div>`;
+}
+
+function colHTML(side, id, t, color, uid) {
+  const pr = protrusionOf(t.et);
+  const base = baseET();
+  const gain = base > 0 ? (1 - t.et / base) * 100 : 0;
+  const label = side === 'L' ? '왼쪽' : (side === 'R' ? '오른쪽' : '렌즈');
+  const imp = Math.abs(gain) < 0.4 ? '<span style="color:var(--faint)">기준</span>'
+    : (gain > 0 ? `<span style="color:var(--good)">−${num(gain, 0)}%</span>` : `<span style="color:var(--muted)">+${num(-gain, 0)}%</span>`);
+  return `<div class="l3d-col">
+    <div class="l3d-col-hd"><span class="d" style="background:${color}"></span>${label} <b>${id}</b><i>n=${BY[id].n.toFixed(2)}</i></div>
+    ${svgEdge(t, color, uid)}
+    ${metric('가장자리 두께 (ET)', num(t.et), 'mm')}
+    ${metric('가운데 두께 (CT)', num(t.ct), 'mm')}
+    ${metric('테 밖 돌출', num(pr), 'mm', pr <= 0.02 ? 'good' : 'warn')}
+    ${metric('안경테', frameName(), '')}
+    ${metric('림 단면', F().depth.toFixed(1), 'mm')}
+    ${metric(side === 'S' ? '1.56 대비 얇기' : '1.56 대비', imp, '')}
+    ${side === 'S' ? `<div class="l3d-sub">렌즈 전체 단면 — 1.56 기준선과 비교</div>${svgProfile(t, color, uid + 'p', { ct: t.ct, et: baseET() })}` : ''}
+  </div>`;
+}
+
+function paintSheet() {
+  const body = $('#l3dSheetBody');
+  const idL = S.compare ? S.idxL : S.idx;
+  const idR = S.compare ? S.idxR : S.idx;
+  if (S.compare) {
+    $('#l3dSheetSub').textContent = `좌 ${idL} · 우 ${idR} · ${frameName()}`;
+    body.innerHTML = `<div class="l3d-cols two">
+      ${colHTML('L', idL, LENSOBJ.L.cur, '#3b8fe0', 'l')}
+      ${colHTML('R', idR, LENSOBJ.R.cur, '#d08a34', 'r')}
+    </div>`;
+  } else {
+    $('#l3dSheetSub').textContent = `굴절률 ${idL} · ${frameName()}`;
+    body.innerHTML = `<div class="l3d-cols">${colHTML('S', idL, LENSOBJ.L.cur, '#3b8fe0', 's')}</div>`;
+  }
+}
+
+function openSheet() {
+  sheetOpen = true;
+  paintSheet();
+  $('#l3dSheet').classList.remove('is-hide');
+  $('#l3dSecBtn').setAttribute('aria-expanded', 'true');
+}
+function closeSheet() {
+  sheetOpen = false;
+  $('#l3dSheet').classList.add('is-hide');
+  $('#l3dSecBtn').setAttribute('aria-expanded', 'false');
+}
+
+if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+  $('#l3dHint').textContent = '드래그해서 돌려 보세요 · 휠로 확대';
+}
+$('#l3dSecBtn').addEventListener('click', () => { sheetOpen ? closeSheet() : openSheet(); });
+$('#l3dSheetX').addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
+
+/* ══════════ 시작 ══════════ */
+buildCards(cardsA, 'A');
+buildCards(cardsB, 'B');
+pdEl.value = String(clamp(S.pd, 56, 72));
+faEl.value = String(clamp(S.A, 46, 58));
+onPower(S.sph, false);
+paintRange(pdEl); paintRange(faEl);
+syncCards();
+setViewActive('iso');
+paintBadges();
+boot();
 </script>
 </body>
 </html>
