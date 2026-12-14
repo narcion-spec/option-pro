@@ -6694,6 +6694,8 @@ const SV_I18N = (function () {
       const fsc = e.target.closest('[data-fscene]');
       if (fsc) {
         state.coatScene = fsc.dataset.fscene;
+        /* 장면 탭을 넘기면 등급은 BASIC부터 다시 — 아래 견적 등급(state.tier)은 그대로 둔다 */
+        VIEWER.tier = 'basic';
         saveState(); renderCoatPanels();
         return;
       }
