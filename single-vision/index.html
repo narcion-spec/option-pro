@@ -1555,10 +1555,11 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
   background:linear-gradient(100deg,rgba(38,86,230,.7),rgba(24,166,192,.58) 45%,rgba(255,122,60,.72))}
 /* 전체화면 — 같은 캔버스를 화면 가득 (새로 만들지 않아 끊김이 없습니다) */
 html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
-#lens3d.is-guest{position:fixed!important;inset:0;z-index:150;margin:0;padding:0;display:block;
-  background:#050d1a;overflow:hidden;transform:none!important;opacity:1!important}
+/* 구역은 페이지 높이를 그대로 지키고(스크롤이 튀지 않게) 안쪽 카드만 화면에 고정합니다 */
+#lens3d.is-guest{transform:none!important;opacity:1!important}
 #lens3d.is-guest .sec-head{display:none}
-#lens3d.is-guest .l3d{margin:0;border:0;border-radius:0;height:100%;box-shadow:none;background:#050d1a;overflow:hidden;
+#lens3d.is-guest .l3d{position:fixed;inset:0;z-index:150;margin:0;border:0;border-radius:0;height:100%;
+  box-shadow:none;background:#050d1a;overflow:hidden;
   animation:l3dgIn .3s cubic-bezier(.22,.8,.24,1) both}
 #lens3d.is-guest .l3d-grid{height:100%;grid-template-columns:minmax(0,1fr)!important}
 #lens3d.is-guest .l3d-dock{display:none}
@@ -8742,7 +8743,8 @@ $('#l3dHeatBtn').addEventListener('click', () => setHeat(!S.heat));
 $('#l3dGHeat').addEventListener('click', () => setHeat(!S.heat));
 
 /* ══════════ 📱 손님용 모드 ══════════ */
-let guest = false, guestTimer = 0, lastGuest = '', guestScroll = 0;
+let guest = false, guestTimer = 0, lastGuest = '', guestScroll = 0,
+    guestFlowH = 0;
 
 function paintFrameBtn() {
   const b = $('#l3dGFrame');
@@ -8770,9 +8772,14 @@ function paintGuest() {
 }
 
 function setGuest(on) {
-  if (on && !guest) guestScroll = window.scrollY;
-  guest = !!on;
   const sec = $('#lens3d');
+  if (on && !guest) {
+    /* 지금 화면 높이를 그대로 잡아 두어 들어가고 나올 때 페이지가 튀지 않게 */
+    guestFlowH = sec.offsetHeight;
+    guestScroll = window.scrollY;
+    sec.style.minHeight = guestFlowH + 'px';
+  }
+  guest = !!on;
   sec.classList.toggle('is-guest', guest);
   document.documentElement.classList.toggle('sv-guest', guest);
   document.body.classList.toggle('sv-guest', guest);
@@ -8788,8 +8795,10 @@ function setGuest(on) {
     setView('iso');
   }
   requestAnimationFrame(() => {
-    /* 화면을 떠날 때 같은 자리에 다시 서도록 스크롤을 되돌립니다 */
-    if (!guest && guestScroll) window.scrollTo(0, guestScroll);
+    if (!guest) {
+      sec.style.minHeight = '';
+      if (guestScroll) window.scrollTo(0, guestScroll);
+    }
     resize();
     dirty = true;
   });
