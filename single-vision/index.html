@@ -7480,6 +7480,8 @@ const SV_I18N = (function () {
     let cur = null;
     const y = window.scrollY + stickOffset() + 24;
     secs.forEach(id => { const el = document.getElementById(id); if (el && el.offsetTop <= y) cur = id; });
+    /* 페이지 끝까지 내려면 마지막 구역을 켜 둔다 (마지막 구역은 위쪽 여백이 없어 기준선을 못 넘음) */
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) cur = secs[secs.length - 1];
     $$('.jump .jchip').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
   }
   /* 탭 바 높이가 바뀌면 구역 여백만 갱신 (위치는 그대로) */
