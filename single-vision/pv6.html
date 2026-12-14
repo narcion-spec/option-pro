@@ -1413,8 +1413,9 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
 .l3d-badge i{font-style:normal;color:#7f95b3;font-size:9.5px}
 .l3d-badge.good{border-color:rgba(52,201,163,.55)}
 .l3d-badge.good b{color:#7fe6c8}
-.l3d-sec{position:absolute;right:9px;bottom:9px;z-index:5;height:35px;padding:0 13px;border-radius:11px;border:0;
-  font-size:12px;font-weight:800;color:#04101f;background:linear-gradient(180deg,#a8dcff,#63b6ff 55%,#3d93e6);
+.l3d-sec{position:absolute;right:9px;bottom:9px;z-index:5;height:35px;padding:0 12px;border-radius:11px;border:0;
+  display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#04101f;
+  background:linear-gradient(180deg,#a8dcff,#63b6ff 55%,#3d93e6);
   box-shadow:0 8px 24px -12px rgba(80,170,255,.95),0 0 0 1px rgba(190,230,255,.45) inset}
 .l3d-load{position:absolute;inset:0;z-index:3;display:grid;place-items:center;color:#8ba3c2;font-size:12px;text-align:center;
   background:rgba(7,17,36,.5);transition:opacity .4s,visibility .4s}
@@ -1512,8 +1513,10 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
 @media (max-width:430px){
   .l3d-stage{height:274px}
   .l3dv{padding:0 7px;font-size:10.5px}
-  .l3d-sec{padding:0 10px;font-size:11px}
-  .l3d-badges{max-width:calc(100% - 108px)}
+  .l3d-sec{padding:0 11px;font-size:14px}
+  .l3d-sec .tx{display:none}
+  .l3d-hint{bottom:auto;top:46px;font-size:10px}
+  .l3d-badges{max-width:calc(100% - 74px)}
 }
 @media (prefers-reduced-motion:reduce){
   #l3dCanvas{transition:none}
@@ -2288,7 +2291,7 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
             <span class="l3d-tag r" id="l3dTagR"></span>
           </div>
           <div class="l3d-load" id="l3dLoad"><div><div class="spin"></div><span>3D 안경테를 준비하고 있습니다</span></div></div>
-          <button class="l3d-sec" id="l3dSecBtn" type="button" aria-controls="l3dSheet" aria-expanded="false">🔍 단면 확대</button>
+          <button class="l3d-sec" id="l3dSecBtn" type="button" aria-controls="l3dSheet" aria-expanded="false"><span class="ic" aria-hidden="true">🔍</span><span class="tx">단면 확대</span></button>
         </div>
 
         <div class="l3d-dock">
@@ -8350,7 +8353,7 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   const fov = camera.fov * Math.PI / 180;
-  const need = 196;
+  const need = 214;
   baseDist = Math.max(260, need / (2 * Math.tan(fov / 2) * Math.min(camera.aspect, 1.45)));
   if (camera.aspect < 1) baseDist *= 1.14;
   camera.updateProjectionMatrix();
