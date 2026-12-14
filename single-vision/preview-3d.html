@@ -7891,27 +7891,35 @@ function tortoiseTex() {
   const c = document.createElement('canvas');
   c.width = c.height = 512;
   const g = c.getContext('2d');
-  g.fillStyle = '#120c07'; g.fillRect(0, 0, 512, 512);
+  g.fillStyle = '#0c0805'; g.fillRect(0, 0, 512, 512);
   let s = 20261214;
   const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
-  const pal = ['#8a4a12', '#a85c1c', '#c07a2b', '#5d3009', '#6f3c10', '#d0a05a'];
-  for (let i = 0; i < 92; i++) {
-    const x = rnd() * 512, y = rnd() * 512, r = 18 + rnd() * 74;
+  const pal = ['#301c0c', '#3f240e', '#1d1208', '#5a3413', '#241609', '#6b4218'];
+  for (let i = 0; i < 74; i++) {
+    const x = rnd() * 512, y = rnd() * 512, r = 20 + rnd() * 84;
     const grd = g.createRadialGradient(x, y, 0, x, y, r);
     const col = pal[(rnd() * pal.length) | 0];
-    grd.addColorStop(0, col);
-    grd.addColorStop(0.45, col + 'cc');
-    grd.addColorStop(1, 'rgba(12,7,3,0)');
+    grd.addColorStop(0, col + 'e6');
+    grd.addColorStop(0.5, col + '80');
+    grd.addColorStop(1, 'rgba(8,5,2,0)');
     g.fillStyle = grd;
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
   }
-  for (let i = 0; i < 26; i++) {           /* 결 */
-    g.strokeStyle = `rgba(18,10,4,${0.16 + rnd() * 0.22})`;
-    g.lineWidth = 2 + rnd() * 9;
+  for (let i = 0; i < 18; i++) {           /* 밝은 거복등 결 — 아주 드물게 */
+    const x = rnd() * 512, y = rnd() * 512, r = 12 + rnd() * 34;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    grd.addColorStop(0, 'rgba(150,96,40,.34)');
+    grd.addColorStop(1, 'rgba(120,74,28,0)');
+    g.fillStyle = grd;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  for (let i = 0; i < 22; i++) {           /* 결 */
+    g.strokeStyle = `rgba(6,4,2,${0.2 + rnd() * 0.28})`;
+    g.lineWidth = 2 + rnd() * 10;
     g.beginPath();
     const y0 = rnd() * 512;
     g.moveTo(-20, y0);
-    g.bezierCurveTo(160, y0 + (rnd() - .5) * 120, 340, y0 + (rnd() - .5) * 120, 532, y0 + (rnd() - .5) * 90);
+    g.bezierCurveTo(160, y0 + (rnd() - .5) * 110, 340, y0 + (rnd() - .5) * 110, 532, y0 + (rnd() - .5) * 80);
     g.stroke();
   }
   const tex = new THREE.CanvasTexture(c);
@@ -7924,7 +7932,7 @@ function mats() {
   MAT.metal = new THREE.MeshStandardMaterial({ color: 0xccd8e8, metalness: 1, roughness: 0.24, envMapIntensity: 1.55 });
   MAT.metalDark = new THREE.MeshStandardMaterial({ color: 0x8f9dae, metalness: 1, roughness: 0.38, envMapIntensity: 1.15 });
   MAT.acetate = new THREE.MeshPhysicalMaterial({ color: 0x1b1310, metalness: 0, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.16, envMapIntensity: 1.0 });
-  MAT.horn = new THREE.MeshPhysicalMaterial({ map: tortoiseTex(), color: 0xffffff, metalness: 0, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.25, reflectivity: 0.55 });
+  MAT.horn = new THREE.MeshPhysicalMaterial({ map: tortoiseTex(), color: 0xffffff, metalness: 0, roughness: 0.3, clearcoat: 0.85, clearcoatRoughness: 0.12, envMapIntensity: 0.85, reflectivity: 0.5 });
   MAT.hornDark = new THREE.MeshPhysicalMaterial({ color: 0x0d0906, metalness: 0, roughness: 0.34, clearcoat: 0.9, clearcoatRoughness: 0.14, envMapIntensity: 0.9 });
   MAT.pad = new THREE.MeshPhysicalMaterial({ color: 0xc3d2e2, metalness: 0, roughness: 0.42, clearcoat: 0.55, transparent: true, opacity: 0.82 });
   return MAT;
