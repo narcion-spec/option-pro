@@ -1839,14 +1839,14 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
           <button class="seg-btn" type="button" role="tab" aria-selected="false" data-trx="t167" tabindex="-1">1.67 <b>3</b></button>
           <button class="seg-btn" type="button" role="tab" aria-selected="false" data-trx="t174" tabindex="-1">1.74 <b>3</b></button>
         </div>
-        <span class="price-src" data-en-html="10 photochromic lenses · KRW / USD">변색 10종 · KRW / USD</span>
+        <span class="price-src" data-en-html="10 photochromic lenses · KRW">변색 10종 · KRW</span>
       </div>
 
       <p class="ha-leadline" data-en-html="10 photochromic lenses in three index groups — <b>1.60</b> · <b>1.67</b> · <b>1.74</b>. The grade shows the transition speed printed on the price sheet (Slow · Medium · Fast), and lead time is <b>1 DAY</b> or <b>7 DAYS</b> where listed.">변색 렌즈 10종 — <b>1.60</b> · <b>1.67</b> · <b>1.74</b> 세 그룹입니다. 등급(GRADE)은 가격표에 적힌 변색 속도 표기(Slow · Medium · Fast)이고, 출고 기간은 <b>1 DAY</b> 또는 <b>7 DAYS</b>입니다.</p>
 
       <div id="trxBody"></div>
 
-      <p class="note" style="margin-top:10px" data-en-html="※ Prices are the <b>lens prices</b> printed on the price sheet (KRW), with the reference USD figure; frame and fitting are not included. Grades and key features follow the price sheet wording. A dash (—) means no lead time is listed for that product on the price sheet.">※ 표시 가격은 가격표에 적힌 변색 렌즈의 <b>렌즈 가격</b>(원)과 참고용 USD이며 안경테 · 가공비는 포함되지 않습니다. 등급 · 주요 특징은 가격표에 적힌 표기 그대로입니다. 빈칸(—)은 가격표에 출고 기간이 적혀 있지 않은 제품입니다.</p>
+      <p class="note" style="margin-top:10px" data-en-html="※ Prices are the <b>lens prices</b> printed on the price sheet (KRW); frame and fitting are not included. Grades and key features follow the price sheet wording. A dash (—) means no lead time is listed for that product on the price sheet.">※ 표시 가격은 가격표에 적힌 변색 렌즈의 <b>렌즈 가격</b>(원)이며 안경테 · 가공비는 포함되지 않습니다. 등급 · 주요 특징은 가격표에 적힌 표기 그대로입니다. 빈칸(—)은 가격표에 출고 기간이 적혀 있지 않은 제품입니다.</p>
     </div>
   </section>
 
@@ -4565,7 +4565,7 @@ const SV_I18N = (function () {
       '<h4 class="ha-name">' + (it.nameEn
         ? '<span class="ha-ko">' + it.name + '</span><span class="ha-en">' + it.nameEn + '</span>'
         : it.name) + '</h4>' +
-      '<div class="ha-price"><b>' + won(it.price) + '</b><small>$' + Number(it.usd).toLocaleString('en-US') + '</small></div>' +
+      '<div class="ha-price"><b>' + won(it.price) + '</b></div>' +
       '<ul class="ha-feats">' + it.feats.map((ko, i) =>
         '<li><span class="ha-ko">' + ko + '</span><span class="ha-en">' + (it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
       '<div class="ha-foot">' +
