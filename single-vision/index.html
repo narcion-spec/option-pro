@@ -2886,7 +2886,7 @@ const singleVisionData = {
         { id: 'tr167a', name: 'React 1.67', idx: '1.67', grade: 'Slow', speed: 'slow', price: 140000, usd: 106, lead: '1 DAY',
           feats: ['그레이 · 브라운 기본 변색 렌즈', '햇빛에서 진해져 눈부심을 줄여 줍니다'],
           featsEn: ['Basic Gray/Brown photochromic lens', 'Darkens in sunlight for light comfort'] },
-        { id: 'tr167b', name: '트랜지스 1.67', idx: '1.67', grade: 'Medium', speed: 'medium', price: 210000, usd: 159, lead: null,
+        { id: 'tr167b', name: '트랜지스 1.67', nameEn: 'Transitions 1.67', idx: '1.67', grade: 'Medium', speed: 'medium', price: 210000, usd: 159, lead: null,
           feats: ['햇빛 아래에서 빠른 색 변화', '실내에서는 깨끗하고 안정적인 시야', '매일 착용에 믿을 수 있는 자외선 차단'],
           featsEn: ['Fast color change under sunlight exposure', 'Clear indoors with stable visual performance', 'Reliable UV protection for daily wear'] },
         { id: 'tr167c', name: 'Hoya Sensity 2 1.67', idx: '1.67', grade: 'Fast', speed: 'fast', price: 330000, usd: 249, lead: null,
@@ -2897,7 +2897,7 @@ const singleVisionData = {
         { id: 'tr174a', name: 'EYE NET 1.74', idx: '1.74', grade: 'Medium', speed: 'medium', price: 310000, usd: 234, lead: '1 DAY',
           feats: ['빠른 변색 반응', '청광 차단 강화', '운전할 때 뛰어난 시야 편안함', '전 범위 비구면 설계'],
           featsEn: ['Rapid Photochromic Response', 'Enhanced Blue Light Protection', 'Superior Driving Visual Comfort', 'Full-Range Aspheric Design'] },
-        { id: 'tr174b', name: '트랜지스 1.74', idx: '1.74', grade: 'Medium', speed: 'medium', price: 380000, usd: 287, lead: '1 DAY',
+        { id: 'tr174b', name: '트랜지스 1.74', nameEn: 'Transitions 1.74', idx: '1.74', grade: 'Medium', speed: 'medium', price: 380000, usd: 287, lead: '1 DAY',
           feats: ['햇빛 아래에서 빠른 색 변화', '실내에서는 깨끗하고 안정적인 시야', '매일 착용에 믿을 수 있는 자외선 차단'],
           featsEn: ['Fast color change under sunlight exposure', 'Clear indoors with stable visual performance', 'Reliable UV protection for daily wear'] },
         { id: 'tr174c', name: 'BLue Vision MAX 1.74', idx: '1.74', grade: 'Medium', speed: 'medium', price: 400000, usd: 302, lead: '7 DAYS',
@@ -4562,7 +4562,9 @@ const SV_I18N = (function () {
         '<span class="ha-idx">' + it.idx + '</span>' +
         '<span class="ha-grade g-' + gcls + '">' + grade + '<i class="ha-ko">' + (TRX_GLOSS[grade] || '') + '</i></span>' +
       '</div>' +
-      '<h4 class="ha-name">' + it.name + '</h4>' +
+      '<h4 class="ha-name">' + (it.nameEn
+        ? '<span class="ha-ko">' + it.name + '</span><span class="ha-en">' + it.nameEn + '</span>'
+        : it.name) + '</h4>' +
       '<div class="ha-price"><b>' + won(it.price) + '</b><small>$' + Number(it.usd).toLocaleString('en-US') + '</small></div>' +
       '<ul class="ha-feats">' + it.feats.map((ko, i) =>
         '<li><span class="ha-ko">' + ko + '</span><span class="ha-en">' + (it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
@@ -5909,7 +5911,7 @@ const SV_I18N = (function () {
       : kind === 'coat4'
         ? SV.coatingScenes[state.coatScene].ko + ' · ' + SV_L('BASIC → PREMIUM')
         : kind === 'eyefocus'
-          ? evDistLabel() + ' · SPH ' + fmtSph(state.sph) + ' · ' + (evCorrected ? SV_L('교정 렌즈 착용', 'corrected') : SV_L('안경 벗음', 'glasses off'))
+          ? SV_T(evDistLabel(), evDistLabel(true)) + ' · SPH ' + fmtSph(state.sph) + ' · ' + (evCorrected ? SV_L('교정 렌즈 착용', 'corrected') : SV_L('안경 벗음', 'glasses off'))
           : head + designObj(VIEWER.mode === 'one' ? (VIEWER.design || state.design) : state.design).ko;
     $$('#svvSeg button').forEach(b => {
       const on = b.dataset.vmode === VIEWER.mode;
@@ -6878,8 +6880,10 @@ const SV_I18N = (function () {
   let evPos = null;
   let evDragging = false;
 
-  function evDistLabel() {
-    return evDist >= 1 ? '원거리 5m' : evDist >= 0.5 ? '중간 60cm' : '근거리 40cm';
+  function evDistLabel(en) {
+    if (evDist >= 1) return en ? 'Distance 5m' : '원거리 5m';
+    if (evDist >= 0.5) return en ? 'Intermediate 60cm' : '중간 60cm';
+    return en ? 'Near 40cm' : '근거리 40cm';
   }
   function evSetDist(d) {
     evDist = d;
@@ -7108,7 +7112,7 @@ const SV_I18N = (function () {
         b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
     });
-    const metaTxt = evDistLabel() + ' · ' + (evCorrected ? fmtSph(state.sph) + SV_T(' 교정', ' corrected') : SV_T('안경 벗음', 'glasses off'));
+    const metaTxt = SV_T(evDistLabel(), evDistLabel(true)) + ' · ' + (evCorrected ? fmtSph(state.sph) + SV_T(' 교정', ' corrected') : SV_T('안경 벗음', 'glasses off'));
     ['evEyeMeta', 'fsEyeMeta'].forEach(function (id) {
       const el = document.getElementById(id);
       if (el) el.textContent = metaTxt;
@@ -7128,7 +7132,7 @@ const SV_I18N = (function () {
     if (sharp) {
       main = SV_T('초점이 망막에 정확히 맺힙니다 — 선명하게 보입니다', 'The focus lands exactly on the retina — sharp vision');
       sub = evCorrected
-        ? SV_T('지금 거리(' + evDistLabel() + ')에서는 조절 없이도 초점이 맞는 상태입니다.', 'At ' + evDistLabel() + ' the focus is already correct without accommodation.')
+        ? SV_T('지금 거리(' + evDistLabel() + ')에서는 조절 없이도 초점이 맞는 상태입니다.', 'At ' + evDistLabel(true) + ' the focus is already correct without accommodation.')
         : SV_T('안경 없이도 이 거리에서는 초점이 맞습니다.', 'Without glasses the focus is already correct at this distance.');
     } else if (off > 0) {
       main = SV_T('초점이 망막보다 ' + off.toFixed(1) + 'mm 뒤에 맺힙니다 — 흐려 보입니다', 'The focus lands ' + off.toFixed(1) + 'mm behind the retina — blurred');
