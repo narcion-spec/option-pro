@@ -1876,6 +1876,17 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
       <div id="trxBody"></div>
 
       <p class="note" style="margin-top:10px" data-en-html="※ Prices are the <b>lens prices</b> printed on the price sheet (KRW); frame and fitting are not included. Grades and key features follow the price sheet wording. A dash (—) means no lead time is listed for that product on the price sheet.">※ 표시 가격은 가격표에 적힌 변색 렌즈의 <b>렌즈 가격</b>(원)이며 안경테 · 가공비는 포함되지 않습니다. 등급 · 주요 특징은 가격표에 적힌 표기 그대로입니다. 빈칸(—)은 가격표에 출고 기간이 적혀 있지 않은 제품입니다.</p>
+
+      <details class="price-all" id="tintGuide" style="margin-top:10px">
+        <summary>
+          <span class="pa-t" data-en-html="🎨 Tint colour guide">🎨 착색(틴트) 컬러 안내</span>
+          <span class="pa-s" data-en-html="Consultation · Essilor tint manual">상담용 · 에실로 착색 매뉴얼</span>
+        </summary>
+        <div style="padding:10px 12px 12px;font-size:11.5px;line-height:1.65;color:var(--ink-2)" data-en-html="<p style='margin:0 0 6px'><b>Essilor tint manual</b> — colour can vary slightly with the coating, lens material, dye and UV-cut treatment. With high myopia the thicker edge looks darker and a thin lens lighter; a pair is matched in the same material. Solid (F) or gradient (G) tints can be ordered in 10–90% density.</p><p style='margin:0'><b>Everyday</b> — office &amp; digital work: <b>Ice Grey 15–30%</b>; reading &amp; long near work: <b>Cocoa Brown 25–30%</b>; after eye surgery &amp; low light: <b>Mellow Purple 25%</b>; photophobia: <b>Mat Black 75–90%</b>. <b>Sports</b> — driving <b>Driving Colour 15%</b> · golf <b>Master 76%</b> · hiking <b>Touareg 88%</b> · skiing <b>Sherpa 95%</b>.</p>">
+          <p style="margin:0 0 6px"><b>에실로 착색 매뉴얼</b> — 착색 렌즈의 색상은 코팅 종류 · 렌즈 재질 · 염료 · UV CUT 처리 방법에 따라 조금씩 다를 수 있습니다. 고도 근시는 가장자리가 두꺼워 색이 더 진하게, 얇은 렌즈는 연하게 보일 수 있고, 같은 색 한 조는 같은 재질의 렌즈로 맞춥니다. 단색(F) · 그라데이션(G), 농도 10~90% 주문이 가능합니다.</p>
+          <p style="margin:0"><b>일상용 추천</b> — 사무실 · 디지털 작업 <b>아이스 그레이(15~30%)</b> · 독서 · 장시간 근거리 <b>코코아 브라운(25~30%)</b> · 눈 수술 후 · 저조도 <b>멜로우 퍼플(25%)</b> · 광과민증 <b>매트 블랙(75~90%)</b>. <b>스포츠용</b> — 운전 <b>드라이빙 컬러(15%)</b> · 골프 <b>마스터(76%)</b> · 하이킹 <b>투아렉(88%)</b> · 스키 <b>셰르파(95%)</b>.</p>
+        </div>
+      </details>
     </div>
 
     <!-- ⚡ 고난시 가격표 -->
@@ -2860,10 +2871,10 @@ const singleVisionData = {
       { id: 'davich160', name: 'HOYA BLUE LIGHT 1.60', tier: 'basic', grade: '경제형', price: 50000, blue: 20, material: '1.60', design: 'aspheric',
         feats: ['경제적인 선택', '청광 20% 차단(소재)', '비구면(AS) 설계'] },
       { id: 'nikonbluv160', name: 'NIKON BLUV 1.60', tier: 'standard', grade: '균형형', price: 110000, blue: 34.5, material: '1.60', design: 'aspheric',
-        feats: ['균형 잡힌 품질 · 합리적인 가격', '타 브랜드보다 투명하고 파란 반사가 없음', '청광 34.5% 차단(소재 + 코팅)'],
+        feats: ['균형 잡힌 품질 · 합리적인 가격', '타 브랜드보다 투명하고 파란 반사가 없음', '청광 34.5% 차단(소재 + 코팅)', 'UV + 블루라이트 2-in-1 차단 — 평균 34.5% 이상 필터링(380~500nm) · UV 양면 차단', '공식 도수범위 +6.00 (-2.00) / -8.00 (-3.00) · -8.25 ~ -10.00 (난시 없음)', '공식 음각 N3 (코쪽)'],
         note: '정가 165,000원 → 33% 할인' },
       { id: 'eyezen160', name: 'EYEZEN START 1.60', tier: 'standard', grade: '균형형', price: 152000, blue: null, material: '1.60', design: null,
-        feats: ['고품질 스크래치 코팅(Crizal) — 매일 쓰는 분께 추천', 'Dual Optimized 기술로 더 선명한 시야', '노란 빛이 거의 없는 낮은 청광 반사'] },
+        feats: ['고품질 스크래치 코팅(Crizal) — 매일 쓰는 분께 추천', 'Dual Optimized 기술로 더 선명한 시야', '노란 빛이 거의 없는 낮은 청광 반사', '공식 도수범위 +3.00 / -6.00 (-2.00) · 음각 E6', 'Crizal Sapphire HR 코팅 — 스크래치 · 먼지 · 오염에 강하고 반사광을 줄여 선명한 시야', 'UV 양면 차단 · 블루-바이올렛 라이트(400~455nm) 필터링'] },
       { id: 'hoyanulux160ep', name: 'HOYA NULUX EP 1.60', tier: 'premium', grade: '프리미엄', price: 220000, blue: null, material: '1.60', design: 'double',
         feats: ['양면 비구면(DAS) 설계 — 전면·후면 양면에서 수차를 잡아 주변부까지 넓고 선명한 시야', '안구 회선까지 고려한 ATORIC 후면 설계로 중·고도 난시도 옆·대각선 시선에서 어지럼증 최소화', '일반 비구면보다 평평하고 얇아 도수가 높아도 눈 작아 보임·얼굴 윤곽 꺾임(단차) 완화', 'UV 차단 기본 · 호야 고투과 다층 코팅(스크래치·발수 방오) 적용', '컴팩트 기술(Compact tech) — 렌즈 두께·무게를 최소화해 고도수에서도 가볍게', '클래러티 인핸서(Clarity Enhancer) — 전 영역의 왜곡을 최소화해 맑은 시야', '메이리오 · 메이리오 컨트롤 코팅 — UV 99.9% 차단 · STX 발수 · 항균 · LongLife(표면 강도 2.5배)', '코쪽 각인 (-) — 각인 없는 무표기 렌즈'],
         note: '프리미엄 양면 비구면(DAS) · HOYA NULUX EP' }
@@ -2874,7 +2885,7 @@ const singleVisionData = {
       { id: 'asahidas167', name: 'SUPERLIGHT 1.67', tier: 'basic', grade: '경제형', price: 120000, blue: 21, material: '1.67', design: 'double',
         feats: ['청광 21% 차단(소재)', '왜곡을 줄인 양면 비구면 설계(DAS)', '높은 도수 · 새 도수에 적응하기 쉬운 편'] },
       { id: 'nikonbluv167', name: 'NIKON BLUV 1.67', tier: 'standard', grade: '균형형', price: 180000, blue: 34.5, material: '1.67', design: 'aspheric',
-        feats: ['균형 잡힌 품질 · 합리적인 가격', '타 브랜드보다 선명하고 파란 반사가 없음', '청광 34.5% 차단(소재 + 코팅)'],
+        feats: ['균형 잡힌 품질 · 합리적인 가격', '타 브랜드보다 선명하고 파란 반사가 없음', '청광 34.5% 차단(소재 + 코팅)', 'UV + 블루라이트 2-in-1 차단 — 평균 34.5% 이상 필터링(380~500nm) · UV 양면 차단', '공식 도수범위 -3.00 / -10.00 (-2.00)', '공식 음각 N4 (코쪽)'],
         note: '정가 250,000원 → 28% 할인' },
       { id: 'hoyanulux167ep', name: 'HOYA NULUX EP 1.67', tier: 'premium', grade: '프리미엄', price: 270000, blue: null, material: '1.67', design: 'double',
         feats: ['양면 비구면(DAS) 설계 — 전면·후면 양면에서 수차를 잡아 주변부까지 넓고 선명한 시야', '안구 회선까지 고려한 ATORIC 후면 설계로 중·고도 난시도 옆·대각선 시선에서 어지럼증 최소화', '일반 비구면보다 평평하고 얇아 도수가 높아도 눈 작아 보임·얼굴 윤곽 꺾임(단차) 완화', 'UV 차단 기본 · 호야 고투과 다층 코팅(스크래치·발수 방오) 적용', '컴팩트 기술(Compact tech) — 렌즈 두께·무게를 최소화해 고도수에서도 가볍게', '클래러티 인핸서(Clarity Enhancer) — 전 영역의 왜곡을 최소화해 맑은 시야', '메이리오 · 메이리오 컨트롤 코팅 — UV 99.9% 차단 · STX 발수 · 항균 · LongLife(표면 강도 2.5배)', '코쪽 각인 (-) — 각인 없는 무표기 렌즈'],
@@ -2910,9 +2921,9 @@ const singleVisionData = {
       { id: 'cm160b', name: 'HOYA MY VISION', tier: 'premium', grade: '맞춤 고급', price: 260000, blue: null, material: null, design: null,
         feats: ['강력한 스크래치 방지 코팅', '원시 도수에 맞춘 맞춤 두께 설계', '청광 옵션 무료'] },
       { id: 'cm160c', name: 'Nikon SEEMAX-AP', tier: 'premium', grade: '맞춤 상위', price: 280000, blue: null, material: null, design: null,
-        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '얇은 렌즈로 맑은 시야'] },
+        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '얇은 렌즈로 맑은 시야', '8개 축 정밀 최적화 — 렌즈 표면 전체를 8개 축으로 설계해 모든 방향의 왜곡 최소화', '프레임 최적화 — 안경테 형태와 개인맞춤 데이터로 더 넓고 선명한 시야', '공식 도수범위 +8.00 / -10.00 (-6.00) · 음각 N3', '프리미엄 코팅 SEE+UV'] },
       { id: 'cm160d', name: 'Nikon SEEMAX-INF', tier: 'premium', grade: '맞춤 최상위', price: 400000, blue: null, material: null, design: null,
-        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '최적의 시야 선명도'] }
+        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '최적의 시야 선명도', '8개 축 정밀 최적화 — 렌즈 표면 전체를 8개 축으로 설계해 모든 방향의 왜곡 최소화', '시각 민감도 반영 설계 — 특허받은 시각 민감도 테스트를 개인 시각 특성에 반영해 편안함 최적화', '공식 도수범위 +8.00 / -10.00 (-6.00) · 음각 N3', '프리미엄 코팅 SEE+UV'] }
     ],
     '1.67': [
       { id: 'cm167a', name: 'HanmiSwiss BLUE VISION', tier: 'premium', grade: '맞춤 실속', price: 200000, blue: null, material: null, design: null, optAdd: 50000, optLabel: 'BLUEVISION MAX(시야 확대)',
@@ -2921,9 +2932,9 @@ const singleVisionData = {
       { id: 'cm167b', name: 'HOYA MY VISION', tier: 'premium', grade: '맞춤 고급', price: 330000, blue: null, material: null, design: null,
         feats: ['부등시 · 고난시에 추천', '강력한 스크래치 방지 코팅', '원시 도수에 맞춘 맞춤 두께 설계', '청광 옵션 무료'] },
       { id: 'cm167c', name: 'Nikon SEEMAX-AP', tier: 'premium', grade: '맞춤 상위', price: 400000, blue: null, material: null, design: null,
-        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '얇고 선명한 렌즈로 맑은 시야'] },
+        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '얇고 선명한 렌즈로 맑은 시야', '8개 축 정밀 최적화 — 렌즈 표면 전체를 8개 축으로 설계해 모든 방향의 왜곡 최소화', '프레임 최적화 — 안경테 형태와 개인맞춤 데이터로 더 넓고 선명한 시야', '공식 도수범위 +8.00 / -12.00 (-6.00) · 음각 N4', '프리미엄 코팅 SEE+UV'] },
       { id: 'cm167d', name: 'Nikon SEEMAX-INF', tier: 'premium', grade: '맞춤 최상위', price: 480000, blue: null, material: null, design: null,
-        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '최적의 시야 선명도'] }
+        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '최적의 시야 선명도', '8개 축 정밀 최적화 — 렌즈 표면 전체를 8개 축으로 설계해 모든 방향의 왜곡 최소화', '시각 민감도 반영 설계 — 특허받은 시각 민감도 테스트를 개인 시각 특성에 반영해 편안함 최적화', '공식 도수범위 +9.00 / -12.00 (-6.00) · 음각 N4', '프리미엄 코팅 SEE+UV'] }
     ],
     '1.74': [
       { id: 'cm174a', name: 'HanmiSwiss BLUE VISION', tier: 'premium', grade: '맞춤 실속', price: 270000, blue: null, material: null, design: null, optAdd: 80000, optLabel: 'BLUEVISION MAX(시야 확대)',
@@ -2932,9 +2943,9 @@ const singleVisionData = {
       { id: 'cm174b', name: 'HOYA MY VISION', tier: 'premium', grade: '맞춤 고급', price: 480000, blue: null, material: null, design: null,
         feats: ['강력한 스크래치 방지 코팅', '원시 도수에 맞춘 맞춤 두께 설계', '청광 옵션 무료'] },
       { id: 'cm174c', name: 'Nikon SEEMAX-AP', tier: 'premium', grade: '맞춤 상위', price: 600000, blue: null, material: null, design: null,
-        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '얇은 렌즈로 맑은 시야'] },
+        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '얇은 렌즈로 맑은 시야', '8개 축 정밀 최적화 — 렌즈 표면 전체를 8개 축으로 설계해 모든 방향의 왜곡 최소화', '프레임 최적화 — 안경테 형태와 개인맞춤 데이터로 더 넓고 선명한 시야', '공식 도수범위 +10.00 / -18.00 (-6.00) · 음각 N5', '프리미엄 코팅 SEE+UV'] },
       { id: 'cm174d', name: 'Nikon SEEMAX-INF', tier: 'premium', grade: '맞춤 최상위', price: 680000, blue: null, material: null, design: null,
-        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '최적의 시야 선명도'] }
+        feats: ['맞춤 제작 — 내 도수 · 안경테에 맞춰 가공', '최적의 시야 선명도', '8개 축 정밀 최적화 — 렌즈 표면 전체를 8개 축으로 설계해 모든 방향의 왜곡 최소화', '시각 민감도 반영 설계 — 특허받은 시각 민감도 테스트를 개인 시각 특성에 반영해 편안함 최적화', '공식 도수범위 +10.00 / -16.00 (-6.00) · 음각 N5', '프리미엄 코팅 SEE+UV'] }
     ]
   },
 
@@ -2956,8 +2967,8 @@ const singleVisionData = {
           feats: ['빛에 빠르게 반응하는 광적응 렌즈 기술', '실내에서 잔여 착색이 적어 선명합니다', '온도가 달라도 성능이 일정합니다', '호야 인텐시브 스머지 프루프(지문 방지)', 'VG-UV 코팅 — 자외선 차단 · 내구성 강화 · 정전기 방지 · 선명한 시야', '공식 생산범위 S -6.00 · C -2.00', '컬러 그레이 · 브라운 · 그린'],
           featsEn: ['Fast responsive light adaptive lens technology', 'Stable indoor clarity with minimal residual tint', 'Consistent performance - varying temperature', 'Hoya\'s Intensive-Smudge Proof', 'VG-UV coating — UV blocking · enhanced durability · anti-static · clear vision', 'Production range S -6.00 · C -2.00', 'Colors Gray · Brown · Green'] },
         { id: 'tr160c', name: '니콘트렌지션gens', nameEn: 'Transitions Gen S 1.60', idx: '1.60', grade: 'Fast', speed: 'fast', price: 280000, usd: 211, lead: '1 DAY',
-          feats: ['빛이 바뀔 때 더 빠르게 변색', '야외에서 더 진하게 착색되어 편안합니다', '실내에서는 잔여 착색이 적어 깨끗한 시야', '니콘 고급 코팅으로 내구성 강화', '고굴절 설계에 뛰어난 빛 투과율'],
-          featsEn: ['Faster transition speed in changing light', 'Darker outdoor tint for enhanced comfort', 'Clear indoor vision with minimal residual tint', 'Enhanced durability with Nikon advanced coating', 'High index design with superior light transmission'] },
+          feats: ['빛이 바뀔 때 더 빠르게 변색', '야외에서 더 진하게 착색되어 편안합니다', '실내에서는 잔여 착색이 적어 깨끗한 시야', '니콘 고급 코팅으로 내구성 강화', '고굴절 설계에 뛰어난 빛 투과율', 'GEN SPEED™ — 25초 만에 선글라스처럼 진하게, 2분 이내 탈색', '실내에서는 완전 투명 · UVA/UVB 100% 차단', '8종 컬러 — 그레이 · 브라운 · 그린 + 스타일컬러 앰버 · 퍼플 · 에메랄드 · 사파이어 · 루비', '공식 생산범위 (여벌) +3.00 / -6.00 (-2.00) · 음각 N3'],
+          featsEn: ['Faster transition speed in changing light', 'Darker outdoor tint for enhanced comfort', 'Clear indoor vision with minimal residual tint', 'Enhanced durability with Nikon advanced coating', 'High index design with superior light transmission', 'GEN SPEED™ — sunglasses-dark in 25 seconds, fades back in under 2 minutes', 'Completely clear indoors · 100% UVA/UVB blocking', '8 colours — Gray · Brown · Green + style colours Amber · Purple · Emerald · Sapphire · Ruby', 'Official range (spare pair) +3.00 / -6.00 (-2.00) · mark N3'] },
       ] },
       { id: 't167', hi: '1.67', ko: '1.67 변색', en: '1.67 Transitions', items: [
         { id: 'tr167a', name: 'React 1.67', idx: '1.67', grade: 'Slow', speed: 'slow', price: 140000, usd: 106, lead: '1 DAY',
@@ -2998,18 +3009,20 @@ const singleVisionData = {
           feats: ['기본 스크래치 방지', '주변부 시야 제한적', '청광 21%까지 차단', '단기 사용자용'],
           featsEn: ['Entry scratch resistance', 'Limited periphery vision', 'Blue light up to 21%', 'Short-term users'] },
         { id: 'ha160b', name: 'BLUV 1.60 High Astigmatism (NIKON)', grade: 'Intermediate', tier: 'standard', price: 140000, material: '1.60', specIndex: '1.60', design: null, blue: 34, ha: true,
-          feats: ['왜곡을 줄인 넓은 시야', '코팅 강화 — 세척이 쉽고 내구성 향상', '일상 활동에서 안정적인 시야 (주변부)', '청광 34%까지 차단'],
-          featsEn: ['Wider field of view with reduced distortion', 'Enhanced coating — easier cleaning & durability', 'More stable vision in daily activities (peripheral)', 'Blue light up to 34%'] },
+          feats: ['왜곡을 줄인 넓은 시야', '코팅 강화 — 세척이 쉽고 내구성 향상', '일상 활동에서 안정적인 시야 (주변부)', '청광 34%까지 차단', 'UV + 블루라이트 2-in-1 차단 — 평균 34.5% 이상 필터링(380~500nm) · UV 양면 차단', '공식 음각 N3 (코쪽)'],
+          featsEn: ['Wider field of view with reduced distortion', 'Enhanced coating — easier cleaning & durability', 'More stable vision in daily activities (peripheral)', 'Blue light up to 34%', 'UV + blue light 2-in-1 blocking — 34.5%+ average filtering (380–500nm) · UV blocked on both sides', 'Official mark N3 (nose side)'],
+          spec: '+6.00 (-2.00) / -8.00 (-3.00) · -8.25 ~ -10.00 (난시 없음)', specEn: '+6.00 (-2.00) / -8.00 (-3.00) · -8.25 to -10.00 (no astigmatism)' },
         { id: 'ha160z', name: 'ZEISS Clear View 1.60', grade: 'Advanced', tier: 'standard', price: 220000, material: '1.60', specIndex: '1.60', design: null, blue: null, ha: true,
           feats: ['더 넓고 선명한 주변부 시야', '가장자리 왜곡을 크게 감소', '자연스러운 시야와 쉬운 적응', '하루 종일 편안한 시야 성능'],
           featsEn: ['Wider, sharper peripheral vision', 'Reduced edge distortion significantly', 'Natural vision with easy adaptation', 'Comfortable all-day visual performance'] },
         { id: 'ha160e', name: 'EYEZEN START 1.60 (SAPPAHIRE) (Essilor)', grade: 'Elite', tier: 'premium', price: 280000, material: '1.60', specIndex: '1.60', design: null, blue: null, ha: true,
-          feats: ['뛰어난 반사 방지 성능', '최고 수준의 스크래치 방지와 내구성', '뛰어난 선명도와 높은 투명도', '이중층 청광 차단 (최대) — EPS + Crizal Prevencia', 'DualOptim™ (원거리 · 근거리 최적화)'],
-          featsEn: ['Superior anti-reflective performance', 'Ultimate scratch resistance and durability', 'Exceptional clarity and high transparency', 'Dual-layer blue-light protection (MAX) — EPS + Crizal Prevencia', 'DualOptim™ (optimized distance & near vision)'] },
+          feats: ['뛰어난 반사 방지 성능', '최고 수준의 스크래치 방지와 내구성', '뛰어난 선명도와 높은 투명도', '이중층 청광 차단 (최대) — EPS + Crizal Prevencia', 'DualOptim™ (원거리 · 근거리 최적화)', 'Crizal Rock 코팅 — Crizal Sapphire HR 옵션 가능', 'UV 양면 차단 · 블루-바이올렛 라이트(400~455nm) 필터링', '공식 음각 6 / F'],
+          featsEn: ['Superior anti-reflective performance', 'Ultimate scratch resistance and durability', 'Exceptional clarity and high transparency', 'Dual-layer blue-light protection (MAX) — EPS + Crizal Prevencia', 'DualOptim™ (optimized distance & near vision)', 'Crizal Rock coating — Crizal Sapphire HR available as an option', 'UV blocked on both sides · blue-violet light (400–455nm) filtering', 'Official mark 6 / F'],
+          spec: '+8.00 / -12.00 (-6.00)', specEn: '+8.00 / -12.00 (-6.00)' },
         { id: 'ha160f', name: 'NULUX EP 1.60 (RX) (Hoya)', grade: 'Ultimate', tier: 'premium', price: 365500, material: '1.60', specIndex: '1.60', design: 'double', blue: null, ha: true,
           feats: ['가장자리까지 뛰어난 선명도', '동급 최고 수준의 표면 내구성', '프리미엄 양면 비구면 설계', '매일 착용에 균형 잡힌 편안함', '어느 방향으로 봐도 자연스러운 시야', '컴팩트 기술 · 클래러티 인핸서 — 얇고 가볍게, 전 영역 왜곡 최소화', '메이리오 컨트롤 코팅 — UV 99.9% 차단 · STX 발수 · 항균 · LongLife(표면 강도 2.5배)', '코쪽 각인 (-) — 각인 없는 무표기 렌즈'],
           featsEn: ['Exceptional edge-to-edge visual clarity', 'Best-in-class surface durability', 'Premium double aspheric lens design', 'Balanced comfort for daily wear', 'Natural vision in all directions', 'Compact tech · Clarity Enhancer — thin and light, minimal distortion across the lens', 'Meiryo Control coating — UV 99.9% blocking · STX water repellent · antibacterial · LongLife (2.5× surface hardness)', 'Nose-side mark (-) — unmarked lens'],
-          spec: 'SC -15.00 ~ +10.00 · C -4.00', specEn: 'SC -15.00 to +10.00 · C -4.00' },
+          spec: 'SC -12.00 ~ +8.00 · C -4.00', specEn: 'SC -12.00 to +8.00 · C -4.00' },
       ] },
       { id: 'g167', hi: '1.67', ko: '1.67 고난시', en: '1.67 HIGH ASTIGMATISM', items: [
         { id: 'ha167a', name: 'Super light 1.67 High Astigmatism', grade: 'Intermediate', tier: 'basic', price: 140000, material: '1.67', specIndex: '1.67', design: 'double', blue: 22, ha: true,
@@ -3664,6 +3677,23 @@ const SV_EN = {
 "얇은 렌즈로 맑은 시야": "A thin lens with a clear view",
 "얇고 선명한 렌즈로 맑은 시야": "A thin, sharp lens with a clear view",
 "최적의 시야 선명도": "Optimal sharpness",
+"UV + 블루라이트 2-in-1 차단 — 평균 34.5% 이상 필터링(380~500nm) · UV 양면 차단": "UV + blue light 2-in-1 blocking — 34.5%+ average filtering (380–500nm) · UV blocked on both sides",
+"공식 도수범위 +6.00 (-2.00) / -8.00 (-3.00) · -8.25 ~ -10.00 (난시 없음)": "Official power range +6.00 (-2.00) / -8.00 (-3.00) · -8.25 to -10.00 (no astigmatism)",
+"공식 도수범위 -3.00 / -10.00 (-2.00)": "Official power range -3.00 / -10.00 (-2.00)",
+"공식 음각 N3 (코쪽)": "Official mark N3 (nose side)",
+"공식 음각 N4 (코쪽)": "Official mark N4 (nose side)",
+"공식 도수범위 +3.00 / -6.00 (-2.00) · 음각 E6": "Official power range +3.00 / -6.00 (-2.00) · mark E6",
+"Crizal Sapphire HR 코팅 — 스크래치 · 먼지 · 오염에 강하고 반사광을 줄여 선명한 시야": "Crizal Sapphire HR coating — resists scratches, dust and smudges and cuts reflection for a clear view",
+"UV 양면 차단 · 블루-바이올렛 라이트(400~455nm) 필터링": "UV blocked on both sides · blue-violet light (400–455nm) filtering",
+"8개 축 정밀 최적화 — 렌즈 표면 전체를 8개 축으로 설계해 모든 방향의 왜곡 최소화": "8-axis precision optimisation — the whole lens surface is optimised across 8 axes to minimise distortion in every direction",
+"프레임 최적화 — 안경테 형태와 개인맞춤 데이터로 더 넓고 선명한 시야": "Frame optimisation — the frame shape and custom fitting data give a wider, sharper field of view",
+"시각 민감도 반영 설계 — 특허받은 시각 민감도 테스트를 개인 시각 특성에 반영해 편안함 최적화": "Visual sensitivity design — a patented visual sensitivity test tunes the design to your own vision for comfort",
+"프리미엄 코팅 SEE+UV": "Premium SEE+UV coating",
+"공식 도수범위 +8.00 / -10.00 (-6.00) · 음각 N3": "Official power range +8.00 / -10.00 (-6.00) · mark N3",
+"공식 도수범위 +8.00 / -12.00 (-6.00) · 음각 N4": "Official power range +8.00 / -12.00 (-6.00) · mark N4",
+"공식 도수범위 +9.00 / -12.00 (-6.00) · 음각 N4": "Official power range +9.00 / -12.00 (-6.00) · mark N4",
+"공식 도수범위 +10.00 / -18.00 (-6.00) · 음각 N5": "Official power range +10.00 / -18.00 (-6.00) · mark N5",
+"공식 도수범위 +10.00 / -16.00 (-6.00) · 음각 N5": "Official power range +10.00 / -16.00 (-6.00) · mark N5",
 "부등시 · 고난시에 추천 — 안경테 치수까지 반영한 맞춤 설계": "Recommended for anisometropia and high astigmatism — custom design that accounts for frame measurements",
 "균형 잡힌 양안 시야": "Balanced binocular vision",
 "햇살 드는 상가 거리와 도로 — 직선이 많은 실제 사진": "Sunlit shopping street and road — a real photo with many straight lines",
