@@ -5493,7 +5493,7 @@ const SV_I18N = (function () {
       '<span class="prod-price">' + won(p.price) + '<small>' + p.tier.toUpperCase() + ' · ' + p.grade + '</small></span>' +
       '<span class="prod-sub">' + mat + ' · ' + (p.blue != null ? '청광 ' + p.blue + '%' : '청광 표기 없음') +
         (p.design ? ' · ' + designObj(p.design).ko : '') + '</span>' +
-      '<ul class="prod-feat">' + p.feats.slice(0, 4).map(f => '<li>' + f + '</li>').join('') + '</ul>' +
+      '<ul class="prod-feat">' + p.feats.slice(0, 6).map(f => '<li>' + f + '</li>').join('') + '</ul>' +
       '<span class="prod-tags">' +
         '<span class="ptag ' + (ctx.custom ? 'gold' : 'blue') + '">' + (ctx.custom ? '맞춤' : '기성') + '</span>' +
         (brand ? '<span class="brand-chip">' + brand + '</span>' : '') +
