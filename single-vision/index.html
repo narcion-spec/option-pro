@@ -1048,6 +1048,12 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
 .ha-feats{margin:0 0 9px;padding:0;list-style:none;display:grid;gap:3px}
 .ha-feats li{position:relative;padding-left:11px;font-size:10.5px;line-height:1.45;color:var(--ink-2);letter-spacing:-.01em;word-break:keep-all}
 .ha-feats li::before{content:"";position:absolute;left:2px;top:.58em;width:3px;height:3px;border-radius:50%;background:var(--faint)}
+/* 공식 생산범위 한 줄 — 고난시 카드 */
+.ha-spec{margin:0 0 9px;padding:5px 8px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;
+  border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent-line);
+  font-size:10px;line-height:1.35;color:var(--accent-ink);letter-spacing:-.01em;word-break:keep-all}
+.ha-spec b{flex:none;font-weight:800}
+.ha-spec>span{font-weight:700;font-variant-numeric:tabular-nums}
 .ha-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line-2)}
 .ha-lead-d{font-family:var(--cond);font-size:10px;font-weight:700;color:var(--faint);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .ha-lead-d.is-na{opacity:.55}
@@ -2859,7 +2865,7 @@ const singleVisionData = {
       { id: 'eyezen160', name: 'EYEZEN START 1.60', tier: 'standard', grade: '균형형', price: 152000, blue: null, material: '1.60', design: null,
         feats: ['고품질 스크래치 코팅(Crizal) — 매일 쓰는 분께 추천', 'Dual Optimized 기술로 더 선명한 시야', '노란 빛이 거의 없는 낮은 청광 반사'] },
       { id: 'hoyanulux160ep', name: 'HOYA NULUX EP 1.60', tier: 'premium', grade: '프리미엄', price: 220000, blue: null, material: '1.60', design: 'double',
-        feats: ['양면 비구면(DAS) 설계 — 전면·후면 양면에서 수차를 잡아 주변부까지 넓고 선명한 시야', '안구 회선까지 고려한 ATORIC 후면 설계로 중·고도 난시도 옆·대각선 시선에서 어지럼증 최소화', '일반 비구면보다 평평하고 얇아 도수가 높아도 눈 작아 보임·얼굴 윤곽 꺾임(단차) 완화', 'UV 차단 기본 · 호야 고투과 다층 코팅(스크래치·발수 방오) 적용'],
+        feats: ['양면 비구면(DAS) 설계 — 전면·후면 양면에서 수차를 잡아 주변부까지 넓고 선명한 시야', '안구 회선까지 고려한 ATORIC 후면 설계로 중·고도 난시도 옆·대각선 시선에서 어지럼증 최소화', '일반 비구면보다 평평하고 얇아 도수가 높아도 눈 작아 보임·얼굴 윤곽 꺾임(단차) 완화', 'UV 차단 기본 · 호야 고투과 다층 코팅(스크래치·발수 방오) 적용', '컴팩트 기술(Compact tech) — 렌즈 두께·무게를 최소화해 고도수에서도 가볍게', '클래러티 인핸서(Clarity Enhancer) — 전 영역의 왜곡을 최소화해 맑은 시야', '메이리오 · 메이리오 컨트롤 코팅 — UV 99.9% 차단 · STX 발수 · 항균 · LongLife(표면 강도 2.5배)', '코쪽 각인 (-) — 각인 없는 무표기 렌즈'],
         note: '프리미엄 양면 비구면(DAS) · HOYA NULUX EP' }
     ],
     '1.67': [
@@ -2871,7 +2877,7 @@ const singleVisionData = {
         feats: ['균형 잡힌 품질 · 합리적인 가격', '타 브랜드보다 선명하고 파란 반사가 없음', '청광 34.5% 차단(소재 + 코팅)'],
         note: '정가 250,000원 → 28% 할인' },
       { id: 'hoyanulux167ep', name: 'HOYA NULUX EP 1.67', tier: 'premium', grade: '프리미엄', price: 270000, blue: null, material: '1.67', design: 'double',
-        feats: ['양면 비구면(DAS) 설계 — 전면·후면 양면에서 수차를 잡아 주변부까지 넓고 선명한 시야', '안구 회선까지 고려한 ATORIC 후면 설계로 중·고도 난시도 옆·대각선 시선에서 어지럼증 최소화', '일반 비구면보다 평평하고 얇아 도수가 높아도 눈 작아 보임·얼굴 윤곽 꺾임(단차) 완화', 'UV 차단 기본 · 호야 고투과 다층 코팅(스크래치·발수 방오) 적용'],
+        feats: ['양면 비구면(DAS) 설계 — 전면·후면 양면에서 수차를 잡아 주변부까지 넓고 선명한 시야', '안구 회선까지 고려한 ATORIC 후면 설계로 중·고도 난시도 옆·대각선 시선에서 어지럼증 최소화', '일반 비구면보다 평평하고 얇아 도수가 높아도 눈 작아 보임·얼굴 윤곽 꺾임(단차) 완화', 'UV 차단 기본 · 호야 고투과 다층 코팅(스크래치·발수 방오) 적용', '컴팩트 기술(Compact tech) — 렌즈 두께·무게를 최소화해 고도수에서도 가볍게', '클래러티 인핸서(Clarity Enhancer) — 전 영역의 왜곡을 최소화해 맑은 시야', '메이리오 · 메이리오 컨트롤 코팅 — UV 99.9% 차단 · STX 발수 · 항균 · LongLife(표면 강도 2.5배)', '코쪽 각인 (-) — 각인 없는 무표기 렌즈'],
         note: '프리미엄 양면 비구면(DAS) · HOYA NULUX EP' }
     ],
     '1.74': [
@@ -2944,11 +2950,11 @@ const singleVisionData = {
           feats: ['그레이 · 브라운 기본 변색 렌즈', '햇빛에서 진해져 눈부심을 줄여 줍니다'],
           featsEn: ['Basic Gray/Brown photochromic lens', 'Darkens in sunlight for light comfort'] },
         { id: 'tr155a', name: 'nulux 1.55', idx: '1.55', grade: 'medium', speed: 'medium', price: 180000, usd: 136, lead: '1 DAY',
-          feats: ['매일 쓰기 좋은 안정적인 변색', '실내 · 실외 전환이 부드럽습니다', '자연스러운 색으로 편안한 시야', '고굴절이면서 빛 투과율이 높습니다'],
-          featsEn: ['Reliable photochromic for daily use', 'Smooth transition - indoor and outdoor', 'Natural tint color with comfortable vision', 'Hi-Index with high transmission'] },
+          feats: ['매일 쓰기 좋은 안정적인 변색', '실내 · 실외 전환이 부드럽습니다', '자연스러운 색으로 편안한 시야', '고굴절이면서 빛 투과율이 높습니다', 'VP 코팅', '공식 생산범위 S -4.00 · C -2.00', '컬러 그레이 · 브라운 · 그린'],
+          featsEn: ['Reliable photochromic for daily use', 'Smooth transition - indoor and outdoor', 'Natural tint color with comfortable vision', 'Hi-Index with high transmission', 'VP coating', 'Production range S -4.00 · C -2.00', 'Colors Gray · Brown · Green'] },
         { id: 'tr160b', name: 'Hoya Sensity 2', idx: '1.60', grade: 'Fast', speed: 'fast', price: 270000, usd: 204, lead: '1 DAY',
-          feats: ['빛에 빠르게 반응하는 광적응 렌즈 기술', '실내에서 잔여 착색이 적어 선명합니다', '온도가 달라도 성능이 일정합니다', '호야 인텐시브 스머지 프루프(지문 방지)'],
-          featsEn: ['Fast responsive light adaptive lens technology', 'Stable indoor clarity with minimal residual tint', 'Consistent performance - varying temperature', 'Hoya\'s Intensive-Smudge Proof'] },
+          feats: ['빛에 빠르게 반응하는 광적응 렌즈 기술', '실내에서 잔여 착색이 적어 선명합니다', '온도가 달라도 성능이 일정합니다', '호야 인텐시브 스머지 프루프(지문 방지)', 'VG-UV 코팅 — 자외선 차단 · 내구성 강화 · 정전기 방지 · 선명한 시야', '공식 생산범위 S -6.00 · C -2.00', '컬러 그레이 · 브라운 · 그린'],
+          featsEn: ['Fast responsive light adaptive lens technology', 'Stable indoor clarity with minimal residual tint', 'Consistent performance - varying temperature', 'Hoya\'s Intensive-Smudge Proof', 'VG-UV coating — UV blocking · enhanced durability · anti-static · clear vision', 'Production range S -6.00 · C -2.00', 'Colors Gray · Brown · Green'] },
         { id: 'tr160c', name: '니콘트렌지션gens', nameEn: 'Transitions Gen S 1.60', idx: '1.60', grade: 'Fast', speed: 'fast', price: 280000, usd: 211, lead: '1 DAY',
           feats: ['빛이 바뀔 때 더 빠르게 변색', '야외에서 더 진하게 착색되어 편안합니다', '실내에서는 잔여 착색이 적어 깨끗한 시야', '니콘 고급 코팅으로 내구성 강화', '고굴절 설계에 뛰어난 빛 투과율'],
           featsEn: ['Faster transition speed in changing light', 'Darker outdoor tint for enhanced comfort', 'Clear indoor vision with minimal residual tint', 'Enhanced durability with Nikon advanced coating', 'High index design with superior light transmission'] },
@@ -2961,8 +2967,8 @@ const singleVisionData = {
           feats: ['햇빛 아래에서 빠른 색 변화', '실내에서는 깨끗하고 안정적인 시야', '매일 착용에 믿을 수 있는 자외선 차단'],
           featsEn: ['Fast color change under sunlight exposure', 'Clear indoors with stable visual performance', 'Reliable UV protection for daily wear'] },
         { id: 'tr167c', name: 'Hoya Sensity 2 1.67', idx: '1.67', grade: 'Fast', speed: 'fast', price: 330000, usd: 249, lead: null,
-          feats: ['빛에 빠르게 반응하는 광적응 렌즈 기술', '실내에서 잔여 착색이 적어 선명합니다', '온도가 달라도 성능이 일정합니다', '호야 인텐시브 스머지 프루프(지문 방지)'],
-          featsEn: ['Fast responsive light adaptive lens technology', 'Stable indoor clarity with minimal residual tint', 'Consistent performance - varying temperature', 'Hoya\'s Intensive-Smudge Proof'] },
+          feats: ['빛에 빠르게 반응하는 광적응 렌즈 기술', '실내에서 잔여 착색이 적어 선명합니다', '온도가 달라도 성능이 일정합니다', '호야 인텐시브 스머지 프루프(지문 방지)', 'VG-UV 코팅 — 자외선 차단 · 내구성 강화 · 정전기 방지 · 선명한 시야', '공식 생산범위 S -8.00 ~ -7.00 및 S -3.00 · C -2.00', '컬러 그레이 · 브라운 · 그린'],
+          featsEn: ['Fast responsive light adaptive lens technology', 'Stable indoor clarity with minimal residual tint', 'Consistent performance - varying temperature', 'Hoya\'s Intensive-Smudge Proof', 'VG-UV coating — UV blocking · enhanced durability · anti-static · clear vision', 'Production range S -8.00 to -7.00 and S -3.00 · C -2.00', 'Colors Gray · Brown · Green'] },
       ] },
       { id: 't174', hi: '1.74', ko: '1.74 변색', en: '1.74 Transitions', items: [
         { id: 'tr174a', name: 'EYE NET 1.74', idx: '1.74', grade: 'Medium', speed: 'medium', price: 310000, usd: 234, lead: '1 DAY',
@@ -3001,8 +3007,9 @@ const singleVisionData = {
           feats: ['뛰어난 반사 방지 성능', '최고 수준의 스크래치 방지와 내구성', '뛰어난 선명도와 높은 투명도', '이중층 청광 차단 (최대) — EPS + Crizal Prevencia', 'DualOptim™ (원거리 · 근거리 최적화)'],
           featsEn: ['Superior anti-reflective performance', 'Ultimate scratch resistance and durability', 'Exceptional clarity and high transparency', 'Dual-layer blue-light protection (MAX) — EPS + Crizal Prevencia', 'DualOptim™ (optimized distance & near vision)'] },
         { id: 'ha160f', name: 'NULUX EP 1.60 (RX) (Hoya)', grade: 'Ultimate', tier: 'premium', price: 365500, material: '1.60', specIndex: '1.60', design: 'double', blue: null, ha: true,
-          feats: ['가장자리까지 뛰어난 선명도', '동급 최고 수준의 표면 내구성', '프리미엄 양면 비구면 설계', '매일 착용에 균형 잡힌 편안함', '어느 방향으로 봐도 자연스러운 시야'],
-          featsEn: ['Exceptional edge-to-edge visual clarity', 'Best-in-class surface durability', 'Premium double aspheric lens design', 'Balanced comfort for daily wear', 'Natural vision in all directions'] },
+          feats: ['가장자리까지 뛰어난 선명도', '동급 최고 수준의 표면 내구성', '프리미엄 양면 비구면 설계', '매일 착용에 균형 잡힌 편안함', '어느 방향으로 봐도 자연스러운 시야', '컴팩트 기술 · 클래러티 인핸서 — 얇고 가볍게, 전 영역 왜곡 최소화', '메이리오 컨트롤 코팅 — UV 99.9% 차단 · STX 발수 · 항균 · LongLife(표면 강도 2.5배)', '코쪽 각인 (-) — 각인 없는 무표기 렌즈'],
+          featsEn: ['Exceptional edge-to-edge visual clarity', 'Best-in-class surface durability', 'Premium double aspheric lens design', 'Balanced comfort for daily wear', 'Natural vision in all directions', 'Compact tech · Clarity Enhancer — thin and light, minimal distortion across the lens', 'Meiryo Control coating — UV 99.9% blocking · STX water repellent · antibacterial · LongLife (2.5× surface hardness)', 'Nose-side mark (-) — unmarked lens'],
+          spec: 'SC -15.00 ~ +10.00 · C -4.00', specEn: 'SC -15.00 to +10.00 · C -4.00' },
       ] },
       { id: 'g167', hi: '1.67', ko: '1.67 고난시', en: '1.67 HIGH ASTIGMATISM', items: [
         { id: 'ha167a', name: 'Super light 1.67 High Astigmatism', grade: 'Intermediate', tier: 'basic', price: 140000, material: '1.67', specIndex: '1.67', design: 'double', blue: 22, ha: true,
@@ -3021,8 +3028,9 @@ const singleVisionData = {
           feats: ['뛰어난 반사 방지 성능', '최고 수준의 스크래치 방지와 내구성', '뛰어난 선명도와 높은 투명도', '이중층 청광 차단 (최대) — EPS + Crizal Prevencia', 'DualOptim™ (원거리 · 근거리 최적화)'],
           featsEn: ['Superior anti-reflective performance', 'Ultimate scratch resistance and durability', 'Exceptional clarity and high transparency', 'Dual-layer blue-light protection (MAX) — EPS + Crizal Prevencia', 'DualOptim™ (optimized distance & near vision)'] },
         { id: 'ha167f', name: 'NULUX EP 1.67 (Rx) (Hoya)', grade: 'Ultimate', tier: 'premium', price: 450500, material: '1.67', specIndex: '1.67', design: 'double', blue: null, ha: true,
-          feats: ['가장자리까지 뛰어난 선명도', '동급 최고 수준의 표면 내구성', '프리미엄 양면 비구면 설계', '매일 착용에 균형 잡힌 편안함', '어느 방향으로 봐도 자연스러운 시야'],
-          featsEn: ['Exceptional edge-to-edge visual clarity', 'Best-in-class surface durability', 'Premium double aspheric lens design', 'Balanced comfort for daily wear', 'Natural vision in all directions'] },
+          feats: ['가장자리까지 뛰어난 선명도', '동급 최고 수준의 표면 내구성', '프리미엄 양면 비구면 설계', '매일 착용에 균형 잡힌 편안함', '어느 방향으로 봐도 자연스러운 시야', '컴팩트 기술 · 클래러티 인핸서 — 얇고 가볍게, 전 영역 왜곡 최소화', '메이리오 컨트롤 코팅 — UV 99.9% 차단 · STX 발수 · 항균 · LongLife(표면 강도 2.5배)', '코쪽 각인 (-) — 각인 없는 무표기 렌즈'],
+          featsEn: ['Exceptional edge-to-edge visual clarity', 'Best-in-class surface durability', 'Premium double aspheric lens design', 'Balanced comfort for daily wear', 'Natural vision in all directions', 'Compact tech · Clarity Enhancer — thin and light, minimal distortion across the lens', 'Meiryo Control coating — UV 99.9% blocking · STX water repellent · antibacterial · LongLife (2.5× surface hardness)', 'Nose-side mark (-) — unmarked lens'],
+          spec: 'SC -15.00 ~ +10.00 · C -4.00', specEn: 'SC -15.00 to +10.00 · C -4.00' },
       ] },
       { id: 'g174', hi: '1.74', ko: '1.74 고난시', en: '1.74 HIGH ASTIGMATISM', items: [
         { id: 'ha174a', name: 'super BLUE 1.74 high astigmatism', grade: 'Basic', tier: 'basic', price: 135000, material: '1.74', specIndex: '1.74', design: null, blue: 21, ha: true,
@@ -3041,8 +3049,9 @@ const singleVisionData = {
           feats: ['양안 균형 시력 보정 (시각 균형)', '울트라 신 설계로 편안한 외관', '뛰어난 투명도로 더 선명한 시야', '큰 도수 변화에도 빠른 자연 적응', '엘리트 코팅으로 내구성과 손쉬운 관리'],
           featsEn: ['Advanced binocular correction (visual balance)', 'Ultra-thin design improves comfort aesthetics', 'Exceptional transparency for clearer vision', 'Fast natural visual adaptation (big prescription changes)', 'Elite coating ensures durable, easy maintenance'] },
         { id: 'ha174f', name: 'NULUX EP 1.74 (Hoya)', grade: 'Elite', tier: 'premium', price: 620500, material: '1.74', specIndex: '1.74', design: null, blue: null, ha: true,
-          feats: ['일상에서 믿을 수 있는 시야 성능', '맑고 편안한 시야', '매일 착용하기 가벼운 렌즈', '가격과 선명도의 균형', '고급 발수 · 부드러운 촉감(Xtreme)'],
-          featsEn: ['Reliable everyday vision performance', 'Clear and comfortable viewing', 'Lightweight lens for daily wear', 'Balanced value and clarity', 'Advanced hydrophobic & smooth-touch Xtreme'] },
+          feats: ['일상에서 믿을 수 있는 시야 성능', '맑고 편안한 시야', '매일 착용하기 가벼운 렌즈', '가격과 선명도의 균형', '고급 발수 · 부드러운 촉감(Xtreme)', '컴팩트 기술 · 클래러티 인핸서 — 얇고 가볍게, 전 영역 왜곡 최소화', '메이리오 컨트롤 코팅 — UV 99.9% 차단 · STX 발수 · 항균 · LongLife(표면 강도 2.5배)', '코쪽 각인 (-) — 각인 없는 무표기 렌즈', '난시 -4.25 ~ -5.00 추가비용 없음 · 근시 단독 -20.00D까지 · 합도수 -18.00D까지'],
+          featsEn: ['Reliable everyday vision performance', 'Clear and comfortable viewing', 'Lightweight lens for daily wear', 'Balanced value and clarity', 'Advanced hydrophobic & smooth-touch Xtreme', 'Compact tech · Clarity Enhancer — thin and light, minimal distortion across the lens', 'Meiryo Control coating — UV 99.9% blocking · STX water repellent · antibacterial · LongLife (2.5× surface hardness)', 'Nose-side mark (-) — unmarked lens', 'Astigmatism -4.25 to -5.00 at no extra cost · myopia only up to -20.00D · total power up to -18.00D'],
+          spec: 'SC -20.00 ~ +12.00 · C -5.00', specEn: 'SC -20.00 to +12.00 · C -5.00' },
       ] },
       { id: 'zeiss', hi: '1.67', ko: 'ZEISS / BLUE GUARD', en: '1.67 ZEISS / BLUE GUARD', items: [
         { id: 'hazs1', name: 'BLUE LIGHT 1.67 High Astigmatism', grade: 'Basic', tier: 'basic', price: 90000, material: '1.67', specIndex: '1.67', design: null, blue: 21, ha: true,
@@ -3635,6 +3644,10 @@ const SV_EN = {
 "일반 비구면보다 평평하고 얇아 도수가 높아도 눈 작아 보임·얼굴 윤곽 꺾임(단차) 완화": "Flatter and thinner than a standard aspheric, softening the small-eye effect and the step at the face contour even at high power",
 "UV 차단 기본 · 호야 고투과 다층 코팅(스크래치·발수 방오) 적용": "UV blocking as standard · HOYA high-transmission multilayer coating (scratch, water and smudge repellent)",
 "프리미엄 양면 비구면(DAS) · HOYA NULUX EP": "Premium double aspheric (DAS) · HOYA NULUX EP",
+"컴팩트 기술(Compact tech) — 렌즈 두께·무게를 최소화해 고도수에서도 가볍게": "Compact tech — minimises lens thickness and weight, light even at high power",
+"클래러티 인핸서(Clarity Enhancer) — 전 영역의 왜곡을 최소화해 맑은 시야": "Clarity Enhancer — minimal distortion across the whole lens for clear vision",
+"메이리오 · 메이리오 컨트롤 코팅 — UV 99.9% 차단 · STX 발수 · 항균 · LongLife(표면 강도 2.5배)": "Meiryo · Meiryo Control coating — UV 99.9% blocking · STX water repellent · antibacterial · LongLife (2.5× surface hardness)",
+"코쪽 각인 (-) — 각인 없는 무표기 렌즈": "Nose-side mark (-) — unmarked lens",
 "PURE BLUE 청광 옵션 기본 포함 — 선명한 소재, 파란 반사 없음": "PURE BLUE blue-light option included — clear material, no blue reflection",
 "프리미엄 DAS 설계 — AS · 일반 DAS보다 왜곡 적고 얇음": "Premium DAS design — less distortion and thinner than AS or standard DAS",
 "오래가는 스크래치 방지 코팅": "Long-lasting anti-scratch coating",
@@ -4854,6 +4867,8 @@ const SV_I18N = (function () {
       '<div class="ha-price"><b>' + won(it.price) + '</b></div>' +
       '<ul class="ha-feats">' + it.feats.map((ko, i) =>
         '<li><span class="ha-ko">' + ko + '</span><span class="ha-en">' + (it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
+      (it.spec ? '<div class="ha-spec"><b><span class="ha-ko">공식 생산범위</span><span class="ha-en">Official range</span></b>' +
+        '<span class="ha-ko">' + it.spec + '</span><span class="ha-en">' + (it.specEn || it.spec) + '</span></div>' : '') +
       '<div class="ha-foot">' +
         '<span class="ha-lead"><span class="ha-ko">주문 제작</span><span class="ha-en">Made to order</span></span>' +
         '<span class="ha-lead-d">' + SV.highAstig.lead + '</span>' +
