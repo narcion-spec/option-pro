@@ -1093,6 +1093,28 @@ html[lang="en"] .ha-card.on .ha-pick::after{content:'Selected ✓'}
   #highMatrix .mx-pr,#highZeissMatrix .mx-pr{font-size:14px}
   .ha-pick{min-height:38px;font-size:12.5px}
 }
+/* ─────────────── ☀️ 변색 렌즈 — 변색 속도 × 굴절률 매트릭스 ─────────────── */
+#trxPick[hidden]{display:none!important}
+.trx-hint{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em;word-break:keep-all}
+.trx-mp{cursor:pointer}
+#transMatrix .mx-n{font-size:9px;line-height:1.22;letter-spacing:-.03em}
+#transMatrix .mx-pr{font-size:11px}
+#transMatrix .mx-n b{margin-right:2px}
+#transMatrix .mx-h0{font-size:8.5px;line-height:1.15}
+.trx-mindex{display:inline-block;margin-left:3px;padding:0 4px;border-radius:5px;background:var(--card-3);border:1px solid var(--line);
+  font-family:var(--cond);font-size:8px;font-weight:700;line-height:1.35;color:var(--muted);letter-spacing:.02em;vertical-align:1px}
+.trx-card.on{border-color:var(--accent-line);background:color-mix(in srgb,var(--accent-soft) 55%,var(--card));
+  box-shadow:0 0 0 2px var(--accent-line),0 8px 20px rgba(14,38,66,.10)}
+.trx-card.on .ha-name,.trx-card.on .ha-price b{color:var(--accent-ink)}
+#trxAll #trxBody{padding:10px 12px 4px}
+#trxAll #trxBody .trx-block:first-child{margin-top:0}
+#trxAll .note{margin:8px 12px 12px}
+@media (min-width:720px){
+  #transMatrix .mx-n{font-size:11.5px;letter-spacing:-.01em}
+  #transMatrix .mx-pr{font-size:14px}
+  #transMatrix .mx-h0{font-size:11px}
+  .trx-hint{font-size:11.5px}
+}
 /* ─────────────── 안경 안팎 시야 · 안구 단면 ─────────────── */
 .ev-stage{position:relative;margin-top:2px;border-radius:13px;overflow:hidden;border:1px solid var(--line-2);
   background:#0b1524;aspect-ratio:16/10;touch-action:pan-y;user-select:none;-webkit-user-select:none;
@@ -1778,7 +1800,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
       <div>
         <h2 class="sec-title">한눈에 보는 가격 비교표</h2>
         <p class="sec-sub" id="priceSubNormal">등급(행) × 굴절률(열) 3×3. 제품을 누르면 그 제품과 굴절률이 바로 선택됩니다.</p>
-        <p class="sec-sub" id="priceSubTrans" hidden data-en-html="Photochromic price table — 10 lenses in three index groups (1.60 · 1.67 · 1.74), with grade, key features and lead time.">변색 렌즈 가격표 — 1.60 · 1.67 · 1.74 세 그룹 10종을 등급 · 주요 특징 · 출고 기간과 함께 비교합니다.</p>
+        <p class="sec-sub" id="priceSubTrans" hidden data-en-html="Photochromic price table — 10 lenses compared by transition speed (rows) × index (columns). Tap a lens in the table to open its detail card.">변색 렌즈 가격표 — 변색 속도(등급) × 굴절률 표로 10종을 한눈에 비교합니다. 표의 렌즈를 누르면 상세 카드가 열립니다.</p>
         <p class="sec-sub" id="priceSubHigh" hidden data-en-html="High-astigmatism price table — 21 made-to-order lenses compared by tier (rows) and index (columns) at a glance.">고난시 가격표 — 주문 제작 21종을 등급(행) × 굴절률(열) 표로 한눈에 비교합니다.</p>
       </div>
       <div class="right"><span class="thin-chip" id="priceNow">—</span></div>
@@ -1862,20 +1884,55 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
     <div class="price-panel" id="priceTrans" role="tabpanel" aria-labelledby="priceTabTrans" hidden>
 
       <div class="trx-tools">
-        <div class="seg" id="trxSeg" role="tablist" aria-label="변색 렌즈 구분">
-          <button class="seg-btn on" type="button" role="tab" aria-selected="true" data-trx="all">전체 <b>10</b></button>
-          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-trx="t160" tabindex="-1">1.60 <b>4</b></button>
-          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-trx="t167" tabindex="-1">1.67 <b>3</b></button>
-          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-trx="t174" tabindex="-1">1.74 <b>3</b></button>
-        </div>
+        <span class="trx-hint"><span class="ha-ko">표의 렌즈를 누르면 아래 상세 카드가 열립니다</span><span class="ha-en">Tap a lens in the table to open its detail card below</span></span>
         <span class="price-src" data-en-html="10 photochromic lenses · KRW">변색 10종 · KRW</span>
       </div>
 
-      <p class="ha-leadline" data-en-html="10 photochromic lenses in three index groups — <b>1.60</b> · <b>1.67</b> · <b>1.74</b>. The grade shows the transition speed printed on the price sheet (Slow · Medium · Fast), and lead time is <b>1 DAY</b> or <b>7 DAYS</b> where listed.">변색 렌즈 10종 — <b>1.60</b> · <b>1.67</b> · <b>1.74</b> 세 그룹입니다. 등급(GRADE)은 가격표에 적힌 변색 속도 표기(Slow · Medium · Fast)이고, 출고 기간은 <b>1 DAY</b> 또는 <b>7 DAYS</b>입니다.</p>
+      <p class="ha-leadline" data-en-html="10 photochromic lenses — <b>1.60</b> · <b>1.67</b> · <b>1.74</b>. Rows group the lenses by the transition speed printed on the price sheet (Slow · Medium · Fast) and columns by index. Lead time is <b>1 DAY</b> or <b>7 DAYS</b> where listed.">변색 렌즈 10종 — <b>1.60</b> · <b>1.67</b> · <b>1.74</b> 세 그룹입니다. 등급(행)은 가격표에 적힌 변색 속도 표기(Slow · Medium · Fast), 열은 굴절률입니다. 출고 기간은 <b>1 DAY</b> 또는 <b>7 DAYS</b>입니다.</p>
 
-      <div id="trxBody"></div>
+      <div class="price-pick trx-pick" id="trxPick" hidden>
+        <span class="pp-k"><span class="ha-ko">선택</span><span class="ha-en">Selected</span></span>
+        <span class="pp-n" id="tpName">—</span>
+        <span class="pp-m" id="tpMeta">—</span>
+        <div class="pp-act">
+          <button class="pbtn" type="button" id="tpDetail"><span class="ha-ko">상세 카드 보기</span><span class="ha-en">View detail card</span></button>
+        </div>
+      </div>
 
-      <p class="note" style="margin-top:10px" data-en-html="※ Prices are the <b>lens prices</b> printed on the price sheet (KRW); frame and fitting are not included. Grades and key features follow the price sheet wording. A dash (—) means no lead time is listed for that product on the price sheet.">※ 표시 가격은 가격표에 적힌 변색 렌즈의 <b>렌즈 가격</b>(원)이며 안경테 · 가공비는 포함되지 않습니다. 등급 · 주요 특징은 가격표에 적힌 표기 그대로입니다. 빈칸(—)은 가격표에 출고 기간이 적혀 있지 않은 제품입니다.</p>
+      <div class="mx-wrap">
+        <table class="mx-table trx-mx" id="transMatrix" aria-label="변색 렌즈 변색 속도 · 굴절률 3×3 가격표">
+          <colgroup><col class="mx-col0"><col><col><col></colgroup>
+          <thead>
+            <tr>
+              <th scope="col" class="mx-h0"><span class="ha-ko">변색 속도</span><span class="ha-en">Speed</span></th>
+              <th scope="col" data-tcol="1.60"><span class="ph-i">1.60</span><span class="ph-s"><span class="ha-ko">기본</span><span class="ha-en">Standard</span></span></th>
+              <th scope="col" data-tcol="1.67"><span class="ph-i">1.67</span><span class="ph-s"><span class="ha-ko">더 얇음</span><span class="ha-en">Thinner</span></span></th>
+              <th scope="col" data-tcol="1.74"><span class="ph-i">1.74</span><span class="ph-s"><span class="ha-ko">초고굴절</span><span class="ha-en">High index</span></span></th>
+            </tr>
+          </thead>
+          <tbody id="transMatrixBody"></tbody>
+        </table>
+      </div>
+
+      <p class="note" style="margin-top:8px" data-en-html="※ This table compares the 10 photochromic lenses by transition speed (rows) and index (columns); a dash (—) means no lens is listed for that combination. Tap a lens in the table to open and highlight its detail card in the full price list below.">※ 이 표는 변색 렌즈 10종을 변색 속도(행) × 굴절률(열)로 비교한 것입니다. 빈칸(—)은 해당 조합에 등록된 제품이 없습니다. 표의 렌즈를 누르면 아래 전체 가격표의 상세 카드가 열리고 강조됩니다.</p>
+
+      <details class="price-all" id="trxAll">
+        <summary>
+          <span class="pa-t"><span class="ha-ko">전체 가격표 · 변색 10종</span><span class="ha-en">Full price list · 10 photochromic lenses</span></span>
+          <span class="pa-s" id="trxAllCount"><span class="ha-ko">10개</span><span class="ha-en">10 lenses</span></span>
+        </summary>
+        <div class="price-tools trx-tools">
+          <div class="seg" id="trxSeg" role="tablist" aria-label="변색 렌즈 구분">
+            <button class="seg-btn on" type="button" role="tab" aria-selected="true" data-trx="all">전체 <b>10</b></button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-trx="t160" tabindex="-1">1.60 <b>4</b></button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-trx="t167" tabindex="-1">1.67 <b>3</b></button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-trx="t174" tabindex="-1">1.74 <b>3</b></button>
+          </div>
+          <span class="price-src" data-en-html="Detail cards by index group">구분별 상세 카드</span>
+        </div>
+        <div id="trxBody"></div>
+        <p class="note" data-en-html="※ Prices are the <b>lens prices</b> printed on the price sheet (KRW); frame and fitting are not included. Grades and key features follow the price sheet wording. A dash (—) means no lead time is listed for that product on the price sheet.">※ 표시 가격은 가격표에 적힌 변색 렌즈의 <b>렌즈 가격</b>(원)이며 안경테 · 가공비는 포함되지 않습니다. 등급 · 주요 특징은 가격표에 적힌 표기 그대로입니다. 빈칸(—)은 가격표에 출고 기간이 적혀 있지 않은 제품입니다.</p>
+      </details>
 
       <details class="price-all" id="tintGuide" style="margin-top:10px">
         <summary>
@@ -4361,7 +4418,7 @@ const SV_I18N = (function () {
     scene: 'city', coatScene: 'night',
     framePrice: 0, confirmed: false,
     compare: [], prodOpen: null, cmpMode: 'all', cmpProdMode: 'all', priceFilter: 'all',
-    priceTab: 'normal', trxTab: 'all',
+    priceTab: 'normal', trxTab: 'all', trxPick: null,
     stage: {
       axis: 'tier', scene: 'night', manualScene: false, focus: 'R',
       side: { L: { tier: 'standard', design: 'aspheric', tint: 'none', coat: 'co-base' }, R: { tier: 'premium', design: 'spheric', tint: 'none', coat: 'co-hydro' } }
@@ -4495,6 +4552,12 @@ const SV_I18N = (function () {
     /* 먼 구역은 애니메이션 없이 바로 — 긴 스크롤로 화면이 훑고 지나가지 않게 */
     const far = Math.abs(top - window.scrollY) > window.innerHeight * 1.5;
     window.scrollTo({ top: top, left: 0, behavior: (reduceMotion || far) ? 'auto' : 'smooth' });
+  }
+  /* 특정 요소(변색 상세 카드)로 이동 — 탭 바만큼 띄우고 세로로만 */
+  function scrollToEl(el) {
+    if (!el) return;
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - stickOffset() - 4);
+    window.scrollTo({ top: top, left: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
   }
   function fmtSph(v) {
     if (Math.abs(v) < 0.001) return '0.00';
@@ -4770,20 +4833,109 @@ const SV_I18N = (function () {
     });
   }
 
-  /* ── ☀️ 변색(포토크로믹) 탭 — 가격표 데이터로 제품 카드를 그립니다 ── */
+  /* ── ☀️ 변색(포토크로믹) 탭 — 변색 속도(행) × 굴절률(열) 매트릭스 + 상세 카드 ── */
   const TRX_GROUPS = (SV.transitions && SV.transitions.groups) || [];
   const TRX_GLOSS = { Slow: '느린 편', Medium: '중간', Fast: '빠른 편' };
+  const TRX_ROWS = [
+    { id: 'slow', label: 'SLOW', ko: '느린 편', en: 'Slow fade' },
+    { id: 'medium', label: 'MEDIUM', ko: '중간', en: 'Medium fade' },
+    { id: 'fast', label: 'FAST', ko: '빠른 편', en: 'Fast fade' }
+  ];
+  const TRX_COLS = [
+    { id: 't160', hi: '1.60', ko: '기본', en: 'Standard' },
+    { id: 't167', hi: '1.67', ko: '더 얇음', en: 'Thinner' },
+    { id: 't174', hi: '1.74', ko: '초고굴절', en: 'High index' }
+  ];
+  function trxFind(id) {
+    for (let i = 0; i < TRX_GROUPS.length; i++) {
+      const g = TRX_GROUPS[i];
+      for (let j = 0; j < g.items.length; j++) if (g.items[j].id === id) return { p: g.items[j], group: g };
+    }
+    return null;
+  }
+  function trxSpeedOf(it) { return String(it.speed || it.grade || '').toLowerCase(); }
+  function trxGrade(it) { const gr = String(it.grade || ''); return gr.charAt(0).toUpperCase() + gr.slice(1).toLowerCase(); }
+  function trxNameHTML(it) {
+    return it.nameEn ? '<span class="ha-ko">' + it.name + '</span><span class="ha-en">' + it.nameEn + '</span>' : it.name;
+  }
+  function trxItemsFor(colId, rowId) {
+    const g = TRX_GROUPS.find(x => x.id === colId);
+    if (!g) return [];
+    return g.items.filter(it => trxSpeedOf(it) === rowId).slice().sort((a, b) => a.price - b.price);
+  }
+  function trxCellHTML(list, col) {
+    const colCls = col.hi === state.index ? ' col-on' : '';
+    if (!list.length) return '<td class="mx-td trx-td' + colCls + '" data-tcol="' + col.hi + '"><span class="pc-na">—</span></td>';
+    return '<td class="mx-td trx-td' + colCls + '" data-tcol="' + col.hi + '">' + list.map((it, i) => {
+      const on = it.id === state.trxPick;
+      const idxTag = (it.idx && it.idx !== col.hi && String(it.name).indexOf(it.idx) < 0)
+        ? '<span class="trx-mindex">' + it.idx + '</span>' : '';
+      return '<button class="mx-p trx-mp' + (on ? ' on' : '') + '" type="button" data-trid="' + it.id + '" data-tgroup="' + col.id + '"' +
+        ' aria-pressed="' + on + '" aria-label="' + it.name + ' · ' + col.hi + ' · ' + trxGrade(it) + ' · ' + won(it.price) + ' — ' + SV_T('상세 카드 열기', 'open detail card') + '">' +
+        '<span class="mx-n"><b aria-hidden="true">' + (i + 1) + '.</b> ' + trxNameHTML(it) + idxTag + '</span>' +
+        '<span class="mx-pr">' + won(it.price) + '</span>' +
+      '</button>';
+    }).join('') + '</td>';
+  }
+  function renderTransMatrix() {
+    const body = $('#transMatrixBody');
+    if (!body) return;
+    body.innerHTML = TRX_ROWS.map(row =>
+      '<tr data-trow="' + row.id + '">' +
+        '<th scope="row"><span class="mx-tn">' + row.label + '</span>' +
+          '<span class="mx-tk"><span class="ha-ko">' + row.ko + '</span><span class="ha-en">' + row.en + '</span></span></th>' +
+        TRX_COLS.map(col => trxCellHTML(trxItemsFor(col.id, row.id), col)).join('') +
+      '</tr>'
+    ).join('');
+    $$('#transMatrix thead th[data-tcol]').forEach(th => th.classList.toggle('col-on', th.dataset.tcol === state.index));
+  }
+  /* 선택한 변색 렌즈 — 상단 선택 띠 · 표 셀 · 상세 카드 강조만 다시 맞춤 */
+  function syncTransPick() {
+    const hit = state.trxPick ? trxFind(state.trxPick) : null;
+    const pick = $('#trxPick');
+    if (pick) {
+      pick.hidden = !hit;
+      if (hit) {
+        const it = hit.p, grad = trxGrade(it);
+        const nameEl = $('#tpName'), metaEl = $('#tpMeta');
+        if (nameEl) nameEl.innerHTML = trxNameHTML(it);
+        if (metaEl) metaEl.innerHTML = it.idx + ' · ' +
+          '<span class="ha-ko">' + grad + ' · ' + (TRX_GLOSS[grad] || '') + '</span>' +
+          '<span class="ha-en">' + grad + '</span> · ' + won(it.price) + ' · ' +
+          '<span class="ha-ko">출고</span><span class="ha-en">Lead</span> ' + (it.lead || '—');
+      }
+    }
+    $$('#transMatrix .mx-p').forEach(b => {
+      const on = b.dataset.trid === state.trxPick;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#transMatrix tbody td.mx-td').forEach(td => td.classList.toggle('col-on', td.dataset.tcol === state.index));
+    $$('#priceTrans .trx-card').forEach(card => card.classList.toggle('on', card.dataset.trid === state.trxPick));
+  }
+  /* 셀 클릭 — 그 렌즈의 상세 카드를 열고(접힌 전체 목록 펼침) 카드로 이동 · 강조 */
+  function pickTrans(id, doScroll) {
+    const hit = trxFind(id);
+    if (!hit) return;
+    const it = hit.p;
+    state.trxPick = id;
+    setTrxTab(hit.group.id);
+    const all = $('#trxAll');
+    if (all) all.open = true;
+    syncTransPick();
+    const card = $('#priceTrans .trx-card[data-trid="' + id + '"]');
+    if (doScroll !== false && card) scrollToEl(card);
+    toast(it.name + ' · ' + it.idx + ' ' + SV_T('선택 · 상세 카드 열림', 'selected · detail card opened'));
+  }
   function trxCardHTML(it) {
-    const grade = it.grade.charAt(0).toUpperCase() + it.grade.slice(1);
+    const grade = trxGrade(it);
     const gcls = it.speed === 'fast' ? 'premium' : (it.speed === 'medium' ? 'standard' : 'basic');
     return '<article class="ha-card trx-card" data-trid="' + it.id + '">' +
       '<div class="ha-top">' +
         '<span class="ha-idx">' + it.idx + '</span>' +
         '<span class="ha-grade g-' + gcls + '">' + grade + '<i class="ha-ko">' + (TRX_GLOSS[grade] || '') + '</i></span>' +
       '</div>' +
-      '<h4 class="ha-name">' + (it.nameEn
-        ? '<span class="ha-ko">' + it.name + '</span><span class="ha-en">' + it.nameEn + '</span>'
-        : it.name) + '</h4>' +
+      '<h4 class="ha-name">' + trxNameHTML(it) + '</h4>' +
       '<div class="ha-price"><b>' + won(it.price) + '</b></div>' +
       '<ul class="ha-feats">' + it.feats.map((ko, i) =>
         '<li><span class="ha-ko">' + ko + '</span><span class="ha-en">' + (it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
@@ -4794,6 +4946,7 @@ const SV_I18N = (function () {
     '</article>';
   }
   function renderTrans() {
+    renderTransMatrix();
     const body = $('#trxBody');
     if (!body || !TRX_GROUPS.length) return;
     body.innerHTML = TRX_GROUPS.map(g => {
@@ -4809,6 +4962,7 @@ const SV_I18N = (function () {
       '</div>';
     }).join('');
     setTrxTab(state.trxTab);
+    syncTransPick();
   }
 
   /* ── 변색 탭 안의 서브 탭 — 전체 / 1.60 / 1.67 / 1.74 ── */
@@ -7644,6 +7798,8 @@ const SV_I18N = (function () {
     renderQuick();
     renderCompareBar();
     renderPriceTable();
+    renderTransMatrix();
+    syncTransPick();
     renderDesignCards();
     renderGrid();
     renderEye();
@@ -8079,6 +8235,22 @@ const SV_I18N = (function () {
     $$('#trxSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
       setTrxTab(b.dataset.trx);
     }));
+
+    /* ☀️ 변색 — 매트릭스 셀(버튼)을 누르면 상세 카드 열기 · 강조 */
+    const priceTrans = $('#priceTrans');
+    if (priceTrans) priceTrans.addEventListener('click', e => {
+      const b = e.target.closest('.mx-p[data-trid]');
+      if (b) { pickTrans(b.dataset.trid); return; }
+      if (e.target.closest('#tpDetail')) {
+        const hit = state.trxPick ? trxFind(state.trxPick) : null;
+        if (!hit) return;
+        const all = $('#trxAll');
+        if (all) all.open = true;
+        setTrxTab(hit.group.id);
+        syncTransPick();
+        scrollToEl($('#priceTrans .trx-card[data-trid="' + hit.p.id + '"]'));
+      }
+    });
 
     /* ⚡ 고난시 — 매트릭스 셀 · 전체 목록 카드 선택 */
     const priceHigh = $('#priceHigh');
