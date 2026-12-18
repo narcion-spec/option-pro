@@ -33,6 +33,7 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
+      color-scheme: dark;
       --bg: #0c1118;
       --surface: #151c26;
       --surface-2: #1c2533;
@@ -63,8 +64,26 @@
   .wrap {
     max-width: 920px;
     margin: 0 auto;
-    padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+    padding: 14px max(14px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  button, a, [role="button"] { touch-action: manipulation; }
+  button:focus-visible, a:focus-visible, [role="button"]:focus-visible,
+  input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button:active, a:active, [role="button"]:active { filter: brightness(0.95); }
   header {
     display: flex;
     align-items: center;
@@ -255,6 +274,7 @@
   .stepper input {
     width: 100%;
     min-width: 0;
+    min-height: 36px;
     border: 0;
     background: transparent;
     color: var(--text);
@@ -262,7 +282,7 @@
     font-size: 15px;
     font-weight: 700;
     text-align: center;
-    outline: none;
+    border-radius: 7px;
   }
 
   .result-box {
@@ -329,7 +349,6 @@
     padding: 10px;
     font-family: var(--sans);
     font-size: 13px;
-    outline: none;
     min-height: 44px;
   }
   .primary-btn {
@@ -350,6 +369,22 @@
     color: var(--ok);
     font-weight: 700;
     min-height: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .toast-undo {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 10px;
+    min-height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
   }
 
   .history-list {
@@ -486,10 +521,10 @@
     padding: 10px 12px;
     font-family: var(--sans);
     font-size: 14px;
-    outline: none;
     min-height: 44px;
   }
   .search-input:focus { border-color: var(--accent); }
+  .search-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .cat-tabs {
     display: flex;
     gap: 6px;
@@ -533,8 +568,10 @@
     cursor: pointer;
     transition: border-color 0.15s;
     min-width: 0;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
   }
-  .prod-item:active { border-color: var(--accent); }
+  .prod-item:active { border-color: var(--accent); background: var(--accent-soft); }
   .prod-top {
     display: flex;
     align-items: center;
@@ -591,9 +628,15 @@
     background: var(--surface);
     border: 1px solid var(--border);
     font-size: 12px;
+    font-family: var(--sans);
+    color: var(--text);
+    text-align: left;
+    width: 100%;
+    min-height: 36px;
     flex-wrap: wrap;
     min-width: 0;
   }
+  .pack-row:active { border-color: var(--accent); background: var(--accent-soft); }
   .pack-row.best {
     border-color: var(--accent);
     background: var(--accent-soft);
@@ -646,8 +689,10 @@
     border-radius: 11px;
     cursor: pointer;
     min-width: 0;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
   }
-  .price-item:active { border-color: var(--accent); }
+  .price-item:active { border-color: var(--accent); background: var(--accent-soft); }
   .pi-main { min-width: 0; flex: 1; }
   .pi-name {
     font-size: 13px;
@@ -986,18 +1031,18 @@
     </div>
   </header>
 
-  <div class="pill-bar" role="tablist">
-    <button type="button" class="active" data-mode="sphere" data-i18n="mode_sphere"></button>
-    <button type="button" data-mode="toric" data-i18n="mode_toric"></button>
-    <button type="button" data-mode="multifocal" data-i18n="mode_multifocal"></button>
+  <div class="pill-bar" role="tablist" data-i18n-aria="ariaPillTabs">
+    <button type="button" role="tab" aria-selected="true" class="active" data-mode="sphere" data-i18n="mode_sphere"></button>
+    <button type="button" role="tab" aria-selected="false" data-mode="toric" data-i18n="mode_toric"></button>
+    <button type="button" role="tab" aria-selected="false" data-mode="multifocal" data-i18n="mode_multifocal"></button>
   </div>
 
   <div class="settings-row">
     <div class="vd-group">
       <span data-i18n="vdLabel"></span>
-      <button type="button" class="vd-btn" id="vdMinus">-</button>
-      <span class="vd-val" id="vdVal">12 mm</span>
-      <button type="button" class="vd-btn" id="vdPlus">+</button>
+      <button type="button" class="vd-btn" id="vdMinus" data-i18n-aria="ariaVdDec">-</button>
+      <span class="vd-val" id="vdVal" translate="no">12 mm</span>
+      <button type="button" class="vd-btn" id="vdPlus" data-i18n-aria="ariaVdInc">+</button>
     </div>
     <label class="step-toggle">
       <input type="checkbox" id="highStepChk" checked>
@@ -1011,7 +1056,7 @@
         <span class="eye-badge"><span class="dot rx"></span><span data-i18n="rxEye"></span></span>
       </div>
       <div class="inputs-grid" id="inputs-rx"></div>
-      <div class="result-box" id="res-rx"></div>
+      <div class="result-box" id="res-rx" role="status" aria-live="polite"></div>
       <div class="mf-guide" id="mfGuide" hidden>
         <div class="mf-head">
           <h3 data-i18n="mfGuideTitle"></h3>
@@ -1037,11 +1082,12 @@
     <div id="summaryOut" style="font-family:var(--mono);font-size:13px;font-weight:700;padding:8px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;user-select:text;-webkit-user-select:text;"></div>
     <div class="selected-out" id="selectedOut"></div>
     <div class="copy-row">
-      <input type="text" class="memo-input" id="memoInput" data-i18n-ph="memoPh">
+      <label class="sr-only" for="memoInput" data-i18n="memoAria"></label>
+      <input type="text" class="memo-input" id="memoInput" name="memo" autocomplete="off" data-i18n-ph="memoPh">
       <button type="button" class="primary-btn" id="copySummaryBtn" data-i18n="copySummaryBtn"></button>
       <button type="button" class="secondary-btn" id="copyResultBtn" data-i18n="saveBtn"></button>
     </div>
-    <div class="toast" id="toast"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="history-list" id="historyList"></div>
   </section>
 
@@ -1051,16 +1097,16 @@
       <div class="qf-group" id="qfCyc"></div>
       <div class="qf-group" id="qfType"></div>
     </div>
-    <div class="view-tabs" role="tablist" id="viewTabs">
-      <button type="button" class="active" data-view="recommend" data-i18n="tabRecommend"></button>
-      <button type="button" data-view="pricelist"><span data-i18n="tabPriceList"></span><span class="cnt" id="priceCount">114</span></button>
+    <div class="view-tabs" role="tablist" id="viewTabs" data-i18n-aria="ariaViewTabs">
+      <button type="button" role="tab" aria-selected="true" class="active" data-view="recommend" data-i18n="tabRecommend"></button>
+      <button type="button" role="tab" aria-selected="false" data-view="pricelist"><span data-i18n="tabPriceList"></span><span class="cnt" id="priceCount" translate="no">114</span></button>
     </div>
     <div class="rec-head">
       <h2 id="recTitle"></h2>
       <div class="brand-tabs" id="brandTabs"></div>
     </div>
     <div class="price-controls" id="priceControls" hidden>
-      <input type="search" class="search-input" id="priceSearch" data-i18n-ph="searchPh" autocomplete="off">
+      <input type="search" class="search-input" id="priceSearch" name="q" data-i18n-ph="searchPh" data-i18n-aria="ariaPriceSearch" autocomplete="off">
       <div class="cat-tabs" id="catTabs"></div>
       <div class="price-result-count" id="priceResultCount"></div>
     </div>
@@ -1319,6 +1365,17 @@
       sumToric: "토릭",
       sumMf: "멀티포컬",
       memoPh: "손님 메모 (예: 김OO님 아큐브 오아시스)",
+      memoAria: "손님 메모",
+      ariaVdDec: "정점간거리 줄이기",
+      ariaVdInc: "정점간거리 늘리기",
+      ariaStepDown: function (label) { return label + " 줄이기"; },
+      ariaStepUp: function (label) { return label + " 늘리기"; },
+      ariaDeleteRecord: "기록 삭제",
+      ariaUndo: "되돌리기",
+      ariaPillTabs: "처방 모드",
+      ariaViewTabs: "보기 선택",
+      ariaPriceSearch: "상품명 검색",
+      toastDeleted: "기록을 삭제했어요",
       saveBtn: "기록 저장",
       toastSaved: function (text) { return "기록 저장 완료: " + text; },
       toastMemo: function (name) { return '메모란에 "' + name + '" 입력됨 — 저장 누르면 기록돼요'; },
@@ -1422,6 +1479,17 @@
       sumToric: "Toric",
       sumMf: "Multifocal",
       memoPh: "Customer note (e.g., John — ACUVUE Oasys)",
+      memoAria: "Customer note",
+      ariaVdDec: "Decrease vertex distance",
+      ariaVdInc: "Increase vertex distance",
+      ariaStepDown: function (label) { return "Decrease " + label; },
+      ariaStepUp: function (label) { return "Increase " + label; },
+      ariaDeleteRecord: "Delete record",
+      ariaUndo: "Undo",
+      ariaPillTabs: "Prescription mode",
+      ariaViewTabs: "View",
+      ariaPriceSearch: "Search products",
+      toastDeleted: "Record deleted",
       saveBtn: "Save record",
       toastSaved: function (text) { return "Saved: " + text; },
       toastMemo: function (name) { return '"' + name + '" added to the note — tap Save to keep it'; },
@@ -1684,6 +1752,8 @@
       const box = document.createElement("div");
       box.className = "field";
       const lbl = document.createElement("label");
+      const inputId = "rx-" + f.key;
+      lbl.htmlFor = inputId;
       lbl.innerHTML = `<span>${t(f.i18n)}</span>`;
       const row = document.createElement("div");
       row.className = "stepper";
@@ -1691,14 +1761,19 @@
       const minus = document.createElement("button");
       minus.type = "button";
       minus.textContent = "−";
+      minus.setAttribute("aria-label", t("ariaStepDown")(t(f.i18n)));
       const input = document.createElement("input");
       input.type = "text";
-      input.inputMode = "decimal";
+      input.id = inputId;
+      input.name = inputId;
+      input.autocomplete = "off";
+      input.inputMode = f.key === "axis" ? "numeric" : "decimal";
       input.value = f.key === "axis" ? state.rx[f.key] : fmtD(state.rx[f.key]);
 
       const plus = document.createElement("button");
       plus.type = "button";
       plus.textContent = "+";
+      plus.setAttribute("aria-label", t("ariaStepUp")(t(f.i18n)));
 
       function applyDelta(delta) {
         let next = state.rx[f.key] + delta;
@@ -1711,7 +1786,7 @@
         state.rx[f.key] = next;
         saveRx();
         input.value = f.key === "axis" ? String(next) : fmtD(next);
-        renderResults();
+        updateFitOnly();
       }
 
       minus.addEventListener("click", () => applyDelta(-f.step));
@@ -1784,9 +1859,24 @@
   }
 
   let toastTimer = null;
-  function showToast(msg, ms) {
+  function showToast(msg, ms, action) {
     const toast = document.getElementById("toast");
-    toast.textContent = msg;
+    toast.textContent = "";
+    const span = document.createElement("span");
+    span.textContent = msg;
+    toast.appendChild(span);
+    if (action) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toast-undo";
+      btn.textContent = action.label;
+      btn.addEventListener("click", () => {
+        if (toastTimer) clearTimeout(toastTimer);
+        toast.textContent = "";
+        if (action.onClick) action.onClick();
+      });
+      toast.appendChild(btn);
+    }
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toast.textContent = ""; }, ms || 2400);
   }
@@ -1894,7 +1984,7 @@
       const specLine = spec && spec.minSph != null
         ? `SPH ${fmtD(spec.minSph)}~${fmtD(spec.maxSph)} · BC ${spec.bc} · DIA ${spec.dia}`
         : t("specUnknown");
-      const cylLine = spec && spec.cyls ? `<div class="prod-spec">CYL ${spec.cyls.map(fmtD).join(" / ")}</div>` : "";
+      const cylLine = spec && spec.cyls ? `<div class="prod-spec" translate="no">CYL ${spec.cyls.map(fmtD).join(" / ")}</div>` : "";
       const note = spec ? (state.lang === "ko" ? spec.noteKo : spec.noteEn) : "";
 
       const photo = photoFor(l.id);
@@ -1908,32 +1998,41 @@
       card.className = "prod-item" + (isSel ? " selected" : "");
       card.dataset.line = l.id;
       card.dataset.photo = photo ? "1" : "0";
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
       card.innerHTML = `
         ${photoBlock}
         <div class="prod-top">
-          <span class="prod-brand">${brandName(l.b)}${l.cyc ? " · " + cycLabel(l.cyc) : ""} · ${catLabel(l.cat)}</span>
+          <span class="prod-brand" translate="no">${brandName(l.b)}${l.cyc ? " · " + cycLabel(l.cyc) : ""} · ${catLabel(l.cat)}</span>
           <span class="prod-fit ${fitCls}">${fitTxt}</span>
         </div>
-        <div class="prod-name">${lineName(l)}</div>
-        <div class="prod-spec">${specLine}</div>
+        <div class="prod-name" translate="no">${lineName(l)}</div>
+        <div class="prod-spec" translate="no">${specLine}</div>
         ${cylLine}
         <div class="pack-list">
           ${packs.map(p => {
             const unit = p.pcs ? Math.round(p.price / p.pcs) : null;
             const isBest = withPcs.length >= 2 && unit !== null && Math.abs((p.price / p.pcs) - bestPrice) < 0.51;
             const isPackSel = !!(state.selected && state.selected.lineId === l.id && state.selected.price === p.price);
-            return `<div class="pack-row${isBest ? " best" : ""}${isPackSel ? " sel" : ""}" data-line="${escHtml(l.id)}" data-price="${p.price}">
-              <span class="pack-pcs">${packLabel(p)}</span>
-              <span class="pack-price">${fmtKrw(p.price)}</span>
-              <span class="pack-unit">${unit !== null ? t("perLens") + " " + fmtKrw(unit) : t("qtyNA")}</span>
+            return `<button type="button" class="pack-row${isBest ? " best" : ""}${isPackSel ? " sel" : ""}" data-line="${escHtml(l.id)}" data-price="${p.price}">
+              <span class="pack-pcs" translate="no">${packLabel(p)}</span>
+              <span class="pack-price" translate="no">${fmtKrw(p.price)}</span>
+              <span class="pack-unit" translate="no">${unit !== null ? t("perLens") + " " + fmtKrw(unit) : t("qtyNA")}</span>
               ${isBest ? `<span class="best-tag">${t("bestTag")}</span>` : ""}
-            </div>`;
+            </button>`;
           }).join("")}
         </div>
         ${savingNote ? `<div class="prod-note save">${savingNote}</div>` : ""}
         ${note ? `<div class="prod-note">${note}</div>` : ""}
       `;
       card.addEventListener("click", () => selectLine(l.id));
+      card.addEventListener("keydown", (e) => {
+        if (e.target !== card) return;
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+          e.preventDefault();
+          selectLine(l.id);
+        }
+      });
       card.querySelectorAll(".pack-row").forEach(row => {
         row.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -1996,18 +2095,20 @@
       row.dataset.line = it.l;
       row.dataset.price = it.p;
       row.dataset.photo = photo ? "1" : "0";
+      row.setAttribute("role", "button");
+      row.setAttribute("tabindex", "0");
       row.innerHTML = `
         ${thumbBlock}
         <div class="pi-main">
-          <div class="pi-name">${displayName}</div>
-          <div class="pi-meta">${meta}</div>
+          <div class="pi-name" translate="no">${escHtml(displayName)}</div>
+          <div class="pi-meta">${escHtml(meta)}</div>
         </div>
         <div class="pi-right">
-          <div class="pi-price">${fmtKrw(it.p)}</div>
-          <div class="pi-unit">${unit !== null ? t("perLens") + " " + fmtKrw(unit) : "—"}</div>
+          <div class="pi-price" translate="no">${fmtKrw(it.p)}</div>
+          <div class="pi-unit" translate="no">${unit !== null ? t("perLens") + " " + fmtKrw(unit) : "—"}</div>
         </div>
       `;
-      row.addEventListener("click", () => {
+      const pickRow = () => {
         const memoName = state.lang === "ko"
           ? line.ko + (itemPackSuffix(it) ? " " + itemPackSuffix(it) : "")
           : it.n;
@@ -2015,8 +2116,28 @@
         setMemo(memoName);
         applySelectionClasses();
         updateSelectedOut();
+      };
+      row.addEventListener("click", pickRow);
+      row.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+          e.preventDefault();
+          pickRow();
+        }
       });
       listEl.appendChild(row);
+    });
+  }
+
+  function syncTabs() {
+    document.querySelectorAll(".pill-bar button").forEach(b => {
+      const on = b.dataset.mode === state.mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll("#viewTabs button").forEach(b => {
+      const on = b.dataset.view === state.view;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
     });
   }
 
@@ -2032,9 +2153,7 @@
     priceList.hidden = !isPrice;
     priceControls.hidden = !isPrice;
     recTitle.textContent = isPrice ? t("priceTitle") : t("recTitle");
-    document.querySelectorAll("#viewTabs button").forEach(b => {
-      b.classList.toggle("active", b.dataset.view === state.view);
-    });
+    syncTabs();
     emptyEl.hidden = true;
     if (isPrice) renderPriceList();
     else renderProducts();
@@ -2077,7 +2196,7 @@
         if (id !== "all") {
           state.mode = id;
           localStorage.setItem(LS_PREFIX + "mode", state.mode);
-          document.querySelectorAll(".pill-bar button").forEach(x => x.classList.toggle("active", x.dataset.mode === state.mode));
+          syncTabs();
         }
         renderCatTabs();
         renderPriceList();
@@ -2088,8 +2207,7 @@
     });
   }
 
-  function renderResults() {
-    const r = computeEye(state.rx);
+  function renderResultBox(r) {
     const box = document.getElementById("res-rx");
     const vdNeeded = Math.abs(state.rx.sph) >= 4.0 || Math.abs(state.rx.sph + state.rx.cyl) >= 4.0;
 
@@ -2098,7 +2216,7 @@
         const hasModCyl = Math.abs(r.exactCyl) >= 0.75;
         box.innerHTML = `
           <div class="res-label">${t("resSphereLabel")}</div>
-          <div class="res-main">${fmtD(r.commSphSE)} D</div>
+          <div class="res-main" translate="no">${fmtD(r.commSphSE)} D</div>
           <div class="res-sub">${t("exactWord")} ${fmtD(r.exactSph)} / ${fmtD(r.exactCyl)} (SE ${fmtD(r.seExact)})</div>
           ${hasModCyl
             ? `<span class="tip-badge">${t("tipToric")(fmtD(r.exactCyl))}</span>`
@@ -2110,7 +2228,7 @@
           : `${fmtD(r.commToricSph)} / ${fmtD(r.commToricCyl)} × ${r.commToricAxis}°`;
         box.innerHTML = `
           <div class="res-label">${t("resToricLabel")}</div>
-          <div class="res-main">${toricStr}</div>
+          <div class="res-main" translate="no">${toricStr}</div>
           <div class="res-sub">${t("exactWord")} ${fmtD(r.exactSph)} / ${fmtD(r.exactCyl)} × ${state.rx.axis}°</div>
           ${r.commToricCyl === 0
             ? `<span class="tip-badge">${t("tipCylSmall")}</span>`
@@ -2119,7 +2237,7 @@
       } else {
         box.innerHTML = `
           <div class="res-label">${t("resMfLabel")}</div>
-          <div class="res-main">${fmtD(r.commSphSE)} D · ${r.mfAddLabel}</div>
+          <div class="res-main" translate="no">${fmtD(r.commSphSE)} D · ${r.mfAddLabel}</div>
           <div class="res-sub">${t("mfSub")(fmtD(r.seExact), fmtD(r.add))}</div>
           <span class="tip-badge ok">${t("tipMf")}</span>
         `;
@@ -2129,11 +2247,32 @@
     if (sumEl) sumEl.textContent = formatSummaryLine();
     updateSelectedOut();
     renderMultifocalGuide(r);
+  }
+
+  function renderResults() {
+    const r = computeEye(state.rx);
+    renderResultBox(r);
     if (state.view === "pricelist") {
       // fit does not affect the price list
     } else {
       renderProducts();
       applySelectionClasses();
+    }
+  }
+
+  /* 스테퍼 ± 변경 — 카드(이미지 포함)를 재생성하지 않고 결과 박스·.prod-fit 배지만 부분 갱신 */
+  function updateFitOnly() {
+    const r = computeEye(state.rx);
+    renderResultBox(r);
+    if (state.view !== "pricelist") {
+      document.querySelectorAll("#recGrid .prod-item").forEach(el => {
+        const line = LINE_BY_ID[el.dataset.line];
+        const badge = el.querySelector(".prod-fit");
+        if (!line || !badge) return;
+        const fit = fitLine(line);
+        badge.className = "prod-fit" + (fit === "ok" ? "" : (fit === "warn" ? " warn" : " unknown"));
+        badge.textContent = fit === "ok" ? t("fit_ok") : (fit === "warn" ? t("fit_warn") : t("fit_unknown"));
+      });
     }
   }
 
@@ -2185,7 +2324,7 @@
     state.mode = type;
     state.cat = type;
     localStorage.setItem(LS_PREFIX + "mode", state.mode);
-    document.querySelectorAll(".pill-bar button").forEach(x => x.classList.toggle("active", x.dataset.mode === state.mode));
+    syncTabs();
     renderCatTabs();
     renderQuickFilters();
     renderResults();
@@ -2391,6 +2530,7 @@
     }
   }
 
+  let lastDeleted = null;
   function renderHistory() {
     const list = document.getElementById("historyList");
     list.innerHTML = "";
@@ -2399,18 +2539,32 @@
       row.className = "history-item";
       row.innerHTML = `
         <div>
-          <div class="h-main">${item.summary}</div>
-          <div class="h-meta">${item.memo ? item.memo + " · " : ""}${item.time}</div>
+          <div class="h-main">${escHtml(item.summary)}</div>
+          <div class="h-meta">${item.memo ? escHtml(item.memo) + " · " : ""}${escHtml(item.time || "")}</div>
         </div>
       `;
       const del = document.createElement("button");
       del.type = "button";
       del.className = "h-del";
       del.textContent = "✕";
+      del.setAttribute("aria-label", t("ariaDeleteRecord"));
       del.addEventListener("click", () => {
-        state.history.splice(idx, 1);
+        const removed = state.history.splice(idx, 1)[0];
+        if (!removed) return;
+        lastDeleted = { item: removed, idx: idx };
         localStorage.setItem(LS_PREFIX + "history", JSON.stringify(state.history));
         renderHistory();
+        showToast(t("toastDeleted"), 4500, {
+          label: t("ariaUndo"),
+          onClick: () => {
+            if (!lastDeleted) return;
+            const at = Math.min(lastDeleted.idx, state.history.length);
+            state.history.splice(at, 0, lastDeleted.item);
+            lastDeleted = null;
+            localStorage.setItem(LS_PREFIX + "history", JSON.stringify(state.history));
+            renderHistory();
+          }
+        });
       });
       row.appendChild(del);
       list.appendChild(row);
@@ -2424,6 +2578,9 @@
     });
     document.querySelectorAll("[data-i18n-ph]").forEach(el => {
       el.placeholder = t(el.dataset.i18nPh);
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => {
+      el.setAttribute("aria-label", t(el.dataset.i18nAria));
     });
     document.getElementById("langBtn").textContent = t("langBtn");
   }
@@ -2439,6 +2596,7 @@
     renderResults();
     renderHistory();
     renderView();
+    syncTabs();
   }
 
   // ---- Event bindings ----
@@ -2480,12 +2638,11 @@
   });
 
   document.querySelectorAll(".pill-bar button").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.mode === state.mode);
     btn.addEventListener("click", () => {
       state.mode = btn.dataset.mode;
       state.cat = state.mode;
       localStorage.setItem(LS_PREFIX + "mode", state.mode);
-      document.querySelectorAll(".pill-bar button").forEach(b => b.classList.toggle("active", b === btn));
+      syncTabs();
       renderCatTabs();
       renderQuickFilters();
       renderResults();
@@ -2501,9 +2658,21 @@
   });
 
   const priceSearch = document.getElementById("priceSearch");
+  let priceSearchTimer = null;
   priceSearch.addEventListener("input", () => {
     state.query = priceSearch.value;
-    renderPriceList();
+    if (priceSearchTimer) clearTimeout(priceSearchTimer);
+    priceSearchTimer = setTimeout(() => {
+      priceSearchTimer = null;
+      if (state.view !== "pricelist") return;
+      renderPriceList();
+      applySelectionClasses();
+    }, 140);
+  });
+  priceSearch.addEventListener("search", () => {
+    if (priceSearchTimer) { clearTimeout(priceSearchTimer); priceSearchTimer = null; }
+    state.query = priceSearch.value;
+    if (state.view === "pricelist") { renderPriceList(); applySelectionClasses(); }
   });
 
   const vdValEl = document.getElementById("vdVal");
@@ -2551,6 +2720,7 @@
   });
 
   applyLanguage();
+
 })();
 </script>
 </body>
