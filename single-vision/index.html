@@ -954,6 +954,7 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 
 /* ─────────────── ☀️ 변색 렌즈 가격표 (가격표 탭) ─────────────── */
 #priceNormal[hidden],#priceTrans[hidden],#priceHigh[hidden],#priceSun[hidden],#priceSubNormal[hidden],#priceSubTrans[hidden],#priceSubHigh[hidden],#priceSubSun[hidden],#priceNow[hidden]{display:none!important}
+#priceSeg .seg-btn[hidden]{display:none!important}
 .price-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .seg-tabs{gap:3px}
 .seg-tabs .seg-btn{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;letter-spacing:-.01em}
@@ -972,10 +973,10 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 /* 변색 탭일 때는 일반 가격표의 굴절률 칩을 숨깁니다 */
 #price.trans-on #priceNow,#price.high-on #priceNow,#price.sun-on #priceNow{display:none}
 #priceSun .trx-head .s{min-width:0;white-space:normal;text-align:right;overflow-wrap:anywhere}
-/* 🕶️ 선글라스 · 편광 탭 — 4번째 탭이 좌우로 넘치지 않도록 좁은 화면은 2×2로 묶습니다 */
+/* 🕶️ 선글라스 · 편광 탭은 숨김 처리 — 좁은 화면에서도 보이는 3개 탭이 한 줄에 고르게 놓이도록 3열 */
 @media (max-width:560px){
-  .price-tabs .seg-tabs#priceSeg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-  .price-tabs .seg-tabs#priceSeg .seg-btn{min-height:38px;padding:0 6px;font-size:12px}
+  .price-tabs .seg-tabs#priceSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .price-tabs .seg-tabs#priceSeg .seg-btn{min-height:38px;padding:0 4px;font-size:11.5px;gap:2px}
 }
 #sunSeg{display:flex;flex-wrap:wrap;gap:4px;width:100%;padding:4px;border-radius:16px}
 #sunSeg .seg-btn{flex:0 1 auto;min-height:32px;padding:0 11px;font-size:11.5px;white-space:nowrap;letter-spacing:-.01em}
@@ -1858,7 +1859,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         <button class="seg-btn on" type="button" role="tab" id="priceTabNormal" aria-selected="true" aria-controls="priceNormal" data-price-tab="normal">👓 일반 렌즈</button>
         <button class="seg-btn" type="button" role="tab" id="priceTabTrans" aria-selected="false" aria-controls="priceTrans" data-price-tab="trans" tabindex="-1">☀️ 변색 렌즈</button>
         <button class="seg-btn" type="button" role="tab" id="priceTabHigh" aria-selected="false" aria-controls="priceHigh" data-price-tab="high" tabindex="-1">⚡ 고난시</button>
-        <button class="seg-btn" type="button" role="tab" id="priceTabSun" aria-selected="false" aria-controls="priceSun" data-price-tab="sun" tabindex="-1">🕶️ 선글라스·편광</button>
+        <button class="seg-btn" type="button" role="tab" id="priceTabSun" aria-selected="false" aria-controls="priceSun" data-price-tab="sun" tabindex="-1" hidden style="display:none">🕶️ 선글라스·편광</button>
       </div>
       <span class="price-src" id="priceSrcNote">렌즈 가격(원) · 안경테 별도</span>
     </div>
@@ -5052,7 +5053,10 @@ const SV_I18N = (function () {
 
   /* ── 가격표 탭 — 👓 일반 렌즈 / ☀️ 변색 렌즈 / ⚡ 고난시 / 🕶️ 선글라스·편광 ── */
   function setPriceTab(kind) {
-    const t = (kind === 'trans' || kind === 'high' || kind === 'sun') ? kind : 'normal';
+    /* 숨김 처리된 탭(🕶️ 선글라스·편광)은 어떤 경로로도 선택되지 않도록 보이는 탭만 허용 */
+    const allowed = $$('#priceSeg .seg-btn').filter(b => !b.hidden).map(b => b.dataset.priceTab);
+    let t = (kind === 'trans' || kind === 'high' || kind === 'sun') ? kind : 'normal';
+    if (allowed.indexOf(t) < 0) t = allowed.length ? allowed[0] : 'normal';
     state.priceTab = t;
     const normal = $('#priceNormal'), trans = $('#priceTrans'), high = $('#priceHigh'), sun = $('#priceSun');
     if (normal) normal.hidden = (t !== 'normal');
@@ -8584,13 +8588,17 @@ const SV_I18N = (function () {
       const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
       if (keys.indexOf(e.key) < 0) return;
       e.preventDefault();
-      const order = ['normal', 'trans', 'high', 'sun'];
+      /* 숨겨진 탭은 건너뛰고 화면에 보이는 탭만 순환 */
+      const order = $$('#priceSeg .seg-btn').filter(b => !b.hidden).map(b => b.dataset.priceTab);
+      if (!order.length) return;
       const cur = order.indexOf(state.priceTab);
-      let next = state.priceTab;
-      if (e.key === 'ArrowRight') next = order[(cur + 1) % order.length];
-      else if (e.key === 'ArrowLeft') next = order[(cur - 1 + order.length) % order.length];
-      else if (e.key === 'Home') next = order[0];
-      else next = order[order.length - 1];
+      let next = order[0];
+      if (cur >= 0) {
+        if (e.key === 'ArrowRight') next = order[(cur + 1) % order.length];
+        else if (e.key === 'ArrowLeft') next = order[(cur - 1 + order.length) % order.length];
+        else if (e.key === 'Home') next = order[0];
+        else next = order[order.length - 1];
+      }
       setPriceTab(next);
       const b = $('#priceSeg .seg-btn.on');
       if (b) b.focus();
