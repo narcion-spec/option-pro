@@ -525,6 +525,57 @@
   }
   .search-input:focus { border-color: var(--accent); }
   .search-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .main-search { margin-bottom: 10px; }
+  .search-field { position: relative; display: flex; align-items: center; }
+  .search-field .search-input { padding-right: 44px; }
+  .main-search-input::-webkit-search-cancel-button,
+  .main-search-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+  .search-clear {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  .search-clear:hover, .search-clear:active { background: var(--surface); color: var(--text); }
+  .main-search-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    margin-top: 6px;
+    min-height: 20px;
+  }
+  .main-search-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .link-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    min-height: 28px;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .link-btn:hover { color: var(--text); border-color: var(--accent); }
   .cat-tabs {
     display: flex;
     gap: 6px;
@@ -725,6 +776,28 @@
     font-size: 13px;
     padding: 18px 10px;
   }
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  .empty-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 12px;
+    min-height: 40px;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .empty-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .empty-hint { margin-top: 4px; font-size: 11px; color: var(--muted); }
   .foot-note {
     margin-top: 10px;
     font-size: 11px;
@@ -984,6 +1057,7 @@
   body.simple .prod-spec,
   body.simple .prod-note,
   body.simple .rec-head h2,
+  body.simple #mainSearchWrap,
   body.simple #priceSearch,
   body.simple #catTabs,
   body.simple #priceResultCount,
@@ -1100,6 +1174,20 @@
     <div class="view-tabs" role="tablist" id="viewTabs" data-i18n-aria="ariaViewTabs">
       <button type="button" role="tab" aria-selected="true" class="active" data-view="recommend" data-i18n="tabRecommend"></button>
       <button type="button" role="tab" aria-selected="false" data-view="pricelist"><span data-i18n="tabPriceList"></span><span class="cnt" id="priceCount" translate="no">114</span></button>
+    </div>
+    <div class="main-search" id="mainSearchWrap">
+      <label class="sr-only" for="mainSearch" data-i18n="mainSearchLabel"></label>
+      <div class="search-field">
+        <input type="search" class="search-input main-search-input" id="mainSearch" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-i18n-ph="mainSearchPh" data-i18n-aria="ariaMainSearch">
+        <button type="button" class="search-clear" id="mainSearchClear" hidden data-i18n-aria="ariaMainSearchClear">✕</button>
+      </div>
+      <div class="main-search-meta">
+        <span class="price-result-count" id="mainResultCount" role="status" aria-live="polite"></span>
+        <div class="main-search-actions">
+          <button type="button" class="link-btn" id="mainFilterBack" hidden data-i18n="searchApplyFilters"></button>
+          <button type="button" class="link-btn" id="mainSearchReset" hidden data-i18n="searchReset"></button>
+        </div>
+      </div>
     </div>
     <div class="rec-head">
       <h2 id="recTitle"></h2>
@@ -1375,6 +1463,10 @@
       ariaPillTabs: "처방 모드",
       ariaViewTabs: "보기 선택",
       ariaPriceSearch: "상품명 검색",
+      ariaMainSearch: "메인 상품 검색",
+      mainSearchLabel: "제품명으로 찾기",
+      mainSearchPh: "이름으로 바로 찾기 (예: 오아시스, 나이트앤데이, 아큐브)",
+      ariaMainSearchClear: "검색어 지우기",
       toastDeleted: "기록을 삭제했어요",
       saveBtn: "기록 저장",
       toastSaved: function (text) { return "기록 저장 완료: " + text; },
@@ -1404,6 +1496,15 @@
       savingNote: function (best, worst, diff) { return best + "가 " + worst + "보다 1알당 " + diff + " 저렴"; },
       emptyRec: "이 브랜드에는 해당 유형의 상품이 없어요.",
       emptyPrice: "검색 결과가 없어요.",
+      searchReset: "검색 초기화",
+      searchApplyFilters: "유형·주기 필터 적용",
+      searchRelaxed: "모든 유형·주기에서 검색 중",
+      emptySearch: function (q) { return "'" + q + "' 검색 결과가 없어요."; },
+      emptySearchFiltered: function (q) { return "현재 필터에서는 '" + q + "' 결과가 없어요."; },
+      emptySearchHint: "제품명·브랜드명 일부만 입력해도 찾을 수 있어요. 띄어쓰기는 없어도 돼요.",
+      searchAllBrands: function (n) { return "전체 브랜드에서 검색 (" + n + "개)"; },
+      searchAllTypes: function (n) { return "모든 유형·주기에서 검색 (" + n + "개)"; },
+      searchAllAny: function (n) { return "전체에서 검색 (" + n + "개)"; },
       simpleOn: "🖥️ 고객 보여주기",
       simpleOff: "✕ 상담 화면",
       quickFilter: "빠른 필터",
@@ -1489,6 +1590,10 @@
       ariaPillTabs: "Prescription mode",
       ariaViewTabs: "View",
       ariaPriceSearch: "Search products",
+      ariaMainSearch: "Search products",
+      mainSearchLabel: "Find by product name",
+      mainSearchPh: "Find by name (e.g., Oasys, Night & Day, Acuvue)",
+      ariaMainSearchClear: "Clear search",
       toastDeleted: "Record deleted",
       saveBtn: "Save record",
       toastSaved: function (text) { return "Saved: " + text; },
@@ -1518,6 +1623,15 @@
       savingNote: function (best, worst, diff) { return best + " is " + diff + " cheaper per lens than " + worst; },
       emptyRec: "No products for this brand and type.",
       emptyPrice: "No matches.",
+      searchReset: "Clear search",
+      searchApplyFilters: "Apply type/cycle filter",
+      searchRelaxed: "Searching all types/cycles",
+      emptySearch: function (q) { return "No results for \"" + q + "\"."; },
+      emptySearchFiltered: function (q) { return "No results for \"" + q + "\" in the current filter."; },
+      emptySearchHint: "Part of a product or brand name is enough — spaces are optional.",
+      searchAllBrands: function (n) { return "Search all brands (" + n + ")"; },
+      searchAllTypes: function (n) { return "Search all types/cycles (" + n + ")"; },
+      searchAllAny: function (n) { return "Search everything (" + n + ")"; },
       simpleOn: "🖥️ Customer view",
       simpleOff: "✕ Exit view",
       quickFilter: "Quick filters",
@@ -1573,6 +1687,8 @@
     brand: "all",
     cat: "all",
     query: "",
+    mainQuery: "",
+    mainRelaxed: false,
     dominant: (function () { const d = localStorage.getItem(LS_PREFIX + "dominant"); return (d === "OD" || d === "OS") ? d : "unknown"; })(),
     cyc: "all",
     selected: null,
@@ -1839,6 +1955,150 @@
     return "";
   }
 
+  // ---- 검색 정규화: 띄워쓰기·대소문자 무시 부분 일치 ----
+  function normalizeSearch(s) {
+    return String(s == null ? "" : s).toLowerCase().replace(/\s+/g, "");
+  }
+  const SEARCH_CAT_KEYWORDS = {
+    sphere: "구면 단초점 sphere spherical single vision",
+    toric: "난시 토릭 toric astigmatism",
+    multifocal: "멀티포컬 멀티 노안 multifocal presbyopia"
+  };
+  const SEARCH_CYC_KEYWORDS = {
+    "1DAY": "원데이 1일 1day daily",
+    "3DAY": "3일 3일용 3day",
+    "2WEEK": "2주 2주용 2week biweekly",
+    "WEEKLY": "1주 1주용 일주일 weekly",
+    "1MONTH": "한달 한달용 한달 monthly month",
+    "3MONTH": "3개월 3개월용 3month"
+  };
+  const SEARCH_BRAND_KEYWORDS = {
+    acuvue: "아큐브 존슨앤존슨 acuvue johnson",
+    cooper: "쿠퍼비전 쿠퍼 cooper coopervision",
+    alcon: "알콘 alcon",
+    bl: "바슈롬 바슐롬 바우쉬롬 bausch lomb bauschlomb",
+    interojo: "인터로조 interojo",
+    davich: "다비치 다비치렌즈 davich"
+  };
+  const LINE_SEARCH_HAY = {};
+  function lineSearchHay(line) {
+    if (!line) return "";
+    if (LINE_SEARCH_HAY[line.id]) return LINE_SEARCH_HAY[line.id];
+    const b = brandById(line.b);
+    const koCyc = (STR.ko.cyc && STR.ko.cyc[line.cyc]) || "";
+    const enCyc = (STR.en.cyc && STR.en.cyc[line.cyc]) || "";
+    const koCat = STR.ko["cat_" + line.cat] || "";
+    const enCat = STR.en["cat_" + line.cat] || "";
+    const hay = normalizeSearch([
+      line.ko, line.en, b.ko, b.en, b.match || b.id,
+      LINE_ALIAS[line.id] || "",
+      line.cyc || "", koCyc, enCyc, SEARCH_CYC_KEYWORDS[line.cyc] || "",
+      line.cat || "", koCat, enCat, SEARCH_CAT_KEYWORDS[line.cat] || "",
+      SEARCH_BRAND_KEYWORDS[line.b] || ""
+    ].join(" "));
+    LINE_SEARCH_HAY[line.id] = hay;
+    return hay;
+  }
+  function lineMatchesQuery(line, qNorm) {
+    return !qNorm || lineSearchHay(line).indexOf(qNorm) >= 0;
+  }
+
+  function updateMainSearchMeta(shown) {
+    const countEl = document.getElementById("mainResultCount");
+    const resetBtn = document.getElementById("mainSearchReset");
+    const backBtn = document.getElementById("mainFilterBack");
+    const clearBtn = document.getElementById("mainSearchClear");
+    const input = document.getElementById("mainSearch");
+    const hasQ = normalizeSearch(state.mainQuery).length > 0;
+    if (clearBtn) clearBtn.hidden = !(input && input.value.length);
+    if (resetBtn) resetBtn.hidden = !hasQ;
+    if (backBtn) backBtn.hidden = !(hasQ && state.mainRelaxed);
+    if (countEl) {
+      const parts = [];
+      if (hasQ) {
+        if (state.mainRelaxed) parts.push(t("searchRelaxed"));
+        if (state.brand !== "all") parts.push(brandName(state.brand));
+      }
+      parts.push(t("priceCount")(shown, LINES.length));
+      countEl.textContent = parts.join(" · ");
+    }
+  }
+
+  function makeEmptyButton(label, primary, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "empty-btn" + (primary ? " primary" : "");
+    b.textContent = label;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function renderMainEmpty(emptyEl, qNorm) {
+    emptyEl.innerHTML = "";
+    if (!qNorm) {
+      emptyEl.textContent = t("emptyRec");
+      return;
+    }
+    const qRaw = state.mainQuery.trim();
+    const modeOk = l => state.mainRelaxed || (l.cat === state.mode && cycMatch(l.cyc));
+    const qLines = LINES.filter(l => lineMatchesQuery(l, qNorm));
+    const noBrand = qLines.filter(modeOk).length;
+    const sameBrand = qLines.filter(l => state.brand === "all" || l.b === state.brand);
+    const totalAny = qLines.length;
+
+    const wrap = document.createElement("div");
+    const msg = document.createElement("div");
+    msg.textContent = totalAny === 0 ? t("emptySearch")(qRaw) : t("emptySearchFiltered")(qRaw);
+    wrap.appendChild(msg);
+    if (totalAny === 0) {
+      const hint = document.createElement("div");
+      hint.className = "empty-hint";
+      hint.textContent = t("emptySearchHint");
+      wrap.appendChild(hint);
+    }
+    const actions = document.createElement("div");
+    actions.className = "empty-actions";
+    if (state.brand !== "all" && noBrand > 0) {
+      actions.appendChild(makeEmptyButton(t("searchAllBrands")(noBrand), false, () => {
+        state.brand = "all";
+        renderBrandTabs();
+        renderProducts();
+        applySelectionClasses();
+      }));
+    } else if (!state.mainRelaxed && sameBrand.length > 0) {
+      actions.appendChild(makeEmptyButton(t("searchAllTypes")(sameBrand.length), false, () => {
+        state.mainRelaxed = true;
+        renderProducts();
+        applySelectionClasses();
+      }));
+    } else if (totalAny > 0) {
+      actions.appendChild(makeEmptyButton(t("searchAllAny")(totalAny), false, () => {
+        state.brand = "all";
+        state.mainRelaxed = true;
+        renderBrandTabs();
+        renderProducts();
+        applySelectionClasses();
+      }));
+    }
+    actions.appendChild(makeEmptyButton(t("searchReset"), true, () => clearMainSearch(true)));
+    wrap.appendChild(actions);
+    emptyEl.appendChild(wrap);
+  }
+
+  function clearMainSearch(focus) {
+    const input = document.getElementById("mainSearch");
+    if (mainSearchTimer) { clearTimeout(mainSearchTimer); mainSearchTimer = null; }
+    if (input) {
+      input.value = "";
+      if (focus) input.focus();
+    }
+    state.mainQuery = "";
+    state.mainRelaxed = false;
+    if (state.view === "pricelist") { renderPriceList(); return; }
+    renderProducts();
+    applySelectionClasses();
+  }
+
   function fitLine(line) {
     const spec = line.spec;
     if (!spec || spec.minSph == null) return "unknown";
@@ -1940,7 +2200,18 @@
     const grid = document.getElementById("recGrid");
     const emptyEl = document.getElementById("emptyMsg");
     if (!grid) return;
-    const list = LINES.filter(l => l.cat === state.mode && cycMatch(l.cyc) && (state.brand === "all" || l.b === state.brand));
+    const qNorm = normalizeSearch(state.mainQuery);
+    const searching = qNorm.length > 0;
+    const brandOk = l => state.brand === "all" || l.b === state.brand;
+    const list = LINES.filter(l => {
+      if (searching) {
+        if (!lineMatchesQuery(l, qNorm)) return false;
+        if (!brandOk(l)) return false;
+        if (state.mainRelaxed) return true;
+        return l.cat === state.mode && cycMatch(l.cyc);
+      }
+      return l.cat === state.mode && cycMatch(l.cyc) && brandOk(l);
+    });
     const scored = list.map(l => ({ l: l, fit: fitLine(l) }));
     const rank = { ok: 0, unknown: 1, warn: 2 };
     scored.sort((a, b) => {
@@ -1951,9 +2222,10 @@
     });
 
     grid.innerHTML = "";
+    updateMainSearchMeta(scored.length);
     if (scored.length === 0) {
       emptyEl.hidden = false;
-      emptyEl.textContent = t("emptyRec");
+      renderMainEmpty(emptyEl, qNorm);
       return;
     }
     emptyEl.hidden = true;
@@ -2049,18 +2321,14 @@
     const emptyEl = document.getElementById("emptyMsg");
     const countEl = document.getElementById("priceResultCount");
     if (!listEl) return;
-    const q = state.query.trim().toLowerCase();
+    const q = normalizeSearch(state.query);
     const filtered = ITEMS.filter(it => {
       if (state.brand !== "all" && it.b !== state.brand) return false;
       if (state.cat !== "all" && it.cat !== state.cat) return false;
       if (!cycMatch(it.cyc)) return false;
       if (!q) return true;
       const line = LINE_BY_ID[it.l];
-      const hay = [
-        it.n, it.ko, line ? line.en : "", line ? line.ko : "",
-        LINE_ALIAS[it.l] || "",
-        brandById(it.b).ko, brandById(it.b).en, catLabel(it.cat), cycLabel(it.cyc)
-      ].join(" ").toLowerCase();
+      const hay = normalizeSearch([it.n, it.ko, lineSearchHay(line)].join(" "));
       return hay.indexOf(q) >= 0;
     });
 
@@ -2145,6 +2413,7 @@
     const recGrid = document.getElementById("recGrid");
     const priceList = document.getElementById("priceList");
     const priceControls = document.getElementById("priceControls");
+    const mainSearchWrap = document.getElementById("mainSearchWrap");
     const recTitle = document.getElementById("recTitle");
     const emptyEl = document.getElementById("emptyMsg");
     if (!recGrid) return;
@@ -2152,6 +2421,7 @@
     recGrid.hidden = isPrice;
     priceList.hidden = !isPrice;
     priceControls.hidden = !isPrice;
+    if (mainSearchWrap) mainSearchWrap.hidden = isPrice;
     recTitle.textContent = isPrice ? t("priceTitle") : t("recTitle");
     syncTabs();
     emptyEl.hidden = true;
@@ -2193,6 +2463,7 @@
       if (state.cat === id) b.classList.add("active");
       b.addEventListener("click", () => {
         state.cat = id;
+        state.mainRelaxed = false;
         if (id !== "all") {
           state.mode = id;
           localStorage.setItem(LS_PREFIX + "mode", state.mode);
@@ -2301,6 +2572,7 @@
       b.dataset.qcyc = id;
       b.addEventListener("click", () => {
         state.cyc = id;
+        state.mainRelaxed = false;
         renderQuickFilters();
         if (state.view === "pricelist") { renderPriceList(); applySelectionClasses(); }
         else { renderProducts(); applySelectionClasses(); }
@@ -2323,6 +2595,7 @@
   function setType(type) {
     state.mode = type;
     state.cat = type;
+    state.mainRelaxed = false;
     localStorage.setItem(LS_PREFIX + "mode", state.mode);
     syncTabs();
     renderCatTabs();
@@ -2641,6 +2914,7 @@
     btn.addEventListener("click", () => {
       state.mode = btn.dataset.mode;
       state.cat = state.mode;
+      state.mainRelaxed = false;
       localStorage.setItem(LS_PREFIX + "mode", state.mode);
       syncTabs();
       renderCatTabs();
@@ -2673,6 +2947,45 @@
     if (priceSearchTimer) { clearTimeout(priceSearchTimer); priceSearchTimer = null; }
     state.query = priceSearch.value;
     if (state.view === "pricelist") { renderPriceList(); applySelectionClasses(); }
+  });
+
+  const mainSearch = document.getElementById("mainSearch");
+  let mainSearchTimer = null;
+  function commitMainSearch(val) {
+    const prevNorm = normalizeSearch(state.mainQuery);
+    const nextNorm = normalizeSearch(val);
+    state.mainQuery = val;
+    if (!nextNorm) state.mainRelaxed = false;
+    if (!prevNorm && nextNorm) {
+      state.mainRelaxed = false;
+      if (state.brand !== "all") {
+        state.brand = "all";
+        renderBrandTabs();
+      }
+    }
+    if (state.view === "pricelist") return;
+    renderProducts();
+    applySelectionClasses();
+  }
+  mainSearch.addEventListener("input", () => {
+    const clearBtn = document.getElementById("mainSearchClear");
+    if (clearBtn) clearBtn.hidden = !mainSearch.value.length;
+    if (mainSearchTimer) clearTimeout(mainSearchTimer);
+    mainSearchTimer = setTimeout(() => {
+      mainSearchTimer = null;
+      commitMainSearch(mainSearch.value);
+    }, 140);
+  });
+  mainSearch.addEventListener("search", () => {
+    if (mainSearchTimer) { clearTimeout(mainSearchTimer); mainSearchTimer = null; }
+    commitMainSearch(mainSearch.value);
+  });
+  document.getElementById("mainSearchClear").addEventListener("click", () => clearMainSearch(true));
+  document.getElementById("mainSearchReset").addEventListener("click", () => clearMainSearch(true));
+  document.getElementById("mainFilterBack").addEventListener("click", () => {
+    state.mainRelaxed = false;
+    renderProducts();
+    applySelectionClasses();
   });
 
   const vdValEl = document.getElementById("vdVal");
