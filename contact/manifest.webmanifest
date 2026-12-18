@@ -1,0 +1,17 @@
+{
+  "name": "콘택트렌즈 도수 변환기 · 매장 가격표",
+  "short_name": "콘택트렌즈",
+  "description": "정점간거리 보정으로 콘택트렌즈 도수를 환산하고 매장 판매가·제품 사진을 한 화면에서.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0f62fe",
+  "lang": "ko",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
