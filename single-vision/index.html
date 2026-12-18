@@ -953,7 +953,7 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 }
 
 /* ─────────────── ☀️ 변색 렌즈 가격표 (가격표 탭) ─────────────── */
-#priceNormal[hidden],#priceTrans[hidden],#priceHigh[hidden],#priceSubNormal[hidden],#priceSubTrans[hidden],#priceSubHigh[hidden],#priceNow[hidden]{display:none!important}
+#priceNormal[hidden],#priceTrans[hidden],#priceHigh[hidden],#priceSun[hidden],#priceSubNormal[hidden],#priceSubTrans[hidden],#priceSubHigh[hidden],#priceSubSun[hidden],#priceNow[hidden]{display:none!important}
 .price-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .seg-tabs{gap:3px}
 .seg-tabs .seg-btn{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;letter-spacing:-.01em}
@@ -970,7 +970,18 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 .trx-tools .seg-btn{min-height:32px;padding:0 10px;font-size:11.5px}
 .trx-block[hidden]{display:none!important}
 /* 변색 탭일 때는 일반 가격표의 굴절률 칩을 숨깁니다 */
-#price.trans-on #priceNow,#price.high-on #priceNow{display:none}
+#price.trans-on #priceNow,#price.high-on #priceNow,#price.sun-on #priceNow{display:none}
+#priceSun .trx-head .s{min-width:0;white-space:normal;text-align:right;overflow-wrap:anywhere}
+/* 🕶️ 선글라스 · 편광 탭 — 4번째 탭이 좌우로 넘치지 않도록 좁은 화면은 2×2로 묶습니다 */
+@media (max-width:560px){
+  .price-tabs .seg-tabs#priceSeg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .price-tabs .seg-tabs#priceSeg .seg-btn{min-height:38px;padding:0 6px;font-size:12px}
+}
+#sunSeg{display:flex;flex-wrap:wrap;gap:4px;width:100%;padding:4px;border-radius:16px}
+#sunSeg .seg-btn{flex:0 1 auto;min-height:32px;padding:0 11px;font-size:11.5px;white-space:nowrap;letter-spacing:-.01em}
+@media (min-width:720px){#sunSeg{width:auto;max-width:100%}#sunSeg .seg-btn{min-height:34px;padding:0 14px;font-size:12px}}
+.sun-card .ha-grade{text-transform:uppercase;letter-spacing:.04em;font-size:10px}
+.sun-brand{font-family:var(--cond);font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--muted);padding:2px 7px;border-radius:999px;background:var(--card-3);border:1px solid var(--line)}
 .price-panel[hidden]{display:none!important}
 
 .trx-block+.trx-block{margin-top:14px}
@@ -1054,6 +1065,9 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
   font-size:10px;line-height:1.35;color:var(--accent-ink);letter-spacing:-.01em;word-break:keep-all}
 .ha-spec b{flex:none;font-weight:800}
 .ha-spec>span{font-weight:700;font-variant-numeric:tabular-nums}
+/* 편광 카드 — 도수 제한 안내 */
+.sun-card .ha-spec{background:var(--gold-soft);border-color:color-mix(in srgb,var(--gold) 34%, transparent);color:var(--warn)}
+.sun-card .ha-spec b{color:var(--gold)}
 .ha-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line-2)}
 .ha-lead-d{font-family:var(--cond);font-size:10px;font-weight:700;color:var(--faint);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .ha-lead-d.is-na{opacity:.55}
@@ -1833,6 +1847,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         <p class="sec-sub" id="priceSubNormal">등급(행) × 굴절률(열) 3×3. 제품을 누르면 그 제품과 굴절률이 바로 선택됩니다.</p>
         <p class="sec-sub" id="priceSubTrans" hidden data-en-html="Photochromic price table — 10 lenses compared by transition speed (rows) × index (columns). Tap a lens in the table to open its detail card.">변색 렌즈 가격표 — 변색 속도(등급) × 굴절률 표로 10종을 한눈에 비교합니다. 표의 렌즈를 누르면 상세 카드가 열립니다.</p>
         <p class="sec-sub" id="priceSubHigh" hidden data-en-html="High-astigmatism price table — 21 made-to-order lenses compared by tier (rows) and index (columns) at a glance.">고난시 가격표 — 주문 제작 21종을 등급(행) × 굴절률(열) 표로 한눈에 비교합니다.</p>
+        <p class="sec-sub" id="priceSubSun" hidden data-en-html="Sunglasses &amp; polarized price table — 20 lenses in four groups (1.60 · 1.67 · 1.74 · polarized), with grade, key features, lead time and KRW prices.">선글라스 · 편광 가격표 — 1.60 · 1.67 · 1.74 선글라스 16종과 편광 4종(도수 제한 Under -5.00 / +4.00)을 등급 · 주요 특징 · 소요 기간과 함께 비교합니다.</p>
       </div>
       <div class="right"><span class="thin-chip" id="priceNow">—</span></div>
     </div>
@@ -1843,6 +1858,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         <button class="seg-btn on" type="button" role="tab" id="priceTabNormal" aria-selected="true" aria-controls="priceNormal" data-price-tab="normal">👓 일반 렌즈</button>
         <button class="seg-btn" type="button" role="tab" id="priceTabTrans" aria-selected="false" aria-controls="priceTrans" data-price-tab="trans" tabindex="-1">☀️ 변색 렌즈</button>
         <button class="seg-btn" type="button" role="tab" id="priceTabHigh" aria-selected="false" aria-controls="priceHigh" data-price-tab="high" tabindex="-1">⚡ 고난시</button>
+        <button class="seg-btn" type="button" role="tab" id="priceTabSun" aria-selected="false" aria-controls="priceSun" data-price-tab="sun" tabindex="-1">🕶️ 선글라스·편광</button>
       </div>
       <span class="price-src" id="priceSrcNote">렌즈 가격(원) · 안경테 별도</span>
     </div>
@@ -2039,6 +2055,26 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         <div id="highBody"></div>
         <p class="note" data-en-html="※ The same 21 high-astigmatism lenses, one card per lens with the price-sheet grade and key features. All made to order — <b>1 DAY</b> or <b>3–4 DAYS</b>.">※ 같은 고난시 21종을 가격표 등급 · 주요 특징과 함께 제품별 카드로 정리한 목록입니다. 모두 <b>주문 제작</b>으로 <b>1 DAY</b> 또는 <b>3–4 DAYS</b>가 걸립니다.</p>
       </details>
+    </div>
+
+    <!-- 🕶️ 선글라스 · 편광 렌즈 가격표 -->
+    <div class="price-panel" id="priceSun" role="tabpanel" aria-labelledby="priceTabSun" hidden>
+      <div class="trx-tools">
+        <div class="seg" id="sunSeg" role="tablist" aria-label="선글라스 · 편광 렌즈 구분">
+          <button class="seg-btn on" type="button" role="tab" aria-selected="true" data-sun="all">전체 <b>20</b></button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-sun="s160" tabindex="-1">1.60 <b>6</b></button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-sun="s167" tabindex="-1">1.67 <b>6</b></button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-sun="s174" tabindex="-1">1.74 <b>4</b></button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-sun="polar" tabindex="-1">편광 <b>4</b></button>
+        </div>
+        <span class="price-src" data-en-html="20 sunglasses &amp; polarized lenses · KRW">선글라스 · 편광 20종 · KRW</span>
+      </div>
+
+      <p class="ha-leadline" data-en-html="20 sunglasses and polarized lenses — <b>6</b> in 1.60, <b>6</b> in 1.67, <b>4</b> in 1.74 and <b>4</b> polarized (prescription limit <b>Under -5.00 / +4.00</b>). Grades, key features and lead times follow the price sheet.">선글라스 · 편광 렌즈 20종 — <b>1.60</b> 6종 · <b>1.67</b> 6종 · <b>1.74</b> 4종 · <b>편광</b> 4종(도수 제한 <b>Under -5.00 / +4.00</b>)입니다. 등급 · 주요 특징 · 소요 기간은 가격표에 적힌 표기 그대로입니다.</p>
+
+      <div id="sunBody"></div>
+
+      <p class="note" style="margin-top:10px" data-en-html="※ Prices are the <b>lens prices</b> printed on the price sheet in KRW; frame and fitting are not included. Grades, key features and lead times follow the price sheet wording. Polarized lenses are limited to the prescription range <b>Under -5.00 / +4.00</b>.">※ 표시 가격은 가격표에 원화로 적힌 선글라스 · 편광 렌즈의 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. 등급 · 주요 특징 · 소요 기간은 가격표에 적힌 표기 그대로입니다. 편광 렌즈는 도수 제한 <b>Under -5.00 / +4.00</b>이 있습니다.</p>
     </div>
   </section>
 
@@ -3095,6 +3131,85 @@ const singleVisionData = {
         { id: 'tr174c', name: 'BLue Vision MAX 1.74', idx: '1.74', grade: 'Medium', speed: 'medium', price: 400000, usd: 302, lead: '7 DAYS',
           feats: ['맞춤 제작 개인 시야 성능', '주변부 왜곡을 줄여 더 맑은 시야', '렌즈 전면에 걸쳐 더 선명한 시야', '최적화된 설계로 편안한 적응', '더 얇은 렌즈로 편안함과 외관 향상'],
           featsEn: ['Custom-made personalized visual performance', 'Reduced peripheral distortion clearer vision', 'Sharper clarity across lens surface', 'Optimized design improves comfort adaptation', 'Thinner lens improves comfort aesthetics'] },
+      ] },
+    ]
+  },
+
+  /* ── 🕶️ 선글라스 · 편광 렌즈 — 03_Sunglasses_Polarized 가격표 (KRW 정가만 사용) ──
+     1.60 6종 · 1.67 6종 · 1.74 4종 · 편광 4종(도수 제한 Under -5.00 / +4.00) = 20종.
+     이름 · 등급 · 특징 · 소요 기간은 가격표 표기 그대로, 특징만 한국어로 옮겼습니다. */
+  sunglasses: {
+    lead: 'FEW HOURS · 1 DAY · 3–4 DAYS · 4 DAYS',
+    source: '03_Sunglasses_Polarized 가격표 · KRW 정가',
+    polarLimit: 'Under -5.00 / +4.00',
+    groups: [
+      { id: 's160', hi: '1.60', ko: '1.60 선글라스', en: '1.60 SUNGLASSES', items: [
+        { id: 'sun160a', name: 'SUN SILK 1.60', idx: '1.60', grade: 'Entry', price: 50000, lead: '1 DAY',
+          feats: ['경제형 (그레이만 가능)', '입문용 스크래치 방지'],
+          featsEn: ['Economical (gray only)', 'Entry scratch proof'] },
+        { id: 'sun160b', name: 'DM SUNGLASSES 1.60', idx: '1.60', grade: 'Basic', price: 80000, lead: 'FEW HOURS',
+          feats: ['그레이 · 브라운 · 그린', '몇 시간 안에 빠른 출고', '★ 그라데이션 / 샘플 착색 + 20,000원 (3일 소요)', '★ 난시 -2.00 초과 시 +30,000원', '- 3일 소요 (영업일 기준)'],
+          featsEn: ['Gray & Brown & Green', 'Quick delivery — within a few hours', '★ Gradient / sample tint + 20,000 won (3 days)', '★ Over astigmatism -2.00: extra 30,000 won', '- 3 days needed (working day)'] },
+        { id: 'sun160c', name: 'BLUE ZEN 1.56', idx: '1.56', grade: 'Basic Plus', price: 120000, lead: '3–4 DAYS',
+          feats: ['더 오래가는 스크래치 방지', '고도수 · 복잡한 도수에 최적화된 시야', '다양한 컬러 / 그라데이션 무료'],
+          featsEn: ['More durable scratch resistance', 'Optimized vision (for high / complicated prescription)', 'Various colour / gradient (free of charge)'] },
+        { id: 'sun160d', name: 'Blue Vision 1.60', idx: '1.60', grade: 'Intermediate', price: 160000, lead: '3–4 DAYS',
+          feats: ['세미 커스텀 설계로 전반적인 시각적 편안함 향상', '주변부 왜곡 감소로 더 맑은 상', '더 얇은 렌즈로 착용감 향상', '최적화된 피팅으로 일상 적응이 수월'],
+          featsEn: ['Semi-custom design improves overall visual comfort', 'Reduced peripheral distortion for clearer images', 'Lightly thinner lens for improved wearing comfort', 'Optimized fitting supports easier daily adaptation'] },
+        { id: 'sun160e', name: 'MY VISION 1.50', idx: '1.50', grade: 'Premium', brand: 'Hoya', price: 240000, lead: '3–4 DAYS',
+          feats: ['정밀 착색으로 세련된 시각적 편안함', '자연스러운 색감과 향상된 대비', '프리미엄 염료 기술로 오래 지속되는 색', '최적화된 빛 조절로 뛰어난 야외 시야'],
+          featsEn: ['Precision tint delivers refined visual comfort', 'Enhanced contrast with natural color perception', 'Premium dye technology ensures long-lasting color', 'Optimized light control for superior outdoor vision'] },
+        { id: 'sun160f', name: 'NIKON LIGHT VIEW FIT 1.60', idx: '1.60', grade: 'Elite', brand: 'NIKON', price: 310000, lead: '3–4 DAYS',
+          feats: ['시각 민감도 설계 — 초고선명 시야', '하이 인덱스 설계로 더 얇은 프로필', '다축 비구면 설계로 넓어진 주변부 선명도', '야외 빛에 민감한 착용자에게 적합', '니콘 프리미엄 코팅으로 오래 지속되는 내구성'],
+          featsEn: ['Visual sensibility — ultra sharp vision', 'High index design for ultra thin profile', 'Multi-axis aspherisation with expanded peripheral clarity', 'Ideal for light sensitive wearers outdoors', 'Nikon premium coating with lasting durability'] },
+      ] },
+      { id: 's167', hi: '1.67', ko: '1.67 선글라스', en: '1.67 SUNGLASSES', items: [
+        { id: 'sun167a', name: 'DM SUNGLASSES 1.67', idx: '1.67', grade: 'Basic', price: 110000, lead: '1 DAY',
+          feats: ['그레이 · 브라운 · 그린', '몇 시간 안에 빠른 출고', '★ 그라데이션 / 샘플 착색 + 20,000원 (3일 소요)', '★ 난시 -2.00 초과 시 +30,000원', '- 3일 소요 (영업일 기준)'],
+          featsEn: ['Gray & Brown & Green', 'Quick delivery — within a few hours', '★ Gradient / sample tint + 20,000 won (3 days)', '★ Over astigmatism -2.00: extra 30,000 won', '- 3 days needed (working day)'] },
+        { id: 'sun167b', name: 'DM 1.67 RX', idx: '1.67', grade: 'Intermediate', noteKo: 'Custom-Made', noteEn: 'Custom-Made', price: 200000, lead: '3–4 DAYS',
+          feats: ['고난시에 최적화된 시야', '다양한 컬러 옵션 (그라데이션 & 스페셜 컬러)', '★ 이중층 코팅 ★ (스크래치 방지 강화)', '안경테 크기 제한 없음'],
+          featsEn: ['Optimized vision (high astigmatism)', 'Various color options (gradient & special color)', '★ Dual layered coating ★ (enhanced scratch proof)', 'No limitation of glasses size'] },
+        { id: 'sun167c', name: 'Blue Vision 1.67', idx: '1.67', grade: 'Intermediate Plus', price: 240000, lead: '3–4 DAYS',
+          feats: ['세미 커스텀 설계로 전반적인 시각적 편안함 향상', '주변부 왜곡 감소로 더 맑은 상', '더 얇은 렌즈로 착용감 향상', '최적화된 피팅으로 일상 적응이 수월'],
+          featsEn: ['Semi-custom design improves overall visual comfort', 'Reduced peripheral distortion for clearer images', 'Lightly thinner lens for improved wearing comfort', 'Optimized fitting supports easier daily adaptation'] },
+        { id: 'sun167d', name: 'Blue Vision Max 1.67', idx: '1.67', grade: 'Advanced', price: 290000, lead: '3–4 DAYS',
+          feats: ['맞춤 착색으로 개인화된 시야 경험', '세련된 색감과 향상된 대비', '프리미엄 염료 기술로 오래 지속되는 색', '최적화된 빛 조절로 뛰어난 시각적 편안함'],
+          featsEn: ['Custom tint for personalized visual experience', 'Enhanced contrast with refined color perception', 'Premium dye technology ensures long lasting color', 'Optimized light control for superior visual comfort'] },
+        { id: 'sun167e', name: 'EYEZEN START 1.67 RX', idx: '1.67', grade: 'Elite', brand: 'NIKON', price: 350000, lead: '3–4 DAYS',
+          feats: ['더 얇고 가벼운 프리미엄 디지털 렌즈', '향상된 스크래치 방지', '이중층 청광 차단 (MAX) — EPS + Crizal Prevencia', '높은 투명도로 더 맑은 시야'],
+          featsEn: ['Thinner & lighter premium digital lens', 'Enhanced scratch resistance', 'Dual-layer blue light protection (MAX) — EPS + Crizal Prevencia', 'High-transparency lenses for clearer vision'] },
+        { id: 'sun167f', name: 'My Vision 1.67', idx: '1.67', grade: 'Premium', brand: 'Hoya', price: 380000, lead: '3–4 DAYS',
+          feats: ['정밀하게 제어된 착색 농도로 최적의 시야', '고급 광학 설계로 넓어진 주변부 선명도', '초내구성 코팅으로 오래 지속되는 성능 (호야 독점 기술)', '엘리트 빛 관리로 시각적 균형 향상'],
+          featsEn: ['Precision controlled tint density for optimal vision', 'Expanded peripheral clarity with advanced optical design', 'Ultra durable coating ensures long lasting performance (HOYA exclusive tech)', 'Elite light management enhances visual balance'] },
+      ] },
+      { id: 's174', hi: '1.74', ko: '1.74 선글라스', en: '1.74 SUNGLASSES', items: [
+        { id: 'sun174a', name: 'DM Sunglasses 1.74', idx: '1.74', grade: 'Basic', price: 200000, lead: '1 DAY',
+          feats: ['기본 착색 — 그레이 컬러만 가능', '일상에서 간단한 눈부심 감소', '밝은 빛 아래 표준적인 편안함'],
+          featsEn: ['Basic tint available in gray only', 'Simple glare reduction for daily use', 'Standard comfort under bright light conditions'] },
+        { id: 'sun174b', name: 'Blue Vision 1.74', idx: '1.74', grade: 'Intermediate', price: 350000, lead: '3–4 DAYS',
+          feats: ['맞춤 제작으로 뛰어난 시야 성능', '향상된 주변부 시야 · 다양한 컬러', '고급 · 내구성 코팅', '기성품보다 더 얇은 렌즈'],
+          featsEn: ['Custom-made, great visual performance', 'Improved peripheral vision · various colours', 'Advanced · durable coating', 'Thinner than mass-produced products'] },
+        { id: 'sun174c', name: 'BLue Vision Max 1.74', idx: '1.74', grade: 'Advanced', price: 420000, lead: '3–4 DAYS',
+          feats: ['맞춤 착색으로 개인화된 시야 경험', '세련된 색감과 향상된 대비', '프리미엄 염료 기술로 오래 지속되는 색', '최적화된 빛 조절로 뛰어난 시각적 편안함'],
+          featsEn: ['Custom tint for personalized visual experience', 'Enhanced contrast with refined color perception', 'Premium dye technology ensures long lasting color', 'Optimized light control for superior visual comfort'] },
+        { id: 'sun174d', name: 'MY VISION 1.74', idx: '1.74', grade: 'Premium', brand: 'Hoya', price: 530000, lead: '3–4 DAYS',
+          feats: ['양안 균형 시력 보정으로 시각적 균형 확보', '울트라 신 설계로 편안함과 외관 향상', '높은 빛 투과율로 더 맑은 시야', '정밀 광학 설계로 깨끗하고 선명한 상', '엘리트 코팅으로 내구성과 손쉬운 관리'],
+          featsEn: ['Advanced binocular correction ensures visual balance', 'Ultra thin design improves comfort and aesthetics', 'Higher light transmission for clearer vision', 'Precision optics deliver clean, sharp images', 'Elite coating ensures durable, easy maintenance'] },
+      ] },
+      { id: 'polar', hi: '편광', ko: '편광 선글라스', en: 'POLARIZED SUNGLASSES', limit: 'Under -5.00 / +4.00', items: [
+        { id: 'sunpol1', name: 'Blue Vision 1.60 Polar', idx: '1.60', grade: 'Intermediate', price: 200000, lead: '4 DAYS', limit: 'Under -5.00 / +4.00',
+          feats: ['고급 눈부심 감소로 더 맑은 시야', '대비 개선과 더 선명한 시야', '장시간 야외 사용 시 편안함 향상', '반사광 세기에 대한 보호 강화', '고굴절 소재로 더 얇은 렌즈'],
+          featsEn: ['Advanced glare reduction for clearer vision', 'Improved contrast and sharper visual clarity', 'Enhanced comfort during prolonged outdoor use', 'Better protection against reflected light intensity', 'High index with thinner material'] },
+        { id: 'sunpol2', name: 'Blue Vision MAX 1.60 Polar', idx: '1.60', grade: 'Advanced', price: 250000, lead: '4 DAYS', limit: 'Under -5.00 / +4.00',
+          feats: ['정밀한 편광 착색 농도로 최적의 시야', '고급 편광 설계로 넓어진 주변부 선명도', '초내구성 코팅으로 오래 지속되는 성능', '엘리트 편광 제어로 시각적 균형 향상'],
+          featsEn: ['Precision polarized tint density for optimal vision', 'Expanded peripheral clarity with advanced polarization design', 'Ultra durable coating ensures long lasting performance', 'Elite polarization control enhances visual balance'] },
+        { id: 'sunpol3', name: 'Nikon Light View Fit 1.56 Polar', idx: '1.56', grade: 'Advanced', brand: 'NIKON', price: 296000, lead: '4 DAYS', limit: 'Under -5.00 / +4.00',
+          feats: ['시각 민감도 설계 — 초고선명 편광 시야', '다축 비구면 설계로 주변부 선명도 강화', '야외 빛에 민감한 착용자에게 적합', '니콘 프리미엄 코팅으로 뛰어난 내구성'],
+          featsEn: ['Visual sensibility — ultra sharp polarized vision', 'Multi-axis aspherisation with enhanced peripheral clarity', 'Ideal for light sensitive wearers outdoors', 'Nikon premium coating with superior durability'] },
+        { id: 'sunpol4', name: 'Nikon Light View Fit 1.60 Polar', idx: '1.60', grade: 'Premium', brand: 'NIKON', price: 376000, lead: '4 DAYS', limit: 'Under -5.00 / +4.00',
+          feats: ['시각 민감도 설계 — 초고선명 편광 시야', '하이 인덱스 설계로 더 얇은 프로필', '다축 비구면 설계로 넓어진 주변부 선명도', '야외 빛에 민감한 착용자에게 적합', '니콘 프리미엄 코팅으로 오래 지속되는 내구성'],
+          featsEn: ['Visual sensibility — ultra sharp polarized vision', 'High index design for ultra thin profile', 'Multi-axis aspherisation with expanded peripheral clarity', 'Ideal for light sensitive wearers outdoors', 'Nikon premium coating with lasting durability'] },
       ] },
     ]
   },
@@ -4161,6 +4276,18 @@ const SV_EN = {
 "이 렌즈 선택": "Choose this lens",
 "전체 가격표 · 고난시 21종": "Full price list · 21 high-astigmatism lenses",
 "고난시 선택": "high astigmatism selected",
+/* ── 🕶️ 선글라스 · 편광 가격표 ── */
+"🕶️ 선글라스·편광": "🕶️ Sunglasses · Polarized",
+"선글라스 · 편광 렌즈 구분": "Sunglasses and polarized range",
+"선글라스": "Sunglasses",
+"편광": "Polarized",
+"도수 제한": "Prescription limit",
+"소요 기간": "Lead time",
+"1.60 선글라스": "1.60 Sunglasses",
+"1.67 선글라스": "1.67 Sunglasses",
+"1.74 선글라스": "1.74 Sunglasses",
+"편광 선글라스": "Polarized sunglasses",
+"선글라스 · 편광 렌즈": "Sunglasses and polarized lenses",
 };
 
 const SV_EN_RULES = [
@@ -4467,7 +4594,7 @@ const SV_I18N = (function () {
     framePrice: 0, confirmed: false,
     compare: [], prodOpen: null, cmpMode: 'all', cmpProdMode: 'all', priceFilter: 'all',
     priceTab: 'normal', trxTab: 'all', trxPick: null,
-    priceIdx: 'all', haTab: 'all',
+    priceIdx: 'all', haTab: 'all', sunTab: 'all',
     stage: {
       axis: 'tier', scene: 'night', manualScene: false, focus: 'R',
       side: { L: { tier: 'standard', design: 'aspheric', tint: 'none', coat: 'co-base' }, R: { tier: 'premium', design: 'spheric', tint: 'none', coat: 'co-hydro' } }
@@ -4923,22 +5050,25 @@ const SV_I18N = (function () {
     syncPricePick();
   }
 
-  /* ── 가격표 탭 — 👓 일반 렌즈 / ☀️ 변색 렌즈 ── */
+  /* ── 가격표 탭 — 👓 일반 렌즈 / ☀️ 변색 렌즈 / ⚡ 고난시 / 🕶️ 선글라스·편광 ── */
   function setPriceTab(kind) {
-    const t = (kind === 'trans' || kind === 'high') ? kind : 'normal';
+    const t = (kind === 'trans' || kind === 'high' || kind === 'sun') ? kind : 'normal';
     state.priceTab = t;
-    const normal = $('#priceNormal'), trans = $('#priceTrans'), high = $('#priceHigh');
+    const normal = $('#priceNormal'), trans = $('#priceTrans'), high = $('#priceHigh'), sun = $('#priceSun');
     if (normal) normal.hidden = (t !== 'normal');
     if (trans) trans.hidden = (t !== 'trans');
     if (high) high.hidden = (t !== 'high');
-    const subN = $('#priceSubNormal'), subT = $('#priceSubTrans'), subH = $('#priceSubHigh');
+    if (sun) sun.hidden = (t !== 'sun');
+    const subN = $('#priceSubNormal'), subT = $('#priceSubTrans'), subH = $('#priceSubHigh'), subS = $('#priceSubSun');
     if (subN) subN.hidden = (t !== 'normal');
     if (subT) subT.hidden = (t !== 'trans');
     if (subH) subH.hidden = (t !== 'high');
+    if (subS) subS.hidden = (t !== 'sun');
     const sec = $('#price');
     if (sec) {
       sec.classList.toggle('trans-on', t === 'trans');
       sec.classList.toggle('high-on', t === 'high');
+      sec.classList.toggle('sun-on', t === 'sun');
     }
     $$('#priceSeg .seg-btn').forEach(b => {
       const on = b.dataset.priceTab === t;
@@ -5093,6 +5223,70 @@ const SV_I18N = (function () {
       b.tabIndex = on ? 0 : -1;
     });
     $$('#priceTrans .trx-block').forEach(el => { el.hidden = (t !== 'all' && el.dataset.trxGroup !== t); });
+  }
+
+  /* ── 🕶️ 선글라스 · 편광 탭 — 1.60 · 1.67 · 1.74 · 편광 4그룹 20종 카드 ── */
+  const SUN_GROUPS = (SV.sunglasses && SV.sunglasses.groups) || [];
+  const SUN_GLOSS = {
+    'Entry': '입문', 'Basic': '기본', 'Basic Plus': '기본+', 'Intermediate': '중급',
+    'Intermediate Plus': '중급+', 'Advanced': '고급', 'Premium': '프리미엄', 'Elite': '엘리트'
+  };
+  function sunTone(grade) {
+    const k = String(grade || '').toLowerCase();
+    if (k === 'premium' || k === 'elite') return 'premium';
+    if (k === 'intermediate' || k === 'intermediate plus' || k === 'advanced') return 'standard';
+    return 'basic';
+  }
+  function sunCardHTML(it) {
+    const gloss = SUN_GLOSS[it.grade] || '';
+    const brand = it.brand ? '<span class="sun-brand">(' + it.brand + ')</span>' : '';
+    const note = it.noteKo ? '<span class="sun-brand"><span class="ha-ko">' + it.noteKo + '</span><span class="ha-en">' + (it.noteEn || it.noteKo) + '</span></span>' : '';
+    return '<article class="ha-card trx-card sun-card" data-sunid="' + it.id + '">' +
+      '<div class="ha-top">' +
+        '<span class="ha-idx">' + it.idx + '</span>' +
+        '<span class="ha-grade g-' + sunTone(it.grade) + '">' + it.grade + '<i class="ha-ko">' + gloss + '</i></span>' +
+        brand + note +
+      '</div>' +
+      '<h4 class="ha-name">' + it.name + '</h4>' +
+      '<div class="ha-price"><b>' + won(it.price) + '</b></div>' +
+      '<ul class="ha-feats">' + it.feats.map((ko, i) =>
+        '<li><span class="ha-ko">' + ko + '</span><span class="ha-en">' + (it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
+      (it.limit ? '<div class="ha-spec"><b><span class="ha-ko">도수 제한</span><span class="ha-en">Prescription limit</span></b>' +
+        '<span>' + it.limit + '</span></div>' : '') +
+      '<div class="ha-foot">' +
+        '<span class="trx-lead"><span class="ha-ko">소요 기간</span><span class="ha-en">Lead time</span></span>' +
+        '<span class="ha-lead-d">' + (it.lead || '—') + '</span>' +
+      '</div>' +
+    '</article>';
+  }
+  function renderSun() {
+    const body = $('#sunBody');
+    if (!body || !SUN_GROUPS.length) return;
+    body.innerHTML = SUN_GROUPS.map(g => {
+      const prices = g.items.map(i => i.price);
+      const range = won(Math.min.apply(null, prices)) + '–' + won(Math.max.apply(null, prices));
+      return '<div class="trx-block sun-block" data-sun-group="' + g.id + '">' +
+        '<div class="trx-head">' +
+          '<div class="t"><span class="ha-ko">' + g.ko + '</span><span class="ha-en">' + g.en + '</span></div>' +
+          '<span class="s"><span class="ha-ko">' + g.items.length + '종 · ' + range + '</span>' +
+            '<span class="ha-en">' + g.items.length + ' lenses · ' + range + '</span></span>' +
+        '</div>' +
+        '<div class="ha-grid">' + g.items.map(sunCardHTML).join('') + '</div>' +
+      '</div>';
+    }).join('');
+    setSunTab(state.sunTab);
+  }
+  function setSunTab(kind) {
+    const ids = ['all'].concat(SUN_GROUPS.map(g => g.id));
+    const t = ids.indexOf(kind) >= 0 ? kind : 'all';
+    state.sunTab = t;
+    $$('#sunSeg .seg-btn').forEach(b => {
+      const on = b.dataset.sun === t;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    $$('#priceSun .sun-block').forEach(el => { el.hidden = (t !== 'all' && el.dataset.sunGroup !== t); });
   }
 
   /* ── ⚡ 고난시(HIGH ASTIGMATISM) 탭 — 등급(행) × 굴절률(열) 가격 비교표 ── */
@@ -8390,7 +8584,7 @@ const SV_I18N = (function () {
       const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
       if (keys.indexOf(e.key) < 0) return;
       e.preventDefault();
-      const order = ['normal', 'trans', 'high'];
+      const order = ['normal', 'trans', 'high', 'sun'];
       const cur = order.indexOf(state.priceTab);
       let next = state.priceTab;
       if (e.key === 'ArrowRight') next = order[(cur + 1) % order.length];
@@ -8422,6 +8616,11 @@ const SV_I18N = (function () {
         scrollToEl($('#priceTrans .trx-card[data-trid="' + hit.p.id + '"]'));
       }
     });
+
+    /* 🕶️ 선글라스 · 편광 서브 탭 — 전체 / 1.60 / 1.67 / 1.74 / 편광 */
+    $$('#sunSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
+      setSunTab(b.dataset.sun);
+    }));
 
     /* ⚡ 고난시 — 매트릭스 셀(상세 카드 열기) · 굴절률 서브 탭 · 전체 목록 카드 선택 */
     const priceHigh = $('#priceHigh');
@@ -8579,6 +8778,7 @@ const SV_I18N = (function () {
     setPriceTab(state.priceTab);
     setTrxTab(state.trxTab);
     renderTrans();
+    renderSun();
     renderHighAstig();
     syncStick();
     if (window.ResizeObserver && $('.topbar')) new ResizeObserver(() => syncStick()).observe($('.topbar'));
