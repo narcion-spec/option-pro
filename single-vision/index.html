@@ -1118,6 +1118,25 @@ table.price-table.idx-only thead th[data-pcol]:not(.is-idx) .ph-s{white-space:no
 .trx-card.on{border-color:var(--accent-line);background:color-mix(in srgb,var(--accent-soft) 55%,var(--card));
   box-shadow:0 0 0 2px var(--accent-line),0 8px 20px rgba(14,38,66,.10)}
 .trx-card.on .ha-name,.trx-card.on .ha-price b{color:var(--accent-ink)}
+/* ─────────────── 👓 일반 렌즈 전체 가격표 — 굴절률별 카드 그리드 ─────────────── */
+#priceAll #priceBody{padding:10px 12px 4px}
+#priceAll #priceBody .pr-block:first-child{margin-top:0}
+.pr-kind{flex:none;font-family:var(--cond);font-size:9.5px;font-weight:800;letter-spacing:.04em;padding:2px 7px;
+  border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pr-kind.custom{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 38%,transparent)}
+.pr-block.is-cur>.trx-head{border-bottom:1px dashed var(--accent-line);padding-bottom:5px}
+.pr-block.is-cur>.trx-head .t{color:var(--accent-ink)}
+.pr-sub{flex:none;font-family:var(--cond);font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--faint)}
+.pr-meta{margin:-2px 0 6px;font-size:10px;font-weight:700;color:var(--faint);letter-spacing:-.01em;word-break:keep-all}
+.pr-note{margin:0 0 8px;font-size:10px;line-height:1.4;color:var(--muted);letter-spacing:-.01em;word-break:keep-all}
+.ha-act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:auto;
+  padding-top:8px;border-top:1px dashed var(--line-2)}
+.ha-act .pbtn{width:100%;min-height:34px;margin-top:0;padding:0 6px;font-size:11.5px;justify-content:center;white-space:nowrap}
+.pr-cmp[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}
+.pr-card.on{border-color:var(--accent-line);background:color-mix(in srgb,var(--accent-soft) 55%,var(--card));
+  box-shadow:0 0 0 2px var(--accent-line),0 8px 20px rgba(14,38,66,.10)}
+.pr-card.on .ha-name,.pr-card.on .ha-price b{color:var(--accent-ink)}
+@media (min-width:720px){.ha-act .pbtn{min-height:38px;font-size:12.5px}}
 #trxAll #trxBody{padding:10px 12px 4px}
 #trxAll #trxBody .trx-block:first-child{margin-top:0}
 #trxAll .note{margin:8px 12px 12px}
@@ -1864,7 +1883,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
 
     <details class="price-all" id="priceAll">
       <summary>
-        <span class="pa-t">전체 가격표 · 맞춤 12종</span>
+        <span class="pa-t"><span class="ha-ko">전체 가격표 · 일반 26종</span><span class="ha-en">Full price list · 26 single-vision lenses</span></span>
         <span class="pa-s" id="priceAllCount">—</span>
       </summary>
       <div class="price-tools">
@@ -1885,24 +1904,8 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         <span class="price-src">가격표 · 렌즈 가격(원)</span>
       </div>
 
-      <div class="price-table-wrap">
-        <table class="price-table" id="priceTable">
-          <colgroup>
-            <col><col data-pcol="1.60"><col data-pcol="1.67"><col data-pcol="1.74">
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">제품</th>
-              <th scope="col" data-pcol="1.60"><span class="ph-i">1.60</span><span class="ph-s">기본</span></th>
-              <th scope="col" data-pcol="1.67"><span class="ph-i">1.67</span><span class="ph-s">더 얇음</span></th>
-              <th scope="col" data-pcol="1.74"><span class="ph-i">1.74</span><span class="ph-s">초고굴절</span></th>
-            </tr>
-          </thead>
-          <tbody id="priceBody"></tbody>
-          <tfoot id="priceFoot"></tfoot>
-        </table>
-      </div>
-      <p class="note" style="margin-top:8px" data-en-html="※ Same prices, listed one product per row. A dash (—) means no product is listed for that index. Custom (made-to-order) lenses are listed here as well.">※ 같은 가격을 제품 한 줄씩 정리한 표입니다. 빈칸(—)은 해당 굴절률에 등록된 제품이 없다는 뜻이며, 맞춤(CUSTOM) 12종도 이 표에 함께 있습니다.</p>
+      <div id="priceBody"></div>
+      <p class="note" style="margin-top:8px" data-en-html="※ Prices are the <b>lens prices</b> printed on the price sheet (KRW); frame and fitting are not included. Lenses are grouped by index (1.60 · 1.67 · 1.74) as cards — <b>Stock</b> is the stock line of the price sheet and <b>Custom</b> is its made-to-order line; both are listed here. The index you picked in the table is highlighted.">※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. 굴절률(1.60 · 1.67 · 1.74)별로 제품을 카드로 정리했습니다. 카드의 <b>기성</b>은 가격표의 기성(STOCK) 라인, <b>맞춤</b>은 주문 제작(CUSTOM) 라인으로 맞춤 12종도 함께 있습니다. 표에서 고른 굴절률은 굵게 표시됩니다.</p>
     </details>
     </div>
 
@@ -4790,14 +4793,94 @@ const SV_I18N = (function () {
     $$('#priceMatrix thead th[data-pcol]').forEach(th => th.classList.toggle('col-on', th.dataset.pcol === state.index));
   }
 
-  function priceCellHTML(p, group) {
+  /* ── 전체 가격표 — 굴절률별 카드 그리드 ──
+     예전 가로 가격표를 ☀️ 변색 · ⚡ 고난시 탭과 같은 카드 그리드로 바꿉니다.
+     표에 있던 정보(굴절률 · 등급 · 기성/맞춤 · 제품명 · 가격 · 비고)는 카드에 그대로 남기고,
+     표 셀 클릭 · 선택 배너 · 비교함 연동도 그대로 이어집니다. */
+  function priceBrand(p) {
+    const b = brandOf(p);
+    if (b) return b;
+    const n = String(p.name || '').toLowerCase();
+    if (n.indexOf('eyezen') === 0) return 'ESSILOR';
+    if (n.indexOf('eye net') === 0) return 'EYE-NET';
+    return null;
+  }
+  /* 한 굴절률 그룹의 카드 목록 — 기성(가격순) 먼저, 그다음 맞춤(가격순) */
+  function priceItemsFor(g, kind) {
+    const out = [];
+    if (kind !== 'custom') (SV.lineups[g] || []).forEach(p => out.push({ p: p, kind: 'stock', group: g }));
+    if (kind !== 'stock') (SV.customLineups[g] || []).forEach(p => out.push({ p: p, kind: 'custom', group: g }));
+    return out.sort((a, b) => (a.kind === b.kind) ? (a.p.price - b.p.price) : (a.kind === 'stock' ? -1 : 1));
+  }
+  const priceIndexCount = g => ((SV.lineups[g] || []).length + (SV.customLineups[g] || []).length);
+  function priceCardHTML(it) {
+    const p = it.p;
     const on = p.id === state.productId;
-    return '<button class="pcell' + (on ? ' on' : '') + '" type="button" data-pid="' + p.id + '" data-pgroup="' + group + '"' +
-      ' data-tier="' + p.tier + '" aria-pressed="' + on + '" aria-label="' + p.name + ' ' + group + ' ' + priceText(p) + ' 선택">' +
-      '<span class="pc-w">' + priceHTML(p) + '</span>' +
-      '<span class="pc-t">' + p.tier.toUpperCase() + '</span>' +
-      '<span class="pc-ck" aria-hidden="true">✓</span>' +
-    '</button>';
+    const inCmp = state.compare.indexOf(p.id) >= 0;
+    const brand = priceBrand(p);
+    const meta = [];
+    if (p.design) meta.push(designObj(p.design).ko);
+    if (p.blue != null) meta.push('청광 ' + p.blue + '%');
+    return '<article class="ha-card pr-card' + (on ? ' on' : '') + '" data-prid="' + p.id + '">' +
+      '<div class="ha-top">' +
+        '<span class="ha-idx">' + it.group + '</span>' +
+        '<span class="ha-grade g-' + p.tier + '">' + p.tier.toUpperCase() +
+          '<i class="ha-ko">' + (p.grade || '') + '</i></span>' +
+        '<span class="pr-kind ' + it.kind + '">' +
+          '<span class="ha-ko">' + (it.kind === 'custom' ? '주문 제작' : '기성') + '</span>' +
+          '<span class="ha-en">' + (it.kind === 'custom' ? 'Made to order' : 'Stock') + '</span></span>' +
+        (brand ? '<span class="brand-chip">' + brand + '</span>' : '') +
+      '</div>' +
+      '<h4 class="ha-name">' + p.name + '</h4>' +
+      '<div class="ha-price"><b>' + won(p.price) + '</b>' +
+        (p.altPrice ? '<small>/ ' + won(p.altPrice) + '</small>' : '') + '</div>' +
+      (meta.length ? '<div class="pr-meta">' + meta.join(' · ') + '</div>' : '') +
+      '<ul class="ha-feats">' + p.feats.map(f => '<li>' + f + '</li>').join('') + '</ul>' +
+      (p.note ? '<div class="pr-note"><span aria-hidden="true">※ </span>' + p.note + '</div>' : '') +
+      '<div class="ha-act">' +
+        '<button class="pbtn ha-pick" type="button" data-prpick="' + p.id + '" data-prgroup="' + it.group + '"' +
+          ' aria-pressed="' + on + '" aria-label="' + p.name + ' ' + it.group + ' ' + priceText(p) + ' 선택">' +
+          '<span class="ha-ko">이 렌즈 선택</span><span class="ha-en">Choose this lens</span></button>' +
+        '<button class="pbtn pr-cmp" type="button" data-prcmp="' + p.id + '" aria-pressed="' + inCmp + '">' +
+          '<span class="ha-ko">' + (inCmp ? '비교함에 담김 ✓' : '비교함 담기') + '</span>' +
+          '<span class="ha-en">' + (inCmp ? 'In compare ✓' : 'Add to compare') + '</span></button>' +
+      '</div>' +
+    '</article>';
+  }
+  function priceBlockHTML(g, f) {
+    const items = priceItemsFor(g, f);
+    if (!items.length) return '';
+    const prices = items.map(it => it.p.price);
+    const range = won(Math.min.apply(null, prices)) + '–' + won(Math.max.apply(null, prices));
+    const nStock = items.filter(it => it.kind === 'stock').length;
+    const nCustom = items.length - nStock;
+    const subKo = (nStock ? '기성 ' + nStock : '') + (nStock && nCustom ? ' · ' : '') + (nCustom ? '맞춤 ' + nCustom : '');
+    const subEn = (nStock ? 'Stock ' + nStock : '') + (nStock && nCustom ? ' · ' : '') + (nCustom ? 'Custom ' + nCustom : '');
+    return '<div class="trx-block pr-block' + (g === state.index ? ' is-cur' : '') + '" data-pgroup="' + g + '">' +
+      '<div class="trx-head">' +
+        '<div class="t"><span class="ha-ko">' + g + ' 일반 렌즈</span><span class="ha-en">' + g + ' single-vision lenses</span></div>' +
+        '<span class="pr-sub"><span class="ha-ko">' + subKo + '</span><span class="ha-en">' + subEn + '</span></span>' +
+        '<span class="s"><span class="ha-ko">' + items.length + '종 · ' + range + '</span>' +
+          '<span class="ha-en">' + items.length + ' lenses · ' + range + '</span></span>' +
+      '</div>' +
+      '<div class="ha-grid">' + items.map(priceCardHTML).join('') + '</div>' +
+    '</div>';
+  }
+  /* 카드의 선택 · 비교함 상태만 다시 맞춤 (다시 그리지 않음) */
+  function syncPriceCards() {
+    $$('#priceBody .pr-card').forEach(card => {
+      const on = card.dataset.prid === state.productId;
+      card.classList.toggle('on', on);
+      const b = card.querySelector('.ha-pick');
+      if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const c = card.querySelector('.pr-cmp');
+      if (!c) return;
+      const inCmp = state.compare.indexOf(card.dataset.prid) >= 0;
+      c.setAttribute('aria-pressed', inCmp ? 'true' : 'false');
+      const ko = c.querySelector('.ha-ko'), en = c.querySelector('.ha-en');
+      if (ko) ko.textContent = inCmp ? '비교함에 담김 ✓' : '비교함 담기';
+      if (en) en.textContent = inCmp ? 'In compare ✓' : 'Add to compare';
+    });
   }
 
   function renderPriceTable() {
@@ -4807,59 +4890,21 @@ const SV_I18N = (function () {
     const f = state.priceFilter;
     const pi = (state.priceIdx === 'all' || PRICE_COLS.indexOf(state.priceIdx) >= 0) ? state.priceIdx : 'all';
     state.priceIdx = pi;
-    const tbl = $('#priceTable');
-    if (tbl) tbl.classList.toggle('idx-only', pi !== 'all');
-    $$('#priceTable col[data-pcol], #priceTable thead th[data-pcol]').forEach(el => {
-      el.classList.toggle('is-idx', pi !== 'all' && el.dataset.pcol === pi);
-    });
-    const rowsHTML = [];
-    ['stock', 'custom'].forEach(kind => {
-      const rows = PRICE_ROWS.filter(r => r.kind === kind);
-      const kindHide = f !== 'all' && f !== kind;
-      const vis = rows.filter(r => pi === 'all' || r.cells[pi]);
-      rowsHTML.push('<tr class="pgroup' + (kindHide || !vis.length ? ' hide' : '') + '" data-kind="' + kind + '">' +
-        '<th colspan="4" scope="colgroup">' + (kind === 'stock' ? '기성 STOCK' : '맞춤 CUSTOM') +
-        ' · ' + rows.length + '라인 / ' + priceCount(kind) + '가격</th></tr>');
-      rows.forEach(r => {
-        const on = PRICE_COLS.some(g => r.cells[g] && r.cells[g].id === state.productId);
-        const first = r.cells['1.60'] || r.cells['1.67'] || r.cells['1.74'];
-        const hide = kindHide || !(pi === 'all' || r.cells[pi]);
-        rowsHTML.push('<tr class="' + (hide ? 'hide ' : '') + (on ? 'on' : '') + '" data-kind="' + kind + '" data-row="' + r.name + '">' +
-          '<th scope="row"><span class="pr-n">' + r.name + '</span>' +
-            '<span class="pr-k">' + (kind === 'stock' ? '기성' : '맞춤') + ' · ' + (first ? first.tier.toUpperCase() : '') + '</span></th>' +
-          PRICE_COLS.map(g => {
-            const p = r.cells[g];
-            const cls = [];
-            if (g === state.index) cls.push('col-on');
-            if (pi !== 'all' && g === pi) cls.push('is-idx');
-            return '<td data-pcol="' + g + '"' + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + '>' +
-              (p ? priceCellHTML(p, g) : '<span class="pc-na">—</span>') + '</td>';
-          }).join('') +
-        '</tr>');
-      });
-    });
-    body.innerHTML = rowsHTML.join('');
 
-    /* 굴절률별 최저가 */
-    const kinds = f === 'all' ? ['stock', 'custom'] : [f];
-    const mins = PRICE_COLS.map(g => {
-      const list = PRICE_ROWS.filter(r => kinds.indexOf(r.kind) >= 0 && r.cells[g]).map(r => r.cells[g].price);
-      return list.length ? Math.min.apply(null, list) : null;
-    });
-    const foot = $('#priceFoot');
-    if (foot) foot.innerHTML = '<tr><th scope="row">최저가</th>' +
-      mins.map((m, i) => '<td data-pcol="' + PRICE_COLS[i] + '"' +
-        (pi !== 'all' && PRICE_COLS[i] === pi ? ' class="is-idx"' : '') + '>' +
-        (m == null ? '—' : '<b>' + won(m) + '</b>') + '</td>').join('') + '</tr>';
+    /* 굴절률별 카드 그룹 — 고른 굴절률만 남기고 나머지는 접어 둔다 */
+    body.innerHTML = PRICE_COLS.map(g => priceBlockHTML(g, f)).join('');
+    $$('#priceBody .pr-block').forEach(el => { el.hidden = !(pi === 'all' || el.dataset.pgroup === pi); });
 
     /* 필터 칩 숫자 · 상태 */
-    const all = priceCount('stock') + priceCount('custom');
+    const nStock = Object.keys(SV.lineups).reduce((n, g) => n + SV.lineups[g].length, 0);
+    const nCustom = Object.keys(SV.customLineups).reduce((n, g) => n + SV.customLineups[g].length, 0);
+    const all = nStock + nCustom;
     const pfAll = $('#pfAll'), pfStock = $('#pfStock'), pfCustom = $('#pfCustom');
     if (pfAll) pfAll.textContent = all;
-    if (pfStock) pfStock.textContent = priceCount('stock');
-    if (pfCustom) pfCustom.textContent = priceCount('custom');
+    if (pfStock) pfStock.textContent = nStock;
+    if (pfCustom) pfCustom.textContent = nCustom;
     const pall = $('#priceAllCount');
-    if (pall) pall.textContent = all + '개';
+    if (pall) pall.innerHTML = '<span class="ha-ko">' + all + '개</span><span class="ha-en">' + all + ' lenses</span>';
     $$('#priceFilter .seg-btn').forEach(b => {
       const on = b.dataset.pfilter === f;
       b.classList.toggle('on', on);
@@ -4872,8 +4917,9 @@ const SV_I18N = (function () {
       b.setAttribute('aria-selected', on ? 'true' : 'false');
       b.tabIndex = on ? 0 : -1;
       const num = b.querySelector('b');
-      if (num) num.textContent = key === 'all' ? all : PRICE_ROWS.reduce((n, r) => n + (r.cells[key] ? 1 : 0), 0);
+      if (num) num.textContent = key === 'all' ? all : priceIndexCount(key);
     });
+    syncPriceCards();
     syncPricePick();
   }
 
@@ -5257,15 +5303,8 @@ const SV_I18N = (function () {
       cmpBtn.textContent = inCmp ? '비교함에 담김 ✓' : '비교함 담기';
       cmpBtn.setAttribute('aria-pressed', inCmp ? 'true' : 'false');
     }
-    $$('#priceTable thead th[data-pcol]').forEach(th => th.classList.toggle('col-on', th.dataset.pcol === state.index));
-    $$('#priceTable td[data-pcol]').forEach(td => td.classList.toggle('col-on', td.dataset.pcol === state.index));
-    $$('#priceTable .pcell').forEach(b => {
-      const on = b.dataset.pid === state.productId;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      const tr = b.closest('tr');
-      if (tr) tr.classList.toggle('on', on);
-    });
+    $$('#priceBody .pr-block').forEach(el => el.classList.toggle('is-cur', el.dataset.pgroup === state.index));
+    syncPriceCards();
     /* 3×3 매트릭스 — 선택 제품 · 선택 등급 · 현재 굴절률 열 */
     $$('#priceMatrix thead th[data-pcol]').forEach(th => th.classList.toggle('col-on', th.dataset.pcol === state.index));
     $$('#priceMatrix tbody td[data-pcol]').forEach(td => td.classList.toggle('col-on', td.dataset.pcol === state.index));
@@ -5297,8 +5336,8 @@ const SV_I18N = (function () {
       const all = $('#priceAll');
       if (all) all.open = true;
       syncPricePick();
-      const cellEl = $('#priceTable .pcell.on');
-      if (cellEl) scrollToEl(cellEl.closest('tr'));
+      const cardEl = $('#priceBody .pr-card.on');
+      if (cardEl) scrollToEl(cardEl);
       toast(hit.p.name + ' · ' + state.index + ' ' + SV_T('선택 · 상세 카드 열림', 'selected · detail card opened'));
     } else {
       toast(hit.p.name + ' · ' + state.index + ' 선택');
@@ -8419,9 +8458,10 @@ const SV_I18N = (function () {
       renderPriceTable();
     }));
     $('#priceBody').addEventListener('click', e => {
-      const cell = e.target.closest('.pcell');
-      if (!cell) return;
-      pickFromPriceTable(cell.dataset.pid, cell.dataset.pgroup);
+      const pick = e.target.closest('[data-prpick]');
+      if (pick) { pickFromPriceTable(pick.dataset.prpick, pick.dataset.prgroup); return; }
+      const cmp = e.target.closest('[data-prcmp]');
+      if (cmp) { toggleCompare(cmp.dataset.prcmp); syncPriceCards(); }
     });
     const mxBody = $('#matrixBody');
     if (mxBody) mxBody.addEventListener('click', e => {
@@ -8443,8 +8483,8 @@ const SV_I18N = (function () {
       const all = $('#priceAll');
       if (all) all.open = true;
       syncPricePick();
-      const cellEl = $('#priceTable .pcell.on');
-      if (cellEl) scrollToEl(cellEl.closest('tr'));
+      const cardEl = $('#priceBody .pr-card.on');
+      if (cardEl) scrollToEl(cardEl);
     });
     $('#ppCmp').addEventListener('click', () => {
       const p = currentProduct();
