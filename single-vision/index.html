@@ -1081,6 +1081,8 @@ table.trx-table tbody td{padding:7px 2px;text-align:center;vertical-align:middle
 .trx-lead{flex:none;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
 .trx-card .trx-lead+.ha-lead-d{font-size:11px;color:var(--accent-ink);letter-spacing:.04em}
 .trx-card .ha-grade{text-transform:none;letter-spacing:.02em;font-size:10.5px}
+/* ☀️ 변색 카드 — 제품 설명 리드 한 줄 */
+.trx-desc{margin:0 0 8px;font-size:10.5px;line-height:1.5;color:var(--ink-2);letter-spacing:-.01em;word-break:keep-all}
 .ha-en{display:none}
 html[lang="en"] .ha-en{display:inline}
 html[lang="en"] .ha-ko{display:none}
@@ -3125,10 +3127,12 @@ const singleVisionData = {
           featsEn: ['Basic Gray/Brown photochromic lens', 'Darkens in sunlight for light comfort'] },
         { id: 'tr167b', name: '트랜지스 1.67', nameEn: 'Transis 1.67', idx: '1.67', grade: 'Medium', speed: 'medium', price: 210000, usd: 159, lead: null,
           feats: ['햇빛 아래에서 빠른 색 변화', '실내에서는 깨끗하고 안정적인 시야', '매일 착용에 믿을 수 있는 자외선 차단'],
-          featsEn: ['Fast color change under sunlight exposure', 'Clear indoors with stable visual performance', 'Reliable UV protection for daily wear'] },
+          featsEn: ['Fast color change under sunlight exposure', 'Clear indoors with stable visual performance', 'Reliable UV protection for daily wear'],
+          desc: '실내에서는 투명하고 야외에서는 수 초 만에 어두워지는 변색 렌즈입니다. UVA·UVB 100% 차단, 청광(400–455nm) 실내 최대 32%·야외 최대 85% 여과.', descEn: 'Clear indoors, darkens outdoors in seconds. Blocks 100% UVA & UVB, filters up to 32% of blue light indoors and up to 85% outdoors.' },
         { id: 'tr167c', name: 'Hoya Sensity 2 1.67', idx: '1.67', grade: 'Fast', speed: 'fast', price: 330000, usd: 249, lead: null,
           feats: ['빛에 빠르게 반응하는 광적응 렌즈 기술', '실내에서 잔여 착색이 적어 선명합니다', '온도가 달라도 성능이 일정합니다', '호야 인텐시브 스머지 프루프(지문 방지)', 'VG-UV 코팅 — 자외선 차단 · 내구성 강화 · 정전기 방지 · 선명한 시야', '공식 생산범위 S -8.00 ~ -7.00 및 S -3.00 · C -2.00', '컬러 그레이 · 브라운 · 그린'],
-          featsEn: ['Fast responsive light adaptive lens technology', 'Stable indoor clarity with minimal residual tint', 'Consistent performance - varying temperature', 'Hoya\'s Intensive-Smudge Proof', 'VG-UV coating — UV blocking · enhanced durability · anti-static · clear vision', 'Production range S -8.00 to -7.00 and S -3.00 · C -2.00', 'Colors Gray · Brown · Green'] },
+          featsEn: ['Fast responsive light adaptive lens technology', 'Stable indoor clarity with minimal residual tint', 'Consistent performance - varying temperature', 'Hoya\'s Intensive-Smudge Proof', 'VG-UV coating — UV blocking · enhanced durability · anti-static · clear vision', 'Production range S -8.00 to -7.00 and S -3.00 · C -2.00', 'Colors Gray · Brown · Green'],
+          desc: '실내에서는 빠르게 투명해지고 야외에서는 진하게 어두워지는 변색 렌즈입니다. 1세대보다 약 2배 빠른 페이드백, 자외선 100% 차단, 실버 그레이·브론즈 브라운·에메랄드 그린·오션 블루 4색.', descEn: 'Quickly clears indoors and darkens outdoors. About 2× faster fade-back than the 1st generation, 100% UV blocking, in Silver Grey, Bronze Brown, Emerald Green and Ocean Blue.' },
       ] },
       { id: 't174', hi: '1.74', ko: '1.74 변색', en: '1.74 Transitions', items: [
         { id: 'tr174a', name: 'EYE NET 1.74', idx: '1.74', grade: 'Slow', speed: 'slow', price: 310000, usd: 234, lead: '1 DAY',
@@ -3235,14 +3239,16 @@ const singleVisionData = {
       { id: 'g160', hi: '1.60', ko: '1.60 고난시', en: '1.60 HIGH ASTIGMATISM', items: [
         { id: 'ha160a', name: 'BLUE LIGHT 1.60 HIGH ASTIGMATISM', grade: 'Entry', tier: 'basic', price: 80000, material: '1.60', specIndex: '1.60', design: null, blue: 21, ha: true,
           feats: ['기본 스크래치 방지', '주변부 시야 제한적', '청광 21%까지 차단', '단기 사용자용'],
-          featsEn: ['Entry scratch resistance', 'Limited periphery vision', 'Blue light up to 21%', 'Short-term users'] },
+          featsEn: ['Entry scratch resistance', 'Limited periphery vision', 'Blue light up to 21%', 'Short-term users'],
+          spec: 'SPH -10.00 ~ +8.00 · CYL -4.00', specEn: 'SPH -10.00 to +8.00 · CYL -4.00' },
         { id: 'ha160b', name: 'BLUV 1.60 High Astigmatism (NIKON)', grade: 'Intermediate', tier: 'standard', price: 140000, material: '1.60', specIndex: '1.60', design: null, blue: 34, ha: true,
           feats: ['왜곡을 줄인 넓은 시야', '코팅 강화 — 세척이 쉽고 내구성 향상', '일상 활동에서 안정적인 시야 (주변부)', '청광 34%까지 차단', 'UV + 블루라이트 2-in-1 차단 — 평균 34.5% 이상 필터링(380~500nm) · UV 양면 차단', '공식 음각 N3 (코쪽)'],
           featsEn: ['Wider field of view with reduced distortion', 'Enhanced coating — easier cleaning & durability', 'More stable vision in daily activities (peripheral)', 'Blue light up to 34%', 'UV + blue light 2-in-1 blocking — 34.5%+ average filtering (380–500nm) · UV blocked on both sides', 'Official mark N3 (nose side)'],
           spec: '+6.00 (-2.00) / -8.00 (-3.00) · -8.25 ~ -10.00 (난시 없음)', specEn: '+6.00 (-2.00) / -8.00 (-3.00) · -8.25 to -10.00 (no astigmatism)' },
         { id: 'ha160z', name: 'ZEISS Clear View 1.60', grade: 'Advanced', tier: 'standard', price: 220000, material: '1.60', specIndex: '1.60', design: null, blue: null, ha: true,
           feats: ['더 넓고 선명한 주변부 시야', '가장자리 왜곡을 크게 감소', '자연스러운 시야와 쉬운 적응', '하루 종일 편안한 시야 성능'],
-          featsEn: ['Wider, sharper peripheral vision', 'Reduced edge distortion significantly', 'Natural vision with easy adaptation', 'Comfortable all-day visual performance'] },
+          featsEn: ['Wider, sharper peripheral vision', 'Reduced edge distortion significantly', 'Natural vision with easy adaptation', 'Comfortable all-day visual performance'],
+          spec: 'SPH +6.00 ~ -10.00 · CYL -3.00', specEn: 'SPH +6.00 to -10.00 · CYL -3.00' },
         { id: 'ha160e', name: 'EYEZEN START 1.60 (SAPPAHIRE) (Essilor)', grade: 'Elite', tier: 'premium', price: 280000, material: '1.60', specIndex: '1.60', design: null, blue: null, ha: true,
           feats: ['뛰어난 반사 방지 성능', '최고 수준의 스크래치 방지와 내구성', '뛰어난 선명도와 높은 투명도', '이중층 청광 차단 (최대) — EPS + Crizal Prevencia', 'DualOptim™ (원거리 · 근거리 최적화)', 'Crizal Rock 코팅 — Crizal Sapphire HR 옵션 가능', 'UV 양면 차단 · 블루-바이올렛 라이트(400~455nm) 필터링', '공식 음각 6 / F'],
           featsEn: ['Superior anti-reflective performance', 'Ultimate scratch resistance and durability', 'Exceptional clarity and high transparency', 'Dual-layer blue-light protection (MAX) — EPS + Crizal Prevencia', 'DualOptim™ (optimized distance & near vision)', 'Crizal Rock coating — Crizal Sapphire HR available as an option', 'UV blocked on both sides · blue-violet light (400–455nm) filtering', 'Official mark 6 / F'],
@@ -3255,19 +3261,24 @@ const singleVisionData = {
       { id: 'g167', hi: '1.67', ko: '1.67 고난시', en: '1.67 HIGH ASTIGMATISM', items: [
         { id: 'ha167a', name: 'Super light 1.67 High Astigmatism', grade: 'Intermediate', tier: 'basic', price: 140000, material: '1.67', specIndex: '1.67', design: 'double', blue: 22, ha: true,
           feats: ['코팅 강화 — 세척이 쉽고 내구성 향상', '청광 22%까지 차단', '양면 비구면(Double ASP) — 더 얇게', '주변부 시야 개선'],
-          featsEn: ['Enhanced coating — easier cleaning & durability', 'Blue light up to 22%', 'Double ASP (slim-down)', 'Improved peripheral vision'] },
+          featsEn: ['Enhanced coating — easier cleaning & durability', 'Blue light up to 22%', 'Double ASP (slim-down)', 'Improved peripheral vision'],
+          spec: 'SPH -10.00 ~ +8.00 · CYL -4.00', specEn: 'SPH -10.00 to +8.00 · CYL -4.00' },
         { id: 'ha167b', name: 'Blue vision 1.67', grade: 'Upper Intermediate', tier: 'basic', price: 200000, material: '1.67', specIndex: '1.67', design: null, blue: null, ha: true,
           feats: ['세미 커스텀 설계로 전반적인 시각적 편안함 향상', '주변부 왜곡 감소로 더 맑은 상', '더 얇은 렌즈로 착용감 향상', '최적화된 피팅으로 일상 적응이 수월'],
-          featsEn: ['Semi-custom design improves overall visual comfort', 'Reduced peripheral distortion for clearer images', 'Lightly thinner lens for improved wearing comfort', 'Optimized fitting supports easier daily adaptation'] },
+          featsEn: ['Semi-custom design improves overall visual comfort', 'Reduced peripheral distortion for clearer images', 'Lightly thinner lens for improved wearing comfort', 'Optimized fitting supports easier daily adaptation'],
+          spec: 'SPH -14.00 ~ +10.00 · CYL -6.00', specEn: 'SPH -14.00 to +10.00 · CYL -6.00' },
         { id: 'ha167c', name: 'Blue Vision Max 1.67', grade: 'Advanced', tier: 'standard', price: 250000, material: '1.67', specIndex: '1.67', design: null, blue: null, ha: true,
           feats: ['맞춤형 개인 시야 성능', '주변부 왜곡 감소 · 더 맑은 시야', '렌즈 전면에 걸쳐 더 선명한 시야', '최적화된 설계로 편안한 적응', '더 얇은 렌즈로 편안함과 외관 향상'],
-          featsEn: ['Custom-made personalized visual performance', 'Reduced peripheral distortion for clearer vision', 'Sharper clarity across the lens surface', 'Optimized design improves comfort and adaptation', 'Thinner lens improves comfort and aesthetics'] },
+          featsEn: ['Custom-made personalized visual performance', 'Reduced peripheral distortion for clearer vision', 'Sharper clarity across the lens surface', 'Optimized design improves comfort and adaptation', 'Thinner lens improves comfort and aesthetics'],
+          spec: 'SPH -14.00 ~ +10.00 · CYL -6.00', specEn: 'SPH -14.00 to +10.00 · CYL -6.00' },
         { id: 'ha167d', name: 'My VISION 1.67 (Hoya)', grade: 'Elite', tier: 'standard', price: 330000, material: '1.67', specIndex: '1.67', design: null, blue: null, ha: true,
           feats: ['양안 균형 시력 보정 (시각 균형)', '울트라 신 설계로 편안한 외관', '뛰어난 투명도로 더 선명한 시야', '큰 도수 변화에도 빠른 자연 적응', '엘리트 코팅으로 내구성과 손쉬운 관리'],
-          featsEn: ['Advanced binocular correction (visual balance)', 'Ultra-thin design improves comfort aesthetics', 'Exceptional transparency for clearer vision', 'Fast natural visual adaptation (big prescription changes)', 'Elite coating ensures durable, easy maintenance'] },
+          featsEn: ['Advanced binocular correction (visual balance)', 'Ultra-thin design improves comfort aesthetics', 'Exceptional transparency for clearer vision', 'Fast natural visual adaptation (big prescription changes)', 'Elite coating ensures durable, easy maintenance'],
+          spec: 'SPH -15.00 ~ +8.00 · CYL -6.00', specEn: 'SPH -15.00 to +8.00 · CYL -6.00' },
         { id: 'ha167e', name: 'EYEZEN START 1.67 (SAPPAHIRE) (Essilor)', grade: 'Elite', tier: 'premium', price: 400000, material: '1.67', specIndex: '1.67', design: null, blue: null, ha: true,
           feats: ['뛰어난 반사 방지 성능', '최고 수준의 스크래치 방지와 내구성', '뛰어난 선명도와 높은 투명도', '이중층 청광 차단 (최대) — EPS + Crizal Prevencia', 'DualOptim™ (원거리 · 근거리 최적화)'],
-          featsEn: ['Superior anti-reflective performance', 'Ultimate scratch resistance and durability', 'Exceptional clarity and high transparency', 'Dual-layer blue-light protection (MAX) — EPS + Crizal Prevencia', 'DualOptim™ (optimized distance & near vision)'] },
+          featsEn: ['Superior anti-reflective performance', 'Ultimate scratch resistance and durability', 'Exceptional clarity and high transparency', 'Dual-layer blue-light protection (MAX) — EPS + Crizal Prevencia', 'DualOptim™ (optimized distance & near vision)'],
+          spec: 'SPH -14.00 ~ +9.00 · CYL -6.00', specEn: 'SPH -14.00 to +9.00 · CYL -6.00' },
         { id: 'ha167f', name: 'NULUX EP 1.67 (Rx) (Hoya)', grade: 'Ultimate', tier: 'premium', price: 450500, material: '1.67', specIndex: '1.67', design: 'double', blue: null, ha: true,
           feats: ['가장자리까지 뛰어난 선명도', '동급 최고 수준의 표면 내구성', '프리미엄 양면 비구면 설계', '매일 착용에 균형 잡힌 편안함', '어느 방향으로 봐도 자연스러운 시야', '컴팩트 기술 · 클래러티 인핸서 — 얇고 가볍게, 전 영역 왜곡 최소화', '메이리오 컨트롤 코팅 — UV 99.9% 차단 · STX 발수 · 항균 · LongLife(표면 강도 2.5배)', '코쪽 각인 (-) — 각인 없는 무표기 렌즈'],
           featsEn: ['Exceptional edge-to-edge visual clarity', 'Best-in-class surface durability', 'Premium double aspheric lens design', 'Balanced comfort for daily wear', 'Natural vision in all directions', 'Compact tech · Clarity Enhancer — thin and light, minimal distortion across the lens', 'Meiryo Control coating — UV 99.9% blocking · STX water repellent · antibacterial · LongLife (2.5× surface hardness)', 'Nose-side mark (-) — unmarked lens'],
@@ -3276,19 +3287,24 @@ const singleVisionData = {
       { id: 'g174', hi: '1.74', ko: '1.74 고난시', en: '1.74 HIGH ASTIGMATISM', items: [
         { id: 'ha174a', name: 'super BLUE 1.74 high astigmatism', grade: 'Basic', tier: 'basic', price: 135000, material: '1.74', specIndex: '1.74', design: null, blue: 21, ha: true,
           feats: ['기본 스크래치 방지', '주변부 시야 제한적', '청광 21%까지 차단', '단기 사용자용'],
-          featsEn: ['Entry scratch resistance', 'Limited periphery vision', 'Blue light up to 21%', 'Short-term users'] },
+          featsEn: ['Entry scratch resistance', 'Limited periphery vision', 'Blue light up to 21%', 'Short-term users'],
+          spec: 'SPH -16.00 ~ +10.00 · CYL -6.00', specEn: 'SPH -16.00 to +10.00 · CYL -6.00' },
         { id: 'ha174b', name: 'super light 1.74 high astigmatism', grade: 'Intermediate', tier: 'basic', price: 220000, material: '1.74', specIndex: '1.74', design: 'double', blue: 22, ha: true,
           feats: ['코팅 강화 — 세척이 쉽고 내구성 향상', '청광 22%까지 차단', '양면 비구면(Double ASP) — 더 얇게', '주변부 시야 개선'],
-          featsEn: ['Enhanced coating — easier cleaning & durability', 'Blue light up to 22%', 'Double ASP (slim-down)', 'Improved peripheral vision'] },
+          featsEn: ['Enhanced coating — easier cleaning & durability', 'Blue light up to 22%', 'Double ASP (slim-down)', 'Improved peripheral vision'],
+          spec: 'SPH -16.00 ~ +10.00 · CYL -6.00', specEn: 'SPH -16.00 to +10.00 · CYL -6.00' },
         { id: 'ha174c', name: 'Blue Vision 1.74', grade: 'Intermediate Plus', tier: 'standard', price: 270000, material: '1.74', specIndex: '1.74', design: null, blue: null, ha: true,
           feats: ['세미 커스텀 설계로 전반적인 시각적 편안함 향상', '주변부 왜곡 감소로 더 맑은 상', '더 얇은 렌즈로 착용감 향상', '최적화된 피팅으로 일상 적응이 수월'],
-          featsEn: ['Semi-custom design improves overall visual comfort', 'Reduced peripheral distortion for clearer images', 'Lightly thinner lens for improved wearing comfort', 'Optimized fitting supports easier daily adaptation'] },
+          featsEn: ['Semi-custom design improves overall visual comfort', 'Reduced peripheral distortion for clearer images', 'Lightly thinner lens for improved wearing comfort', 'Optimized fitting supports easier daily adaptation'],
+          spec: 'SPH -16.00 ~ +10.00 · CYL -6.00', specEn: 'SPH -16.00 to +10.00 · CYL -6.00' },
         { id: 'ha174d', name: 'blue vision max 1.74', grade: 'Advanced Plus', tier: 'standard', price: 350000, material: '1.74', specIndex: '1.74', design: null, blue: null, ha: true,
           feats: ['맞춤형 개인 시야 성능', '주변부 왜곡 감소 · 더 맑은 시야', '렌즈 전면에 걸쳐 더 선명한 시야', '최적화된 설계로 편안한 적응', '더 얇은 렌즈로 편안함과 외관 향상'],
-          featsEn: ['Custom-made personalized visual performance', 'Reduced peripheral distortion for clearer vision', 'Sharper clarity across the lens surface', 'Optimized design improves comfort and adaptation', 'Thinner lens improves comfort and aesthetics'] },
+          featsEn: ['Custom-made personalized visual performance', 'Reduced peripheral distortion for clearer vision', 'Sharper clarity across the lens surface', 'Optimized design improves comfort and adaptation', 'Thinner lens improves comfort and aesthetics'],
+          spec: 'SPH -16.00 ~ +10.00 · CYL -6.00', specEn: 'SPH -16.00 to +10.00 · CYL -6.00' },
         { id: 'ha174e', name: 'My ViSion 1.74 (HOYA)', grade: 'Premium', tier: 'premium', price: 480000, material: '1.74', specIndex: '1.74', design: null, blue: null, ha: true,
           feats: ['양안 균형 시력 보정 (시각 균형)', '울트라 신 설계로 편안한 외관', '뛰어난 투명도로 더 선명한 시야', '큰 도수 변화에도 빠른 자연 적응', '엘리트 코팅으로 내구성과 손쉬운 관리'],
-          featsEn: ['Advanced binocular correction (visual balance)', 'Ultra-thin design improves comfort aesthetics', 'Exceptional transparency for clearer vision', 'Fast natural visual adaptation (big prescription changes)', 'Elite coating ensures durable, easy maintenance'] },
+          featsEn: ['Advanced binocular correction (visual balance)', 'Ultra-thin design improves comfort aesthetics', 'Exceptional transparency for clearer vision', 'Fast natural visual adaptation (big prescription changes)', 'Elite coating ensures durable, easy maintenance'],
+          spec: 'SPH -15.00 ~ +10.00 · CYL -6.00', specEn: 'SPH -15.00 to +10.00 · CYL -6.00' },
         { id: 'ha174f', name: 'NULUX EP 1.74 (Hoya)', grade: 'Elite', tier: 'premium', price: 620500, material: '1.74', specIndex: '1.74', design: null, blue: null, ha: true,
           feats: ['일상에서 믿을 수 있는 시야 성능', '맑고 편안한 시야', '매일 착용하기 가벼운 렌즈', '가격과 선명도의 균형', '고급 발수 · 부드러운 촉감(Xtreme)', '컴팩트 기술 · 클래러티 인핸서 — 얇고 가볍게, 전 영역 왜곡 최소화', '메이리오 컨트롤 코팅 — UV 99.9% 차단 · STX 발수 · 항균 · LongLife(표면 강도 2.5배)', '코쪽 각인 (-) — 각인 없는 무표기 렌즈', '난시 -4.25 ~ -5.00 추가비용 없음 · 근시 단독 -20.00D까지 · 합도수 -18.00D까지'],
           featsEn: ['Reliable everyday vision performance', 'Clear and comfortable viewing', 'Lightweight lens for daily wear', 'Balanced value and clarity', 'Advanced hydrophobic & smooth-touch Xtreme', 'Compact tech · Clarity Enhancer — thin and light, minimal distortion across the lens', 'Meiryo Control coating — UV 99.9% blocking · STX water repellent · antibacterial · LongLife (2.5× surface hardness)', 'Nose-side mark (-) — unmarked lens', 'Astigmatism -4.25 to -5.00 at no extra cost · myopia only up to -20.00D · total power up to -18.00D'],
@@ -3297,16 +3313,20 @@ const singleVisionData = {
       { id: 'zeiss', hi: '1.67', ko: 'ZEISS / BLUE GUARD', en: '1.67 ZEISS / BLUE GUARD', items: [
         { id: 'hazs1', name: 'BLUE LIGHT 1.67 High Astigmatism', grade: 'Basic', tier: 'basic', price: 90000, material: '1.67', specIndex: '1.67', design: null, blue: 21, ha: true,
           feats: ['기본 스크래치 방지', '주변부 시야 제한적', '청광 21%까지 차단', '단기 사용자용'],
-          featsEn: ['Entry scratch resistance', 'Limited periphery vision', 'Blue light up to 21%', 'Short-term users'] },
+          featsEn: ['Entry scratch resistance', 'Limited periphery vision', 'Blue light up to 21%', 'Short-term users'],
+          spec: 'SPH -10.00 ~ +8.00 · CYL -4.00', specEn: 'SPH -10.00 to +8.00 · CYL -4.00' },
         { id: 'hazs2', name: 'Super light 1.67 High Astigmatism', grade: 'Intermediate', tier: 'standard', price: 140000, material: '1.67', specIndex: '1.67', design: 'double', blue: 22, ha: true,
           feats: ['코팅 강화 — 세척이 쉽고 내구성 향상', '청광 22%까지 차단', '양면 비구면(Double ASP) — 더 얇게', '주변부 시야 개선'],
-          featsEn: ['Enhanced coating — easier cleaning & durability', 'Blue light up to 22%', 'Double ASP (slim-down)', 'Improved peripheral vision'] },
+          featsEn: ['Enhanced coating — easier cleaning & durability', 'Blue light up to 22%', 'Double ASP (slim-down)', 'Improved peripheral vision'],
+          spec: 'SPH -10.00 ~ +8.00 · CYL -4.00', specEn: 'SPH -10.00 to +8.00 · CYL -4.00' },
         { id: 'hazs3', name: 'ZEISS Clear View 1.67', grade: 'Advanced', tier: 'premium', price: 238000, material: '1.67', specIndex: '1.67', design: null, blue: null, ha: true,
           feats: ['더 넓고 선명한 주변부 시야', '가장자리 왜곡을 크게 감소', '자연스러운 시야와 쉬운 적응', '하루 종일 편안한 시야 성능'],
-          featsEn: ['Wider, sharper peripheral vision', 'Reduced edge distortion significantly', 'Natural vision with easy adaptation', 'Comfortable all-day visual performance'] },
+          featsEn: ['Wider, sharper peripheral vision', 'Reduced edge distortion significantly', 'Natural vision with easy adaptation', 'Comfortable all-day visual performance'],
+          spec: 'SPH +6.00 ~ -10.00 · CYL -2.00 (한국 공급 기준 -3.00)', specEn: 'SPH +6.00 to -10.00 · CYL -2.00 (Korea supply: -3.00)' },
         { id: 'hazs4', name: 'ZEISS CLEAR VIEW 1.67 BLUE GUARD', grade: 'Advanced', tier: 'premium', price: 254000, material: '1.67', specIndex: '1.67', design: null, blue: 40, ha: true,
           feats: ['더 넓고 선명한 주변부 시야', '가장자리 왜곡을 크게 감소', '자연스러운 시야와 쉬운 적응', '최대 청광 차단 (40%)'],
-          featsEn: ['Wider, sharper peripheral vision', 'Reduced edge distortion significantly', 'Natural vision with easy adaptation', 'Maximum blue-light blocking (40%)'] },
+          featsEn: ['Wider, sharper peripheral vision', 'Reduced edge distortion significantly', 'Natural vision with easy adaptation', 'Maximum blue-light blocking (40%)'],
+          spec: 'SPH +6.00 ~ -10.00 · CYL -2.00 (한국 공급 기준 -3.00)', specEn: 'SPH +6.00 to -10.00 · CYL -2.00 (Korea supply: -3.00)' },
       ] },
     ]
   },
@@ -5194,6 +5214,7 @@ const SV_I18N = (function () {
         '<span class="ha-grade g-' + gcls + '">' + grade + '<i class="ha-ko">' + (TRX_GLOSS[grade] || '') + '</i></span>' +
       '</div>' +
       '<h4 class="ha-name">' + trxNameHTML(it) + '</h4>' +
+      (it.desc ? '<p class="trx-desc"><span class="ha-ko">' + it.desc + '</span><span class="ha-en">' + (it.descEn || it.desc) + '</span></p>' : '') +
       '<div class="ha-price"><b>' + won(it.price) + '</b></div>' +
       '<ul class="ha-feats">' + it.feats.map((ko, i) =>
         '<li><span class="ha-ko">' + ko + '</span><span class="ha-en">' + (it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
