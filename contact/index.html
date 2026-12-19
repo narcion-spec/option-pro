@@ -388,21 +388,50 @@
     border-radius: 9px;
     cursor: pointer;
   }
+  /* 070 겹쳐 쌓이는 토스트 — 화면 하단(비교함·맨 위로 버튼 위)에 스택으로 쌓임 */
   .toast {
-    margin-top: 8px;
-    font-size: 13px;
-    color: var(--ok);
-    font-weight: 700;
-    min-height: 16px;
+    position: fixed;
+    left: 50%;
+    bottom: calc(12px + var(--compare-bar-h, 0px) + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(460px, calc(100% - 24px));
+    margin: 0;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+    transition: bottom 0.22s ease;
+  }
+  body.top-on .toast { bottom: calc(12px + var(--compare-bar-h, 0px) + 56px + env(safe-area-inset-bottom)); }
+  .toast-item {
+    pointer-events: auto;
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 10px 8px 14px;
+    border-radius: 12px;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24), 0 2px 6px rgba(15, 23, 42, 0.12);
+    animation: toast-in 0.24s cubic-bezier(0.3, 1.1, 0.4, 1);
   }
-  .toast-undo {
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
+  .toast-item .toast-msg { flex: 1; min-width: 0; word-break: keep-all; }
+  .toast-item.out { animation: toast-out 0.2s ease forwards; }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes toast-out {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(6px) scale(0.98); }
+  }
+  .toast-item .toast-undo {
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
     font-family: var(--sans);
     font-size: 13px;
     font-weight: 800;
@@ -410,6 +439,7 @@
     min-height: 44px;
     border-radius: 8px;
     cursor: pointer;
+    flex-shrink: 0;
   }
 
   .history-list {
@@ -1012,7 +1042,7 @@
     margin-bottom: 8px;
   }
   .mf-sum-main { font-family: var(--mono); font-size: 12px; font-weight: 800; }
-  .mf-sum-sub { margin-top: 3px; font-size: 11px; color: var(--muted); }
+  .mf-sum-sub { margin-top: 3px; font-size: 12px; color: var(--muted); }
   .mf-brands { display: flex; flex-direction: column; gap: 8px; }
   .mf-brand {
     border: 1px solid var(--border);
@@ -1111,6 +1141,373 @@
   body.simple .pi-price { font-size: 18px; }
   body.simple .pi-unit { font-size: 12px; }
   body.simple .reg-notice { font-size: 12px; }
+
+  /* ===== Lucian UX/UI 업그레이드 (039·018·328·293/217·092·008/070·450) ===== */
+  /* 039 미끄러지는 알약 탭 */
+  .pill-bar, .view-tabs, .brand-tabs, .cat-tabs { position: relative; }
+  .pill-bar button, .view-tabs button, .brand-tabs button, .cat-tabs button { position: relative; z-index: 1; }
+  .pill-ind {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: transform 0.34s cubic-bezier(0.3, 1.18, 0.32, 1), width 0.34s cubic-bezier(0.3, 1.18, 0.32, 1), height 0.24s ease, opacity 0.18s ease;
+    will-change: transform, width;
+  }
+  .pill-ind.no-anim { transition: none !important; }
+  .pill-bar .pill-ind, .view-tabs .pill-ind {
+    border-radius: 9px;
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+  }
+  .brand-tabs .pill-ind {
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 2px 8px rgba(15, 98, 254, 0.28);
+  }
+  .cat-tabs .pill-ind {
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+  }
+  .pill-bar.pill-ready button { transition: color 0.2s ease; }
+  .pill-bar.pill-ready button.active { background: transparent; box-shadow: none; color: var(--text); }
+  .view-tabs.pill-ready button { transition: color 0.2s ease; }
+  .view-tabs.pill-ready button.active { background: transparent; box-shadow: none; color: var(--text); }
+  .brand-tabs.pill-ready button { transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease; }
+  .brand-tabs.pill-ready button.active { background: transparent; border-color: transparent; color: #fff; }
+  .cat-tabs.pill-ready button { transition: color 0.2s ease, border-color 0.2s ease; }
+  .cat-tabs.pill-ready button.active { background: transparent; border-color: transparent; color: var(--accent); }
+
+  /* 018 굴러가는 수량 스테퍼 */
+  .vd-val { display: inline-block; }
+  @keyframes roll-up {
+    0% { transform: translateY(0); opacity: 1; }
+    45% { transform: translateY(-0.55em); opacity: 0; }
+    55% { transform: translateY(0.55em); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes roll-down {
+    0% { transform: translateY(0); opacity: 1; }
+    45% { transform: translateY(0.55em); opacity: 0; }
+    55% { transform: translateY(-0.55em); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .roll-up { animation: roll-up 0.26s cubic-bezier(0.3, 0.8, 0.3, 1); }
+  .roll-down { animation: roll-down 0.26s cubic-bezier(0.3, 0.8, 0.3, 1); }
+
+  /* 328 펼쳐지는 상세 카드 + 293/217 비교 담기 */
+  .prod-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .prod-actions .prod-spec { flex: 1 1 140px; min-width: 0; }
+  .cmp-toggle {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 0 12px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.18s;
+  }
+  .cmp-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .cmp-toggle.added {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    animation: cmp-pop 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  @keyframes cmp-pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+  .prod-item.compare-on { border-color: var(--accent); }
+  .detail-toggle {
+    margin-top: 8px;
+    width: 100%;
+    border: 1px dashed var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 800;
+    min-height: 44px;
+    border-radius: 9px;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: color 0.18s, border-color 0.18s, background 0.18s;
+  }
+  .detail-toggle:hover { color: var(--accent); border-color: var(--accent); }
+  .detail-toggle .chev { display: inline-block; transition: transform 0.28s ease; }
+  .detail-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .detail-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.32s cubic-bezier(0.3, 0.9, 0.3, 1), opacity 0.24s ease;
+  }
+  .detail-wrap.open { grid-template-rows: 1fr; opacity: 1; }
+  .detail-inner { overflow: hidden; min-height: 0; }
+  .detail-panel {
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .detail-sec-title { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.02em; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .detail-cell { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+  .detail-cell .k { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .detail-cell .v { font-size: 12.5px; font-weight: 800; font-family: var(--mono); word-break: break-word; margin-top: 1px; }
+  .detail-packs { display: flex; flex-direction: column; gap: 4px; }
+  .detail-pack { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; padding: 5px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
+  .detail-pack b { font-family: var(--mono); font-weight: 800; }
+  .detail-pack .u { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .detail-note { font-size: 12.5px; color: var(--text); line-height: 1.45; word-break: keep-all; }
+  .detail-src { font-size: 11.5px; color: var(--muted); word-break: break-word; }
+  .detail-src a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+
+  /* 221 따라붙는 비교 바 */
+  .compare-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 120%);
+    opacity: 0;
+    visibility: hidden;
+    width: min(920px, calc(100% - 20px));
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2), 0 2px 6px rgba(15, 23, 42, 0.08);
+    padding: 8px 10px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 6px 8px;
+    flex-wrap: wrap;
+    transition: transform 0.3s cubic-bezier(0.3, 1, 0.4, 1), opacity 0.22s ease, visibility 0s linear 0.3s;
+  }
+  .compare-bar.show {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    visibility: visible;
+    transition: transform 0.3s cubic-bezier(0.3, 1, 0.4, 1), opacity 0.2s ease, visibility 0s;
+  }
+  .cb-title { font-size: 12px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .cb-title b { font-family: var(--mono); color: var(--accent); margin-left: 2px; }
+  .cb-items { flex: 1 1 160px; min-width: 0; display: flex; gap: 5px; overflow-x: auto; padding: 1px 0; -webkit-overflow-scrolling: touch; }
+  .cb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 10px 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    touch-action: manipulation;
+  }
+  .cb-chip-name { max-width: 132px; overflow: hidden; text-overflow: ellipsis; }
+  .cb-chip-x { color: var(--accent); font-size: 11px; }
+  .cb-actions { display: flex; gap: 6px; margin-left: auto; }
+  .cb-clear, .cb-open {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .cb-clear { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
+  .cb-open { border: 0; background: var(--accent); color: #fff; }
+  .cb-open:disabled { opacity: 0.45; cursor: not-allowed; }
+  body.has-compare-bar .wrap { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
+  body.has-compare-bar .to-top { bottom: calc(12px + var(--compare-bar-h, 0px) + env(safe-area-inset-bottom)); }
+
+  /* 293/217 상품 비교 드로어 */
+  body.cmp-open { overflow: hidden; }
+  .cmp-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(15, 23, 42, 0.5);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.24s ease;
+  }
+  .cmp-overlay.open { opacity: 1; }
+  @media (min-width: 700px) { .cmp-overlay { align-items: center; padding: 24px; } }
+  .cmp-dialog {
+    width: min(780px, 100%);
+    max-height: min(88vh, 760px);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: translateY(28px);
+    transition: transform 0.28s cubic-bezier(0.3, 1, 0.4, 1);
+    outline: none;
+  }
+  @media (min-width: 700px) { .cmp-dialog { border-radius: 18px; } }
+  .cmp-overlay.open .cmp-dialog { transform: translateY(0); }
+  .cmp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .cmp-head h2 { margin: 0; font-size: 16px; font-weight: 800; word-break: keep-all; }
+  .cmp-close {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cmp-body { overflow: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px calc(16px + env(safe-area-inset-bottom)); }
+  .cmp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .cmp-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+  .cmp-col { text-align: left; padding: 6px 8px 10px; vertical-align: top; border-bottom: 1px solid var(--border); min-width: 128px; }
+  .cmp-col-brand { font-size: 11px; font-weight: 800; color: var(--accent); }
+  .cmp-col-name { font-size: 13px; font-weight: 800; line-height: 1.35; word-break: keep-all; margin: 2px 0 6px; }
+  .cmp-remove {
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .cmp-rowlabel {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    padding: 10px 8px 10px 0;
+    vertical-align: top;
+    white-space: nowrap;
+    position: sticky;
+    left: 0;
+    background: var(--surface);
+    z-index: 1;
+    min-width: 84px;
+  }
+  .cmp-row td { padding: 10px 8px; border-top: 1px solid var(--border); font-size: 12.5px; vertical-align: top; word-break: keep-all; line-height: 1.45; }
+  .cmp-row.is-diff td { background: var(--accent-soft); }
+  .cmp-row.is-diff .cmp-rowlabel { color: var(--accent); }
+  .cmp-diff-badge { display: block; width: fit-content; margin-top: 3px; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+  .cmp-row td.cmp-best { background: var(--ok-bg); }
+  .cmp-best-tag { display: inline-block; margin-left: 4px; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px; background: var(--ok); color: #fff; }
+  .cmp-sub { color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+  .cmp-fit { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); }
+  .cmp-fit.warn { background: var(--warn-bg); color: var(--warn); }
+  .cmp-fit.unknown { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+  /* 092 필터를 풀어 주는 빈 검색 결과 */
+  .empty-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 22px 14px;
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    text-align: center;
+  }
+  .empty-art { width: 56px; height: 56px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+  .empty-art svg { width: 28px; height: 28px; }
+  .empty-title { font-size: 15px; font-weight: 800; color: var(--text); word-break: keep-all; }
+  .empty-sub { font-size: 13px; color: var(--muted); word-break: keep-all; }
+  .empty-filters { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; align-items: center; margin-top: 6px; }
+  .empty-filters-label { font-size: 11px; font-weight: 800; color: var(--muted); margin-right: 2px; }
+  .empty-chip { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .empty-chip.q { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* 008 복사 버튼 체크 전환 */
+  .primary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: background 0.2s, transform 0.15s; }
+  .primary-btn.copied { background: var(--ok); animation: copied-pop 0.32s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  @keyframes copied-pop { 0% { transform: scale(0.96); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  .copy-check { display: inline-block; animation: check-pop 0.36s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  @keyframes check-pop { 0% { transform: scale(0.3) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.25) rotate(6deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+  .primary-btn.copy-shake { animation: copy-shake 0.36s ease; }
+  @keyframes copy-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  /* 450 맨 위로 버튼 */
+  .to-top {
+    position: fixed;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+    cursor: pointer;
+    touch-action: manipulation;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s, bottom 0.2s ease;
+  }
+  .to-top.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s, bottom 0.2s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pill-ind, .detail-wrap, .detail-toggle .chev, .compare-bar, .cmp-overlay, .cmp-dialog, .to-top, .toast, .primary-btn,
+    .brand-tabs.pill-ready button, .cat-tabs.pill-ready button, .pill-bar.pill-ready button, .view-tabs.pill-ready button { transition: none !important; }
+    .roll-up, .roll-down, .toast-item, .toast-item.out, .copy-check, .cmp-toggle.added, .primary-btn.copied, .primary-btn.copy-shake { animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -1186,7 +1583,6 @@
       <button type="button" class="primary-btn" id="copySummaryBtn" data-i18n="copySummaryBtn"></button>
       <button type="button" class="secondary-btn" id="copyResultBtn" data-i18n="saveBtn"></button>
     </div>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <div class="history-list" id="historyList"></div>
   </section>
 
@@ -1233,6 +1629,33 @@
     <strong data-i18n="regTitle"></strong>
     <p data-i18n="regBody"></p>
   </section>
+</div>
+
+<!-- 070 겹쳐 쌓이는 토스트 스택 (고정 위치) -->
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="false"></div>
+
+<!-- 450 맨 위로 버튼 -->
+<button type="button" id="toTopBtn" class="to-top" data-i18n="toTop" data-i18n-aria="toTopAria" aria-hidden="true" tabindex="-1"></button>
+
+<!-- 221 따라붙는 비교 바 -->
+<div class="compare-bar" id="compareBar" role="region" data-i18n-aria="compareBarAria" aria-hidden="true">
+  <div class="cb-title"><span data-i18n="compareBarTitle"></span> <b id="compareCount" translate="no">0/3</b></div>
+  <div class="cb-items" id="compareItems"></div>
+  <div class="cb-actions">
+    <button type="button" class="cb-clear" id="compareClear" data-i18n="compareClear"></button>
+    <button type="button" class="cb-open" id="compareOpen" data-i18n="compareOpen" disabled></button>
+  </div>
+</div>
+
+<!-- 293/217 상품 비교 드로어 -->
+<div class="cmp-overlay" id="compareOverlay" hidden>
+  <div class="cmp-dialog" role="dialog" aria-modal="true" aria-labelledby="cmpTitle" tabindex="-1">
+    <div class="cmp-head">
+      <h2 id="cmpTitle" data-i18n="compareTitle"></h2>
+      <button type="button" class="cmp-close" id="compareClose" data-i18n-aria="compareClose">✕</button>
+    </div>
+    <div class="cmp-body" id="compareBody"></div>
+  </div>
 </div>
 
 <script>
@@ -1574,7 +1997,54 @@
       mfConsult: "최종 처방·피팅은 매장 상담으로 연결됩니다 — 이 추천은 초기 선택을 위한 참고용입니다.",
       mfSrcLabel: "출처",
       regTitle: "매장 상담·안내용 안내",
-      regBody: "이 페이지는 매장 상담과 제품·가격 안내를 위한 참고 자료입니다. 콘택트렌즈는 눈 검사(처방) 후 매장에서 상담·구매하는 의료기기이며, 이 페이지는 온라인 판매를 위한 것이 아닙니다. 표시 가격은 매장 판매가(KRW) 기준이고 재고·도수는 매장에서 확인해 주세요."
+      regBody: "이 페이지는 매장 상담과 제품·가격 안내를 위한 참고 자료입니다. 콘택트렌즈는 눈 검사(처방) 후 매장에서 상담·구매하는 의료기기이며, 이 페이지는 온라인 판매를 위한 것이 아닙니다. 표시 가격은 매장 판매가(KRW) 기준이고 재고·도수는 매장에서 확인해 주세요.",
+      copiedBtn: "복사됨",
+      detailOpen: "상세 정보 펼치기",
+      detailClose: "상세 정보 접기",
+      detailSpec: "상세 스펙",
+      detailType: "유형",
+      detailCycle: "주기",
+      detailSph: "SPH 범위",
+      detailBc: "BC",
+      detailDia: "DIA",
+      detailCyl: "CYL",
+      detailPacks: "포장 · 가격",
+      detailNote: "제품 메모",
+      detailSrc: "출처",
+      detailChecked: function (d) { return "확인 " + d; },
+      cmpAdd: "＋ 비교",
+      cmpAdded: "✓ 비교 중",
+      cmpAriaRemove: function (n) { return n + " 비교에서 빼기"; },
+      compareBarTitle: "비교함",
+      compareBarAria: "상품 비교함",
+      compareClear: "비우기",
+      compareOpen: "비교하기",
+      compareTitle: "상품 비교",
+      compareClose: "비교 닫기",
+      compareRemove: "빼기",
+      compareNeedTwo: function () { return "2개 이상 담으면 비교할 수 있어요"; },
+      compareMaxToast: "최대 3개까지 비교할 수 있어요",
+      compareRowCycle: "착용 주기",
+      compareRowType: "유형",
+      compareRowBc: "BC / DIA",
+      compareRowSph: "SPH 범위",
+      compareRowCyl: "CYL",
+      compareRowPrice: "1알 최저가",
+      compareRowPacks: "포장 · 가격",
+      compareRowFit: "현재 도수 적합",
+      compareRowNote: "비고",
+      compareBest: "최저",
+      compareDiff: "차이",
+      compareNone: "—",
+      emptyTitle: "조건에 맞는 상품이 없어요",
+      emptyFiltersLabel: "적용된 필터",
+      emptyFilterSearch: function (q) { return "검색어 \"" + q + "\""; },
+      emptyFilterBrand: function (b) { return "브랜드 " + b; },
+      emptyFilterCycle: function (c) { return "주기 " + c; },
+      emptyFilterType: function (c) { return "유형 " + c; },
+      emptyResetAll: "모든 필터·검색 초기화",
+      toTop: "↑ 맨 위로",
+      toTopAria: "페이지 맨 위로 이동"
     },
     en: {
       title: "👁️ Contact Lens Power Converter",
@@ -1705,7 +2175,54 @@
       mfConsult: "Final prescription and fitting are confirmed through in-store consultation — this recommendation is for initial selection only.",
       mfSrcLabel: "Source",
       regTitle: "In-store consultation notice",
-      regBody: "This page is a reference for in-store consultation and product/price guidance only. Contact lenses are medical devices fitted after an eye exam/prescription and purchased in store — this page is not for online sales. Prices are in KRW (store price); confirm stock and prescription at the store."
+      regBody: "This page is a reference for in-store consultation and product/price guidance only. Contact lenses are medical devices fitted after an eye exam/prescription and purchased in store — this page is not for online sales. Prices are in KRW (store price); confirm stock and prescription at the store.",
+      copiedBtn: "Copied",
+      detailOpen: "Show details",
+      detailClose: "Hide details",
+      detailSpec: "Specs",
+      detailType: "Type",
+      detailCycle: "Replacement",
+      detailSph: "SPH range",
+      detailBc: "BC",
+      detailDia: "DIA",
+      detailCyl: "CYL",
+      detailPacks: "Packs · Price",
+      detailNote: "Product note",
+      detailSrc: "Source",
+      detailChecked: function (d) { return "checked " + d; },
+      cmpAdd: "＋ Compare",
+      cmpAdded: "✓ Added",
+      cmpAriaRemove: function (n) { return "Remove " + n + " from comparison"; },
+      compareBarTitle: "Compare",
+      compareBarAria: "Product comparison tray",
+      compareClear: "Clear",
+      compareOpen: "Compare",
+      compareTitle: "Product comparison",
+      compareClose: "Close comparison",
+      compareRemove: "Remove",
+      compareNeedTwo: function () { return "Add at least 2 items to compare"; },
+      compareMaxToast: "You can compare up to 3 items",
+      compareRowCycle: "Replacement cycle",
+      compareRowType: "Type",
+      compareRowBc: "BC / DIA",
+      compareRowSph: "SPH range",
+      compareRowCyl: "CYL",
+      compareRowPrice: "Lowest per lens",
+      compareRowPacks: "Packs · Price",
+      compareRowFit: "Fits current Rx",
+      compareRowNote: "Note",
+      compareBest: "Lowest",
+      compareDiff: "Diff",
+      compareNone: "—",
+      emptyTitle: "No products match these filters",
+      emptyFiltersLabel: "Active filters",
+      emptyFilterSearch: function (q) { return "Search: \"" + q + "\""; },
+      emptyFilterBrand: function (b) { return "Brand: " + b; },
+      emptyFilterCycle: function (c) { return "Cycle: " + c; },
+      emptyFilterType: function (c) { return "Type: " + c; },
+      emptyResetAll: "Reset all filters & search",
+      toTop: "↑ Top",
+      toTopAria: "Back to top"
     }
   };
 
@@ -1725,6 +2242,7 @@
     dominant: (function () { const d = localStorage.getItem(LS_PREFIX + "dominant"); return (d === "OD" || d === "OS") ? d : "unknown"; })(),
     cyc: "all",
     selected: null,
+    compare: [],
     simple: false
   };
   if (state.lang !== "en") state.lang = "ko";
@@ -1783,6 +2301,59 @@
   };
 
   function t(key) { return STR[state.lang][key]; }
+  function reduceMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  // ---- 039 미끄러지는 알약 탭 (GPU transform + 실측 width) ----
+  const PILL_CONTAINERS = [".pill-bar", "#viewTabs", "#brandTabs", "#catTabs"];
+  function setupPill(container) {
+    if (!container) return null;
+    container.classList.add("pill-ready");
+    let ind = container.querySelector(":scope > .pill-ind");
+    if (!ind) {
+      ind = document.createElement("span");
+      ind.className = "pill-ind no-anim";
+      ind.setAttribute("aria-hidden", "true");
+      // 버튼의 nth-child 순서를 해치지 않도록 마지막 자식으로 추가(절대배치라 시각 순서 영향 없음)
+      container.appendChild(ind);
+    }
+    return ind;
+  }
+  function syncPill(container, immediate) {
+    const ind = setupPill(container);
+    if (!ind) return;
+    const active = container.querySelector("button.active");
+    const w = active ? active.offsetWidth : 0;
+    if (!active || !w) { ind.style.opacity = "0"; return; }
+    if (immediate || reduceMotion()) ind.classList.add("no-anim");
+    ind.style.width = w + "px";
+    ind.style.height = active.offsetHeight + "px";
+    ind.style.transform = "translate3d(" + active.offsetLeft + "px," + active.offsetTop + "px,0)";
+    ind.style.opacity = "1";
+    if (ind.classList.contains("no-anim")) {
+      void ind.offsetWidth;
+      requestAnimationFrame(() => ind.classList.remove("no-anim"));
+    }
+  }
+  function syncAllPills(immediate) {
+    PILL_CONTAINERS.forEach(sel => {
+      document.querySelectorAll(sel).forEach(c => syncPill(c, immediate));
+    });
+  }
+
+  // ---- 018 굴러가는 수량 스테퍼 피드백 ----
+  function rollFeedback(el, up) {
+    if (!el || reduceMotion()) return;
+    el.classList.remove("roll-up", "roll-down");
+    void el.offsetWidth;
+    el.classList.add(up ? "roll-up" : "roll-down");
+    const done = () => {
+      el.classList.remove("roll-up", "roll-down");
+      el.removeEventListener("animationend", done);
+    };
+    el.addEventListener("animationend", done);
+  }
 
   function saveRx() {
     localStorage.setItem(LS_PREFIX + "rx", JSON.stringify(state.rx));
@@ -2016,6 +2587,7 @@
         saveRx();
         input.value = fmtVal(next);
         clearError();
+        rollFeedback(input, delta > 0);
         updateFitOnly();
       }
 
@@ -2137,56 +2709,154 @@
     return b;
   }
 
-  function renderMainEmpty(emptyEl, qNorm) {
+  function emptyArtSvg() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/><path d="M8.5 11h5"/><path d="M11 8.5v5"/></svg>';
+  }
+  const EMPTY_CYC_KEY = { "1DAY": "qf_1DAY", "SHORT": "qf_SHORT", "1MONTH": "qf_1MONTH", "all": "qf_all" };
+  function activeFilterChips(kind) {
+    const chips = [];
+    if (kind === "main") {
+      const q = state.mainQuery.trim();
+      if (q) chips.push({ cls: "q", text: t("emptyFilterSearch")(q) });
+      if (state.brand !== "all") chips.push({ cls: "", text: t("emptyFilterBrand")(brandName(state.brand)) });
+      if (state.cyc !== "all") {
+        const key = EMPTY_CYC_KEY[state.cyc];
+        chips.push({ cls: "", text: t("emptyFilterCycle")(key ? t(key) : cycLabel(state.cyc)) });
+      }
+      chips.push({ cls: "", text: t("emptyFilterType")(catLabel(state.mode)) });
+      if (state.mainRelaxed) chips.push({ cls: "", text: t("searchRelaxed") });
+    } else {
+      const q = state.query.trim();
+      if (q) chips.push({ cls: "q", text: t("emptyFilterSearch")(q) });
+      if (state.brand !== "all") chips.push({ cls: "", text: t("emptyFilterBrand")(brandName(state.brand)) });
+      if (state.cat !== "all") chips.push({ cls: "", text: t("emptyFilterType")(catLabel(state.cat)) });
+      if (state.cyc !== "all") {
+        const key = EMPTY_CYC_KEY[state.cyc];
+        chips.push({ cls: "", text: t("emptyFilterCycle")(key ? t(key) : cycLabel(state.cyc)) });
+      }
+    }
+    return chips;
+  }
+  function buildEmptyCard(emptyEl, title, sub, hint, chips, actions) {
     emptyEl.innerHTML = "";
+    const card = document.createElement("div");
+    card.className = "empty-card";
+    const art = document.createElement("div");
+    art.className = "empty-art";
+    art.setAttribute("aria-hidden", "true");
+    art.innerHTML = emptyArtSvg();
+    const ttl = document.createElement("div");
+    ttl.className = "empty-title";
+    ttl.textContent = title;
+    const sb = document.createElement("div");
+    sb.className = "empty-sub";
+    sb.textContent = sub;
+    card.append(art, ttl, sb);
+    if (hint) {
+      const h = document.createElement("div");
+      h.className = "empty-hint";
+      h.textContent = hint;
+      card.appendChild(h);
+    }
+    if (chips && chips.length) {
+      const f = document.createElement("div");
+      f.className = "empty-filters";
+      const fl = document.createElement("span");
+      fl.className = "empty-filters-label";
+      fl.textContent = t("emptyFiltersLabel");
+      f.appendChild(fl);
+      chips.forEach(c => {
+        const s = document.createElement("span");
+        s.className = "empty-chip" + (c.cls ? " " + c.cls : "");
+        s.textContent = c.text;
+        f.appendChild(s);
+      });
+      card.appendChild(f);
+    }
+    const act = document.createElement("div");
+    act.className = "empty-actions";
+    actions.forEach(a => act.appendChild(makeEmptyButton(a.label, a.primary, a.onClick)));
+    card.appendChild(act);
+    emptyEl.appendChild(card);
+  }
+  function resetAllMainFilters() {
+    const input = document.getElementById("mainSearch");
+    if (mainSearchTimer) { clearTimeout(mainSearchTimer); mainSearchTimer = null; }
+    if (input) input.value = "";
+    state.mainQuery = "";
+    state.mainRelaxed = false;
+    state.brand = "all";
+    state.cyc = "all";
+    renderBrandTabs();
+    renderQuickFilters();
+    if (state.view === "pricelist") { renderPriceList(); applySelectionClasses(); return; }
+    renderProducts();
+    applySelectionClasses();
+  }
+  function resetAllPriceFilters() {
+    const ps = document.getElementById("priceSearch");
+    if (priceSearchTimer) { clearTimeout(priceSearchTimer); priceSearchTimer = null; }
+    if (ps) ps.value = "";
+    state.query = "";
+    state.mainRelaxed = false;
+    state.brand = "all";
+    state.cat = "all";
+    state.cyc = "all";
+    renderBrandTabs();
+    renderCatTabs();
+    renderQuickFilters();
+    renderPriceList();
+    applySelectionClasses();
+  }
+  function renderPriceEmpty(emptyEl) {
+    const chips = activeFilterChips("price");
+    buildEmptyCard(emptyEl, t("emptyTitle"), t("emptyPrice"), "", chips, [
+      { label: t("emptyResetAll"), primary: true, onClick: resetAllPriceFilters }
+    ]);
+  }
+
+  function renderMainEmpty(emptyEl, qNorm) {
+    const qRaw = state.mainQuery.trim();
     if (!qNorm) {
-      emptyEl.textContent = t("emptyRec");
+      buildEmptyCard(emptyEl, t("emptyTitle"), t("emptyRec"), "", activeFilterChips("main"), [
+        { label: t("emptyResetAll"), primary: true, onClick: resetAllMainFilters }
+      ]);
       return;
     }
-    const qRaw = state.mainQuery.trim();
     const modeOk = l => state.mainRelaxed || (l.cat === state.mode && cycMatch(l.cyc));
     const qLines = LINES.filter(l => lineMatchesQuery(l, qNorm));
     const noBrand = qLines.filter(modeOk).length;
     const sameBrand = qLines.filter(l => state.brand === "all" || l.b === state.brand);
     const totalAny = qLines.length;
+    const subTxt = totalAny === 0 ? t("emptySearch")(qRaw) : t("emptySearchFiltered")(qRaw);
+    const hintTxt = totalAny === 0 ? t("emptySearchHint") : "";
 
-    const wrap = document.createElement("div");
-    const msg = document.createElement("div");
-    msg.textContent = totalAny === 0 ? t("emptySearch")(qRaw) : t("emptySearchFiltered")(qRaw);
-    wrap.appendChild(msg);
-    if (totalAny === 0) {
-      const hint = document.createElement("div");
-      hint.className = "empty-hint";
-      hint.textContent = t("emptySearchHint");
-      wrap.appendChild(hint);
-    }
-    const actions = document.createElement("div");
-    actions.className = "empty-actions";
+    const actions = [];
     if (state.brand !== "all" && noBrand > 0) {
-      actions.appendChild(makeEmptyButton(t("searchAllBrands")(noBrand), false, () => {
+      actions.push({ label: t("searchAllBrands")(noBrand), onClick: () => {
         state.brand = "all";
         renderBrandTabs();
         renderProducts();
         applySelectionClasses();
-      }));
+      } });
     } else if (!state.mainRelaxed && sameBrand.length > 0) {
-      actions.appendChild(makeEmptyButton(t("searchAllTypes")(sameBrand.length), false, () => {
+      actions.push({ label: t("searchAllTypes")(sameBrand.length), onClick: () => {
         state.mainRelaxed = true;
         renderProducts();
         applySelectionClasses();
-      }));
+      } });
     } else if (totalAny > 0) {
-      actions.appendChild(makeEmptyButton(t("searchAllAny")(totalAny), false, () => {
+      actions.push({ label: t("searchAllAny")(totalAny), onClick: () => {
         state.brand = "all";
         state.mainRelaxed = true;
         renderBrandTabs();
         renderProducts();
         applySelectionClasses();
-      }));
+      } });
     }
-    actions.appendChild(makeEmptyButton(t("searchReset"), true, () => clearMainSearch(true)));
-    wrap.appendChild(actions);
-    emptyEl.appendChild(wrap);
+    actions.push({ label: t("searchReset"), onClick: () => clearMainSearch(true) });
+    actions.push({ label: t("emptyResetAll"), primary: true, onClick: resetAllMainFilters });
+    buildEmptyCard(emptyEl, t("emptyTitle"), subTxt, hintTxt, activeFilterChips("main"), actions);
   }
 
   function clearMainSearch(focus) {
@@ -2222,27 +2892,208 @@
     showToast(t("toastMemo")(name), 2400);
   }
 
-  let toastTimer = null;
+  // ---- 070 겹쳐 쌓이는 토스트 ----
+  const MAX_TOASTS = 3;
   function showToast(msg, ms, action) {
     const toast = document.getElementById("toast");
-    toast.textContent = "";
+    if (!toast) return;
+    while (toast.children.length >= MAX_TOASTS) {
+      toast.removeChild(toast.firstElementChild);
+    }
+    const item = document.createElement("div");
+    item.className = "toast-item";
     const span = document.createElement("span");
+    span.className = "toast-msg";
     span.textContent = msg;
-    toast.appendChild(span);
+    item.appendChild(span);
+    let timer = null;
+    const dismiss = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (item.classList.contains("out") || !item.parentNode) return;
+      item.classList.add("out");
+      const rm = () => { if (item.parentNode) item.parentNode.removeChild(item); };
+      if (reduceMotion()) rm(); else setTimeout(rm, 220);
+    };
     if (action) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "toast-undo";
       btn.textContent = action.label;
       btn.addEventListener("click", () => {
-        if (toastTimer) clearTimeout(toastTimer);
-        toast.textContent = "";
+        dismiss();
         if (action.onClick) action.onClick();
       });
-      toast.appendChild(btn);
+      item.appendChild(btn);
     }
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.textContent = ""; }, ms || 2400);
+    toast.appendChild(item);
+    timer = setTimeout(dismiss, ms || 2400);
+  }
+
+  // ---- 293/217 담아서 견주는 상품 비교함 ----
+  const CMP_MAX = 3;
+  function compareData() {
+    return state.compare.map(id => LINE_BY_ID[id]).filter(Boolean);
+  }
+  function bestUnitOf(line) {
+    const ps = line.packs.filter(p => p.pcs && p.price != null);
+    if (!ps.length) return null;
+    let best = ps[0];
+    ps.forEach(p => { if (p.price / p.pcs < best.price / best.pcs) best = p; });
+    return { unit: Math.round(best.price / best.pcs), pack: best };
+  }
+  function measureCompareBar() {
+    const bar = document.getElementById("compareBar");
+    if (!bar) return;
+    const h = bar.classList.contains("show") ? bar.getBoundingClientRect().height : 0;
+    document.documentElement.style.setProperty("--compare-bar-h", Math.ceil(h) + "px");
+  }
+  function renderCompareBar() {
+    const bar = document.getElementById("compareBar");
+    const itemsEl = document.getElementById("compareItems");
+    const countEl = document.getElementById("compareCount");
+    const openBtn = document.getElementById("compareOpen");
+    if (!bar || !itemsEl) return;
+    const lines = compareData();
+    const n = lines.length;
+    if (countEl) countEl.textContent = n + "/" + CMP_MAX;
+    itemsEl.innerHTML = "";
+    lines.forEach(l => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "cb-chip";
+      b.setAttribute("aria-label", t("cmpAriaRemove")(lineName(l)));
+      const nm = document.createElement("span");
+      nm.className = "cb-chip-name";
+      nm.textContent = lineName(l);
+      const x = document.createElement("span");
+      x.className = "cb-chip-x";
+      x.setAttribute("aria-hidden", "true");
+      x.textContent = "✕";
+      b.append(nm, x);
+      b.addEventListener("click", () => removeCompare(l.id));
+      itemsEl.appendChild(b);
+    });
+    bar.classList.toggle("show", n > 0);
+    bar.setAttribute("aria-hidden", n > 0 ? "false" : "true");
+    document.body.classList.toggle("has-compare-bar", n > 0);
+    if (openBtn) {
+      openBtn.disabled = n < 2;
+      openBtn.title = n < 2 ? t("compareNeedTwo")() : "";
+    }
+    measureCompareBar();
+  }
+  function syncCompareUI() {
+    document.querySelectorAll(".cmp-toggle").forEach(btn => {
+      const on = state.compare.indexOf(btn.dataset.cmp) >= 0;
+      btn.classList.toggle("added", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.textContent = on ? t("cmpAdded") : t("cmpAdd");
+    });
+    document.querySelectorAll(".prod-item").forEach(el => {
+      el.classList.toggle("compare-on", state.compare.indexOf(el.dataset.line) >= 0);
+    });
+    renderCompareBar();
+    const ov = document.getElementById("compareOverlay");
+    if (ov && !ov.hidden) {
+      if (state.compare.length === 0) closeCompareModal();
+      else renderCompareModal();
+    }
+  }
+  function toggleCompare(lineId) {
+    const i = state.compare.indexOf(lineId);
+    if (i >= 0) state.compare.splice(i, 1);
+    else if (state.compare.length >= CMP_MAX) { showToast(t("compareMaxToast"), 2200); return; }
+    else state.compare.push(lineId);
+    syncCompareUI();
+  }
+  function removeCompare(lineId) {
+    const i = state.compare.indexOf(lineId);
+    if (i >= 0) state.compare.splice(i, 1);
+    syncCompareUI();
+    const ov = document.getElementById("compareOverlay");
+    if (ov && !ov.hidden) {
+      const c = document.getElementById("compareClose");
+      if (c) c.focus();
+    }
+  }
+  function clearCompare() {
+    state.compare = [];
+    syncCompareUI();
+  }
+  function renderCompareModal() {
+    const body = document.getElementById("compareBody");
+    if (!body) return;
+    const lines = compareData();
+    if (!lines.length) { closeCompareModal(); return; }
+    const bestArr = lines.map(bestUnitOf);
+    const priced = bestArr.map(b => b ? b.unit : null).filter(v => v != null);
+    const minUnit = priced.length ? Math.min.apply(null, priced) : null;
+    const onlyOne = lines.length < 2;
+    const rows = [];
+    const uniqVals = arr => Array.from(new Set(arr.map(v => String(v))));
+    function addRow(label, cells, keys, bestIdx) {
+      const ks = keys || cells.map(c => String(c));
+      const diff = !onlyOne && uniqVals(ks).length > 1;
+      rows.push(`<tr class="cmp-row${diff ? " is-diff" : ""}"><th scope="row" class="cmp-rowlabel">${escHtml(label)}${diff ? `<span class="cmp-diff-badge">${escHtml(t("compareDiff"))}</span>` : ""}</th>` +
+        cells.map((c, i) => `<td class="${(bestIdx === i) ? "cmp-best" : ""}">${c}${(bestIdx === i) ? `<span class="cmp-best-tag">${escHtml(t("compareBest"))}</span>` : ""}</td>`).join("") + `</tr>`);
+    }
+    const none = escHtml(t("compareNone"));
+    const hasSpec = l => !!(l.spec && l.spec.minSph != null);
+
+    addRow(t("compareRowCycle"), lines.map(l => escHtml(cycLabel(l.cyc) || t("compareNone"))), lines.map(l => l.cyc || "—"));
+    addRow(t("compareRowType"), lines.map(l => escHtml(catLabel(l.cat))), lines.map(l => l.cat));
+    addRow(t("compareRowBc"), lines.map(l => hasSpec(l) ? escHtml(l.spec.bc + " / " + l.spec.dia) : none), lines.map(l => hasSpec(l) ? l.spec.bc + "|" + l.spec.dia : "—"));
+    addRow(t("compareRowSph"), lines.map(l => hasSpec(l) ? escHtml(fmtD(l.spec.minSph) + " ~ " + fmtD(l.spec.maxSph)) : none), lines.map(l => hasSpec(l) ? fmtD(l.spec.minSph) + "~" + fmtD(l.spec.maxSph) : "—"));
+    addRow(t("compareRowCyl"), lines.map(l => (l.spec && l.spec.cyls) ? escHtml(l.spec.cyls.map(fmtD).join(" / ")) : none), lines.map(l => (l.spec && l.spec.cyls) ? l.spec.cyls.join(",") : "—"));
+
+    const bestIdx = (!onlyOne && minUnit != null && uniqVals(bestArr.map(b => b ? String(b.unit) : "—")).length > 1) ? bestArr.findIndex(b => b && b.unit === minUnit) : -1;
+    addRow(t("compareRowPrice"), bestArr.map(b => b ? (escHtml(fmtKrw(b.unit)) + ` <span class="cmp-sub">(${escHtml(packLabel(b.pack))})</span>`) : none), bestArr.map(b => b ? String(b.unit) : "—"), bestIdx);
+
+    addRow(t("compareRowPacks"), lines.map(l => escHtml(l.packs.map(p => packLabel(p) + " " + fmtKrw(p.price)).join(" · "))), lines.map(l => l.packs.map(p => packLabel(p) + ":" + p.price).join(",")));
+    addRow(t("compareRowFit"), lines.map(l => {
+      const f = fitLine(l);
+      const cls = f === "ok" ? "" : (f === "warn" ? " warn" : " unknown");
+      const txt = f === "ok" ? t("fit_ok") : (f === "warn" ? t("fit_warn") : t("fit_unknown"));
+      return `<span class="cmp-fit${cls}">${escHtml(txt)}</span>`;
+    }), lines.map(l => fitLine(l)));
+    addRow(t("compareRowNote"), lines.map(l => escHtml(l.spec ? ((state.lang === "ko" ? l.spec.noteKo : l.spec.noteEn) || "—") : "—")));
+
+    const head = `<thead><tr><th class="cmp-rowlabel" scope="col"><span class="sr-only">${escHtml(t("compareTitle"))}</span></th>` +
+      lines.map(l => `<th class="cmp-col" scope="col">
+        <div class="cmp-col-brand" translate="no">${escHtml(brandName(l.b))}</div>
+        <div class="cmp-col-name" translate="no">${escHtml(lineName(l))}</div>
+        <button type="button" class="cmp-remove" data-remove="${escHtml(l.id)}" aria-label="${escHtml(t("cmpAriaRemove")(lineName(l)))}">${escHtml(t("compareRemove"))} ✕</button>
+      </th>`).join("") + `</tr></thead>`;
+    const minW = 84 + lines.length * 128;
+    body.innerHTML = `<div class="cmp-scroll"><table class="cmp-table" style="min-width:${minW}px">${head}<tbody>${rows.join("")}</tbody></table></div>`;
+    body.querySelectorAll(".cmp-remove").forEach(btn => btn.addEventListener("click", () => removeCompare(btn.dataset.remove)));
+  }
+  let cmpLastFocus = null;
+  let cmpCloseTimer = null;
+  function openCompareModal() {
+    if (state.compare.length < 2) return;
+    const ov = document.getElementById("compareOverlay");
+    if (!ov) return;
+    if (cmpCloseTimer) { clearTimeout(cmpCloseTimer); cmpCloseTimer = null; }
+    cmpLastFocus = document.activeElement;
+    renderCompareModal();
+    ov.hidden = false;
+    document.body.classList.add("cmp-open");
+    requestAnimationFrame(() => ov.classList.add("open"));
+    const closeBtn = document.getElementById("compareClose");
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeCompareModal() {
+    const ov = document.getElementById("compareOverlay");
+    if (!ov || ov.hidden) return;
+    ov.classList.remove("open");
+    document.body.classList.remove("cmp-open");
+    const finish = () => { ov.hidden = true; };
+    if (cmpCloseTimer) clearTimeout(cmpCloseTimer);
+    if (reduceMotion()) finish(); else cmpCloseTimer = setTimeout(finish, 240);
+    const back = cmpLastFocus;
+    cmpLastFocus = null;
+    if (back && back.focus) { try { back.focus(); } catch (e) {} }
   }
 
   function cycMatch(cyc) {
@@ -2368,12 +3219,14 @@
       const photo = photoFor(l.id);
       const photoAlt = lineName(l) + (state.lang === "ko" ? " 제품 사진" : " product photo");
       const isSel = !!(state.selected && state.selected.lineId === l.id);
+      const isCmp = state.compare.indexOf(l.id) >= 0;
       const photoBlock = photo
         ? `<div class="prod-photo"><img src="${photo}" alt="${escHtml(photoAlt)}" loading="lazy" decoding="async" onerror="this.closest('.prod-photo').classList.add('imgfail')">${phInner()}</div>`
         : `<div class="prod-photo ph" aria-hidden="true">${phInner()}</div>`;
 
+      const detailId = "detail-" + l.id.replace(/[^a-zA-Z0-9]/g, "_");
       const card = document.createElement("div");
-      card.className = "prod-item" + (isSel ? " selected" : "");
+      card.className = "prod-item" + (isSel ? " selected" : "") + (isCmp ? " compare-on" : "");
       card.dataset.line = l.id;
       card.dataset.photo = photo ? "1" : "0";
       card.setAttribute("role", "button");
@@ -2385,7 +3238,10 @@
           <span class="prod-fit ${fitCls}">${fitTxt}</span>
         </div>
         <div class="prod-name" translate="no">${lineName(l)}</div>
-        <div class="prod-spec" translate="no">${specLine}</div>
+        <div class="prod-actions">
+          <div class="prod-spec" translate="no">${specLine}</div>
+          <button type="button" class="cmp-toggle${isCmp ? " added" : ""}" data-cmp="${escHtml(l.id)}" aria-pressed="${isCmp ? "true" : "false"}">${isCmp ? escHtml(t("cmpAdded")) : escHtml(t("cmpAdd"))}</button>
+        </div>
         ${cylLine}
         <div class="pack-list">
           ${packs.map(p => {
@@ -2402,6 +3258,8 @@
         </div>
         ${savingNote ? `<div class="prod-note save">${savingNote}</div>` : ""}
         ${note ? `<div class="prod-note">${note}</div>` : ""}
+        <button type="button" class="detail-toggle" aria-expanded="false" aria-controls="${detailId}"><span class="detail-toggle-label">${escHtml(t("detailOpen"))}</span><span class="chev" aria-hidden="true">▾</span></button>
+        <div class="detail-wrap" id="${detailId}"><div class="detail-inner">${buildDetailPanel(l, spec, packs, withPcs, bestPrice)}</div></div>
       `;
       card.addEventListener("click", () => selectLine(l.id));
       card.addEventListener("keydown", (e) => {
@@ -2418,8 +3276,58 @@
           if (pk) selectLine(l.id, pk);
         });
       });
+      const cmpBtn = card.querySelector(".cmp-toggle");
+      if (cmpBtn) {
+        cmpBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleCompare(l.id);
+        });
+      }
+      const detBtn = card.querySelector(".detail-toggle");
+      const detWrap = card.querySelector(".detail-wrap");
+      if (detBtn && detWrap) {
+        detBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const open = detBtn.getAttribute("aria-expanded") !== "true";
+          detBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          detWrap.classList.toggle("open", open);
+          const lbl = detBtn.querySelector(".detail-toggle-label");
+          if (lbl) lbl.textContent = open ? t("detailClose") : t("detailOpen");
+        });
+        detWrap.addEventListener("click", (e) => e.stopPropagation());
+        detWrap.addEventListener("keydown", (e) => e.stopPropagation());
+      }
       grid.appendChild(card);
     });
+    syncCompareUI();
+  }
+
+  function buildDetailPanel(l, spec, packs, withPcs, bestPrice) {
+    const cells = [];
+    const addCell = (k, v) => cells.push(`<div class="detail-cell"><div class="k">${escHtml(k)}</div><div class="v" translate="no">${escHtml(v)}</div></div>`);
+    addCell(t("detailType"), catLabel(l.cat));
+    addCell(t("detailCycle"), cycLabel(l.cyc) || "—");
+    if (spec && spec.minSph != null) {
+      addCell(t("detailSph"), fmtD(spec.minSph) + " ~ " + fmtD(spec.maxSph));
+      addCell(t("detailBc"), spec.bc || "—");
+      addCell(t("detailDia"), spec.dia || "—");
+      addCell(t("detailCyl"), spec.cyls ? spec.cyls.map(fmtD).join(" / ") : "—");
+    }
+    const packRows = packs.map(p => {
+      const unit = (p.pcs && p.price != null) ? Math.round(p.price / p.pcs) : null;
+      const isBest = withPcs.length >= 2 && unit !== null && Math.abs((p.price / p.pcs) - bestPrice) < 0.51;
+      return `<div class="detail-pack"><b>${escHtml(packLabel(p))}</b><span translate="no">${escHtml(fmtKrw(p.price))}</span><span class="u" translate="no">${unit !== null ? escHtml(t("perLens") + " " + fmtKrw(unit)) : (p.price == null ? "" : escHtml(t("qtyNA")))}</span>${isBest ? `<span class="best-tag">${escHtml(t("bestTag"))}</span>` : ""}</div>`;
+    }).join("");
+    const noteTxt = spec ? (state.lang === "ko" ? spec.noteKo : spec.noteEn) : "";
+    const srcHtml = (spec && spec.src) ? `<div class="detail-src">${escHtml(t("detailSrc"))}: <a href="${escHtml(spec.src)}" target="_blank" rel="noopener noreferrer">${escHtml(spec.src)}</a>${spec.checked ? " · " + escHtml(t("detailChecked")(spec.checked)) : ""}</div>` : "";
+    return `<div class="detail-panel">
+      <div class="detail-sec-title">${escHtml(t("detailSpec"))}</div>
+      <div class="detail-grid">${cells.join("")}</div>
+      <div class="detail-sec-title">${escHtml(t("detailPacks"))}</div>
+      <div class="detail-packs">${packRows}</div>
+      ${noteTxt ? `<div class="detail-sec-title">${escHtml(t("detailNote"))}</div><div class="detail-note">${escHtml(noteTxt)}</div>` : ""}
+      ${srcHtml}
+    </div>`;
   }
 
   function renderPriceList() {
@@ -2442,7 +3350,7 @@
     listEl.innerHTML = "";
     if (filtered.length === 0) {
       emptyEl.hidden = false;
-      emptyEl.textContent = t("emptyPrice");
+      renderPriceEmpty(emptyEl);
       return;
     }
     emptyEl.hidden = true;
@@ -2513,6 +3421,7 @@
       b.classList.toggle("active", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
+    syncAllPills();
   }
 
   function renderView() {
@@ -2534,54 +3443,74 @@
     if (isPrice) renderPriceList();
     else renderProducts();
     renderQuickFilters();
+    requestAnimationFrame(() => { syncAllPills(); measureCompareBar(); });
   }
 
   function renderBrandTabs() {
     const box = document.getElementById("brandTabs");
     if (!box) return;
-    box.innerHTML = "";
-    const mk = (id, label) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = label;
-      if (state.brand === id) b.classList.add("active");
-      b.addEventListener("click", () => {
-        state.brand = id;
-        renderBrandTabs();
-        if (state.view === "pricelist") renderPriceList();
-        else renderProducts();
-        applySelectionClasses();
-      });
-      box.appendChild(b);
-    };
-    mk("all", t("brandAll"));
-    BRANDS.forEach(b => mk(b.id, brandName(b.id)));
+    const sig = state.lang + "|" + t("brandAll") + "|" + BRANDS.map(b => brandName(b.id)).join(",");
+    let fresh = false;
+    if (box.dataset.sig !== sig) {
+      box.innerHTML = "";
+      const mk = (id, label) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.brand = id;
+        b.textContent = label;
+        b.addEventListener("click", () => {
+          state.brand = id;
+          renderBrandTabs();
+          if (state.view === "pricelist") renderPriceList();
+          else renderProducts();
+          applySelectionClasses();
+        });
+        box.appendChild(b);
+      };
+      mk("all", t("brandAll"));
+      BRANDS.forEach(b => mk(b.id, brandName(b.id)));
+      box.dataset.sig = sig;
+      setupPill(box);
+      fresh = true;
+    }
+    box.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.brand === state.brand));
+    syncPill(box, fresh);
   }
 
   function renderCatTabs() {
     const box = document.getElementById("catTabs");
     if (!box) return;
-    box.innerHTML = "";
-    [["all", t("cat_all")], ["sphere", t("cat_sphere")], ["toric", t("cat_toric")], ["multifocal", t("cat_multifocal")]].forEach(([id, label]) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = label;
-      if (state.cat === id) b.classList.add("active");
-      b.addEventListener("click", () => {
-        state.cat = id;
-        state.mainRelaxed = false;
-        if (id !== "all") {
-          state.mode = id;
-          localStorage.setItem(LS_PREFIX + "mode", state.mode);
-          syncTabs();
-        }
-        renderCatTabs();
-        renderPriceList();
-        applySelectionClasses();
-        renderQuickFilters();
+    const cats = [["all", t("cat_all")], ["sphere", t("cat_sphere")], ["toric", t("cat_toric")], ["multifocal", t("cat_multifocal")]];
+    const sig = state.lang + "|" + cats.map(c => c[1]).join(",");
+    let fresh = false;
+    if (box.dataset.sig !== sig) {
+      box.innerHTML = "";
+      cats.forEach(([id, label]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.cat = id;
+        b.textContent = label;
+        b.addEventListener("click", () => {
+          state.cat = id;
+          state.mainRelaxed = false;
+          if (id !== "all") {
+            state.mode = id;
+            localStorage.setItem(LS_PREFIX + "mode", state.mode);
+            syncTabs();
+          }
+          renderCatTabs();
+          renderPriceList();
+          applySelectionClasses();
+          renderQuickFilters();
+        });
+        box.appendChild(b);
       });
-      box.appendChild(b);
-    });
+      box.dataset.sig = sig;
+      setupPill(box);
+      fresh = true;
+    }
+    box.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.cat === state.cat));
+    syncPill(box, fresh);
   }
 
   function renderResultBox(r) {
@@ -2976,6 +3905,12 @@
     renderHistory();
     renderView();
     syncTabs();
+    if (copyResetTimer) { clearTimeout(copyResetTimer); copyResetTimer = null; }
+    setCopyBtnState(document.getElementById("copySummaryBtn"), false);
+    renderCompareBar();
+    const cmpOv = document.getElementById("compareOverlay");
+    if (cmpOv && !cmpOv.hidden) renderCompareModal();
+    requestAnimationFrame(() => { syncAllPills(); measureCompareBar(); });
   }
 
   // ---- Event bindings ----
@@ -3001,12 +3936,33 @@
       renderResults();
     });
   });
+  let copyResetTimer = null;
+  function setCopyBtnState(btn, copied) {
+    if (!btn) return;
+    if (copied) {
+      btn.classList.add("copied");
+      btn.innerHTML = '<span class="copy-check" aria-hidden="true">✓</span><span class="copy-label"> ' + escHtml(t("copiedBtn")) + "</span>";
+    } else {
+      btn.classList.remove("copied");
+      btn.textContent = t("copySummaryBtn");
+    }
+  }
   document.getElementById("copySummaryBtn").addEventListener("click", () => {
     const text = formatCopyText();
     const btn = document.getElementById("copySummaryBtn");
     btn.dataset.lastCopy = text;
     copyToClipboard(text).then(function (ok) {
       showToast(ok ? t("toastCopied") : t("toastCopyFail"), 2600);
+      if (ok) {
+        setCopyBtnState(btn, true);
+        if (copyResetTimer) clearTimeout(copyResetTimer);
+        copyResetTimer = setTimeout(() => { setCopyBtnState(btn, false); copyResetTimer = null; }, 1800);
+      } else {
+        btn.classList.remove("copy-shake");
+        void btn.offsetWidth;
+        btn.classList.add("copy-shake");
+        setTimeout(() => btn.classList.remove("copy-shake"), 420);
+      }
     });
   });
 
@@ -3100,12 +4056,14 @@
     state.vd = Math.max(8, state.vd - 1);
     localStorage.setItem(LS_PREFIX + "vd", String(state.vd));
     vdValEl.textContent = state.vd + " mm";
+    rollFeedback(vdValEl, false);
     renderResults();
   });
   document.getElementById("vdPlus").addEventListener("click", () => {
     state.vd = Math.min(18, state.vd + 1);
     localStorage.setItem(LS_PREFIX + "vd", String(state.vd));
     vdValEl.textContent = state.vd + " mm";
+    rollFeedback(vdValEl, true);
     renderResults();
   });
 
@@ -3137,6 +4095,71 @@
     renderHistory();
     showToast(t("toastSaved")(text), 2600);
   });
+
+  // ---- 293/217 비교함 바·드로어 바인딩 ----
+  const compareOpenBtn = document.getElementById("compareOpen");
+  if (compareOpenBtn) compareOpenBtn.addEventListener("click", openCompareModal);
+  const compareClearBtn = document.getElementById("compareClear");
+  if (compareClearBtn) compareClearBtn.addEventListener("click", clearCompare);
+  const compareCloseBtn = document.getElementById("compareClose");
+  if (compareCloseBtn) compareCloseBtn.addEventListener("click", closeCompareModal);
+  const compareOverlayEl = document.getElementById("compareOverlay");
+  if (compareOverlayEl) {
+    compareOverlayEl.addEventListener("click", (e) => {
+      if (e.target === compareOverlayEl) closeCompareModal();
+    });
+    compareOverlayEl.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") {
+        const focusables = Array.from(compareOverlayEl.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')).filter(el => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const ov = document.getElementById("compareOverlay");
+      if (ov && !ov.hidden) { e.preventDefault(); closeCompareModal(); }
+    }
+  });
+
+  // ---- 450 맨 위로 버튼 ----
+  const toTopBtn = document.getElementById("toTopBtn");
+  let toTopTick = false;
+  function updateToTop() {
+    toTopTick = false;
+    const show = window.scrollY > 420;
+    document.body.classList.toggle("top-on", show);
+    if (toTopBtn) {
+      toTopBtn.classList.toggle("show", show);
+      toTopBtn.setAttribute("aria-hidden", show ? "false" : "true");
+      toTopBtn.tabIndex = show ? 0 : -1;
+    }
+  }
+  window.addEventListener("scroll", () => {
+    if (toTopTick) return;
+    toTopTick = true;
+    requestAnimationFrame(updateToTop);
+  }, { passive: true });
+  if (toTopBtn) {
+    toTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
+    });
+  }
+  updateToTop();
+
+  // ---- 039 반응형 재측정 ----
+  window.addEventListener("resize", () => {
+    syncAllPills(true);
+    measureCompareBar();
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => syncAllPills(true)).catch(function () {});
+  }
+  renderCompareBar();
 
   applyLanguage();
 
