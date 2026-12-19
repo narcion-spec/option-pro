@@ -97,16 +97,24 @@
     font-size: 18px;
     font-weight: 800;
     letter-spacing: -0.02em;
+    line-height: 1.35;
+    word-break: keep-all;
   }
   .title-box p {
     margin: 2px 0 0;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
   }
   .header-btns {
     display: flex;
     gap: 6px;
     flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 560px) {
+    header { flex-direction: column; align-items: stretch; gap: 8px; }
+    .header-btns { width: 100%; }
+    .header-btns .mini-btn { flex: 1 1 auto; }
   }
   .pill-bar {
     display: flex;
@@ -159,11 +167,13 @@
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
     border-radius: 9px;
     font-weight: 700;
-    font-size: 16px;
+    font-size: 18px;
     cursor: pointer;
   }
   .vd-val {
@@ -178,13 +188,13 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
     cursor: pointer;
     user-select: none;
-    min-height: 36px;
+    min-height: 44px;
   }
-  .step-toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
+  .step-toggle input { accent-color: var(--accent); width: 18px; height: 18px; }
 
   .eyes-grid {
     display: grid;
@@ -226,10 +236,10 @@
     background: var(--surface-2);
     color: var(--text);
     font-family: var(--sans);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
-    padding: 7px 10px;
-    min-height: 36px;
+    padding: 8px 12px;
+    min-height: 44px;
     border-radius: 9px;
     cursor: pointer;
   }
@@ -243,13 +253,14 @@
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 7px 8px;
+    padding: 7px 6px;
     min-width: 0;
   }
+  .field.invalid { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn) inset; }
   .field label {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--muted);
     margin-bottom: 4px;
@@ -257,25 +268,28 @@
   .stepper {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
   }
   .stepper button {
-    width: 34px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
-    border-radius: 7px;
+    border-radius: 8px;
     font-weight: 800;
-    font-size: 16px;
+    font-size: 18px;
     cursor: pointer;
     flex-shrink: 0;
   }
   .stepper input {
     width: 100%;
     min-width: 0;
-    min-height: 36px;
+    min-height: 44px;
     border: 0;
+    padding: 0 1px;
     background: transparent;
     color: var(--text);
     font-family: var(--mono);
@@ -283,6 +297,17 @@
     font-weight: 700;
     text-align: center;
     border-radius: 7px;
+  }
+  .field-err {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--warn);
+    background: var(--warn-bg);
+    border-radius: 8px;
+    padding: 6px 8px;
+    line-height: 1.35;
+    word-break: keep-all;
   }
 
   .result-box {
@@ -293,7 +318,7 @@
     border: 1px solid rgba(15, 98, 254, 0.22);
   }
   .res-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--muted);
     margin-bottom: 2px;
@@ -307,14 +332,14 @@
   }
   .res-sub {
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
     font-family: var(--mono);
   }
   .tip-badge {
     margin-top: 6px;
     display: inline-block;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     padding: 3px 8px;
     border-radius: 999px;
@@ -365,7 +390,7 @@
   }
   .toast {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--ok);
     font-weight: 700;
     min-height: 16px;
@@ -379,10 +404,10 @@
     background: var(--surface-2);
     color: var(--text);
     font-family: var(--sans);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
-    padding: 6px 10px;
-    min-height: 36px;
+    padding: 8px 12px;
+    min-height: 44px;
     border-radius: 8px;
     cursor: pointer;
   }
@@ -402,7 +427,7 @@
     border-radius: 10px;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    font-size: 12px;
+    font-size: 13px;
   }
   .history-item .h-main {
     font-family: var(--mono);
@@ -410,18 +435,18 @@
     word-break: break-all;
   }
   .history-item .h-meta {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
   }
   .h-del {
     border: 0;
     background: transparent;
     color: var(--muted);
-    font-size: 15px;
+    font-size: 16px;
     cursor: pointer;
     padding: 8px 10px;
-    min-width: 40px;
-    min-height: 40px;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .rec-card {
@@ -494,10 +519,10 @@
     background: var(--surface-2);
     color: var(--muted);
     font-family: var(--sans);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
-    padding: 8px 11px;
-    min-height: 40px;
+    padding: 8px 12px;
+    min-height: 44px;
     border-radius: 999px;
     cursor: pointer;
   }
@@ -535,8 +560,8 @@
     right: 4px;
     top: 50%;
     transform: translateY(-50%);
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border: 0;
     border-radius: 8px;
     background: transparent;
@@ -567,10 +592,10 @@
     background: var(--surface-2);
     color: var(--muted);
     font-family: var(--sans);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    padding: 4px 9px;
-    min-height: 28px;
+    padding: 6px 11px;
+    min-height: 36px;
     border-radius: 999px;
     cursor: pointer;
     touch-action: manipulation;
@@ -586,10 +611,10 @@
     background: var(--surface-2);
     color: var(--muted);
     font-family: var(--sans);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     padding: 8px 12px;
-    min-height: 40px;
+    min-height: 44px;
     border-radius: 999px;
     cursor: pointer;
   }
@@ -599,7 +624,7 @@
     border-color: var(--accent);
   }
   .price-result-count {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
     font-family: var(--mono);
   }
@@ -631,12 +656,12 @@
     margin-bottom: 4px;
   }
   .prod-brand {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--accent);
   }
   .prod-fit {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     padding: 2px 7px;
     border-radius: 999px;
@@ -654,13 +679,13 @@
     border: 1px solid var(--border);
   }
   .prod-name {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 800;
     margin-bottom: 3px;
     word-break: break-word;
   }
   .prod-spec {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
     font-family: var(--mono);
   }
@@ -674,16 +699,16 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 9px;
+    padding: 9px 10px;
     border-radius: 9px;
     background: var(--surface);
     border: 1px solid var(--border);
-    font-size: 12px;
+    font-size: 13px;
     font-family: var(--sans);
     color: var(--text);
     text-align: left;
     width: 100%;
-    min-height: 36px;
+    min-height: 44px;
     flex-wrap: wrap;
     min-width: 0;
   }
@@ -704,11 +729,11 @@
   .pack-unit {
     color: var(--muted);
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 12px;
     margin-left: auto;
   }
   .best-tag {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     color: #fff;
     background: var(--accent);
@@ -717,7 +742,7 @@
   }
   .prod-note {
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text);
   }
   .prod-note.save {
@@ -746,12 +771,12 @@
   .price-item:active { border-color: var(--accent); background: var(--accent-soft); }
   .pi-main { min-width: 0; flex: 1; }
   .pi-name {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     word-break: break-word;
   }
   .pi-meta {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     margin-top: 2px;
   }
@@ -762,10 +787,10 @@
   .pi-price {
     font-family: var(--mono);
     font-weight: 800;
-    font-size: 14px;
+    font-size: 15px;
   }
   .pi-unit {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     font-family: var(--mono);
     margin-top: 2px;
@@ -773,7 +798,7 @@
   .empty-msg {
     text-align: center;
     color: var(--muted);
-    font-size: 13px;
+    font-size: 14px;
     padding: 18px 10px;
   }
   .empty-actions {
@@ -788,19 +813,19 @@
     background: var(--surface-2);
     color: var(--text);
     font-family: var(--sans);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     padding: 8px 12px;
-    min-height: 40px;
+    min-height: 44px;
     border-radius: 999px;
     cursor: pointer;
     touch-action: manipulation;
   }
   .empty-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .empty-hint { margin-top: 4px; font-size: 11px; color: var(--muted); }
+  .empty-hint { margin-top: 4px; font-size: 12px; color: var(--muted); }
   .foot-note {
     margin-top: 10px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     text-align: center;
   }
@@ -816,13 +841,13 @@
   .site-nav a {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
-    padding: 6px 11px;
+    min-height: 44px;
+    padding: 8px 12px;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--surface);
     color: var(--muted);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     text-decoration: none;
   }
@@ -882,7 +907,7 @@
   .prod-photo.imgfail img, .pi-thumb.imgfail img { display: none; }
   .prod-photo.ph svg { width: 44px; height: 44px; opacity: 0.7; }
   .pi-thumb.ph svg { width: 26px; height: 26px; opacity: 0.7; }
-  .ph-label { font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+  .ph-label { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
 
   /* ---- 빠른 필터 ---- */
   .quick-filters {
@@ -897,7 +922,7 @@
     background: var(--surface-2);
   }
   .qf-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     color: var(--muted);
     margin-right: 2px;
@@ -910,10 +935,10 @@
     background: var(--surface);
     color: var(--muted);
     font-family: var(--sans);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
-    padding: 6px 10px;
-    min-height: 36px;
+    padding: 8px 12px;
+    min-height: 44px;
     border-radius: 999px;
     cursor: pointer;
     touch-action: manipulation;
@@ -926,7 +951,7 @@
 
   /* ---- 선택 제품 / 요약 복사 ---- */
   .selected-out {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
     padding: 6px 10px;
     border-radius: 9px;
@@ -960,8 +985,8 @@
     border-top: 1px solid var(--border);
   }
   .mf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 8px; }
-  .mf-head h3 { margin: 0; font-size: 13px; font-weight: 800; }
-  .mf-sub { font-size: 11px; color: var(--muted); }
+  .mf-head h3 { margin: 0; font-size: 14px; font-weight: 800; }
+  .mf-sub { font-size: 12px; color: var(--muted); }
   .dom-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 8px; }
   .dom-label { font-size: 12px; font-weight: 800; color: var(--muted); }
   .seg { display: inline-flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 10px; border: 1px solid var(--border); }
@@ -970,10 +995,10 @@
     background: transparent;
     color: var(--muted);
     font-family: var(--sans);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
-    padding: 6px 10px;
-    min-height: 36px;
+    padding: 8px 12px;
+    min-height: 44px;
     border-radius: 8px;
     cursor: pointer;
     touch-action: manipulation;
@@ -996,35 +1021,35 @@
     padding: 9px 10px;
   }
   .mf-brand-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-bottom: 6px; }
-  .mf-brand-head strong { font-size: 13px; font-weight: 800; color: var(--accent); }
-  .mf-prod { font-size: 11px; color: var(--muted); }
+  .mf-brand-head strong { font-size: 14px; font-weight: 800; color: var(--accent); }
+  .mf-prod { font-size: 12px; color: var(--muted); }
   .mf-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
   .mf-chip {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 8px;
+    padding: 5px 9px;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--surface);
-    font-size: 11px;
+    font-size: 12px;
   }
   .mf-chip em { font-style: normal; color: var(--muted); font-weight: 700; }
-  .mf-chip b { font-family: var(--mono); font-size: 12px; font-weight: 800; }
+  .mf-chip b { font-family: var(--mono); font-size: 13px; font-weight: 800; }
   .mf-chip.dom b { color: var(--accent); }
   .mf-chip.non b { color: var(--os); }
-  .mf-err { font-size: 11px; font-weight: 700; color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 4px 8px; margin-bottom: 6px; }
-  .mf-power { font-size: 11px; font-weight: 700; font-family: var(--mono); margin-bottom: 4px; }
-  .mf-rule { font-size: 11px; color: var(--muted); line-height: 1.4; margin-bottom: 5px; }
-  .mf-tiplist { margin: 0 0 5px; padding-left: 16px; font-size: 11px; color: var(--text); }
+  .mf-err { font-size: 12px; font-weight: 700; color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 4px 8px; margin-bottom: 6px; }
+  .mf-power { font-size: 12px; font-weight: 700; font-family: var(--mono); margin-bottom: 4px; }
+  .mf-rule { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 5px; }
+  .mf-tiplist { margin: 0 0 5px; padding-left: 16px; font-size: 12px; color: var(--text); }
   .mf-tiplist li { margin: 1px 0; }
-  .mf-trouble { display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+  .mf-trouble { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
   .mf-trouble div { display: flex; gap: 6px; flex-wrap: wrap; }
   .mf-trouble span { flex-shrink: 0; font-weight: 800; color: var(--muted); }
   .mf-trouble em { font-style: normal; }
-  .mf-note { margin-top: 8px; font-size: 10.5px; color: var(--muted); line-height: 1.4; }
-  .mf-consult { margin-top: 8px; font-size: 11px; font-weight: 800; color: var(--accent); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; line-height: 1.45; }
-  .mf-src { margin-top: 6px; font-size: 10.5px; color: var(--muted); line-height: 1.4; word-break: break-word; }
+  .mf-note { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .mf-consult { margin-top: 8px; font-size: 12px; font-weight: 800; color: var(--accent); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; line-height: 1.45; }
+  .mf-src { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.45; word-break: break-word; }
   .mf-src a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
   /* ---- 매장 상담·안내용 규제 준수 안내 ---- */
@@ -1034,11 +1059,11 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
-    font-size: 11.5px;
+    font-size: 12.5px;
     color: var(--muted);
     line-height: 1.5;
   }
-  .reg-notice strong { display: block; font-size: 12px; color: var(--text); margin-bottom: 3px; }
+  .reg-notice strong { display: block; font-size: 13px; color: var(--text); margin-bottom: 3px; }
   .reg-notice p { margin: 0; }
 
   /* ---- 고객 보여주기용 심플·전체화면 모드 ---- */
@@ -1173,7 +1198,7 @@
     </div>
     <div class="view-tabs" role="tablist" id="viewTabs" data-i18n-aria="ariaViewTabs">
       <button type="button" role="tab" aria-selected="true" class="active" data-view="recommend" data-i18n="tabRecommend"></button>
-      <button type="button" role="tab" aria-selected="false" data-view="pricelist"><span data-i18n="tabPriceList"></span><span class="cnt" id="priceCount" translate="no">114</span></button>
+      <button type="button" role="tab" aria-selected="false" data-view="pricelist"><span data-i18n="tabPriceList"></span><span class="cnt" id="priceCount" translate="no">115</span></button>
     </div>
     <div class="main-search" id="mainSearchWrap">
       <label class="sr-only" for="mainSearch" data-i18n="mainSearchLabel"></label>
@@ -1229,10 +1254,10 @@
 
   // Price data extracted from downloads/09_Contact_Lens_unlocked.pptx (114 rows / 85 product lines)
   // 2026-12-18: 매장 콘택트렌즈 가격표(work/contact-sheet-upright.jpg) 전수 대조 — 제품명을 매장 표기 기준으로 맞추고 소프렌 30P 가격(43,000→37,000) 정정
-  const LINES = [{"id": "acuvue:1-Day ACUVUE DEFINE New", "b": "acuvue", "en": "1-Day ACUVUE DEFINE New", "ko": "아큐브 NEW 디파인", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 41000, "raw": "1-Day ACUVUE DEFINE New 30 pcs"}, {"pcs": 90, "price": 100000, "raw": "1-Day ACUVUE DEFINE New 90 pcs"}], "spec": {"minSph": -9, "maxSph": 1, "bc": "8.5", "dia": "14.2", "noteKo": "1DAY 30P/90P · J&J Vision Pro 공식", "noteEn": "1DAY 30/90-pack · J&J Vision Pro official", "src": "https://www.jnjvisionpro.com/en-us/products/1-day-acuvue-define/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:1-Day ACUVUE DEFINE Young", "b": "acuvue", "en": "1-Day ACUVUE DEFINE Young", "ko": "아큐브 YOUNG 디파인", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 41000, "raw": "1-Day ACUVUE DEFINE Young 30 pcs"}, {"pcs": 90, "price": 100000, "raw": "1-Day ACUVUE DEFINE Young 90 pcs"}], "spec": {"minSph": -9, "maxSph": 0, "bc": "8.5", "dia": "14.2", "noteKo": "1DAY 30P · 공식 별도 페이지 없음(디파인 계열) · 다비치마켓 참고", "noteEn": "1DAY 30-pack · no separate official page (DEFINE line) · davichmarket reference", "src": "https://www.davichmarket.com/products/G2010120908_8342", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "acuvue:1-Day ACUVUE Moist", "b": "acuvue", "en": "1-Day ACUVUE Moist", "ko": "아큐브 모이스트", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 26000, "raw": "1-Day ACUVUE Moist 30 pcs"}, {"pcs": 90, "price": 68000, "raw": "1-Day ACUVUE Moist 90 pcs"}], "spec": {"minSph": -12, "maxSph": 6, "bc": "8.5 / 9.0", "dia": "14.2", "noteKo": "BC 9.0은 도수 범위가 다를 수 있음 · J&J 공식", "noteEn": "BC 9.0 may have a different power range · J&J official", "src": "https://www.jnjvisionpro.com/en-us/products/1-day-acuvue-moist/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:ACUVUE Oasys 1-Day", "b": "acuvue", "en": "ACUVUE Oasys 1-Day", "ko": "아큐브 오아시스 원데이", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 36000, "raw": "ACUVUE Oasys 1-Day 30 pcs"}, {"pcs": 90, "price": 94000, "raw": "ACUVUE Oasys 1-Day 90 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.5 / 9.0", "dia": "14.3", "noteKo": "건조감 완화 대표 라인 · 자외선 1등급", "noteEn": "Flagship comfort line · Class 1 UV protection"}}, {"id": "acuvue:ACUVUE Oasys 2-Week", "b": "acuvue", "en": "ACUVUE Oasys 2-Week", "ko": "아큐브 오아시스 2주", "cat": "sphere", "cyc": "2WEEK", "packs": [{"pcs": 6, "price": 25000, "raw": "ACUVUE Oasys 2-Week 6 pcs"}, {"pcs": 12, "price": 46000, "raw": "ACUVUE Oasys 2-Week 12 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4 / 8.8", "dia": "14.0", "noteKo": "해외 표기 12/24렌즈 · 국내 6P · J&J 공식", "noteEn": "12/24 lenses abroad · 6-pack in Korea · J&J official", "src": "https://www.jnjvisionpro.com/en-us/products/acuvue-oasys-2-week/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:ACUVUE Oasys Max 1-Day", "b": "acuvue", "en": "ACUVUE Oasys Max 1-Day", "ko": "아큐브 오아시스 원데이 MAX", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 42000, "raw": "ACUVUE Oasys Max 1-Day 30 pcs"}, {"pcs": 90, "price": 108000, "raw": "ACUVUE Oasys Max 1-Day 90 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.5 / 9.0", "dia": "14.3", "noteKo": "옵티블루(블루라이트 55% 차단) · 실리콘 하이드로겔", "noteEn": "OptiBlue (filters 55% blue light) · silicone hydrogel"}}, {"id": "acuvue:ACUVUE Vita Spherical", "b": "acuvue", "en": "ACUVUE Vita Spherical", "ko": "아큐브 비타 근시", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 32000, "raw": "ACUVUE Vita Spherical 6 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4 / 8.8", "dia": "14.0", "noteKo": "1MONTH 6P · J&J 공식", "noteEn": "1MONTH 6-pack · J&J official", "src": "https://www.jnjvisionpro.com/ko-kr/products/acuvue-vita/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:1-Day ACUVUE Moist Toric", "b": "acuvue", "en": "1-Day ACUVUE Moist Toric", "ko": "아큐브 모이스트 난시용", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 31000, "raw": "1-Day ACUVUE Moist Toric 30 pcs"}, {"pcs": 90, "price": 85000, "raw": "1-Day ACUVUE Moist Toric 90 pcs"}], "spec": {"minSph": -9, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.5", "dia": "14.5", "noteKo": "AXIS 10~180(10° 단위) · CYL -2.25는 제한된 축", "noteEn": "AXIS 10–180 (10° steps) · CYL -2.25 limited axes", "src": "https://www.jnjvisionpro.com/ko-kr/products/1-day-acuvue-moist-astigmatism/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:ACUVUE Oasys 1-Day Toric", "b": "acuvue", "en": "ACUVUE Oasys 1-Day Toric", "ko": "아큐브 오아시스 원데이 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 41000, "raw": "ACUVUE Oasys 1-Day Toric 30 pcs"}, {"pcs": 90, "price": 103000, "raw": "ACUVUE Oasys 1-Day Toric 90 pcs"}], "spec": {"minSph": -9, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.5", "dia": "14.3", "noteKo": "빠른 축 복원 · CYL -0.75~-2.25", "noteEn": "Fast axis recovery · CYL -0.75~-2.25"}}, {"id": "acuvue:ACUVUE Oasys 2-Week Toric", "b": "acuvue", "en": "ACUVUE Oasys 2-Week Toric", "ko": "아큐브 오아시스 2주 난시", "cat": "toric", "cyc": "2WEEK", "packs": [{"pcs": 6, "price": 30000, "raw": "ACUVUE Oasys 2-Week Toric"}], "spec": {"minSph": -9, "maxSph": 6, "cyls": [-0.75, -1.25, -1.75, -2.25, -2.75], "bc": "8.6", "dia": "14.5", "noteKo": "AXIS 10~180(10°) · CYL -2.75는 일부 축만", "noteEn": "AXIS 10–180 (10°) · CYL -2.75 on select axes only", "src": "https://www.jnjvisionpro.com/en-us/products/acuvue-oasys-2-week-astigmatism/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:ACUVUE Oasys Max 1-Day Toric", "b": "acuvue", "en": "ACUVUE Oasys Max 1-Day Toric", "ko": "아큐브 오아시스 원데이 MAX 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 47000, "raw": "ACUVUE Oasys Max 1-Day Toric 30 pcs"}], "spec": {"minSph": -9, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.5", "dia": "14.3", "noteKo": "옵티블루 + ASD 4존 축 안정화", "noteEn": "OptiBlue + ASD 4-zone stabilization"}}, {"id": "acuvue:ACUVUE Vita Toric", "b": "acuvue", "en": "ACUVUE Vita Toric", "ko": "아큐브 비타 난시", "cat": "toric", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 42000, "raw": "ACUVUE Vita Toric 6 pcs"}], "spec": {"minSph": -9, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.6", "dia": "14.5", "noteKo": "AXIS 10~180 · CYL -2.25는 제한된 축", "noteEn": "AXIS 10–180 · CYL -2.25 limited axes", "src": "https://www.jnjvisionpro.com/ko-kr/products/acuvue-vita-astigmatism/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:1-Day ACUVUE Moist Multifocal", "b": "acuvue", "en": "1-Day ACUVUE Moist Multifocal", "ko": "아큐브 모이스트 멀티포컬", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 35000, "raw": "1-Day ACUVUE Moist Multifocal 30 pcs"}], "spec": {"minSph": -9, "maxSph": 6, "bc": "8.4", "dia": "14.3", "noteKo": "ADD LOW +0.75~+1.25 / MID +1.50~+1.75 / HIGH +2.00~+2.50", "noteEn": "ADD LOW +0.75–+1.25 / MID +1.50–+1.75 / HIGH +2.00–+2.50", "src": "https://www.jnjvisionpro.com/ko-kr/products/1-day-acuvue-moist-multifocal/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:ACUVUE Oasys Max 1-Day Multifocal", "b": "acuvue", "en": "ACUVUE Oasys Max 1-Day Multifocal", "ko": "아큐브 오아시스 원데이 MAX 멀티", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 47000, "raw": "ACUVUE Oasys Max 1-Day Multifocal 30 pcs"}, {"pcs": 90, "price": 125000, "raw": "ACUVUE Oasys Max 1-Day Multifocal 90 pcs"}], "spec": {"minSph": -9, "maxSph": 6, "bc": "8.4", "dia": "14.3", "noteKo": "183개 동공 맞춤 · ADD LOW/MID/HIGH", "noteEn": "183 pupil profiles · ADD LOW/MID/HIGH"}}, {"id": "acuvue:ACUVUE Oasys Max Multifocal Toric", "b": "acuvue", "en": "ACUVUE Oasys Max Multifocal Toric", "ko": "아큐브 오아시스 MAX 멀티 난시", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 52000, "raw": "ACUVUE Oasys Max Multifocal Toric 30 pcs"}], "spec": {"minSph": -9, "maxSph": 6, "bc": "8.5", "dia": "14.3", "noteKo": "국내 노안+난시 동시 교정 원데이 · ADD LOW/MID/HIGH", "noteEn": "Presbyopia + astigmatism 1-day · ADD LOW/MID/HIGH"}}, {"id": "cooper:Biofinity", "b": "cooper", "en": "Biofinity", "ko": "쿠퍼비전 바이오피니티", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 35000, "raw": "Biofinity"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.6", "dia": "14.0", "noteKo": "1MONTH 6P(유통) · CVK 공식 스펙", "noteEn": "1MONTH 6-pack (retail) · CVK official specs", "src": "https://www.coopervision.co.kr/contact-lenses/biofinity", "srcType": "official", "checked": "2026-12-18"}}, {"id": "cooper:Biofinity Energys", "b": "cooper", "en": "Biofinity Energys", "ko": "쿠퍼비전 바이오피니티 에너지스", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 63000, "raw": "Biofinity Energys"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.6", "dia": "14.0", "noteKo": "6P(유통) · CVK 공식 스펙 · 개수는 다비치마켓 기준", "noteEn": "6-pack (retail) · CVK official specs · pack count from davichmarket", "src": "https://www.coopervision.co.kr/contact-lenses/biofinity-energys", "srcType": "official", "checked": "2026-12-18"}}, {"id": "cooper:Biofinity XR", "b": "cooper", "en": "Biofinity XR", "ko": "쿠퍼비전 바이오피니티 XR", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 47000, "raw": "Biofinity XR"}], "spec": {"minSph": -20, "maxSph": 15, "bc": "8.6", "dia": "14.0", "noteKo": "고도근시·원시 XR(-20.00~+15.00) 대응 · Dk/t 171", "noteEn": "High myopia/hyperopia XR (-20.00~+15.00) · Dk/t 171"}}, {"id": "cooper:Clariti 1 day", "b": "cooper", "en": "Clariti 1 day", "ko": "쿠퍼비전 클래리티", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 23000, "raw": "Clariti 1 day 30 pcs"}, {"pcs": 90, "price": 58000, "raw": "Clariti 1 day 90 pcs"}], "spec": {"minSph": -10, "maxSph": 8, "bc": "8.6", "dia": "14.1", "noteKo": "실리콘 하이드로겔 가성비 입문용 (WetLoc)", "noteEn": "Value silicone hydrogel (WetLoc)"}}, {"id": "cooper:MyDay Spherical", "b": "cooper", "en": "MyDay Spherical", "ko": "쿠퍼비전 마이데이 근시", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 34000, "raw": "MyDay Spherical 30 pcs"}, {"pcs": 90, "price": 90000, "raw": "MyDay Spherical 90 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4", "dia": "14.2", "noteKo": "Dk/t 100 · 함수율 54% 부드러운 착용감 (Aquaform)", "noteEn": "Dk/t 100 · 54% water · Aquaform comfort"}}, {"id": "cooper:Proclear", "b": "cooper", "en": "Proclear", "ko": "쿠퍼비전 프로클리어", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 24000, "raw": "Proclear 30 pcs"}, {"pcs": 90, "price": 54000, "raw": "Proclear 90 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 90P(국내 유통) · CVK 공식 스펙", "noteEn": "1DAY 90-pack (KR retail) · CVK official specs", "src": "https://www.coopervision.co.kr/contact-lenses/proclear-1-day", "srcType": "official", "checked": "2026-12-18"}}, {"id": "cooper:Biofinity Toric", "b": "cooper", "en": "Biofinity Toric", "ko": "쿠퍼비전 바이오피니티 난시", "cat": "toric", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 43000, "raw": "Biofinity Toric"}], "spec": {"minSph": -10, "maxSph": 8, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.7", "dia": "14.5", "noteKo": "한달용 · 난시 축 안정성 우수", "noteEn": "Monthly · stable axis"}}, {"id": "cooper:Clariti 1 day Toric", "b": "cooper", "en": "Clariti 1 day Toric", "ko": "쿠퍼비전 클래리티 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 29000, "raw": "Clariti 1 day Toric 30 pcs"}, {"pcs": 90, "price": 79000, "raw": "Clariti 1 day Toric 90 pcs"}], "spec": {"minSph": -6, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.6", "dia": "14.3", "noteKo": "1DAY 30P · AXIS 10~180(10°) · 공식 품명 clariti 1 day toric", "noteEn": "1DAY 30-pack · AXIS 10–180 (10°) · official name clariti 1 day toric", "src": "https://www.coopervision.co.kr/contact-lenses/clariti-1-day-toric", "srcType": "official", "checked": "2026-12-18"}}, {"id": "cooper:MyDay Toric", "b": "cooper", "en": "MyDay Toric", "ko": "쿠퍼비전 마이데이 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 39000, "raw": "MyDay Toric 30 pcs"}, {"pcs": 90, "price": 103000, "raw": "MyDay Toric 90 pcs"}], "spec": {"minSph": -10, "maxSph": 8, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.6", "dia": "14.5", "noteKo": "Dk/t 80 · 고도근시(-10.00)/원시(+8.00) 난시 폭넓음", "noteEn": "Dk/t 80 · wide range to -10.00/+8.00"}}, {"id": "cooper:MyDay Multifocal", "b": "cooper", "en": "MyDay Multifocal", "ko": "쿠퍼비전 마이데이 멀티포컬", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 45000, "raw": "MyDay Multifocal 30 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4", "dia": "14.2", "noteKo": "Dk/t 109 · 원·중·근거리 자연스러운 전환 (신제품)", "noteEn": "Dk/t 109 · smooth distance/intermediate/near transition"}}, {"id": "cooper:Proclear Multifocal", "b": "cooper", "en": "Proclear Multifocal", "ko": "쿠퍼비전 프로클리어 멀티포컬", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 31000, "raw": "Proclear Multifocal 30 pcs"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P(매장) · ADD 최대 +2.50(단일 파워 프로파일) · 근거리 부스트", "noteEn": "1DAY 30-pack (store) · ADD up to +2.50 (single power profile) · near boost", "src": "https://coopervision.co.kr/contact-lenses/proclear-1-day-multifocal", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:AIR OPTIX NIGHT & DAY", "b": "alcon", "en": "AIR OPTIX NIGHT & DAY", "ko": "알콘 나이트앤데이", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 46000, "raw": "AIR OPTIX NIGHT & DAY"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.4 / 8.6", "dia": "13.8", "noteKo": "1MONTH 6P(유통) · 30일 연속 착용 · 알콘 공식", "noteEn": "1MONTH 6-pack (retail) · up to 30 days extended wear · Alcon official", "src": "https://www.myalcon.com/professional/contact-lenses/monthly/air-optix-night-day-aqua/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:AIR OPTIX plus HydraGlyde", "b": "alcon", "en": "AIR OPTIX plus HydraGlyde", "ko": "알콘 에어옵틱스 하이드라", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 30800, "raw": "AIR OPTIX plus HydraGlyde"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.6", "dia": "14.2", "noteKo": "1MONTH 6P · myalcon 6-ct 공식", "noteEn": "1MONTH 6-pack · myalcon 6-ct official", "src": "https://www.myalcon.com/professional/contact-lenses/monthly/air-optix-plus-hydraglyde/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:Dailies Total One", "b": "alcon", "en": "Dailies Total One", "ko": "알콘 데일리스 토탈원", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 40000, "raw": "Dailies Total One 30 pcs"}, {"pcs": 90, "price": 101000, "raw": "Dailies Total One 90 pcs"}], "spec": {"minSph": -12, "maxSph": 6, "bc": "8.5", "dia": "14.1", "noteKo": "표면 함수율 80%+ 워터그라디언트 프리미엄", "noteEn": "~100% surface water · Water Gradient premium"}}, {"id": "alcon:PRECISION7 Spherical", "b": "alcon", "en": "PRECISION7 Spherical", "ko": "알콘 프리시전7 근시(일주일)", "cat": "sphere", "cyc": "WEEKLY", "packs": [{"pcs": 12, "price": 39000, "raw": "PRECISION7 Spherical(Weekly)"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4", "dia": "14.2", "noteKo": "WEEKLY 12P/27P 공식 · 2026-05 한국 출시", "noteEn": "WEEKLY 12/27-pack official · launched in Korea May 2026", "src": "https://www.myalcon.com/professional/contact-lenses/weekly/precision7/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:Precision 1 Spherical", "b": "alcon", "en": "Precision 1 Spherical", "ko": "알콘 프리시전원 근시", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 30000, "raw": "Precision 1 Spherical 30 pcs"}, {"pcs": 90, "price": 74000, "raw": "Precision 1 Spherical 90 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.3", "dia": "14.2", "noteKo": "스마트서페이스 수분층 · 첫 착용 추천", "noteEn": "SmartSurface moisture layer · great for first-timers"}}, {"id": "alcon:Total 30 Spherical", "b": "alcon", "en": "Total 30 Spherical", "ko": "알콘 T30 근시용(한달)", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 49000, "raw": "Total 30 Spherical(Monthly)"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4", "dia": "14.2", "noteKo": "1MONTH 6P · 워터그라디언트 · 알콘 공식", "noteEn": "1MONTH 6-pack · Water Gradient · Alcon official", "src": "https://www.myalcon.com/professional/contact-lenses/monthly/total30/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:Dailies Total One Toric", "b": "alcon", "en": "Dailies Total One Toric", "ko": "알콘 토탈원 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 48000, "raw": "Dailies Total One Toric 30 pcs"}, {"pcs": 90, "price": 128000, "raw": "Dailies Total One Toric 90 pcs"}], "spec": {"minSph": -8, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.6", "dia": "14.5", "noteKo": "워터렌즈 8시 방향 프리즘 밸러스트", "noteEn": "Water Gradient · Precision Balance 8|4 design"}}, {"id": "alcon:PRECISION7 Toric", "b": "alcon", "en": "PRECISION7 Toric", "ko": "알콘 프리시전7 난시(일주일)", "cat": "toric", "cyc": "WEEKLY", "packs": [{"pcs": 12, "price": 47000, "raw": "PRECISION7 Toric(Weekly)"}], "spec": {"minSph": -10, "maxSph": 8, "cyls": [-0.75, -1.25, -1.75, -2.25, -2.75], "bc": "8.6", "dia": "14.5", "noteKo": "WEEKLY 12P/27P 공식 · AXIS 10~180(10°)", "noteEn": "WEEKLY 12/27-pack official · AXIS 10–180 (10°)", "src": "https://www.myalcon.com/professional/contact-lenses/weekly/precision7-for-astigmatism/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:Precision 1 Toric", "b": "alcon", "en": "Precision 1 Toric", "ko": "알콘 프리시전원 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 40000, "raw": "Precision 1 Toric 30 pcs"}, {"pcs": 90, "price": 94000, "raw": "Precision 1 Toric 90 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.6", "dia": "14.5", "noteKo": "근시+난시(0.00~-8.00) 전용 · 편안한 착용감", "noteEn": "Myopia + astigmatism (0.00~-8.00)"}}, {"id": "alcon:Total 30 Toric", "b": "alcon", "en": "Total 30 Toric", "ko": "알콘 T30 난시용(한달)", "cat": "toric", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 59000, "raw": "Total 30 Toric(Monthly)"}], "spec": {"minSph": -10, "maxSph": 8, "cyls": [-0.75, -1.25, -1.75, -2.25, -2.75], "bc": "8.6", "dia": "14.5", "noteKo": "1MONTH 6P · AXIS 10~180(10°) · 워터그라디언트", "noteEn": "1MONTH 6-pack · AXIS 10–180 (10°) · Water Gradient", "src": "https://www.myalcon.com/professional/contact-lenses/monthly/total30-astigmatism/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:AIR OPTIX plus HydraGlyde Multifocal", "b": "alcon", "en": "AIR OPTIX plus HydraGlyde Multifocal", "ko": "알콘 에어옵틱스하이드라MF", "cat": "multifocal", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 64000, "raw": "AIR OPTIX plus HydraGlyde Multifocal"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.6", "dia": "14.2", "noteKo": "한달용 · ADD LOW/MED/HIGH", "noteEn": "Monthly · ADD LOW/MED/HIGH"}}, {"id": "alcon:Dailies Total One Multifocal", "b": "alcon", "en": "Dailies Total One Multifocal", "ko": "알콘 데일리스 토탈원 멀티", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 56000, "raw": "Dailies Total One Multifocal 30 pcs"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.5", "dia": "14.1", "noteKo": "워터렌즈 · ADD LOW/MID/HIGH", "noteEn": "Water Gradient · ADD LOW/MID/HIGH"}}, {"id": "alcon:Total 30 Multifocal", "b": "alcon", "en": "Total 30 Multifocal", "ko": "알콘 T30 멀티포컬", "cat": "multifocal", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 85000, "raw": "Total 30 Multifocal"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.4", "dia": "14.2", "noteKo": "1MONTH 6P · ADD LO / MED / HI · 워터그라디언트", "noteEn": "1MONTH 6-pack · ADD LO / MED / HI · Water Gradient", "src": "https://www.myalcon.com/professional/contact-lenses/monthly/total30-multifocal/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:Biotrue ONEday Spherical", "b": "bl", "en": "Biotrue ONEday Spherical", "ko": "바슈롬 바이오트루 근시", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 26500, "raw": "Biotrue ONEday Spherical 30 pcs"}, {"pcs": 90, "price": 69500, "raw": "Biotrue ONEday Spherical 90 pcs"}], "spec": {"minSph": -12, "maxSph": -0.5, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · 30p -0.50~-12.00 / 90p -1.00~-12.00 · 공식", "noteEn": "1DAY 30/90-pack · 30p -0.50 to -12.00 / 90p -1.00 to -12.00 · official", "src": "https://www.bauschlomb.co.kr/btod", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:LACELLE", "b": "bl", "en": "LACELLE", "ko": "바슈롬 레이셀", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 33000, "raw": "LACELLE 30 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 12.7~13.0 · 공식 페이지에 스펙 표 없음(쇼핑몰 참고)", "noteEn": "1DAY 30-pack · G.DIA 12.7–13.0 · no spec table on official page (retail reference)", "src": "https://www.bauschlomb.co.kr/lacelle", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:LACELLE Monthly", "b": "bl", "en": "LACELLE Monthly", "ko": "바슈롬 레이셀 한달용", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 66000, "raw": "LACELLE Monthly 6 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.0", "noteKo": "1MONTH 6P · 쇼핑몰 참고", "noteEn": "1MONTH 6-pack · retail reference", "src": "https://www.bauschlomb.co.kr/colorfrp", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:Naturelle", "b": "bl", "en": "Naturelle", "ko": "바슈롬 내츄렐", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 59000, "raw": "Naturelle 30 pcs"}, {"pcs": 90, "price": 85000, "raw": "Naturelle 90 pcs"}], "spec": {"minSph": -9, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 12.6/12.8 · 90P 구성 확인 못 함(쇼핑몰 참고)", "noteEn": "1DAY 30-pack · G.DIA 12.6/12.8 · 90-pack unconfirmed (retail reference)", "src": "https://www.bauschlomb.co.kr/naturelle", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:Optima 3-Month", "b": "bl", "en": "Optima 3-Month", "ko": "바슈롬 옵티마 3개월용", "cat": "sphere", "cyc": "3MONTH", "packs": [{"pcs": 4, "price": 60000, "raw": "Optima 3-Month 4 pcs"}], "spec": {"minSph": -9, "maxSph": -0.25, "bc": "8.7", "dia": "14.0", "noteKo": "3MONTH 4P · 허가 도수 +4.00~-9.00 · 공식 페이지 스펙 없음(쇼핑몰 참고)", "noteEn": "3MONTH 4-pack · approved power +4.00 to -9.00 · no official spec page (retail reference)", "src": "https://www.bausch.kr/ko-kr/our-products/contact-lenses/lenses-for-short-sighted-long-sighted/optima-fw/", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:SofLens", "b": "bl", "en": "SofLens", "ko": "바슈롬 소프렌", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 37000, "raw": "SofLens 30 pcs"}, {"pcs": 90, "price": 110000, "raw": "SofLens 90 pcs"}], "spec": {"minSph": -9, "maxSph": -1, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · 쇼핑몰 참고", "noteEn": "1DAY 30/90-pack · retail reference", "src": "https://www.davichmarket.com/products/G2506261728_11591", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:ULTRA", "b": "bl", "en": "ULTRA", "ko": "바슈롬 울트라", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 67000, "raw": "ULTRA 30 pcs"}, {"pcs": 90, "price": 180000, "raw": "ULTRA 90 pcs"}], "spec": {"minSph": -12, "maxSph": -0.5, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · 30p -0.50~-12.00 / 90p -1.00~-12.00 · 공식(울트라 원데이)", "noteEn": "1DAY 30/90-pack · 30p -0.50 to -12.00 / 90p -1.00 to -12.00 · official (ULTRA 1-Day)", "src": "https://www.bauschlomb.co.kr/uod", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:ULTRA Monthly Spherical", "b": "bl", "en": "ULTRA Monthly Spherical", "ko": "바슈롬 울트라 한달용 근시", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 69000, "raw": "ULTRA Monthly Spherical"}], "spec": {"minSph": -12, "maxSph": 6, "bc": "8.5", "dia": "14.2", "noteKo": "1MONTH 6P(참고) · 공식 FitBetter +6.00~-12.00 · BC 상충: 다비치 8.6 / 글로벌 8.5·8.7 — 국내 허가 표기 확인 필요", "noteEn": "1MONTH 6-pack (ref) · FitBetter +6.00 to -12.00 · BC conflict: davich 8.6 / global 8.5·8.7 — confirm KR listing", "src": "https://www.davichmarket.com/products/G2101121623_8557", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:Biotrue ONEday Toric", "b": "bl", "en": "Biotrue ONEday Toric", "ko": "바슈롬 바이오트루 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 33000, "raw": "Biotrue ONEday Toric 30 pcs"}], "spec": {"minSph": -9, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.4", "dia": "14.5", "noteKo": "1DAY 30P · AXIS 10~180 (CYL별 축 제한)", "noteEn": "1DAY 30-pack · AXIS 10–180 (axis limits by CYL)", "src": "https://ecp.bauschcontactlenses.com/siteassets/pdf/bausch-lomb-portfolio-parameters.pdf/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:SofLens Toric", "b": "bl", "en": "SofLens Toric", "ko": "바슈롬 소프렌 난시", "cat": "toric", "cyc": "2WEEK", "packs": [{"pcs": 6, "price": 49000, "raw": "SofLens Toric"}], "spec": {"minSph": -9, "maxSph": 6, "cyls": [-0.75, -1.25, -1.75, -2.25, -2.75], "bc": "8.5", "dia": "14.5", "noteKo": "2WEEK 6P · 소프렌즈66 토릭 기준(데일리와 다름) · AXIS 10~180", "noteEn": "2WEEK 6-pack · SofLens66 Toric basis (not daily) · AXIS 10–180", "src": "https://ecp.bauschcontactlenses.com/siteassets/pdf/bausch-lomb-portfolio-parameters.pdf/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:ULTRA Monthly Toric", "b": "bl", "en": "ULTRA Monthly Toric", "ko": "바슈롬 울트라 한달용 난시", "cat": "toric", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 96000, "raw": "ULTRA Monthly Toric"}], "spec": {"minSph": -9, "maxSph": 6, "cyls": [-0.75, -1.25, -1.75, -2.25, -2.75], "bc": "8.6", "dia": "14.5", "noteKo": "1MONTH 6P · AXIS 10~180(10°) · ULTRA for Astigmatism", "noteEn": "1MONTH 6-pack · AXIS 10–180 (10°) · ULTRA for Astigmatism", "src": "https://ecp.bauschcontactlenses.com/siteassets/pdf/bausch-lomb-portfolio-parameters.pdf/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:Biotrue ONEday Multifocal", "b": "bl", "en": "Biotrue ONEday Multifocal", "ko": "바슈롬 바이오트루 멀티", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 35000, "raw": "Biotrue ONEday Multifocal"}], "spec": {"minSph": -9, "maxSph": 6, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · ADD Low +0.75~+1.50 / High +1.75~+2.50", "noteEn": "1DAY 30-pack · ADD Low +0.75–+1.50 / High +1.75–+2.50", "src": "https://ecp.bauschcontactlenses.com/siteassets/pdf/bausch-lomb-portfolio-parameters.pdf/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:ULTRA 1-Day Multifocal", "b": "bl", "en": "ULTRA 1-Day Multifocal", "ko": "바슈롬 울트라 원데이 MF", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 85000, "raw": "ULTRA 1-Day Multifocal"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · ADD Low +0.75~+1.50 / High +1.75~+2.50 · 쇼핑몰 참고(2026-02 출시)", "noteEn": "1DAY 30-pack · ADD Low +0.75–+1.50 / High +1.75–+2.50 · retail reference (launched Feb 2026)", "src": "https://www.bauschlomb.co.kr/cleardaily/?idx=125", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:ULTRA Monthly Multifocal", "b": "bl", "en": "ULTRA Monthly Multifocal", "ko": "바슈롬 울트라 한달용 MF", "cat": "multifocal", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 125000, "raw": "ULTRA Monthly Multifocal"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.5", "dia": "14.2", "noteKo": "1MONTH 6P · ADD Low +0.75~+1.50 / High +1.75~+2.50 · ULTRA for Presbyopia", "noteEn": "1MONTH 6-pack · ADD Low +0.75–+1.50 / High +1.75–+2.50 · ULTRA for Presbyopia", "src": "https://ecp.bauschcontactlenses.com/siteassets/pdf/bausch-lomb-portfolio-parameters.pdf/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "interojo:Clalen O2O2", "b": "interojo", "en": "Clalen O2O2", "ko": "인터로조 클라렌 O2O2", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 37000, "raw": "Clalen O2O2 30 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 12.9~13.0 · 투명/컬러 제품 구분 확인 필요", "noteEn": "1DAY 30-pack · G.DIA 12.9–13.0 · confirm clear vs color product", "src": "https://app.clalen.com/products/35", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Jazz Black", "b": "interojo", "en": "Jazz Black", "ko": "인터로조 제즈블랙", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 35000, "raw": "Jazz Black 30 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P(판매몰)·40P 공식 · G.DIA 12.9", "noteEn": "1DAY 30-pack (retail) · 40-pack official · G.DIA 12.9", "src": "https://app.clalen.com/products/2", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Rhapsody", "b": "interojo", "en": "Rhapsody", "ko": "인터로조 랩소디", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 35000, "raw": "Rhapsody 30 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · G.DIA 12.7", "noteEn": "1DAY 30/90-pack · G.DIA 12.7", "src": "https://app.clalen.com/products/3", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Soul Brown", "b": "interojo", "en": "Soul Brown", "ko": "인터로조 소울브라운", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 35000, "raw": "Soul Brown 30 pcs"}, {"pcs": 90, "price": 64000, "raw": "Soul Brown 90 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · G.DIA 12.9", "noteEn": "1DAY 30/90-pack · G.DIA 12.9", "src": "https://app.clalen.com/products/1", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Suzy Gray", "b": "interojo", "en": "Suzy Gray", "ko": "인터로조 수지그레이", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 30000, "raw": "Suzy Gray 30 pcs"}, {"pcs": 90, "price": 76000, "raw": "Suzy Gray 90 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · G.DIA 12.9", "noteEn": "1DAY 30/90-pack · G.DIA 12.9", "src": "https://app.clalen.com/products/11", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Clalen Alicia Toric", "b": "interojo", "en": "Clalen Alicia Toric", "ko": "인터로조 클라렌 알리사 토릭", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 69000, "raw": "Clalen Alicia Toric 30 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "cyls": [-0.75, -1.25, -1.75], "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 12.9 · CYL -0.75~-1.75 · AXIS 180", "noteEn": "1DAY 30-pack · G.DIA 12.9 · CYL -0.75 to -1.75 · AXIS 180", "src": "https://app.clalen.com/products/13", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Clalen Halo Toric", "b": "interojo", "en": "Clalen Halo Toric", "ko": "인터로조 클라렌 헤일로 토릭", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 50000, "raw": "Clalen Halo Toric 30 pcs"}], "spec": {"minSph": -9, "maxSph": 0, "cyls": [-0.75, -1.25, -1.75], "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 브라운 12.7 / 그레이 12.8 · CYL -0.75~-1.75 · AXIS 180", "noteEn": "1DAY 30-pack · G.DIA Brown 12.7 / Gray 12.8 · CYL -0.75 to -1.75 · AXIS 180", "src": "https://app.clalen.com/products/14", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Clalen O2O2 Toric", "b": "interojo", "en": "Clalen O2O2 Toric", "ko": "인터로조 클라렌 O2O2 토릭", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 38000, "raw": "Clalen O2O2 Toric 30 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "cyls": [-0.75, -1.25, -1.75], "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 12.9 · CYL -0.75~-1.75 · AXIS 180", "noteEn": "1DAY 30-pack · G.DIA 12.9 · CYL -0.75 to -1.75 · AXIS 180", "src": "https://app.clalen.com/products/57", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "davich:Air Routine", "b": "davich", "en": "Air Routine", "ko": "다비치렌즈 에어루틴", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 23000, "raw": "Air Routine 30 pcs"}], "spec": {"minSph": -10, "maxSph": -1, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P · MPC+HEMA 함수율 60%", "noteEn": "1DAY 30P · MPC+HEMA · 60% water"}}, {"id": "davich:Aqua", "b": "davich", "en": "Aqua", "ko": "다비치렌즈 아쿠아", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 30, "price": 32000, "raw": "Aqua 30 pcs"}], "spec": {"minSph": -10, "maxSph": -0.5, "bc": "8.7", "dia": "14.2", "noteKo": "3DAY 30P · 실리콘 하이드로겔 함수율 45%", "noteEn": "3DAY 30P · silicone hydrogel · 45% water"}}, {"id": "davich:Aqua Spherical", "b": "davich", "en": "Aqua Spherical", "ko": "다비치렌즈 아쿠아 근시", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 2, "price": 15000, "raw": "Aqua Spherical2 Packs"}], "spec": {"minSph": -8, "maxSph": -0.5, "bc": "8.7", "dia": "14.2", "noteKo": "1MONTH 2P · 실리콘 하이드로겔 함수율 40%", "noteEn": "1MONTH 2P · silicone hydrogel · 40% water"}}, {"id": "davich:Balancy", "b": "davich", "en": "Balancy", "ko": "다비치렌즈 밸런시", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 10, "price": 15000, "raw": "Balancy 10 pcs"}, {"pcs": 30, "price": 39000, "raw": "Balancy 30 pcs"}], "spec": {"minSph": -10, "maxSph": -0.5, "bc": "8.7", "dia": "14.2", "noteKo": "3DAY 10P/30P · MPC+실리콘 하이드로겔 함수율 53%", "noteEn": "3DAY 10P/30P · MPC+silicone hydrogel · 53% water"}}, {"id": "davich:Belle / Like You", "b": "davich", "en": "Belle / Like You", "ko": "다비치렌즈 벨르 / 라이크유", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 20, "price": 25000, "raw": "Belle 20 pcs / Like You 20 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.6 / 8.7", "dia": "14.2", "noteKo": "1DAY 20P · G.DIA 13.2mm · 벨르 BC 8.6(MPC+SH 50%) / 라이크유 BC 8.7(MPC+HEMA 60%)", "noteEn": "1DAY 20P · G.DIA 13.2mm · Belle BC 8.6 (MPC+SH 50%) / Like You BC 8.7 (MPC+HEMA 60%)"}}, {"id": "davich:Cloud", "b": "davich", "en": "Cloud", "ko": "다비치렌즈 클라우드", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 20000, "raw": "Cloud 20 pcs"}, {"pcs": 80, "price": 75000, "raw": "Cloud 80 pcs"}, {"pcs": 10, "price": 19000, "raw": "Cloud 10 pcs"}], "spec": {"minSph": -10, "maxSph": -0.5, "bc": "8.7", "dia": "14.2", "noteKo": "3DAY 20P · 실리콘 하이드로겔 함수율 45%", "noteEn": "3DAY 20P · silicone hydrogel · 45% water"}}, {"id": "davich:Diary", "b": "davich", "en": "Diary", "ko": "다비치렌즈 데이어리", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 28000, "raw": "Diary 20 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "3DAY 20P · G.DIA 13.3mm · 실리콘 하이드로겔 함수율 42%", "noteEn": "3DAY 20P · G.DIA 13.3mm · silicone hydrogel · 42% water"}}, {"id": "davich:Doublelic Mix", "b": "davich", "en": "Doublelic Mix", "ko": "다비치렌즈 러블리믹스", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 30, "price": 27000, "raw": "Doublelic Mix 30 pcs"}], "spec": {"minSph": -10, "maxSph": -1, "bc": "8.6", "dia": "14.0", "noteKo": "3DAY 30P · 실리콘 하이드로겔 함수율 42%", "noteEn": "3DAY 30P · silicone hydrogel · 42% water"}}, {"id": "davich:Forea Fixing 1-Day", "b": "davich", "en": "Forea Fixing 1-Day", "ko": "다비치렌즈 포레아 픽싱 원데이", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 10, "price": 25000, "raw": "Forea Fixing 1-Day"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 10P · G.DIA 13.2mm · 실리콘 하이드로겔 함수율 45%", "noteEn": "1DAY 10P · G.DIA 13.2mm · silicone hydrogel · 45% water"}}, {"id": "davich:Grace / Dear B", "b": "davich", "en": "Grace / Dear B", "ko": "다비치렌즈 그레이스 / 디어비", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 29000, "raw": "Grace 30 pcs / Dear B 30 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 13.0mm · 실리콘 하이드로겔 함수율 45% (디어비 1DAY 기준 · 그레이스 확인 필요)", "noteEn": "1DAY 30P · G.DIA 13.0mm · silicone hydrogel · 45% water (Dear B 1DAY basis · Grace unconfirmed)"}}, {"id": "davich:Merci / Scotch", "b": "davich", "en": "Merci / Scotch", "ko": "다비치렌즈 메르시 / 스카치", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 10, "price": 20000, "raw": "Merci / Scotch 10 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "3DAY 10P · G.DIA 메르시 13.1 / 스카치 13.0mm · 실리콘 하이드로겔 함수율 45%", "noteEn": "3DAY 10P · G.DIA Merci 13.1 / Scotch 13.0mm · silicone hydrogel · 45% water"}}, {"id": "davich:Miracle / Lovely", "b": "davich", "en": "Miracle / Lovely", "ko": "다비치렌즈 미라클 / 러블리", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 10, "price": 20000, "raw": "Miracle / Lovely 10 pcs"}], "spec": null}, {"id": "davich:Mute / New Rich", "b": "davich", "en": "Mute / New Rich", "ko": "다비치렌즈 뮤트 / 뉴리시", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 10, "price": 18000, "raw": "Mute 10 pcs / New Rich 10 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.6", "dia": "14.0", "noteKo": "3DAY 10P · G.DIA 13.3mm · 실리콘 하이드로겔 함수율 42% (뮤트 기준)", "noteEn": "3DAY 10P · G.DIA 13.3mm · silicone hydrogel · 42% water (Mute)"}}, {"id": "davich:New Miracle / Dolce Ring", "b": "davich", "en": "New Miracle / Dolce Ring", "ko": "다비치렌즈 뉴미라클 / 돌체링", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 28000, "raw": "New Miracle / Dolce Ring 20 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "3DAY 20P · G.DIA 13.2~13.3mm · 실리콘 하이드로겔 함수율 45% (뉴미라클 3DAY 20P / 돌체링 1MONTH 2P)", "noteEn": "3DAY 20P · G.DIA 13.2~13.3mm · silicone hydrogel · 45% water (New Miracle 3DAY 20P / Dolce Ring 1MONTH 2P)"}}, {"id": "davich:New Starry / Aurora", "b": "davich", "en": "New Starry / Aurora", "ko": "다비치렌즈 뉴스타리 / 오로라", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 28000, "raw": "New Starry / Aurora 20 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "3DAY 20P · G.DIA 뉴스타리 13.1 / 오로라 13.2mm · 실리콘 하이드로겔 함수율 45%", "noteEn": "3DAY 20P · G.DIA New Starry 13.1 / Aurora 13.2mm · silicone hydrogel · 45% water"}}, {"id": "davich:Palette / Lovely Mix", "b": "davich", "en": "Palette / Lovely Mix", "ko": "다비치렌즈 팔레트 / 러블리믹스", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 26000, "raw": "Palette / Lovely Mix 20 pcs"}], "spec": null}, {"id": "davich:Pure Ring / Objet", "b": "davich", "en": "Pure Ring / Objet", "ko": "다비치렌즈 퓨어링 / 오브제", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 30, "price": 29000, "raw": "Pure Ring 30 pcs / Objet 30 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "퓨어링 1MONTH 2P(G.DIA 13.0) / 오브제 1DAY 30P(G.DIA 13.2) · 함수율 45%", "noteEn": "Pure Ring 1MONTH 2P (G.DIA 13.0) / Objet 1DAY 30P (G.DIA 13.2) · 45% water"}}, {"id": "davich:Reve / Dewy", "b": "davich", "en": "Reve / Dewy", "ko": "다비치렌즈 레브 / 듀우이", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 10, "price": 15000, "raw": "Reve / Dewy 10 pcs"}], "spec": null}, {"id": "davich:Rosy D / Dear Day", "b": "davich", "en": "Rosy D / Dear Day", "ko": "다비치렌즈 로시디 / 디어데이", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 10, "price": 15000, "raw": "Rosy D / Dear Day 10 pcs"}], "spec": null}, {"id": "davich:Routine", "b": "davich", "en": "Routine", "ko": "다비치렌즈 루틴", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 27000, "raw": "Routine 30 pcs"}, {"pcs": 90, "price": 79000, "raw": "Routine 90 pcs"}], "spec": {"minSph": -8, "maxSph": -0.5, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P/90P · MPC+실리콘 하이드로겔 함수율 53%", "noteEn": "1DAY 30P/90P · MPC+silicone hydrogel · 53% water"}}, {"id": "davich:Selene", "b": "davich", "en": "Selene", "ko": "다비치렌즈 셀레네", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 28000, "raw": "Selene 20 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "3DAY 20P · G.DIA 13.8mm · MPC+실리콘 하이드로겔 함수율 45%", "noteEn": "3DAY 20P · G.DIA 13.8mm · MPC+silicone hydrogel · 45% water"}}, {"id": "davich:Wooju", "b": "davich", "en": "Wooju", "ko": "다비치렌즈 우쥬", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 29000, "raw": "Wooju 30 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 13.3mm · 실리콘 하이드로겔 함수율 45%", "noteEn": "1DAY 30P · G.DIA 13.3mm · silicone hydrogel · 45% water"}}, {"id": "davich:Air Routine Toric", "b": "davich", "en": "Air Routine Toric", "ko": "다비치렌즈 에어루틴 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 27000, "raw": "Air Routine Toric 30 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "cyls": [-0.75, -1.25, -1.75], "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P · MPC+HEMA 함수율 60%", "noteEn": "1DAY 30P · MPC+HEMA · 60% water"}}, {"id": "davich:Aqua Toric", "b": "davich", "en": "Aqua Toric", "ko": "다비치렌즈 아쿠아 난시", "cat": "toric", "cyc": "1MONTH", "packs": [{"pcs": 30, "price": 39000, "raw": "Aqua Toric 30 pcs"}, {"pcs": 2, "price": 20000, "raw": "Aqua Toric2 Packs"}], "spec": {"minSph": -8, "maxSph": -0.5, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.7 / 8.6", "dia": "14.2 / 14.0", "noteKo": "3DAY 30P(BC 8.7·DIA 14.2) / 1MONTH 2P(BC 8.6·DIA 14.0) · 함수율 45% / 40%", "noteEn": "3DAY 30P (BC 8.7·DIA 14.2) / 1MONTH 2P (BC 8.6·DIA 14.0) · 45% / 40% water"}}];
+  const LINES = [{"id": "acuvue:1-Day ACUVUE DEFINE New", "b": "acuvue", "en": "1-Day ACUVUE DEFINE New", "ko": "아큐브 NEW 디파인", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 41000, "raw": "1-Day ACUVUE DEFINE New 30 pcs"}, {"pcs": 90, "price": 100000, "raw": "1-Day ACUVUE DEFINE New 90 pcs"}], "spec": {"minSph": -9, "maxSph": 1, "bc": "8.5", "dia": "14.2", "noteKo": "1DAY 30P/90P · J&J Vision Pro 공식", "noteEn": "1DAY 30/90-pack · J&J Vision Pro official", "src": "https://www.jnjvisionpro.com/en-us/products/1-day-acuvue-define/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:1-Day ACUVUE DEFINE Young", "b": "acuvue", "en": "1-Day ACUVUE DEFINE Young", "ko": "아큐브 YOUNG 디파인", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 41000, "raw": "1-Day ACUVUE DEFINE Young 30 pcs"}, {"pcs": 90, "price": 100000, "raw": "1-Day ACUVUE DEFINE Young 90 pcs"}], "spec": {"minSph": -9, "maxSph": 0, "bc": "8.5", "dia": "14.2", "noteKo": "1DAY 30P · 공식 별도 페이지 없음(디파인 계열) · 다비치마켓 참고", "noteEn": "1DAY 30-pack · no separate official page (DEFINE line) · davichmarket reference", "src": "https://www.davichmarket.com/products/G2010120908_8342", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "acuvue:1-Day ACUVUE Moist", "b": "acuvue", "en": "1-Day ACUVUE Moist", "ko": "아큐브 모이스트", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 26000, "raw": "1-Day ACUVUE Moist 30 pcs"}, {"pcs": 90, "price": 68000, "raw": "1-Day ACUVUE Moist 90 pcs"}], "spec": {"minSph": -12, "maxSph": 6, "bc": "8.5 / 9.0", "dia": "14.2", "noteKo": "BC 9.0은 도수 범위가 다를 수 있음 · J&J 공식", "noteEn": "BC 9.0 may have a different power range · J&J official", "src": "https://www.jnjvisionpro.com/en-us/products/1-day-acuvue-moist/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:ACUVUE Oasys 1-Day", "b": "acuvue", "en": "ACUVUE Oasys 1-Day", "ko": "아큐브 오아시스 원데이", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 36000, "raw": "ACUVUE Oasys 1-Day 30 pcs"}, {"pcs": 90, "price": 94000, "raw": "ACUVUE Oasys 1-Day 90 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.5 / 9.0", "dia": "14.3", "noteKo": "건조감 완화 대표 라인 · 자외선 1등급", "noteEn": "Flagship comfort line · Class 1 UV protection"}}, {"id": "acuvue:ACUVUE Oasys 2-Week", "b": "acuvue", "en": "ACUVUE Oasys 2-Week", "ko": "아큐브 오아시스 2주", "cat": "sphere", "cyc": "2WEEK", "packs": [{"pcs": 6, "price": 25000, "raw": "ACUVUE Oasys 2-Week 6 pcs"}, {"pcs": 12, "price": 46000, "raw": "ACUVUE Oasys 2-Week 12 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4 / 8.8", "dia": "14.0", "noteKo": "해외 표기 12/24렌즈 · 국내 6P · J&J 공식", "noteEn": "12/24 lenses abroad · 6-pack in Korea · J&J official", "src": "https://www.jnjvisionpro.com/en-us/products/acuvue-oasys-2-week/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:ACUVUE Oasys Max 1-Day", "b": "acuvue", "en": "ACUVUE Oasys Max 1-Day", "ko": "아큐브 오아시스 원데이 MAX", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 42000, "raw": "ACUVUE Oasys Max 1-Day 30 pcs"}, {"pcs": 90, "price": 108000, "raw": "ACUVUE Oasys Max 1-Day 90 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.5 / 9.0", "dia": "14.3", "noteKo": "옵티블루(블루라이트 55% 차단) · 실리콘 하이드로겔", "noteEn": "OptiBlue (filters 55% blue light) · silicone hydrogel"}}, {"id": "acuvue:ACUVUE Vita Spherical", "b": "acuvue", "en": "ACUVUE Vita Spherical", "ko": "아큐브 비타 근시", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 32000, "raw": "ACUVUE Vita Spherical 6 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4 / 8.8", "dia": "14.0", "noteKo": "1MONTH 6P · J&J 공식", "noteEn": "1MONTH 6-pack · J&J official", "src": "https://www.jnjvisionpro.com/ko-kr/products/acuvue-vita/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:1-Day ACUVUE Moist Toric", "b": "acuvue", "en": "1-Day ACUVUE Moist Toric", "ko": "아큐브 모이스트 난시용", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 31000, "raw": "1-Day ACUVUE Moist Toric 30 pcs"}, {"pcs": 90, "price": 85000, "raw": "1-Day ACUVUE Moist Toric 90 pcs"}], "spec": {"minSph": -9, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.5", "dia": "14.5", "noteKo": "AXIS 10~180(10° 단위) · CYL -2.25는 제한된 축", "noteEn": "AXIS 10–180 (10° steps) · CYL -2.25 limited axes", "src": "https://www.jnjvisionpro.com/ko-kr/products/1-day-acuvue-moist-astigmatism/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:ACUVUE Oasys 1-Day Toric", "b": "acuvue", "en": "ACUVUE Oasys 1-Day Toric", "ko": "아큐브 오아시스 원데이 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 41000, "raw": "ACUVUE Oasys 1-Day Toric 30 pcs"}, {"pcs": 90, "price": 103000, "raw": "ACUVUE Oasys 1-Day Toric 90 pcs"}], "spec": {"minSph": -9, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.5", "dia": "14.3", "noteKo": "빠른 축 복원 · CYL -0.75~-2.25", "noteEn": "Fast axis recovery · CYL -0.75~-2.25"}}, {"id": "acuvue:ACUVUE Oasys 2-Week Toric", "b": "acuvue", "en": "ACUVUE Oasys 2-Week Toric", "ko": "아큐브 오아시스 2주 난시", "cat": "toric", "cyc": "2WEEK", "packs": [{"pcs": 6, "price": 30000, "raw": "ACUVUE Oasys 2-Week Toric"}], "spec": {"minSph": -9, "maxSph": 6, "cyls": [-0.75, -1.25, -1.75, -2.25, -2.75], "bc": "8.6", "dia": "14.5", "noteKo": "AXIS 10~180(10°) · CYL -2.75는 일부 축만", "noteEn": "AXIS 10–180 (10°) · CYL -2.75 on select axes only", "src": "https://www.jnjvisionpro.com/en-us/products/acuvue-oasys-2-week-astigmatism/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:ACUVUE Oasys Max 1-Day Toric", "b": "acuvue", "en": "ACUVUE Oasys Max 1-Day Toric", "ko": "아큐브 오아시스 원데이 MAX 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 47000, "raw": "ACUVUE Oasys Max 1-Day Toric 30 pcs"}], "spec": {"minSph": -9, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.5", "dia": "14.3", "noteKo": "옵티블루 + ASD 4존 축 안정화", "noteEn": "OptiBlue + ASD 4-zone stabilization"}}, {"id": "acuvue:ACUVUE Vita Toric", "b": "acuvue", "en": "ACUVUE Vita Toric", "ko": "아큐브 비타 난시", "cat": "toric", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 42000, "raw": "ACUVUE Vita Toric 6 pcs"}], "spec": {"minSph": -9, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.6", "dia": "14.5", "noteKo": "AXIS 10~180 · CYL -2.25는 제한된 축", "noteEn": "AXIS 10–180 · CYL -2.25 limited axes", "src": "https://www.jnjvisionpro.com/ko-kr/products/acuvue-vita-astigmatism/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:1-Day ACUVUE Moist Multifocal", "b": "acuvue", "en": "1-Day ACUVUE Moist Multifocal", "ko": "아큐브 모이스트 멀티포컬", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 35000, "raw": "1-Day ACUVUE Moist Multifocal 30 pcs"}], "spec": {"minSph": -9, "maxSph": 6, "bc": "8.4", "dia": "14.3", "noteKo": "ADD LOW +0.75~+1.25 / MID +1.50~+1.75 / HIGH +2.00~+2.50", "noteEn": "ADD LOW +0.75–+1.25 / MID +1.50–+1.75 / HIGH +2.00–+2.50", "src": "https://www.jnjvisionpro.com/ko-kr/products/1-day-acuvue-moist-multifocal/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "acuvue:ACUVUE Oasys Max 1-Day Multifocal", "b": "acuvue", "en": "ACUVUE Oasys Max 1-Day Multifocal", "ko": "아큐브 오아시스 원데이 MAX 멀티", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 47000, "raw": "ACUVUE Oasys Max 1-Day Multifocal 30 pcs"}, {"pcs": 90, "price": 125000, "raw": "ACUVUE Oasys Max 1-Day Multifocal 90 pcs"}], "spec": {"minSph": -9, "maxSph": 6, "bc": "8.4", "dia": "14.3", "noteKo": "183개 동공 맞춤 · ADD LOW/MID/HIGH", "noteEn": "183 pupil profiles · ADD LOW/MID/HIGH"}}, {"id": "acuvue:ACUVUE Oasys Max Multifocal Toric", "b": "acuvue", "en": "ACUVUE Oasys Max Multifocal Toric", "ko": "아큐브 오아시스 MAX 멀티 난시", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 52000, "raw": "ACUVUE Oasys Max Multifocal Toric 30 pcs"}], "spec": {"minSph": -9, "maxSph": 6, "bc": "8.5", "dia": "14.3", "noteKo": "국내 노안+난시 동시 교정 원데이 · ADD LOW/MID/HIGH", "noteEn": "Presbyopia + astigmatism 1-day · ADD LOW/MID/HIGH"}}, {"id": "cooper:Biofinity", "b": "cooper", "en": "Biofinity", "ko": "쿠퍼비전 바이오피니티", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 35000, "raw": "Biofinity"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.6", "dia": "14.0", "noteKo": "1MONTH 6P(유통) · CVK 공식 스펙", "noteEn": "1MONTH 6-pack (retail) · CVK official specs", "src": "https://www.coopervision.co.kr/contact-lenses/biofinity", "srcType": "official", "checked": "2026-12-18"}}, {"id": "cooper:Biofinity Energys", "b": "cooper", "en": "Biofinity Energys", "ko": "쿠퍼비전 바이오피니티 에너지스", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 63000, "raw": "Biofinity Energys"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.6", "dia": "14.0", "noteKo": "6P(유통) · CVK 공식 스펙 · 개수는 다비치마켓 기준", "noteEn": "6-pack (retail) · CVK official specs · pack count from davichmarket", "src": "https://www.coopervision.co.kr/contact-lenses/biofinity-energys", "srcType": "official", "checked": "2026-12-18"}}, {"id": "cooper:Biofinity XR", "b": "cooper", "en": "Biofinity XR", "ko": "쿠퍼비전 바이오피니티 XR", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 47000, "raw": "Biofinity XR"}], "spec": {"minSph": -20, "maxSph": 15, "bc": "8.6", "dia": "14.0", "noteKo": "고도근시·원시 XR(-20.00~+15.00) 대응 · Dk/t 171", "noteEn": "High myopia/hyperopia XR (-20.00~+15.00) · Dk/t 171"}}, {"id": "cooper:Clariti 1 day", "b": "cooper", "en": "Clariti 1 day", "ko": "쿠퍼비전 클래리티", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 23000, "raw": "Clariti 1 day 30 pcs"}, {"pcs": 90, "price": 58000, "raw": "Clariti 1 day 90 pcs"}], "spec": {"minSph": -10, "maxSph": 8, "bc": "8.6", "dia": "14.1", "noteKo": "실리콘 하이드로겔 가성비 입문용 (WetLoc)", "noteEn": "Value silicone hydrogel (WetLoc)"}}, {"id": "cooper:MyDay Spherical", "b": "cooper", "en": "MyDay Spherical", "ko": "쿠퍼비전 마이데이 근시", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 34000, "raw": "MyDay Spherical 30 pcs"}, {"pcs": 90, "price": 90000, "raw": "MyDay Spherical 90 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4", "dia": "14.2", "noteKo": "Dk/t 100 · 함수율 54% 부드러운 착용감 (Aquaform)", "noteEn": "Dk/t 100 · 54% water · Aquaform comfort"}}, {"id": "cooper:Proclear", "b": "cooper", "en": "Proclear", "ko": "쿠퍼비전 프로클리어", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 24000, "raw": "Proclear 30 pcs"}, {"pcs": 90, "price": 54000, "raw": "Proclear 90 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 90P(국내 유통) · CVK 공식 스펙", "noteEn": "1DAY 90-pack (KR retail) · CVK official specs", "src": "https://www.coopervision.co.kr/contact-lenses/proclear-1-day", "srcType": "official", "checked": "2026-12-18"}}, {"id": "cooper:Biofinity Toric", "b": "cooper", "en": "Biofinity Toric", "ko": "쿠퍼비전 바이오피니티 난시", "cat": "toric", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 43000, "raw": "Biofinity Toric"}], "spec": {"minSph": -10, "maxSph": 8, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.7", "dia": "14.5", "noteKo": "한달용 · 난시 축 안정성 우수", "noteEn": "Monthly · stable axis"}}, {"id": "cooper:Clariti 1 day Toric", "b": "cooper", "en": "Clariti 1 day Toric", "ko": "쿠퍼비전 클래리티 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 29000, "raw": "Clariti 1 day Toric 30 pcs"}, {"pcs": 90, "price": 79000, "raw": "Clariti 1 day Toric 90 pcs"}], "spec": {"minSph": -6, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.6", "dia": "14.3", "noteKo": "1DAY 30P · AXIS 10~180(10°) · 공식 품명 clariti 1 day toric", "noteEn": "1DAY 30-pack · AXIS 10–180 (10°) · official name clariti 1 day toric", "src": "https://www.coopervision.co.kr/contact-lenses/clariti-1-day-toric", "srcType": "official", "checked": "2026-12-18"}}, {"id": "cooper:MyDay Toric", "b": "cooper", "en": "MyDay Toric", "ko": "쿠퍼비전 마이데이 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 39000, "raw": "MyDay Toric 30 pcs"}, {"pcs": 90, "price": 103000, "raw": "MyDay Toric 90 pcs"}], "spec": {"minSph": -10, "maxSph": 8, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.6", "dia": "14.5", "noteKo": "Dk/t 80 · 고도근시(-10.00)/원시(+8.00) 난시 폭넓음", "noteEn": "Dk/t 80 · wide range to -10.00/+8.00"}}, {"id": "cooper:MyDay Multifocal", "b": "cooper", "en": "MyDay Multifocal", "ko": "쿠퍼비전 마이데이 멀티포컬", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 45000, "raw": "MyDay Multifocal 30 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4", "dia": "14.2", "noteKo": "Dk/t 109 · 원·중·근거리 자연스러운 전환 (신제품)", "noteEn": "Dk/t 109 · smooth distance/intermediate/near transition"}}, {"id": "cooper:Proclear Multifocal", "b": "cooper", "en": "Proclear Multifocal", "ko": "쿠퍼비전 프로클리어 멀티포컬", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 31000, "raw": "Proclear Multifocal 30 pcs"}, {"pcs": 90, "price": null, "raw": "Proclear Multifocal 90 pcs"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P/90P(공식 확인) · 90P 가격은 매장 확인 · ADD 최대 +2.50(단일 파워 프로파일) · 근거리 부스트", "noteEn": "1DAY 30/90-pack (confirmed) · 90-pack price at store · ADD up to +2.50 (single power profile) · near boost", "src": "https://coopervision.co.kr/contact-lenses/proclear-1-day-multifocal", "srcType": "official", "checked": "2026-12-19"}}, {"id": "alcon:AIR OPTIX NIGHT & DAY", "b": "alcon", "en": "AIR OPTIX NIGHT & DAY", "ko": "알콘 나이트앤데이", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 46000, "raw": "AIR OPTIX NIGHT & DAY"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.4 / 8.6", "dia": "13.8", "noteKo": "1MONTH 6P(유통) · 30일 연속 착용 · 알콘 공식", "noteEn": "1MONTH 6-pack (retail) · up to 30 days extended wear · Alcon official", "src": "https://www.myalcon.com/professional/contact-lenses/monthly/air-optix-night-day-aqua/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:AIR OPTIX plus HydraGlyde", "b": "alcon", "en": "AIR OPTIX plus HydraGlyde", "ko": "알콘 에어옵틱스 하이드라", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 30800, "raw": "AIR OPTIX plus HydraGlyde"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.6", "dia": "14.2", "noteKo": "1MONTH 6P · myalcon 6-ct 공식", "noteEn": "1MONTH 6-pack · myalcon 6-ct official", "src": "https://www.myalcon.com/professional/contact-lenses/monthly/air-optix-plus-hydraglyde/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:Dailies Total One", "b": "alcon", "en": "Dailies Total One", "ko": "알콘 데일리스 토탈원", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 40000, "raw": "Dailies Total One 30 pcs"}, {"pcs": 90, "price": 101000, "raw": "Dailies Total One 90 pcs"}], "spec": {"minSph": -12, "maxSph": 6, "bc": "8.5", "dia": "14.1", "noteKo": "표면 함수율 80%+ 워터그라디언트 프리미엄", "noteEn": "~100% surface water · Water Gradient premium"}}, {"id": "alcon:PRECISION7 Spherical", "b": "alcon", "en": "PRECISION7 Spherical", "ko": "알콘 프리시전7 근시(일주일)", "cat": "sphere", "cyc": "WEEKLY", "packs": [{"pcs": 12, "price": 39000, "raw": "PRECISION7 Spherical(Weekly)"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4", "dia": "14.2", "noteKo": "WEEKLY 12P/27P 공식 · 2026-05 한국 출시", "noteEn": "WEEKLY 12/27-pack official · launched in Korea May 2026", "src": "https://www.myalcon.com/professional/contact-lenses/weekly/precision7/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:Precision 1 Spherical", "b": "alcon", "en": "Precision 1 Spherical", "ko": "알콘 프리시전원 근시", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 30000, "raw": "Precision 1 Spherical 30 pcs"}, {"pcs": 90, "price": 74000, "raw": "Precision 1 Spherical 90 pcs"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.3", "dia": "14.2", "noteKo": "스마트서페이스 수분층 · 첫 착용 추천", "noteEn": "SmartSurface moisture layer · great for first-timers"}}, {"id": "alcon:Total 30 Spherical", "b": "alcon", "en": "Total 30 Spherical", "ko": "알콘 T30 근시용(한달)", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 49000, "raw": "Total 30 Spherical(Monthly)"}], "spec": {"minSph": -12, "maxSph": 8, "bc": "8.4", "dia": "14.2", "noteKo": "1MONTH 6P · 워터그라디언트 · 알콘 공식", "noteEn": "1MONTH 6-pack · Water Gradient · Alcon official", "src": "https://www.myalcon.com/professional/contact-lenses/monthly/total30/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:Dailies Total One Toric", "b": "alcon", "en": "Dailies Total One Toric", "ko": "알콘 토탈원 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 48000, "raw": "Dailies Total One Toric 30 pcs"}, {"pcs": 90, "price": 128000, "raw": "Dailies Total One Toric 90 pcs"}], "spec": {"minSph": -8, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.6", "dia": "14.5", "noteKo": "워터렌즈 8시 방향 프리즘 밸러스트", "noteEn": "Water Gradient · Precision Balance 8|4 design"}}, {"id": "alcon:PRECISION7 Toric", "b": "alcon", "en": "PRECISION7 Toric", "ko": "알콘 프리시전7 난시(일주일)", "cat": "toric", "cyc": "WEEKLY", "packs": [{"pcs": 12, "price": 47000, "raw": "PRECISION7 Toric(Weekly)"}], "spec": {"minSph": -10, "maxSph": 8, "cyls": [-0.75, -1.25, -1.75, -2.25, -2.75], "bc": "8.6", "dia": "14.5", "noteKo": "WEEKLY 12P/27P 공식 · AXIS 10~180(10°)", "noteEn": "WEEKLY 12/27-pack official · AXIS 10–180 (10°)", "src": "https://www.myalcon.com/professional/contact-lenses/weekly/precision7-for-astigmatism/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:Precision 1 Toric", "b": "alcon", "en": "Precision 1 Toric", "ko": "알콘 프리시전원 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 40000, "raw": "Precision 1 Toric 30 pcs"}, {"pcs": 90, "price": 94000, "raw": "Precision 1 Toric 90 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.6", "dia": "14.5", "noteKo": "근시+난시(0.00~-8.00) 전용 · 편안한 착용감", "noteEn": "Myopia + astigmatism (0.00~-8.00)"}}, {"id": "alcon:Total 30 Toric", "b": "alcon", "en": "Total 30 Toric", "ko": "알콘 T30 난시용(한달)", "cat": "toric", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 59000, "raw": "Total 30 Toric(Monthly)"}], "spec": {"minSph": -10, "maxSph": 8, "cyls": [-0.75, -1.25, -1.75, -2.25, -2.75], "bc": "8.6", "dia": "14.5", "noteKo": "1MONTH 6P · AXIS 10~180(10°) · 워터그라디언트", "noteEn": "1MONTH 6-pack · AXIS 10–180 (10°) · Water Gradient", "src": "https://www.myalcon.com/professional/contact-lenses/monthly/total30-astigmatism/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "alcon:AIR OPTIX plus HydraGlyde Multifocal", "b": "alcon", "en": "AIR OPTIX plus HydraGlyde Multifocal", "ko": "알콘 에어옵틱스하이드라MF", "cat": "multifocal", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 64000, "raw": "AIR OPTIX plus HydraGlyde Multifocal"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.6", "dia": "14.2", "noteKo": "한달용 · ADD LOW/MED/HIGH", "noteEn": "Monthly · ADD LOW/MED/HIGH"}}, {"id": "alcon:Dailies Total One Multifocal", "b": "alcon", "en": "Dailies Total One Multifocal", "ko": "알콘 데일리스 토탈원 멀티", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 56000, "raw": "Dailies Total One Multifocal 30 pcs"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.5", "dia": "14.1", "noteKo": "워터렌즈 · ADD LOW/MID/HIGH", "noteEn": "Water Gradient · ADD LOW/MID/HIGH"}}, {"id": "alcon:Total 30 Multifocal", "b": "alcon", "en": "Total 30 Multifocal", "ko": "알콘 T30 멀티포컬", "cat": "multifocal", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 85000, "raw": "Total 30 Multifocal"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.4", "dia": "14.2", "noteKo": "1MONTH 6P · ADD LO / MED / HI · 워터그라디언트", "noteEn": "1MONTH 6-pack · ADD LO / MED / HI · Water Gradient", "src": "https://www.myalcon.com/professional/contact-lenses/monthly/total30-multifocal/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:Biotrue ONEday Spherical", "b": "bl", "en": "Biotrue ONEday Spherical", "ko": "바슈롬 바이오트루 근시", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 26500, "raw": "Biotrue ONEday Spherical 30 pcs"}, {"pcs": 90, "price": 69500, "raw": "Biotrue ONEday Spherical 90 pcs"}], "spec": {"minSph": -12, "maxSph": -0.5, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · 30p -0.50~-12.00 / 90p -1.00~-12.00 · 공식", "noteEn": "1DAY 30/90-pack · 30p -0.50 to -12.00 / 90p -1.00 to -12.00 · official", "src": "https://www.bauschlomb.co.kr/btod", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:LACELLE", "b": "bl", "en": "LACELLE", "ko": "바슈롬 레이셀", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 33000, "raw": "LACELLE 30 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 12.7~13.0 · 공식 페이지에 스펙 표 없음(쇼핑몰 참고)", "noteEn": "1DAY 30-pack · G.DIA 12.7–13.0 · no spec table on official page (retail reference)", "src": "https://www.bauschlomb.co.kr/lacelle", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:LACELLE Monthly", "b": "bl", "en": "LACELLE Monthly", "ko": "바슈롬 레이셀 한달용", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 66000, "raw": "LACELLE Monthly 6 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.0", "noteKo": "1MONTH 6P · 쇼핑몰 참고", "noteEn": "1MONTH 6-pack · retail reference", "src": "https://www.bauschlomb.co.kr/colorfrp", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:Naturelle", "b": "bl", "en": "Naturelle", "ko": "바슈롬 내츄렐", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 59000, "raw": "Naturelle 30 pcs"}, {"pcs": 90, "price": 85000, "raw": "Naturelle 90 pcs"}], "spec": {"minSph": -9, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P(공식 확인) · G.DIA 12.6/12.8 · 90P 시크 브라운·퓨어 블랙", "noteEn": "1DAY 30/90-pack (confirmed) · G.DIA 12.6/12.8 · 90-pack in Chic Brown / Pure Black", "src": "https://www.bauschlomb.co.kr/naturelle", "srcType": "retail", "checked": "2026-12-19"}}, {"id": "bl:Optima 3-Month", "b": "bl", "en": "Optima 3-Month", "ko": "바슈롬 옵티마 3개월용", "cat": "sphere", "cyc": "3MONTH", "packs": [{"pcs": 4, "price": 60000, "raw": "Optima 3-Month 4 pcs"}], "spec": {"minSph": -9, "maxSph": -0.25, "bc": "8.7", "dia": "14.0", "noteKo": "3MONTH 4P · 허가 도수 +4.00~-9.00 · 공식 페이지 스펙 없음(쇼핑몰 참고)", "noteEn": "3MONTH 4-pack · approved power +4.00 to -9.00 · no official spec page (retail reference)", "src": "https://www.bausch.kr/ko-kr/our-products/contact-lenses/lenses-for-short-sighted-long-sighted/optima-fw/", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:SofLens", "b": "bl", "en": "SofLens", "ko": "바슈롬 소프렌", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 37000, "raw": "SofLens 30 pcs"}, {"pcs": 90, "price": 110000, "raw": "SofLens 90 pcs"}], "spec": {"minSph": -9, "maxSph": -1, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · 쇼핑몰 참고", "noteEn": "1DAY 30/90-pack · retail reference", "src": "https://www.davichmarket.com/products/G2506261728_11591", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:ULTRA", "b": "bl", "en": "ULTRA", "ko": "바슈롬 울트라", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 67000, "raw": "ULTRA 30 pcs"}, {"pcs": 90, "price": 180000, "raw": "ULTRA 90 pcs"}], "spec": {"minSph": -12, "maxSph": -0.5, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · 30p -0.50~-12.00 / 90p -1.00~-12.00 · 공식(울트라 원데이)", "noteEn": "1DAY 30/90-pack · 30p -0.50 to -12.00 / 90p -1.00 to -12.00 · official (ULTRA 1-Day)", "src": "https://www.bauschlomb.co.kr/uod", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:ULTRA Monthly Spherical", "b": "bl", "en": "ULTRA Monthly Spherical", "ko": "바슈롬 울트라 한달용 근시", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 69000, "raw": "ULTRA Monthly Spherical"}], "spec": {"minSph": -12, "maxSph": 6, "bc": "8.5 (국내 유통 8.6)", "dia": "14.2", "noteKo": "1MONTH 6P(공식 확인) · 공식 FitBetter +6.00~-12.00 · BC 공식 8.5·8.7 / 국내 유통 8.6 (허가증 확인 전 병기)", "noteEn": "1MONTH 6-pack (confirmed) · FitBetter +6.00 to -12.00 · BC official 8.5·8.7 / KR retail 8.6 (pending approval listing)", "src": "https://www.davichmarket.com/products/G2101121623_8557", "srcType": "retail", "checked": "2026-12-19"}}, {"id": "bl:Biotrue ONEday Toric", "b": "bl", "en": "Biotrue ONEday Toric", "ko": "바슈롬 바이오트루 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 33000, "raw": "Biotrue ONEday Toric 30 pcs"}], "spec": {"minSph": -9, "maxSph": 4, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.4", "dia": "14.5", "noteKo": "1DAY 30P · AXIS 10~180 (CYL별 축 제한)", "noteEn": "1DAY 30-pack · AXIS 10–180 (axis limits by CYL)", "src": "https://ecp.bauschcontactlenses.com/siteassets/pdf/bausch-lomb-portfolio-parameters.pdf/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:SofLens Toric", "b": "bl", "en": "SofLens Toric", "ko": "바슈롬 소프렌 난시", "cat": "toric", "cyc": "2WEEK", "packs": [{"pcs": 6, "price": 49000, "raw": "SofLens Toric"}], "spec": {"minSph": -9, "maxSph": 6, "cyls": [-0.75, -1.25, -1.75, -2.25, -2.75], "bc": "8.5", "dia": "14.5", "noteKo": "2WEEK 6P · 소프렌즈66 토릭 기준(데일리와 다름) · AXIS 10~180", "noteEn": "2WEEK 6-pack · SofLens66 Toric basis (not daily) · AXIS 10–180", "src": "https://ecp.bauschcontactlenses.com/siteassets/pdf/bausch-lomb-portfolio-parameters.pdf/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:ULTRA Monthly Toric", "b": "bl", "en": "ULTRA Monthly Toric", "ko": "바슈롬 울트라 한달용 난시", "cat": "toric", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 96000, "raw": "ULTRA Monthly Toric"}], "spec": {"minSph": -9, "maxSph": 6, "cyls": [-0.75, -1.25, -1.75, -2.25, -2.75], "bc": "8.6", "dia": "14.5", "noteKo": "1MONTH 6P · AXIS 10~180(10°) · ULTRA for Astigmatism", "noteEn": "1MONTH 6-pack · AXIS 10–180 (10°) · ULTRA for Astigmatism", "src": "https://ecp.bauschcontactlenses.com/siteassets/pdf/bausch-lomb-portfolio-parameters.pdf/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:Biotrue ONEday Multifocal", "b": "bl", "en": "Biotrue ONEday Multifocal", "ko": "바슈롬 바이오트루 멀티", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 35000, "raw": "Biotrue ONEday Multifocal"}], "spec": {"minSph": -9, "maxSph": 6, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · ADD Low +0.75~+1.50 / High +1.75~+2.50", "noteEn": "1DAY 30-pack · ADD Low +0.75–+1.50 / High +1.75–+2.50", "src": "https://ecp.bauschcontactlenses.com/siteassets/pdf/bausch-lomb-portfolio-parameters.pdf/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "bl:ULTRA 1-Day Multifocal", "b": "bl", "en": "ULTRA 1-Day Multifocal", "ko": "바슈롬 울트라 원데이 MF", "cat": "multifocal", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 85000, "raw": "ULTRA 1-Day Multifocal"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · ADD Low +0.75~+1.50 / High +1.75~+2.50 · 쇼핑몰 참고(2026-02 출시)", "noteEn": "1DAY 30-pack · ADD Low +0.75–+1.50 / High +1.75–+2.50 · retail reference (launched Feb 2026)", "src": "https://www.bauschlomb.co.kr/cleardaily/?idx=125", "srcType": "retail", "checked": "2026-12-18"}}, {"id": "bl:ULTRA Monthly Multifocal", "b": "bl", "en": "ULTRA Monthly Multifocal", "ko": "바슈롬 울트라 한달용 MF", "cat": "multifocal", "cyc": "1MONTH", "packs": [{"pcs": 6, "price": 125000, "raw": "ULTRA Monthly Multifocal"}], "spec": {"minSph": -10, "maxSph": 6, "bc": "8.5", "dia": "14.2", "noteKo": "1MONTH 6P · ADD Low +0.75~+1.50 / High +1.75~+2.50 · ULTRA for Presbyopia", "noteEn": "1MONTH 6-pack · ADD Low +0.75–+1.50 / High +1.75–+2.50 · ULTRA for Presbyopia", "src": "https://ecp.bauschcontactlenses.com/siteassets/pdf/bausch-lomb-portfolio-parameters.pdf/", "srcType": "official", "checked": "2026-12-18"}}, {"id": "interojo:Clalen O2O2", "b": "interojo", "en": "Clalen O2O2", "ko": "인터로조 클라렌 O2O2", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 37000, "raw": "Clalen O2O2 30 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 12.9~13.0 · 투명/컬러 제품 구분 확인 필요", "noteEn": "1DAY 30-pack · G.DIA 12.9–13.0 · confirm clear vs color product", "src": "https://app.clalen.com/products/35", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Jazz Black", "b": "interojo", "en": "Jazz Black", "ko": "인터로조 제즈블랙", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 35000, "raw": "Jazz Black 30 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P(판매몰)·40P 공식 · G.DIA 12.9", "noteEn": "1DAY 30-pack (retail) · 40-pack official · G.DIA 12.9", "src": "https://app.clalen.com/products/2", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Rhapsody", "b": "interojo", "en": "Rhapsody", "ko": "인터로조 랩소디", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 35000, "raw": "Rhapsody 30 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · G.DIA 12.7", "noteEn": "1DAY 30/90-pack · G.DIA 12.7", "src": "https://app.clalen.com/products/3", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Soul Brown", "b": "interojo", "en": "Soul Brown", "ko": "인터로조 소울브라운", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 35000, "raw": "Soul Brown 30 pcs"}, {"pcs": 90, "price": 64000, "raw": "Soul Brown 90 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · G.DIA 12.9", "noteEn": "1DAY 30/90-pack · G.DIA 12.9", "src": "https://app.clalen.com/products/1", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Suzy Gray", "b": "interojo", "en": "Suzy Gray", "ko": "인터로조 수지그레이", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 30000, "raw": "Suzy Gray 30 pcs"}, {"pcs": 90, "price": 76000, "raw": "Suzy Gray 90 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P/90P · G.DIA 12.9", "noteEn": "1DAY 30/90-pack · G.DIA 12.9", "src": "https://app.clalen.com/products/11", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Clalen Alicia Toric", "b": "interojo", "en": "Clalen Alicia Toric", "ko": "인터로조 클라렌 알리사 토릭", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 69000, "raw": "Clalen Alicia Toric 30 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "cyls": [-0.75, -1.25, -1.75], "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 12.9 · CYL -0.75~-1.75 · AXIS 180", "noteEn": "1DAY 30-pack · G.DIA 12.9 · CYL -0.75 to -1.75 · AXIS 180", "src": "https://app.clalen.com/products/13", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Clalen Halo Toric", "b": "interojo", "en": "Clalen Halo Toric", "ko": "인터로조 클라렌 헤일로 토릭", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 50000, "raw": "Clalen Halo Toric 30 pcs"}], "spec": {"minSph": -9, "maxSph": 0, "cyls": [-0.75, -1.25, -1.75], "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 브라운 12.7 / 그레이 12.8 · CYL -0.75~-1.75 · AXIS 180", "noteEn": "1DAY 30-pack · G.DIA Brown 12.7 / Gray 12.8 · CYL -0.75 to -1.75 · AXIS 180", "src": "https://app.clalen.com/products/14", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "interojo:Clalen O2O2 Toric", "b": "interojo", "en": "Clalen O2O2 Toric", "ko": "인터로조 클라렌 O2O2 토릭", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 38000, "raw": "Clalen O2O2 Toric 30 pcs"}], "spec": {"minSph": -10, "maxSph": 0, "cyls": [-0.75, -1.25, -1.75], "bc": "8.6", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 12.9 · CYL -0.75~-1.75 · AXIS 180", "noteEn": "1DAY 30-pack · G.DIA 12.9 · CYL -0.75 to -1.75 · AXIS 180", "src": "https://app.clalen.com/products/57", "srcType": "mixed", "checked": "2026-12-18"}}, {"id": "davich:Air Routine", "b": "davich", "en": "Air Routine", "ko": "다비치렌즈 에어루틴", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 23000, "raw": "Air Routine 30 pcs"}], "spec": {"minSph": -10, "maxSph": -1, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P · MPC+HEMA 함수율 60%", "noteEn": "1DAY 30P · MPC+HEMA · 60% water"}}, {"id": "davich:Aqua", "b": "davich", "en": "Aqua", "ko": "다비치렌즈 아쿠아", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 30, "price": 32000, "raw": "Aqua 30 pcs"}], "spec": {"minSph": -10, "maxSph": -0.5, "bc": "8.7", "dia": "14.2", "noteKo": "3DAY 30P · 실리콘 하이드로겔 함수율 45%", "noteEn": "3DAY 30P · silicone hydrogel · 45% water"}}, {"id": "davich:Aqua Spherical", "b": "davich", "en": "Aqua Spherical", "ko": "다비치렌즈 아쿠아 근시", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 2, "price": 15000, "raw": "Aqua Spherical2 Packs"}], "spec": {"minSph": -8, "maxSph": -0.5, "bc": "8.7", "dia": "14.2", "noteKo": "1MONTH 2P · 실리콘 하이드로겔 함수율 40%", "noteEn": "1MONTH 2P · silicone hydrogel · 40% water"}}, {"id": "davich:Balancy", "b": "davich", "en": "Balancy", "ko": "다비치렌즈 밸런시", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 10, "price": 15000, "raw": "Balancy 10 pcs"}, {"pcs": 30, "price": 39000, "raw": "Balancy 30 pcs"}], "spec": {"minSph": -10, "maxSph": -0.5, "bc": "8.7", "dia": "14.2", "noteKo": "3DAY 10P/30P · MPC+실리콘 하이드로겔 함수율 53%", "noteEn": "3DAY 10P/30P · MPC+silicone hydrogel · 53% water"}}, {"id": "davich:Belle / Like You", "b": "davich", "en": "Belle / Like You", "ko": "다비치렌즈 벨르 / 라이크유", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 20, "price": 25000, "raw": "Belle 20 pcs / Like You 20 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.6 / 8.7", "dia": "14.2", "noteKo": "1DAY 20P · G.DIA 13.2mm · 벨르 BC 8.6(MPC+SH 50%) / 라이크유 BC 8.7(MPC+HEMA 60%)", "noteEn": "1DAY 20P · G.DIA 13.2mm · Belle BC 8.6 (MPC+SH 50%) / Like You BC 8.7 (MPC+HEMA 60%)"}}, {"id": "davich:Cloud", "b": "davich", "en": "Cloud", "ko": "다비치렌즈 클라우드", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 20000, "raw": "Cloud 20 pcs"}, {"pcs": 80, "price": 75000, "raw": "Cloud 80 pcs"}, {"pcs": 10, "price": 19000, "raw": "Cloud 10 pcs"}], "spec": {"minSph": -10, "maxSph": -0.5, "bc": "8.7", "dia": "14.2", "noteKo": "3DAY 20P · 실리콘 하이드로겔 함수율 45%", "noteEn": "3DAY 20P · silicone hydrogel · 45% water"}}, {"id": "davich:Diary", "b": "davich", "en": "Diary", "ko": "다비치렌즈 데이어리", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 28000, "raw": "Diary 20 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "3DAY 20P · G.DIA 13.3mm · 실리콘 하이드로겔 함수율 42%", "noteEn": "3DAY 20P · G.DIA 13.3mm · silicone hydrogel · 42% water"}}, {"id": "davich:Doublelic Mix", "b": "davich", "en": "Doublelic Mix", "ko": "다비치렌즈 러블리믹스", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 30, "price": 27000, "raw": "Doublelic Mix 30 pcs"}], "spec": {"minSph": -10, "maxSph": -1, "bc": "8.6", "dia": "14.0", "noteKo": "3DAY 30P · 실리콘 하이드로겔 함수율 42%", "noteEn": "3DAY 30P · silicone hydrogel · 42% water"}}, {"id": "davich:Forea Fixing 1-Day", "b": "davich", "en": "Forea Fixing 1-Day", "ko": "다비치렌즈 포레아 픽싱 원데이", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 10, "price": 25000, "raw": "Forea Fixing 1-Day"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 10P · G.DIA 13.2mm · 실리콘 하이드로겔 함수율 45%", "noteEn": "1DAY 10P · G.DIA 13.2mm · silicone hydrogel · 45% water"}}, {"id": "davich:Grace / Dear B", "b": "davich", "en": "Grace / Dear B", "ko": "다비치렌즈 그레이스 / 디어비", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 29000, "raw": "Grace 30 pcs / Dear B 30 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 13.0mm · 실리콘 하이드로겔 함수율 45% (원더렌즈 그레이스 1DAY 확정 · 디어비 동일)", "noteEn": "1DAY 30P · G.DIA 13.0mm · silicone hydrogel · 45% water (Wonder Lens Grace confirmed 1DAY · Dear B same)"}}, {"id": "davich:Merci / Scotch", "b": "davich", "en": "Merci / Scotch", "ko": "다비치렌즈 메르시 / 스카치", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 10, "price": 20000, "raw": "Merci / Scotch 10 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "3DAY 10P · G.DIA 메르시 13.1 / 스카치 13.0mm · 실리콘 하이드로겔 함수율 45%", "noteEn": "3DAY 10P · G.DIA Merci 13.1 / Scotch 13.0mm · silicone hydrogel · 45% water"}}, {"id": "davich:Miracle / Lovely", "b": "davich", "en": "Miracle / Lovely", "ko": "다비치렌즈 미라클 / 러블리", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 10, "price": 20000, "raw": "Miracle / Lovely 10 pcs"}], "spec": null}, {"id": "davich:Mute / New Rich", "b": "davich", "en": "Mute / New Rich", "ko": "다비치렌즈 뮤트 / 뉴리시", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 10, "price": 18000, "raw": "Mute 10 pcs / New Rich 10 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.6", "dia": "14.0", "noteKo": "3DAY 10P · G.DIA 13.3mm · 실리콘 하이드로겔 함수율 42% (뮤트 기준)", "noteEn": "3DAY 10P · G.DIA 13.3mm · silicone hydrogel · 42% water (Mute)"}}, {"id": "davich:New Miracle / Dolce Ring", "b": "davich", "en": "New Miracle / Dolce Ring", "ko": "다비치렌즈 뉴미라클 / 돌체링", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 28000, "raw": "New Miracle / Dolce Ring 20 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "3DAY 20P · G.DIA 13.2~13.3mm · 실리콘 하이드로겔 함수율 45% (뉴미라클 3DAY 20P / 돌체링 1MONTH 2P)", "noteEn": "3DAY 20P · G.DIA 13.2~13.3mm · silicone hydrogel · 45% water (New Miracle 3DAY 20P / Dolce Ring 1MONTH 2P)"}}, {"id": "davich:New Starry / Aurora", "b": "davich", "en": "New Starry / Aurora", "ko": "다비치렌즈 뉴스타리 / 오로라", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 28000, "raw": "New Starry / Aurora 20 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "3DAY 20P · G.DIA 뉴스타리 13.1 / 오로라 13.2mm · 실리콘 하이드로겔 함수율 45%", "noteEn": "3DAY 20P · G.DIA New Starry 13.1 / Aurora 13.2mm · silicone hydrogel · 45% water"}}, {"id": "davich:Palette / Lovely Mix", "b": "davich", "en": "Palette / Lovely Mix", "ko": "다비치렌즈 팔레트 / 러블리믹스", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 26000, "raw": "Palette / Lovely Mix 20 pcs"}], "spec": null}, {"id": "davich:Pure Ring / Objet", "b": "davich", "en": "Pure Ring / Objet", "ko": "다비치렌즈 퓨어링 / 오브제", "cat": "sphere", "cyc": "1MONTH", "packs": [{"pcs": 30, "price": 29000, "raw": "Pure Ring 30 pcs / Objet 30 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "퓨어링 1MONTH 2P(G.DIA 13.0) / 오브제 1DAY 30P(G.DIA 13.2) · 함수율 45%", "noteEn": "Pure Ring 1MONTH 2P (G.DIA 13.0) / Objet 1DAY 30P (G.DIA 13.2) · 45% water"}}, {"id": "davich:Reve / Dewy", "b": "davich", "en": "Reve / Dewy", "ko": "다비치렌즈 레브 / 듀우이", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 10, "price": 15000, "raw": "Reve / Dewy 10 pcs"}], "spec": null}, {"id": "davich:Rosy D / Dear Day", "b": "davich", "en": "Rosy D / Dear Day", "ko": "다비치렌즈 로시디 / 디어데이", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 10, "price": 15000, "raw": "Rosy D / Dear Day 10 pcs"}], "spec": null}, {"id": "davich:Routine", "b": "davich", "en": "Routine", "ko": "다비치렌즈 루틴", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 27000, "raw": "Routine 30 pcs"}, {"pcs": 90, "price": 79000, "raw": "Routine 90 pcs"}], "spec": {"minSph": -8, "maxSph": -0.5, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P/90P · MPC+실리콘 하이드로겔 함수율 53%", "noteEn": "1DAY 30P/90P · MPC+silicone hydrogel · 53% water"}}, {"id": "davich:Selene", "b": "davich", "en": "Selene", "ko": "다비치렌즈 셀레네", "cat": "sphere", "cyc": "3DAY", "packs": [{"pcs": 20, "price": 28000, "raw": "Selene 20 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.6", "dia": "14.2", "noteKo": "3DAY 20P · G.DIA 13.8mm · MPC+실리콘 하이드로겔 함수율 45%", "noteEn": "3DAY 20P · G.DIA 13.8mm · MPC+silicone hydrogel · 45% water"}}, {"id": "davich:Wooju", "b": "davich", "en": "Wooju", "ko": "다비치렌즈 우쥬", "cat": "sphere", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 29000, "raw": "Wooju 30 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P · G.DIA 13.3mm · 실리콘 하이드로겔 함수율 45%", "noteEn": "1DAY 30P · G.DIA 13.3mm · silicone hydrogel · 45% water"}}, {"id": "davich:Air Routine Toric", "b": "davich", "en": "Air Routine Toric", "ko": "다비치렌즈 에어루틴 난시", "cat": "toric", "cyc": "1DAY", "packs": [{"pcs": 30, "price": 27000, "raw": "Air Routine Toric 30 pcs"}], "spec": {"minSph": -8, "maxSph": 0, "cyls": [-0.75, -1.25, -1.75], "bc": "8.7", "dia": "14.2", "noteKo": "1DAY 30P · MPC+HEMA 함수율 60%", "noteEn": "1DAY 30P · MPC+HEMA · 60% water"}}, {"id": "davich:Aqua Toric", "b": "davich", "en": "Aqua Toric", "ko": "다비치렌즈 아쿠아 난시", "cat": "toric", "cyc": "1MONTH", "packs": [{"pcs": 30, "price": 39000, "raw": "Aqua Toric 30 pcs"}, {"pcs": 2, "price": 20000, "raw": "Aqua Toric2 Packs"}], "spec": {"minSph": -8, "maxSph": -0.5, "cyls": [-0.75, -1.25, -1.75, -2.25], "bc": "8.7 / 8.6", "dia": "14.2 / 14.0", "noteKo": "3DAY 30P(BC 8.7·DIA 14.2) / 1MONTH 2P(BC 8.6·DIA 14.0) · 함수율 45% / 40%", "noteEn": "3DAY 30P (BC 8.7·DIA 14.2) / 1MONTH 2P (BC 8.6·DIA 14.0) · 45% / 40% water"}}];
   // 매장 가격표(2026-12-18) 기준 이름 + 이전 표기·다비치 PB 시리즈명 검색 별칭
-  const LINE_ALIAS = {"acuvue:1-Day ACUVUE DEFINE New": "디파인 뉴 디파인뉴 1-Day 디파인", "acuvue:1-Day ACUVUE DEFINE Young": "디파인 영 디파인영 1-Day 디파인", "acuvue:1-Day ACUVUE Moist": "1-Day 모이스트", "acuvue:ACUVUE Oasys 1-Day": "오아시스 1-Day 오아시스 1데이 원데이", "acuvue:ACUVUE Oasys 2-Week": "오아시스 2주용", "acuvue:ACUVUE Oasys Max 1-Day": "오아시스 맥스 오아시스 맥스 1-Day 맥스", "acuvue:ACUVUE Vita Spherical": "비타 구면 비타", "acuvue:1-Day ACUVUE Moist Toric": "모이스트 난시 1-Day", "acuvue:ACUVUE Oasys 1-Day Toric": "오아시스 1-Day 난시", "acuvue:ACUVUE Oasys 2-Week Toric": "오아시스 2주용 난시 오아시즈2주 난시", "acuvue:ACUVUE Oasys Max 1-Day Toric": "오아시스 맥스 난시", "acuvue:ACUVUE Vita Toric": "비타", "acuvue:1-Day ACUVUE Moist Multifocal": "모이스트 멀티", "acuvue:ACUVUE Oasys Max 1-Day Multifocal": "오아시스 맥스 멀티 오아시스 맥스 1-Day 멀티포컬", "acuvue:ACUVUE Oasys Max Multifocal Toric": "오아시스 맥스 멀티포컬 난시 맥스 멀티토릭", "cooper:Biofinity": "바이오피니티", "cooper:Biofinity Energys": "바이오피니티 에너지", "cooper:Biofinity XR": "바이오피니티", "cooper:Clariti 1 day": "클래리티 원데이 클래리티 1day", "cooper:MyDay Spherical": "마이데이 구면 마이데이", "cooper:Proclear": "프로클리어 원데이", "cooper:Biofinity Toric": "바이오피니티 토릭", "cooper:Clariti 1 day Toric": "클래리티 원데이 난시 클래리티 토릭", "cooper:MyDay Toric": "마이데이 토릭", "cooper:MyDay Multifocal": "마이데이 멀티", "cooper:Proclear Multifocal": "프로클리어 멀티", "alcon:AIR OPTIX NIGHT & DAY": "에어옵틱스 나이트 앤 데이 나이트데이 나이트 & 데이", "alcon:AIR OPTIX plus HydraGlyde": "에어옵틱스 플러스 하이드라글라이드 하이드라글라이드", "alcon:Dailies Total One": "데일리스 토탈원 토탈원", "alcon:PRECISION7 Spherical": "프리시전7 프리시전 7 구면 일주일", "alcon:Precision 1 Spherical": "프리시전 1 프리시전1 구면", "alcon:Total 30 Spherical": "토탈 30 토탈30 구면 한달", "alcon:Dailies Total One Toric": "데일리스 토탈원 토릭", "alcon:PRECISION7 Toric": "프리시전7", "alcon:Precision 1 Toric": "프리시전 1 프리시전1", "alcon:Total 30 Toric": "토탈 30 토탈30", "alcon:AIR OPTIX plus HydraGlyde Multifocal": "에어옵틱스 하이드라글라이드 멀티포컬 MF 멀티", "alcon:Dailies Total One Multifocal": "토탈원 멀티포컬", "alcon:Total 30 Multifocal": "토탈 30 토탈30 멀티포컬", "bl:Biotrue ONEday Spherical": "바이오트루 원데이 구면", "bl:LACELLE": "라셀", "bl:LACELLE Monthly": "라셀 한달용", "bl:Naturelle": "네추렐", "bl:Optima 3-Month": "옵티마 3개월", "bl:SofLens": "소프렌 원데이", "bl:ULTRA": "울트라 원데이", "bl:ULTRA Monthly Spherical": "울트라 한달용 구면", "bl:Biotrue ONEday Toric": "바이오트루 원데이 토릭", "bl:SofLens Toric": "소프렌 토릭", "bl:ULTRA Monthly Toric": "울트라 한달용 토릭", "bl:Biotrue ONEday Multifocal": "바이오트루 멀티포컬", "bl:ULTRA 1-Day Multifocal": "울트라 1-Day 멀티포컬", "bl:ULTRA Monthly Multifocal": "울트라 한달용 멀티포컬", "interojo:Clalen O2O2": "오투오투", "interojo:Jazz Black": "재즈 블랙 재즈블랙", "interojo:Rhapsody": "렙소디", "interojo:Soul Brown": "소울 브라운", "interojo:Suzy Gray": "수지 그레이", "interojo:Clalen Alicia Toric": "알리시아 알리시아 토릭", "interojo:Clalen Halo Toric": "할로 토릭 할로", "interojo:Clalen O2O2 Toric": "오투오투 토릭", "davich:Air Routine": "원더투명 에어 루틴", "davich:Aqua": "뜨레뷰 3일 투명 아쿠아", "davich:Aqua Spherical": "뜨레뷰 1달투명 1달투명 아쿠아 구면 아쿠아근시", "davich:Balancy": "뜨레뷰 3일 투명 밸런시", "davich:Belle / Like You": "뜨레뷰 1일 컬러 벨 라이크유 벨/라이크유", "davich:Cloud": "뜨레뷰 3일 투명 클라우드 3주투명", "davich:Diary": "뜨레뷰 3일 컬러 다이어리", "davich:Doublelic Mix": "뜨레뷰 3일 투명 더블릭 믹스 더블릭", "davich:Forea Fixing 1-Day": "뜨레뷰 1일 컬러 포레아 픽싱 1-Day 포레아", "davich:Grace / Dear B": "뜨레뷰 1일 컬러 그레이스 디어비", "davich:Merci / Scotch": "뜨레뷰 3일 컬러", "davich:Miracle / Lovely": "3주컬러 미라클 러블리", "davich:Mute / New Rich": "뜨레뷰 3일 컬러 뉴리치 뉴 리치", "davich:New Miracle / Dolce Ring": "뜨레뷰 3일 컬러", "davich:New Starry / Aurora": "뜨레뷰 3일 컬러", "davich:Palette / Lovely Mix": "뜨레뷰 3일 컬러 러블리 믹스", "davich:Pure Ring / Objet": "뜨레뷰 1일 컬러", "davich:Reve / Dewy": "뜨레뷰 1일 컬러", "davich:Rosy D / Dear Day": "뜨레뷰 1일 컬러 로시디 디어데이", "davich:Routine": "원더투명", "davich:Selene": "뜨레뷰 3일 컬러", "davich:Wooju": "뜨레뷰 1일 컬러", "davich:Air Routine Toric": "원더투명 에어 루틴 토릭", "davich:Aqua Toric": "뜨레뷰 3일 투명 아쿠아 토릭 아쿠아난시"};
-  const ITEMS = [{"b": "acuvue", "n": "1-Day ACUVUE DEFINE New 30 pcs", "ko": "아큐브 NEW 디파인", "p": 41000, "pcs": 30, "l": "acuvue:1-Day ACUVUE DEFINE New", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE DEFINE New 90 pcs", "ko": "아큐브 NEW 디파인", "p": 100000, "pcs": 90, "l": "acuvue:1-Day ACUVUE DEFINE New", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE DEFINE Young 30 pcs", "ko": "아큐브 YOUNG 디파인", "p": 41000, "pcs": 30, "l": "acuvue:1-Day ACUVUE DEFINE Young", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE DEFINE Young 90 pcs", "ko": "아큐브 YOUNG 디파인", "p": 100000, "pcs": 90, "l": "acuvue:1-Day ACUVUE DEFINE Young", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE Moist 30 pcs", "ko": "아큐브 모이스트", "p": 26000, "pcs": 30, "l": "acuvue:1-Day ACUVUE Moist", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE Moist 90 pcs", "ko": "아큐브 모이스트", "p": 68000, "pcs": 90, "l": "acuvue:1-Day ACUVUE Moist", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE Moist Multifocal 30 pcs", "ko": "아큐브 모이스트 멀티포컬", "p": 35000, "pcs": 30, "l": "acuvue:1-Day ACUVUE Moist Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE Moist Toric 30 pcs", "ko": "아큐브 모이스트 난시용", "p": 31000, "pcs": 30, "l": "acuvue:1-Day ACUVUE Moist Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE Moist Toric 90 pcs", "ko": "아큐브 모이스트 난시용", "p": 85000, "pcs": 90, "l": "acuvue:1-Day ACUVUE Moist Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys 1-Day 30 pcs", "ko": "아큐브 오아시스 원데이", "p": 36000, "pcs": 30, "l": "acuvue:ACUVUE Oasys 1-Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys 1-Day 90 pcs", "ko": "아큐브 오아시스 원데이", "p": 94000, "pcs": 90, "l": "acuvue:ACUVUE Oasys 1-Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys 1-Day Toric 30 pcs", "ko": "아큐브 오아시스 원데이 난시", "p": 41000, "pcs": 30, "l": "acuvue:ACUVUE Oasys 1-Day Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys 1-Day Toric 90 pcs", "ko": "아큐브 오아시스 원데이 난시", "p": 103000, "pcs": 90, "l": "acuvue:ACUVUE Oasys 1-Day Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys 2-Week 12 pcs", "ko": "아큐브 오아시스 2주", "p": 46000, "pcs": 12, "l": "acuvue:ACUVUE Oasys 2-Week", "cat": "sphere", "cyc": "2WEEK"}, {"b": "acuvue", "n": "ACUVUE Oasys 2-Week 6 pcs", "ko": "아큐브 오아시스 2주", "p": 25000, "pcs": 6, "l": "acuvue:ACUVUE Oasys 2-Week", "cat": "sphere", "cyc": "2WEEK"}, {"b": "acuvue", "n": "ACUVUE Oasys 2-Week Toric", "ko": "아큐브 오아시스 2주 난시", "p": 30000, "pcs": 6, "l": "acuvue:ACUVUE Oasys 2-Week Toric", "cat": "toric", "cyc": "2WEEK"}, {"b": "acuvue", "n": "ACUVUE Oasys Max 1-Day 30 pcs", "ko": "아큐브 오아시스 원데이 MAX", "p": 42000, "pcs": 30, "l": "acuvue:ACUVUE Oasys Max 1-Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys Max 1-Day 90 pcs", "ko": "아큐브 오아시스 원데이 MAX", "p": 108000, "pcs": 90, "l": "acuvue:ACUVUE Oasys Max 1-Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys Max 1-Day Multifocal 30 pcs", "ko": "아큐브 오아시스 원데이 MAX 멀티", "p": 47000, "pcs": 30, "l": "acuvue:ACUVUE Oasys Max 1-Day Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys Max 1-Day Multifocal 90 pcs", "ko": "아큐브 오아시스 원데이 MAX 멀티", "p": 125000, "pcs": 90, "l": "acuvue:ACUVUE Oasys Max 1-Day Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys Max 1-Day Toric 30 pcs", "ko": "아큐브 오아시스 원데이 MAX 난시", "p": 47000, "pcs": 30, "l": "acuvue:ACUVUE Oasys Max 1-Day Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys Max Multifocal Toric 30 pcs", "ko": "아큐브 오아시스 MAX 멀티 난시", "p": 52000, "pcs": 30, "l": "acuvue:ACUVUE Oasys Max Multifocal Toric", "cat": "multifocal", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Vita Spherical 6 pcs", "ko": "아큐브 비타 근시", "p": 32000, "pcs": 6, "l": "acuvue:ACUVUE Vita Spherical", "cat": "sphere", "cyc": "1MONTH"}, {"b": "acuvue", "n": "ACUVUE Vita Toric 6 pcs", "ko": "아큐브 비타 난시", "p": 42000, "pcs": 6, "l": "acuvue:ACUVUE Vita Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "cooper", "n": "Biofinity", "ko": "쿠퍼비전 바이오피니티", "p": 35000, "pcs": 6, "l": "cooper:Biofinity", "cat": "sphere", "cyc": "1MONTH"}, {"b": "cooper", "n": "Biofinity Energys", "ko": "쿠퍼비전 바이오피니티 에너지스", "p": 63000, "pcs": 6, "l": "cooper:Biofinity Energys", "cat": "sphere", "cyc": "1MONTH"}, {"b": "cooper", "n": "Biofinity Toric", "ko": "쿠퍼비전 바이오피니티 난시", "p": 43000, "pcs": 6, "l": "cooper:Biofinity Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "cooper", "n": "Biofinity XR", "ko": "쿠퍼비전 바이오피니티 XR", "p": 47000, "pcs": 6, "l": "cooper:Biofinity XR", "cat": "sphere", "cyc": "1MONTH"}, {"b": "cooper", "n": "Clariti 1 day 30 pcs", "ko": "쿠퍼비전 클래리티", "p": 23000, "pcs": 30, "l": "cooper:Clariti 1 day", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "Clariti 1 day 90 pcs", "ko": "쿠퍼비전 클래리티", "p": 58000, "pcs": 90, "l": "cooper:Clariti 1 day", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "Clariti 1 day Toric 30 pcs", "ko": "쿠퍼비전 클래리티 난시", "p": 29000, "pcs": 30, "l": "cooper:Clariti 1 day Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "cooper", "n": "Clariti 1 day Toric 90 pcs", "ko": "쿠퍼비전 클래리티 난시", "p": 79000, "pcs": 90, "l": "cooper:Clariti 1 day Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "cooper", "n": "MyDay Multifocal 30 pcs", "ko": "쿠퍼비전 마이데이 멀티포컬", "p": 45000, "pcs": 30, "l": "cooper:MyDay Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "cooper", "n": "MyDay Spherical 30 pcs", "ko": "쿠퍼비전 마이데이 근시", "p": 34000, "pcs": 30, "l": "cooper:MyDay Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "MyDay Spherical 90 pcs", "ko": "쿠퍼비전 마이데이 근시", "p": 90000, "pcs": 90, "l": "cooper:MyDay Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "MyDay Toric 30 pcs", "ko": "쿠퍼비전 마이데이 난시", "p": 39000, "pcs": 30, "l": "cooper:MyDay Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "cooper", "n": "MyDay Toric 90 pcs", "ko": "쿠퍼비전 마이데이 난시", "p": 103000, "pcs": 90, "l": "cooper:MyDay Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "cooper", "n": "Proclear 30 pcs", "ko": "쿠퍼비전 프로클리어", "p": 24000, "pcs": 30, "l": "cooper:Proclear", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "Proclear 90 pcs", "ko": "쿠퍼비전 프로클리어", "p": 54000, "pcs": 90, "l": "cooper:Proclear", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "Proclear Multifocal 30 pcs", "ko": "쿠퍼비전 프로클리어 멀티포컬", "p": 31000, "pcs": 30, "l": "cooper:Proclear Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "alcon", "n": "AIR OPTIX NIGHT & DAY", "ko": "알콘 나이트앤데이", "p": 46000, "pcs": 6, "l": "alcon:AIR OPTIX NIGHT & DAY", "cat": "sphere", "cyc": "1MONTH"}, {"b": "alcon", "n": "AIR OPTIX plus HydraGlyde", "ko": "알콘 에어옵틱스 하이드라", "p": 30800, "pcs": 6, "l": "alcon:AIR OPTIX plus HydraGlyde", "cat": "sphere", "cyc": "1MONTH"}, {"b": "alcon", "n": "AIR OPTIX plus HydraGlyde Multifocal", "ko": "알콘 에어옵틱스하이드라MF", "p": 64000, "pcs": 6, "l": "alcon:AIR OPTIX plus HydraGlyde Multifocal", "cat": "multifocal", "cyc": "1MONTH"}, {"b": "alcon", "n": "Dailies Total One 30 pcs", "ko": "알콘 데일리스 토탈원", "p": 40000, "pcs": 30, "l": "alcon:Dailies Total One", "cat": "sphere", "cyc": "1DAY"}, {"b": "alcon", "n": "Dailies Total One 90 pcs", "ko": "알콘 데일리스 토탈원", "p": 101000, "pcs": 90, "l": "alcon:Dailies Total One", "cat": "sphere", "cyc": "1DAY"}, {"b": "alcon", "n": "Dailies Total One Multifocal 30 pcs", "ko": "알콘 데일리스 토탈원 멀티", "p": 56000, "pcs": 30, "l": "alcon:Dailies Total One Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "alcon", "n": "Dailies Total One Toric 30 pcs", "ko": "알콘 토탈원 난시", "p": 48000, "pcs": 30, "l": "alcon:Dailies Total One Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "alcon", "n": "Dailies Total One Toric 90 pcs", "ko": "알콘 토탈원 난시", "p": 128000, "pcs": 90, "l": "alcon:Dailies Total One Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "alcon", "n": "PRECISION7 Spherical(Weekly)", "ko": "알콘 프리시전7 근시(일주일)", "p": 39000, "pcs": 12, "l": "alcon:PRECISION7 Spherical", "cat": "sphere", "cyc": "WEEKLY"}, {"b": "alcon", "n": "PRECISION7 Toric(Weekly)", "ko": "알콘 프리시전7 난시(일주일)", "p": 47000, "pcs": 12, "l": "alcon:PRECISION7 Toric", "cat": "toric", "cyc": "WEEKLY"}, {"b": "alcon", "n": "Precision 1 Spherical 30 pcs", "ko": "알콘 프리시전원 근시", "p": 30000, "pcs": 30, "l": "alcon:Precision 1 Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "alcon", "n": "Precision 1 Spherical 90 pcs", "ko": "알콘 프리시전원 근시", "p": 74000, "pcs": 90, "l": "alcon:Precision 1 Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "alcon", "n": "Precision 1 Toric 30 pcs", "ko": "알콘 프리시전원 난시", "p": 40000, "pcs": 30, "l": "alcon:Precision 1 Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "alcon", "n": "Precision 1 Toric 90 pcs", "ko": "알콘 프리시전원 난시", "p": 94000, "pcs": 90, "l": "alcon:Precision 1 Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "alcon", "n": "Total 30 Multifocal", "ko": "알콘 T30 멀티포컬", "p": 85000, "pcs": 6, "l": "alcon:Total 30 Multifocal", "cat": "multifocal", "cyc": "1MONTH"}, {"b": "alcon", "n": "Total 30 Spherical(Monthly)", "ko": "알콘 T30 근시용(한달)", "p": 49000, "pcs": 6, "l": "alcon:Total 30 Spherical", "cat": "sphere", "cyc": "1MONTH"}, {"b": "alcon", "n": "Total 30 Toric(Monthly)", "ko": "알콘 T30 난시용(한달)", "p": 59000, "pcs": 6, "l": "alcon:Total 30 Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "bl", "n": "Biotrue ONEday Multifocal", "ko": "바슈롬 바이오트루 멀티", "p": 35000, "pcs": 30, "l": "bl:Biotrue ONEday Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "bl", "n": "Biotrue ONEday Spherical 30 pcs", "ko": "바슈롬 바이오트루 근시", "p": 26500, "pcs": 30, "l": "bl:Biotrue ONEday Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "Biotrue ONEday Spherical 90 pcs", "ko": "바슈롬 바이오트루 근시", "p": 69500, "pcs": 90, "l": "bl:Biotrue ONEday Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "Biotrue ONEday Toric 30 pcs", "ko": "바슈롬 바이오트루 난시", "p": 33000, "pcs": 30, "l": "bl:Biotrue ONEday Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "bl", "n": "LACELLE 30 pcs", "ko": "바슈롬 레이셀", "p": 33000, "pcs": 30, "l": "bl:LACELLE", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "LACELLE Monthly 6 pcs", "ko": "바슈롬 레이셀 한달용", "p": 66000, "pcs": 6, "l": "bl:LACELLE Monthly", "cat": "sphere", "cyc": "1MONTH"}, {"b": "bl", "n": "Naturelle 30 pcs", "ko": "바슈롬 내츄렐", "p": 59000, "pcs": 30, "l": "bl:Naturelle", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "Naturelle 90 pcs", "ko": "바슈롬 내츄렐", "p": 85000, "pcs": 90, "l": "bl:Naturelle", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "Optima 3-Month 4 pcs", "ko": "바슈롬 옵티마 3개월용", "p": 60000, "pcs": 4, "l": "bl:Optima 3-Month", "cat": "sphere", "cyc": "3MONTH"}, {"b": "bl", "n": "SofLens 30 pcs", "ko": "바슈롬 소프렌", "p": 37000, "pcs": 30, "l": "bl:SofLens", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "SofLens 90 pcs", "ko": "바슈롬 소프렌", "p": 110000, "pcs": 90, "l": "bl:SofLens", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "SofLens Toric", "ko": "바슈롬 소프렌 난시", "p": 49000, "pcs": 6, "l": "bl:SofLens Toric", "cat": "toric", "cyc": "2WEEK"}, {"b": "bl", "n": "ULTRA 1-Day Multifocal", "ko": "바슈롬 울트라 원데이 MF", "p": 85000, "pcs": 30, "l": "bl:ULTRA 1-Day Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "bl", "n": "ULTRA 30 pcs", "ko": "바슈롬 울트라", "p": 67000, "pcs": 30, "l": "bl:ULTRA", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "ULTRA 90 pcs", "ko": "바슈롬 울트라", "p": 180000, "pcs": 90, "l": "bl:ULTRA", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "ULTRA Monthly Multifocal", "ko": "바슈롬 울트라 한달용 MF", "p": 125000, "pcs": 6, "l": "bl:ULTRA Monthly Multifocal", "cat": "multifocal", "cyc": "1MONTH"}, {"b": "bl", "n": "ULTRA Monthly Spherical", "ko": "바슈롬 울트라 한달용 근시", "p": 69000, "pcs": 6, "l": "bl:ULTRA Monthly Spherical", "cat": "sphere", "cyc": "1MONTH"}, {"b": "bl", "n": "ULTRA Monthly Toric", "ko": "바슈롬 울트라 한달용 난시", "p": 96000, "pcs": 6, "l": "bl:ULTRA Monthly Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "interojo", "n": "Clalen Alicia Toric 30 pcs", "ko": "인터로조 클라렌 알리사 토릭", "p": 69000, "pcs": 30, "l": "interojo:Clalen Alicia Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "interojo", "n": "Clalen Halo Toric 30 pcs", "ko": "인터로조 클라렌 헤일로 토릭", "p": 50000, "pcs": 30, "l": "interojo:Clalen Halo Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "interojo", "n": "Clalen O2O2 30 pcs", "ko": "인터로조 클라렌 O2O2", "p": 37000, "pcs": 30, "l": "interojo:Clalen O2O2", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Clalen O2O2 Toric 30 pcs", "ko": "인터로조 클라렌 O2O2 토릭", "p": 38000, "pcs": 30, "l": "interojo:Clalen O2O2 Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "interojo", "n": "Jazz Black 30 pcs", "ko": "인터로조 제즈블랙", "p": 35000, "pcs": 30, "l": "interojo:Jazz Black", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Rhapsody 30 pcs", "ko": "인터로조 랩소디", "p": 35000, "pcs": 30, "l": "interojo:Rhapsody", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Soul Brown 30 pcs", "ko": "인터로조 소울브라운", "p": 35000, "pcs": 30, "l": "interojo:Soul Brown", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Soul Brown 90 pcs", "ko": "인터로조 소울브라운", "p": 64000, "pcs": 90, "l": "interojo:Soul Brown", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Suzy Gray 30 pcs", "ko": "인터로조 수지그레이", "p": 30000, "pcs": 30, "l": "interojo:Suzy Gray", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Suzy Gray 90 pcs", "ko": "인터로조 수지그레이", "p": 76000, "pcs": 90, "l": "interojo:Suzy Gray", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Air Routine 30 pcs", "ko": "다비치렌즈 에어루틴", "p": 23000, "pcs": 30, "l": "davich:Air Routine", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Air Routine Toric 30 pcs", "ko": "다비치렌즈 에어루틴 난시", "p": 27000, "pcs": 30, "l": "davich:Air Routine Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "davich", "n": "Aqua 30 pcs", "ko": "다비치렌즈 아쿠아", "p": 32000, "pcs": 30, "l": "davich:Aqua", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Aqua Spherical2 Packs", "ko": "다비치렌즈 아쿠아 근시", "p": 15000, "pcs": 2, "l": "davich:Aqua Spherical", "cat": "sphere", "cyc": "1MONTH"}, {"b": "davich", "n": "Aqua Toric 30 pcs", "ko": "다비치렌즈 아쿠아 난시", "p": 39000, "pcs": 30, "l": "davich:Aqua Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "davich", "n": "Aqua Toric2 Packs", "ko": "다비치렌즈 아쿠아 난시", "p": 20000, "pcs": 2, "l": "davich:Aqua Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "davich", "n": "Balancy 10 pcs", "ko": "다비치렌즈 밸런시", "p": 15000, "pcs": 10, "l": "davich:Balancy", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Balancy 30 pcs", "ko": "다비치렌즈 밸런시", "p": 39000, "pcs": 30, "l": "davich:Balancy", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Belle 20 pcs / Like You 20 pcs", "ko": "다비치렌즈 벨르 / 라이크유", "p": 25000, "pcs": 20, "l": "davich:Belle / Like You", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Cloud 10 pcs", "ko": "다비치렌즈 클라우드", "p": 19000, "pcs": 10, "l": "davich:Cloud", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Cloud 20 pcs", "ko": "다비치렌즈 클라우드", "p": 20000, "pcs": 20, "l": "davich:Cloud", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Cloud 80 pcs", "ko": "다비치렌즈 클라우드", "p": 75000, "pcs": 80, "l": "davich:Cloud", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Diary 20 pcs", "ko": "다비치렌즈 데이어리", "p": 28000, "pcs": 20, "l": "davich:Diary", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Doublelic Mix 30 pcs", "ko": "다비치렌즈 러블리믹스", "p": 27000, "pcs": 30, "l": "davich:Doublelic Mix", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Forea Fixing 1-Day", "ko": "다비치렌즈 포레아 픽싱 원데이", "p": 25000, "pcs": 10, "l": "davich:Forea Fixing 1-Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Grace 30 pcs / Dear B 30 pcs", "ko": "다비치렌즈 그레이스 / 디어비", "p": 29000, "pcs": 30, "l": "davich:Grace / Dear B", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Merci / Scotch 10 pcs", "ko": "다비치렌즈 메르시 / 스카치", "p": 20000, "pcs": 10, "l": "davich:Merci / Scotch", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Miracle / Lovely 10 pcs", "ko": "다비치렌즈 미라클 / 러블리", "p": 20000, "pcs": 10, "l": "davich:Miracle / Lovely", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Mute 10 pcs / New Rich 10 pcs", "ko": "다비치렌즈 뮤트 / 뉴리시", "p": 18000, "pcs": 10, "l": "davich:Mute / New Rich", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "New Miracle / Dolce Ring 20 pcs", "ko": "다비치렌즈 뉴미라클 / 돌체링", "p": 28000, "pcs": 20, "l": "davich:New Miracle / Dolce Ring", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "New Starry / Aurora 20 pcs", "ko": "다비치렌즈 뉴스타리 / 오로라", "p": 28000, "pcs": 20, "l": "davich:New Starry / Aurora", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Palette / Lovely Mix 20 pcs", "ko": "다비치렌즈 팔레트 / 러블리믹스", "p": 26000, "pcs": 20, "l": "davich:Palette / Lovely Mix", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Pure Ring 30 pcs / Objet 30 pcs", "ko": "다비치렌즈 퓨어링 / 오브제", "p": 29000, "pcs": 30, "l": "davich:Pure Ring / Objet", "cat": "sphere", "cyc": "1MONTH"}, {"b": "davich", "n": "Reve / Dewy 10 pcs", "ko": "다비치렌즈 레브 / 듀우이", "p": 15000, "pcs": 10, "l": "davich:Reve / Dewy", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Rosy D / Dear Day 10 pcs", "ko": "다비치렌즈 로시디 / 디어데이", "p": 15000, "pcs": 10, "l": "davich:Rosy D / Dear Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Routine 30 pcs", "ko": "다비치렌즈 루틴", "p": 27000, "pcs": 30, "l": "davich:Routine", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Routine 90 pcs", "ko": "다비치렌즈 루틴", "p": 79000, "pcs": 90, "l": "davich:Routine", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Selene 20 pcs", "ko": "다비치렌즈 셀레네", "p": 28000, "pcs": 20, "l": "davich:Selene", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Wooju 30 pcs", "ko": "다비치렌즈 우쥬", "p": 29000, "pcs": 30, "l": "davich:Wooju", "cat": "sphere", "cyc": "1DAY"}];
+  const LINE_ALIAS = {"acuvue:1-Day ACUVUE DEFINE New": "디파인 뉴 디파인뉴 1-Day 디파인", "acuvue:1-Day ACUVUE DEFINE Young": "디파인 영 디파인영 1-Day 디파인", "acuvue:1-Day ACUVUE Moist": "1-Day 모이스트", "acuvue:ACUVUE Oasys 1-Day": "오아시스 1-Day 오아시스 1데이 원데이", "acuvue:ACUVUE Oasys 2-Week": "오아시스 2주용", "acuvue:ACUVUE Oasys Max 1-Day": "오아시스 맥스 오아시스 맥스 1-Day 맥스", "acuvue:ACUVUE Vita Spherical": "비타 구면 비타", "acuvue:1-Day ACUVUE Moist Toric": "모이스트 난시 1-Day", "acuvue:ACUVUE Oasys 1-Day Toric": "오아시스 1-Day 난시", "acuvue:ACUVUE Oasys 2-Week Toric": "오아시스 2주용 난시 오아시즈2주 난시", "acuvue:ACUVUE Oasys Max 1-Day Toric": "오아시스 맥스 난시", "acuvue:ACUVUE Vita Toric": "비타", "acuvue:1-Day ACUVUE Moist Multifocal": "모이스트 멀티", "acuvue:ACUVUE Oasys Max 1-Day Multifocal": "오아시스 맥스 멀티 오아시스 맥스 1-Day 멀티포컬", "acuvue:ACUVUE Oasys Max Multifocal Toric": "오아시스 맥스 멀티포컬 난시 맥스 멀티토릭", "cooper:Biofinity": "바이오피니티", "cooper:Biofinity Energys": "바이오피니티 에너지", "cooper:Biofinity XR": "바이오피니티", "cooper:Clariti 1 day": "클래리티 원데이 클래리티 1day", "cooper:MyDay Spherical": "마이데이 구면 마이데이", "cooper:Proclear": "프로클리어 원데이", "cooper:Biofinity Toric": "바이오피니티 토릭", "cooper:Clariti 1 day Toric": "클래리티 원데이 난시 클래리티 토릭", "cooper:MyDay Toric": "마이데이 토릭", "cooper:MyDay Multifocal": "마이데이 멀티", "cooper:Proclear Multifocal": "프로클리어 멀티 프로클리어 멀티포컬 90", "alcon:AIR OPTIX NIGHT & DAY": "에어옵틱스 나이트 앤 데이 나이트데이 나이트 & 데이", "alcon:AIR OPTIX plus HydraGlyde": "에어옵틱스 플러스 하이드라글라이드 하이드라글라이드", "alcon:Dailies Total One": "데일리스 토탈원 토탈원", "alcon:PRECISION7 Spherical": "프리시전7 프리시전 7 구면 일주일", "alcon:Precision 1 Spherical": "프리시전 1 프리시전1 구면", "alcon:Total 30 Spherical": "토탈 30 토탈30 구면 한달", "alcon:Dailies Total One Toric": "데일리스 토탈원 토릭", "alcon:PRECISION7 Toric": "프리시전7", "alcon:Precision 1 Toric": "프리시전 1 프리시전1", "alcon:Total 30 Toric": "토탈 30 토탈30", "alcon:AIR OPTIX plus HydraGlyde Multifocal": "에어옵틱스 하이드라글라이드 멀티포컬 MF 멀티", "alcon:Dailies Total One Multifocal": "토탈원 멀티포컬", "alcon:Total 30 Multifocal": "토탈 30 토탈30 멀티포컬", "bl:Biotrue ONEday Spherical": "바이오트루 원데이 구면", "bl:LACELLE": "라셀", "bl:LACELLE Monthly": "라셀 한달용", "bl:Naturelle": "네추렐", "bl:Optima 3-Month": "옵티마 3개월", "bl:SofLens": "소프렌 원데이", "bl:ULTRA": "울트라 원데이", "bl:ULTRA Monthly Spherical": "울트라 한달용 구면", "bl:Biotrue ONEday Toric": "바이오트루 원데이 토릭", "bl:SofLens Toric": "소프렌 토릭", "bl:ULTRA Monthly Toric": "울트라 한달용 토릭", "bl:Biotrue ONEday Multifocal": "바이오트루 멀티포컬", "bl:ULTRA 1-Day Multifocal": "울트라 1-Day 멀티포컬", "bl:ULTRA Monthly Multifocal": "울트라 한달용 멀티포컬", "interojo:Clalen O2O2": "오투오투", "interojo:Jazz Black": "재즈 블랙 재즈블랙", "interojo:Rhapsody": "렙소디", "interojo:Soul Brown": "소울 브라운", "interojo:Suzy Gray": "수지 그레이", "interojo:Clalen Alicia Toric": "알리시아 알리시아 토릭", "interojo:Clalen Halo Toric": "할로 토릭 할로", "interojo:Clalen O2O2 Toric": "오투오투 토릭", "davich:Air Routine": "원더투명 에어 루틴", "davich:Aqua": "뜨레뷰 3일 투명 아쿠아", "davich:Aqua Spherical": "뜨레뷰 1달투명 1달투명 아쿠아 구면 아쿠아근시", "davich:Balancy": "뜨레뷰 3일 투명 밸런시", "davich:Belle / Like You": "뜨레뷰 1일 컬러 벨 라이크유 벨/라이크유", "davich:Cloud": "뜨레뷰 3일 투명 클라우드 3주투명", "davich:Diary": "뜨레뷰 3일 컬러 다이어리", "davich:Doublelic Mix": "뜨레뷰 3일 투명 더블릭 믹스 더블릭", "davich:Forea Fixing 1-Day": "뜨레뷰 1일 컬러 포레아 픽싱 1-Day 포레아", "davich:Grace / Dear B": "뜨레뷰 1일 컬러 그레이스 디어비 원더렌즈 그레이스", "davich:Merci / Scotch": "뜨레뷰 3일 컬러", "davich:Miracle / Lovely": "3일컬러 미라클 러블리 원더렌즈 미라클", "davich:Mute / New Rich": "뜨레뷰 3일 컬러 뉴리치 뉴 리치", "davich:New Miracle / Dolce Ring": "뜨레뷰 3일 컬러", "davich:New Starry / Aurora": "뜨레뷰 3일 컬러", "davich:Palette / Lovely Mix": "뜨레뷰 3일 컬러 러블리 믹스", "davich:Pure Ring / Objet": "뜨레뷰 1일 컬러", "davich:Reve / Dewy": "뜨레뷰 1일 컬러", "davich:Rosy D / Dear Day": "뜨레뷰 1일 컬러 로시디 디어데이", "davich:Routine": "원더투명", "davich:Selene": "뜨레뷰 3일 컬러", "davich:Wooju": "뜨레뷰 1일 컬러", "davich:Air Routine Toric": "원더투명 에어 루틴 토릭", "davich:Aqua Toric": "뜨레뷰 3일 투명 아쿠아 토릭 아쿠아난시"};
+  const ITEMS = [{"b": "acuvue", "n": "1-Day ACUVUE DEFINE New 30 pcs", "ko": "아큐브 NEW 디파인", "p": 41000, "pcs": 30, "l": "acuvue:1-Day ACUVUE DEFINE New", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE DEFINE New 90 pcs", "ko": "아큐브 NEW 디파인", "p": 100000, "pcs": 90, "l": "acuvue:1-Day ACUVUE DEFINE New", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE DEFINE Young 30 pcs", "ko": "아큐브 YOUNG 디파인", "p": 41000, "pcs": 30, "l": "acuvue:1-Day ACUVUE DEFINE Young", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE DEFINE Young 90 pcs", "ko": "아큐브 YOUNG 디파인", "p": 100000, "pcs": 90, "l": "acuvue:1-Day ACUVUE DEFINE Young", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE Moist 30 pcs", "ko": "아큐브 모이스트", "p": 26000, "pcs": 30, "l": "acuvue:1-Day ACUVUE Moist", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE Moist 90 pcs", "ko": "아큐브 모이스트", "p": 68000, "pcs": 90, "l": "acuvue:1-Day ACUVUE Moist", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE Moist Multifocal 30 pcs", "ko": "아큐브 모이스트 멀티포컬", "p": 35000, "pcs": 30, "l": "acuvue:1-Day ACUVUE Moist Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE Moist Toric 30 pcs", "ko": "아큐브 모이스트 난시용", "p": 31000, "pcs": 30, "l": "acuvue:1-Day ACUVUE Moist Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "acuvue", "n": "1-Day ACUVUE Moist Toric 90 pcs", "ko": "아큐브 모이스트 난시용", "p": 85000, "pcs": 90, "l": "acuvue:1-Day ACUVUE Moist Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys 1-Day 30 pcs", "ko": "아큐브 오아시스 원데이", "p": 36000, "pcs": 30, "l": "acuvue:ACUVUE Oasys 1-Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys 1-Day 90 pcs", "ko": "아큐브 오아시스 원데이", "p": 94000, "pcs": 90, "l": "acuvue:ACUVUE Oasys 1-Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys 1-Day Toric 30 pcs", "ko": "아큐브 오아시스 원데이 난시", "p": 41000, "pcs": 30, "l": "acuvue:ACUVUE Oasys 1-Day Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys 1-Day Toric 90 pcs", "ko": "아큐브 오아시스 원데이 난시", "p": 103000, "pcs": 90, "l": "acuvue:ACUVUE Oasys 1-Day Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys 2-Week 12 pcs", "ko": "아큐브 오아시스 2주", "p": 46000, "pcs": 12, "l": "acuvue:ACUVUE Oasys 2-Week", "cat": "sphere", "cyc": "2WEEK"}, {"b": "acuvue", "n": "ACUVUE Oasys 2-Week 6 pcs", "ko": "아큐브 오아시스 2주", "p": 25000, "pcs": 6, "l": "acuvue:ACUVUE Oasys 2-Week", "cat": "sphere", "cyc": "2WEEK"}, {"b": "acuvue", "n": "ACUVUE Oasys 2-Week Toric", "ko": "아큐브 오아시스 2주 난시", "p": 30000, "pcs": 6, "l": "acuvue:ACUVUE Oasys 2-Week Toric", "cat": "toric", "cyc": "2WEEK"}, {"b": "acuvue", "n": "ACUVUE Oasys Max 1-Day 30 pcs", "ko": "아큐브 오아시스 원데이 MAX", "p": 42000, "pcs": 30, "l": "acuvue:ACUVUE Oasys Max 1-Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys Max 1-Day 90 pcs", "ko": "아큐브 오아시스 원데이 MAX", "p": 108000, "pcs": 90, "l": "acuvue:ACUVUE Oasys Max 1-Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys Max 1-Day Multifocal 30 pcs", "ko": "아큐브 오아시스 원데이 MAX 멀티", "p": 47000, "pcs": 30, "l": "acuvue:ACUVUE Oasys Max 1-Day Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys Max 1-Day Multifocal 90 pcs", "ko": "아큐브 오아시스 원데이 MAX 멀티", "p": 125000, "pcs": 90, "l": "acuvue:ACUVUE Oasys Max 1-Day Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys Max 1-Day Toric 30 pcs", "ko": "아큐브 오아시스 원데이 MAX 난시", "p": 47000, "pcs": 30, "l": "acuvue:ACUVUE Oasys Max 1-Day Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Oasys Max Multifocal Toric 30 pcs", "ko": "아큐브 오아시스 MAX 멀티 난시", "p": 52000, "pcs": 30, "l": "acuvue:ACUVUE Oasys Max Multifocal Toric", "cat": "multifocal", "cyc": "1DAY"}, {"b": "acuvue", "n": "ACUVUE Vita Spherical 6 pcs", "ko": "아큐브 비타 근시", "p": 32000, "pcs": 6, "l": "acuvue:ACUVUE Vita Spherical", "cat": "sphere", "cyc": "1MONTH"}, {"b": "acuvue", "n": "ACUVUE Vita Toric 6 pcs", "ko": "아큐브 비타 난시", "p": 42000, "pcs": 6, "l": "acuvue:ACUVUE Vita Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "cooper", "n": "Biofinity", "ko": "쿠퍼비전 바이오피니티", "p": 35000, "pcs": 6, "l": "cooper:Biofinity", "cat": "sphere", "cyc": "1MONTH"}, {"b": "cooper", "n": "Biofinity Energys", "ko": "쿠퍼비전 바이오피니티 에너지스", "p": 63000, "pcs": 6, "l": "cooper:Biofinity Energys", "cat": "sphere", "cyc": "1MONTH"}, {"b": "cooper", "n": "Biofinity Toric", "ko": "쿠퍼비전 바이오피니티 난시", "p": 43000, "pcs": 6, "l": "cooper:Biofinity Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "cooper", "n": "Biofinity XR", "ko": "쿠퍼비전 바이오피니티 XR", "p": 47000, "pcs": 6, "l": "cooper:Biofinity XR", "cat": "sphere", "cyc": "1MONTH"}, {"b": "cooper", "n": "Clariti 1 day 30 pcs", "ko": "쿠퍼비전 클래리티", "p": 23000, "pcs": 30, "l": "cooper:Clariti 1 day", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "Clariti 1 day 90 pcs", "ko": "쿠퍼비전 클래리티", "p": 58000, "pcs": 90, "l": "cooper:Clariti 1 day", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "Clariti 1 day Toric 30 pcs", "ko": "쿠퍼비전 클래리티 난시", "p": 29000, "pcs": 30, "l": "cooper:Clariti 1 day Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "cooper", "n": "Clariti 1 day Toric 90 pcs", "ko": "쿠퍼비전 클래리티 난시", "p": 79000, "pcs": 90, "l": "cooper:Clariti 1 day Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "cooper", "n": "MyDay Multifocal 30 pcs", "ko": "쿠퍼비전 마이데이 멀티포컬", "p": 45000, "pcs": 30, "l": "cooper:MyDay Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "cooper", "n": "MyDay Spherical 30 pcs", "ko": "쿠퍼비전 마이데이 근시", "p": 34000, "pcs": 30, "l": "cooper:MyDay Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "MyDay Spherical 90 pcs", "ko": "쿠퍼비전 마이데이 근시", "p": 90000, "pcs": 90, "l": "cooper:MyDay Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "MyDay Toric 30 pcs", "ko": "쿠퍼비전 마이데이 난시", "p": 39000, "pcs": 30, "l": "cooper:MyDay Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "cooper", "n": "MyDay Toric 90 pcs", "ko": "쿠퍼비전 마이데이 난시", "p": 103000, "pcs": 90, "l": "cooper:MyDay Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "cooper", "n": "Proclear 30 pcs", "ko": "쿠퍼비전 프로클리어", "p": 24000, "pcs": 30, "l": "cooper:Proclear", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "Proclear 90 pcs", "ko": "쿠퍼비전 프로클리어", "p": 54000, "pcs": 90, "l": "cooper:Proclear", "cat": "sphere", "cyc": "1DAY"}, {"b": "cooper", "n": "Proclear Multifocal 30 pcs", "ko": "쿠퍼비전 프로클리어 멀티포컬", "p": 31000, "pcs": 30, "l": "cooper:Proclear Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "cooper", "n": "Proclear Multifocal 90 pcs", "ko": "쿠퍼비전 프로클리어 멀티포컬", "p": null, "pcs": 90, "l": "cooper:Proclear Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "alcon", "n": "AIR OPTIX NIGHT & DAY", "ko": "알콘 나이트앤데이", "p": 46000, "pcs": 6, "l": "alcon:AIR OPTIX NIGHT & DAY", "cat": "sphere", "cyc": "1MONTH"}, {"b": "alcon", "n": "AIR OPTIX plus HydraGlyde", "ko": "알콘 에어옵틱스 하이드라", "p": 30800, "pcs": 6, "l": "alcon:AIR OPTIX plus HydraGlyde", "cat": "sphere", "cyc": "1MONTH"}, {"b": "alcon", "n": "AIR OPTIX plus HydraGlyde Multifocal", "ko": "알콘 에어옵틱스하이드라MF", "p": 64000, "pcs": 6, "l": "alcon:AIR OPTIX plus HydraGlyde Multifocal", "cat": "multifocal", "cyc": "1MONTH"}, {"b": "alcon", "n": "Dailies Total One 30 pcs", "ko": "알콘 데일리스 토탈원", "p": 40000, "pcs": 30, "l": "alcon:Dailies Total One", "cat": "sphere", "cyc": "1DAY"}, {"b": "alcon", "n": "Dailies Total One 90 pcs", "ko": "알콘 데일리스 토탈원", "p": 101000, "pcs": 90, "l": "alcon:Dailies Total One", "cat": "sphere", "cyc": "1DAY"}, {"b": "alcon", "n": "Dailies Total One Multifocal 30 pcs", "ko": "알콘 데일리스 토탈원 멀티", "p": 56000, "pcs": 30, "l": "alcon:Dailies Total One Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "alcon", "n": "Dailies Total One Toric 30 pcs", "ko": "알콘 토탈원 난시", "p": 48000, "pcs": 30, "l": "alcon:Dailies Total One Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "alcon", "n": "Dailies Total One Toric 90 pcs", "ko": "알콘 토탈원 난시", "p": 128000, "pcs": 90, "l": "alcon:Dailies Total One Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "alcon", "n": "PRECISION7 Spherical(Weekly)", "ko": "알콘 프리시전7 근시(일주일)", "p": 39000, "pcs": 12, "l": "alcon:PRECISION7 Spherical", "cat": "sphere", "cyc": "WEEKLY"}, {"b": "alcon", "n": "PRECISION7 Toric(Weekly)", "ko": "알콘 프리시전7 난시(일주일)", "p": 47000, "pcs": 12, "l": "alcon:PRECISION7 Toric", "cat": "toric", "cyc": "WEEKLY"}, {"b": "alcon", "n": "Precision 1 Spherical 30 pcs", "ko": "알콘 프리시전원 근시", "p": 30000, "pcs": 30, "l": "alcon:Precision 1 Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "alcon", "n": "Precision 1 Spherical 90 pcs", "ko": "알콘 프리시전원 근시", "p": 74000, "pcs": 90, "l": "alcon:Precision 1 Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "alcon", "n": "Precision 1 Toric 30 pcs", "ko": "알콘 프리시전원 난시", "p": 40000, "pcs": 30, "l": "alcon:Precision 1 Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "alcon", "n": "Precision 1 Toric 90 pcs", "ko": "알콘 프리시전원 난시", "p": 94000, "pcs": 90, "l": "alcon:Precision 1 Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "alcon", "n": "Total 30 Multifocal", "ko": "알콘 T30 멀티포컬", "p": 85000, "pcs": 6, "l": "alcon:Total 30 Multifocal", "cat": "multifocal", "cyc": "1MONTH"}, {"b": "alcon", "n": "Total 30 Spherical(Monthly)", "ko": "알콘 T30 근시용(한달)", "p": 49000, "pcs": 6, "l": "alcon:Total 30 Spherical", "cat": "sphere", "cyc": "1MONTH"}, {"b": "alcon", "n": "Total 30 Toric(Monthly)", "ko": "알콘 T30 난시용(한달)", "p": 59000, "pcs": 6, "l": "alcon:Total 30 Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "bl", "n": "Biotrue ONEday Multifocal", "ko": "바슈롬 바이오트루 멀티", "p": 35000, "pcs": 30, "l": "bl:Biotrue ONEday Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "bl", "n": "Biotrue ONEday Spherical 30 pcs", "ko": "바슈롬 바이오트루 근시", "p": 26500, "pcs": 30, "l": "bl:Biotrue ONEday Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "Biotrue ONEday Spherical 90 pcs", "ko": "바슈롬 바이오트루 근시", "p": 69500, "pcs": 90, "l": "bl:Biotrue ONEday Spherical", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "Biotrue ONEday Toric 30 pcs", "ko": "바슈롬 바이오트루 난시", "p": 33000, "pcs": 30, "l": "bl:Biotrue ONEday Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "bl", "n": "LACELLE 30 pcs", "ko": "바슈롬 레이셀", "p": 33000, "pcs": 30, "l": "bl:LACELLE", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "LACELLE Monthly 6 pcs", "ko": "바슈롬 레이셀 한달용", "p": 66000, "pcs": 6, "l": "bl:LACELLE Monthly", "cat": "sphere", "cyc": "1MONTH"}, {"b": "bl", "n": "Naturelle 30 pcs", "ko": "바슈롬 내츄렐", "p": 59000, "pcs": 30, "l": "bl:Naturelle", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "Naturelle 90 pcs", "ko": "바슈롬 내츄렐", "p": 85000, "pcs": 90, "l": "bl:Naturelle", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "Optima 3-Month 4 pcs", "ko": "바슈롬 옵티마 3개월용", "p": 60000, "pcs": 4, "l": "bl:Optima 3-Month", "cat": "sphere", "cyc": "3MONTH"}, {"b": "bl", "n": "SofLens 30 pcs", "ko": "바슈롬 소프렌", "p": 37000, "pcs": 30, "l": "bl:SofLens", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "SofLens 90 pcs", "ko": "바슈롬 소프렌", "p": 110000, "pcs": 90, "l": "bl:SofLens", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "SofLens Toric", "ko": "바슈롬 소프렌 난시", "p": 49000, "pcs": 6, "l": "bl:SofLens Toric", "cat": "toric", "cyc": "2WEEK"}, {"b": "bl", "n": "ULTRA 1-Day Multifocal", "ko": "바슈롬 울트라 원데이 MF", "p": 85000, "pcs": 30, "l": "bl:ULTRA 1-Day Multifocal", "cat": "multifocal", "cyc": "1DAY"}, {"b": "bl", "n": "ULTRA 30 pcs", "ko": "바슈롬 울트라", "p": 67000, "pcs": 30, "l": "bl:ULTRA", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "ULTRA 90 pcs", "ko": "바슈롬 울트라", "p": 180000, "pcs": 90, "l": "bl:ULTRA", "cat": "sphere", "cyc": "1DAY"}, {"b": "bl", "n": "ULTRA Monthly Multifocal", "ko": "바슈롬 울트라 한달용 MF", "p": 125000, "pcs": 6, "l": "bl:ULTRA Monthly Multifocal", "cat": "multifocal", "cyc": "1MONTH"}, {"b": "bl", "n": "ULTRA Monthly Spherical", "ko": "바슈롬 울트라 한달용 근시", "p": 69000, "pcs": 6, "l": "bl:ULTRA Monthly Spherical", "cat": "sphere", "cyc": "1MONTH"}, {"b": "bl", "n": "ULTRA Monthly Toric", "ko": "바슈롬 울트라 한달용 난시", "p": 96000, "pcs": 6, "l": "bl:ULTRA Monthly Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "interojo", "n": "Clalen Alicia Toric 30 pcs", "ko": "인터로조 클라렌 알리사 토릭", "p": 69000, "pcs": 30, "l": "interojo:Clalen Alicia Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "interojo", "n": "Clalen Halo Toric 30 pcs", "ko": "인터로조 클라렌 헤일로 토릭", "p": 50000, "pcs": 30, "l": "interojo:Clalen Halo Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "interojo", "n": "Clalen O2O2 30 pcs", "ko": "인터로조 클라렌 O2O2", "p": 37000, "pcs": 30, "l": "interojo:Clalen O2O2", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Clalen O2O2 Toric 30 pcs", "ko": "인터로조 클라렌 O2O2 토릭", "p": 38000, "pcs": 30, "l": "interojo:Clalen O2O2 Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "interojo", "n": "Jazz Black 30 pcs", "ko": "인터로조 제즈블랙", "p": 35000, "pcs": 30, "l": "interojo:Jazz Black", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Rhapsody 30 pcs", "ko": "인터로조 랩소디", "p": 35000, "pcs": 30, "l": "interojo:Rhapsody", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Soul Brown 30 pcs", "ko": "인터로조 소울브라운", "p": 35000, "pcs": 30, "l": "interojo:Soul Brown", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Soul Brown 90 pcs", "ko": "인터로조 소울브라운", "p": 64000, "pcs": 90, "l": "interojo:Soul Brown", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Suzy Gray 30 pcs", "ko": "인터로조 수지그레이", "p": 30000, "pcs": 30, "l": "interojo:Suzy Gray", "cat": "sphere", "cyc": "1DAY"}, {"b": "interojo", "n": "Suzy Gray 90 pcs", "ko": "인터로조 수지그레이", "p": 76000, "pcs": 90, "l": "interojo:Suzy Gray", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Air Routine 30 pcs", "ko": "다비치렌즈 에어루틴", "p": 23000, "pcs": 30, "l": "davich:Air Routine", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Air Routine Toric 30 pcs", "ko": "다비치렌즈 에어루틴 난시", "p": 27000, "pcs": 30, "l": "davich:Air Routine Toric", "cat": "toric", "cyc": "1DAY"}, {"b": "davich", "n": "Aqua 30 pcs", "ko": "다비치렌즈 아쿠아", "p": 32000, "pcs": 30, "l": "davich:Aqua", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Aqua Spherical2 Packs", "ko": "다비치렌즈 아쿠아 근시", "p": 15000, "pcs": 2, "l": "davich:Aqua Spherical", "cat": "sphere", "cyc": "1MONTH"}, {"b": "davich", "n": "Aqua Toric 30 pcs", "ko": "다비치렌즈 아쿠아 난시", "p": 39000, "pcs": 30, "l": "davich:Aqua Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "davich", "n": "Aqua Toric2 Packs", "ko": "다비치렌즈 아쿠아 난시", "p": 20000, "pcs": 2, "l": "davich:Aqua Toric", "cat": "toric", "cyc": "1MONTH"}, {"b": "davich", "n": "Balancy 10 pcs", "ko": "다비치렌즈 밸런시", "p": 15000, "pcs": 10, "l": "davich:Balancy", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Balancy 30 pcs", "ko": "다비치렌즈 밸런시", "p": 39000, "pcs": 30, "l": "davich:Balancy", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Belle 20 pcs / Like You 20 pcs", "ko": "다비치렌즈 벨르 / 라이크유", "p": 25000, "pcs": 20, "l": "davich:Belle / Like You", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Cloud 10 pcs", "ko": "다비치렌즈 클라우드", "p": 19000, "pcs": 10, "l": "davich:Cloud", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Cloud 20 pcs", "ko": "다비치렌즈 클라우드", "p": 20000, "pcs": 20, "l": "davich:Cloud", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Cloud 80 pcs", "ko": "다비치렌즈 클라우드", "p": 75000, "pcs": 80, "l": "davich:Cloud", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Diary 20 pcs", "ko": "다비치렌즈 데이어리", "p": 28000, "pcs": 20, "l": "davich:Diary", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Doublelic Mix 30 pcs", "ko": "다비치렌즈 러블리믹스", "p": 27000, "pcs": 30, "l": "davich:Doublelic Mix", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Forea Fixing 1-Day", "ko": "다비치렌즈 포레아 픽싱 원데이", "p": 25000, "pcs": 10, "l": "davich:Forea Fixing 1-Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Grace 30 pcs / Dear B 30 pcs", "ko": "다비치렌즈 그레이스 / 디어비", "p": 29000, "pcs": 30, "l": "davich:Grace / Dear B", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Merci / Scotch 10 pcs", "ko": "다비치렌즈 메르시 / 스카치", "p": 20000, "pcs": 10, "l": "davich:Merci / Scotch", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Miracle / Lovely 10 pcs", "ko": "다비치렌즈 미라클 / 러블리", "p": 20000, "pcs": 10, "l": "davich:Miracle / Lovely", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Mute 10 pcs / New Rich 10 pcs", "ko": "다비치렌즈 뮤트 / 뉴리시", "p": 18000, "pcs": 10, "l": "davich:Mute / New Rich", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "New Miracle / Dolce Ring 20 pcs", "ko": "다비치렌즈 뉴미라클 / 돌체링", "p": 28000, "pcs": 20, "l": "davich:New Miracle / Dolce Ring", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "New Starry / Aurora 20 pcs", "ko": "다비치렌즈 뉴스타리 / 오로라", "p": 28000, "pcs": 20, "l": "davich:New Starry / Aurora", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Palette / Lovely Mix 20 pcs", "ko": "다비치렌즈 팔레트 / 러블리믹스", "p": 26000, "pcs": 20, "l": "davich:Palette / Lovely Mix", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Pure Ring 30 pcs / Objet 30 pcs", "ko": "다비치렌즈 퓨어링 / 오브제", "p": 29000, "pcs": 30, "l": "davich:Pure Ring / Objet", "cat": "sphere", "cyc": "1MONTH"}, {"b": "davich", "n": "Reve / Dewy 10 pcs", "ko": "다비치렌즈 레브 / 듀우이", "p": 15000, "pcs": 10, "l": "davich:Reve / Dewy", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Rosy D / Dear Day 10 pcs", "ko": "다비치렌즈 로시디 / 디어데이", "p": 15000, "pcs": 10, "l": "davich:Rosy D / Dear Day", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Routine 30 pcs", "ko": "다비치렌즈 루틴", "p": 27000, "pcs": 30, "l": "davich:Routine", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Routine 90 pcs", "ko": "다비치렌즈 루틴", "p": 79000, "pcs": 90, "l": "davich:Routine", "cat": "sphere", "cyc": "1DAY"}, {"b": "davich", "n": "Selene 20 pcs", "ko": "다비치렌즈 셀레네", "p": 28000, "pcs": 20, "l": "davich:Selene", "cat": "sphere", "cyc": "3DAY"}, {"b": "davich", "n": "Wooju 30 pcs", "ko": "다비치렌즈 우쥬", "p": 29000, "pcs": 30, "l": "davich:Wooju", "cat": "sphere", "cyc": "1DAY"}];
 
   // 제품별 패키지 사진 — 09_Contact_Lens_unlocked.pptx 추출 12장 + 공식 브랜드/판매처 사진 69장(v95 기준 81장).
   // v93에서 무사진 22라인 중 19라인(바슈롬 5 · 인터로조 7 · 다비치렌즈 7)에 공식 제품 패키지 사진을 추가했다.
@@ -1436,6 +1461,10 @@
       f_cyl: "CYL (난시)",
       f_axis: "AXIS (축)",
       f_add: "ADD (가입도)",
+      rxInvalidNumber: function (label, min, max) { return label + "에는 숫자를 입력해 주세요 (" + min + " ~ " + max + ")."; },
+      rxInvalidRange: function (label, min, max, fixed) { return label + "은 " + min + " ~ " + max + " 범위입니다. " + fixed + " 값으로 조정했습니다."; },
+      rxRoundedStep: function (label, fixed) { return label + "은 0.25D 단위입니다. " + fixed + " 값으로 조정했습니다."; },
+      priceAsk: "가격 문의",
       resSphereLabel: "추천 구면 도수 (등가구면 SE)",
       resToricLabel: "추천 토릭(난시) 규격",
       resMfLabel: "추천 멀티포컬 (SE 기준 + ADD)",
@@ -1563,6 +1592,10 @@
       f_cyl: "CYL (cyl)",
       f_axis: "AXIS",
       f_add: "ADD",
+      rxInvalidNumber: function (label, min, max) { return "Enter a number for " + label + " (" + min + " to " + max + ")."; },
+      rxInvalidRange: function (label, min, max, fixed) { return label + " must be between " + min + " and " + max + ". Adjusted to " + fixed + "."; },
+      rxRoundedStep: function (label, fixed) { return label + " uses 0.25D steps. Adjusted to " + fixed + "."; },
+      priceAsk: "Price on request",
       resSphereLabel: "Recommended sphere power (Spherical Equivalent)",
       resToricLabel: "Recommended toric spec",
       resMfLabel: "Recommended multifocal (SE + ADD)",
@@ -1765,6 +1798,7 @@
   }
 
   function fmtKrw(n) {
+    if (n == null || !isFinite(n)) return t("priceAsk");
     const s = String(Math.round(n));
     let out = "";
     for (let i = 0; i < s.length; i++) {
@@ -1857,6 +1891,7 @@
     const container = document.getElementById("inputs-rx");
     if (!container) return;
     container.innerHTML = "";
+    const eyeLabel = t("rxEye");
     const fields = [
       { key: "sph", i18n: "f_sph", step: 0.25, min: -20, max: 15 },
       { key: "cyl", i18n: "f_cyl", step: 0.25, min: -6, max: 0 },
@@ -1869,15 +1904,24 @@
       box.className = "field";
       const lbl = document.createElement("label");
       const inputId = "rx-" + f.key;
+      const fieldName = t(f.i18n);
+      const fullLabel = eyeLabel + " " + fieldName;
       lbl.htmlFor = inputId;
-      lbl.innerHTML = `<span>${t(f.i18n)}</span>`;
+      lbl.innerHTML = `<span>${fieldName}</span>`;
       const row = document.createElement("div");
       row.className = "stepper";
+
+      const err = document.createElement("div");
+      err.className = "field-err";
+      err.id = inputId + "-err";
+      err.setAttribute("role", "alert");
+      err.hidden = true;
 
       const minus = document.createElement("button");
       minus.type = "button";
       minus.textContent = "−";
-      minus.setAttribute("aria-label", t("ariaStepDown")(t(f.i18n)));
+      minus.setAttribute("aria-label", t("ariaStepDown")(fullLabel));
+      minus.title = t("ariaStepDown")(fullLabel);
       const input = document.createElement("input");
       input.type = "text";
       input.id = inputId;
@@ -1885,11 +1929,80 @@
       input.autocomplete = "off";
       input.inputMode = f.key === "axis" ? "numeric" : "decimal";
       input.value = f.key === "axis" ? state.rx[f.key] : fmtD(state.rx[f.key]);
+      input.setAttribute("aria-label", fullLabel);
+      input.setAttribute("aria-describedby", err.id);
 
       const plus = document.createElement("button");
       plus.type = "button";
       plus.textContent = "+";
-      plus.setAttribute("aria-label", t("ariaStepUp")(t(f.i18n)));
+      plus.setAttribute("aria-label", t("ariaStepUp")(fullLabel));
+      plus.title = t("ariaStepUp")(fullLabel);
+
+      function fmtVal(v) { return f.key === "axis" ? String(v) : fmtD(v); }
+      function fmtRange(v) { return f.key === "axis" ? String(v) : (v > 0 ? "+" : "") + v.toFixed(2); }
+      function showError(msg) {
+        box.classList.add("invalid");
+        input.setAttribute("aria-invalid", "true");
+        err.textContent = msg;
+        err.hidden = false;
+      }
+      function clearError() {
+        box.classList.remove("invalid");
+        input.removeAttribute("aria-invalid");
+        err.textContent = "";
+        err.hidden = true;
+      }
+      function parseRx() {
+        const raw = String(input.value).trim();
+        if (!raw || !/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(raw)) return { ok: false, kind: "number" };
+        const parsed = parseFloat(raw);
+        if (!isFinite(parsed)) return { ok: false, kind: "number" };
+        let v = parsed;
+        if (f.key === "axis") v = Math.round(v);
+        if (v < f.min || v > f.max) return { ok: false, kind: "range", value: v };
+        if (f.key === "axis") return { ok: true, value: v, rounded: false };
+        const fixed = Math.round(v * 4) / 4;
+        return { ok: true, value: fixed, rounded: Math.abs(fixed - v) > 1e-9 };
+      }
+      function clampVal(v) {
+        let c = Math.max(f.min, Math.min(f.max, v));
+        if (f.key === "axis") return Math.round(c);
+        return Math.max(f.min, Math.min(f.max, Math.round(c * 4) / 4));
+      }
+      function liveValidate() {
+        const raw = String(input.value).trim();
+        if (!raw) { clearError(); return; }
+        const res = parseRx();
+        if (res.ok) { clearError(); return; }
+        if (res.kind === "range") {
+          showError(t("rxInvalidRange")(fieldName, fmtRange(f.min), fmtRange(f.max), fmtVal(clampVal(res.value))));
+        } else {
+          showError(t("rxInvalidNumber")(fieldName, fmtRange(f.min), fmtRange(f.max)));
+        }
+      }
+      function commitInput() {
+        const res = parseRx();
+        if (!res.ok) {
+          if (res.kind === "range") {
+            const fixed = clampVal(res.value);
+            state.rx[f.key] = fixed;
+            saveRx();
+            input.value = fmtVal(fixed);
+            showError(t("rxInvalidRange")(fieldName, fmtRange(f.min), fmtRange(f.max), fmtVal(fixed)));
+            renderResults();
+          } else {
+            input.value = fmtVal(state.rx[f.key]);
+            showError(t("rxInvalidNumber")(fieldName, fmtRange(f.min), fmtRange(f.max)));
+          }
+          return;
+        }
+        state.rx[f.key] = res.value;
+        saveRx();
+        input.value = fmtVal(res.value);
+        if (res.rounded) showError(t("rxRoundedStep")(fieldName, fmtVal(res.value)));
+        else clearError();
+        renderResults();
+      }
 
       function applyDelta(delta) {
         let next = state.rx[f.key] + delta;
@@ -1901,30 +2014,21 @@
         }
         state.rx[f.key] = next;
         saveRx();
-        input.value = f.key === "axis" ? String(next) : fmtD(next);
+        input.value = fmtVal(next);
+        clearError();
         updateFitOnly();
       }
 
       minus.addEventListener("click", () => applyDelta(-f.step));
       plus.addEventListener("click", () => applyDelta(f.step));
-      input.addEventListener("change", () => {
-        const parsed = parseFloat(input.value.replace(/[^0-9.\-+]/g, ""));
-        if (!isNaN(parsed)) {
-          let v = parsed;
-          if (f.key === "axis") {
-            v = Math.max(1, Math.min(180, Math.round(v)));
-          } else {
-            v = Math.max(f.min, Math.min(f.max, Math.round(v * 4) / 4));
-          }
-          state.rx[f.key] = v;
-          saveRx();
-        }
-        input.value = f.key === "axis" ? String(state.rx[f.key]) : fmtD(state.rx[f.key]);
-        renderResults();
+      input.addEventListener("input", liveValidate);
+      input.addEventListener("change", commitInput);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); input.blur(); }
       });
 
       row.append(minus, input, plus);
-      box.append(lbl, row);
+      box.append(lbl, row, err);
       container.appendChild(box);
     });
   }
@@ -2148,7 +2252,7 @@
   }
 
   function defaultPack(line) {
-    const withPcs = line.packs.filter(p => p.pcs);
+    const withPcs = line.packs.filter(p => p.pcs && p.price != null);
     if (withPcs.length >= 2) {
       let best = withPcs[0];
       withPcs.forEach(p => { if (p.price / p.pcs < best.price / best.pcs) best = p; });
@@ -2171,11 +2275,12 @@
     document.querySelectorAll(".prod-item").forEach(el => {
       el.classList.toggle("selected", !!(state.selected && el.dataset.line === state.selected.lineId));
     });
+    const selPrice = state.selected ? (state.selected.price == null ? "" : String(state.selected.price)) : null;
     document.querySelectorAll(".price-item").forEach(el => {
-      el.classList.toggle("selected", !!(state.selected && el.dataset.line === state.selected.lineId && Number(el.dataset.price) === state.selected.price));
+      el.classList.toggle("selected", !!(state.selected && el.dataset.line === state.selected.lineId && el.dataset.price === selPrice));
     });
     document.querySelectorAll(".pack-row").forEach(el => {
-      el.classList.toggle("sel", !!(state.selected && el.dataset.line === state.selected.lineId && Number(el.dataset.price) === state.selected.price));
+      el.classList.toggle("sel", !!(state.selected && el.dataset.line === state.selected.lineId && el.dataset.price === selPrice));
     });
   }
 
@@ -2185,8 +2290,9 @@
     const line = LINE_BY_ID[sel.lineId];
     if (!line) return "";
     const pl = sel.pcs ? sel.pcs + "p" : (/2\s*Packs/i.test(sel.raw || "") ? t("pack2") : t("pack1"));
-    const unit = sel.pcs ? Math.round(sel.price / sel.pcs) : null;
-    return lineName(line) + " · " + pl + " · " + fmtKrw(sel.price) + " (" + (unit !== null ? t("perLens") + " " + fmtKrw(unit) : t("qtyNA")) + ")";
+    const unit = (sel.pcs && sel.price != null) ? Math.round(sel.price / sel.pcs) : null;
+    const unitTxt = unit !== null ? " (" + t("perLens") + " " + fmtKrw(unit) + ")" : (sel.price == null ? "" : " (" + t("qtyNA") + ")");
+    return lineName(line) + " · " + pl + " · " + fmtKrw(sel.price) + unitTxt;
   }
 
   function updateSelectedOut() {
@@ -2233,7 +2339,7 @@
     scored.forEach(({ l, fit }) => {
       const spec = l.spec;
       const packs = l.packs;
-      const withPcs = packs.filter(p => p.pcs);
+      const withPcs = packs.filter(p => p.pcs && p.price != null);
       let bestPrice = null;
       if (withPcs.length >= 2) {
         bestPrice = Math.min.apply(null, withPcs.map(p => p.price / p.pcs));
@@ -2283,13 +2389,13 @@
         ${cylLine}
         <div class="pack-list">
           ${packs.map(p => {
-            const unit = p.pcs ? Math.round(p.price / p.pcs) : null;
+            const unit = (p.pcs && p.price != null) ? Math.round(p.price / p.pcs) : null;
             const isBest = withPcs.length >= 2 && unit !== null && Math.abs((p.price / p.pcs) - bestPrice) < 0.51;
             const isPackSel = !!(state.selected && state.selected.lineId === l.id && state.selected.price === p.price);
-            return `<button type="button" class="pack-row${isBest ? " best" : ""}${isPackSel ? " sel" : ""}" data-line="${escHtml(l.id)}" data-price="${p.price}">
+            return `<button type="button" class="pack-row${isBest ? " best" : ""}${isPackSel ? " sel" : ""}" data-line="${escHtml(l.id)}" data-price="${p.price == null ? "" : p.price}">
               <span class="pack-pcs" translate="no">${packLabel(p)}</span>
               <span class="pack-price" translate="no">${fmtKrw(p.price)}</span>
-              <span class="pack-unit" translate="no">${unit !== null ? t("perLens") + " " + fmtKrw(unit) : t("qtyNA")}</span>
+              <span class="pack-unit" translate="no">${unit !== null ? t("perLens") + " " + fmtKrw(unit) : (p.price == null ? "" : t("qtyNA"))}</span>
               ${isBest ? `<span class="best-tag">${t("bestTag")}</span>` : ""}
             </button>`;
           }).join("")}
@@ -2308,7 +2414,7 @@
       card.querySelectorAll(".pack-row").forEach(row => {
         row.addEventListener("click", (e) => {
           e.stopPropagation();
-          const pk = packs.find(p => p.price === Number(row.dataset.price));
+          const pk = packs.find(p => (p.price == null ? "" : String(p.price)) === row.dataset.price);
           if (pk) selectLine(l.id, pk);
         });
       });
@@ -2346,7 +2452,7 @@
       const displayName = state.lang === "ko"
         ? (line.ko + (itemPackSuffix(it) ? " " + itemPackSuffix(it) : ""))
         : it.n;
-      const unit = it.pcs ? Math.round(it.p / it.pcs) : null;
+      const unit = (it.pcs && it.p != null) ? Math.round(it.p / it.pcs) : null;
       const meta = [
         brandName(it.b),
         cycLabel(it.cyc),
@@ -2361,7 +2467,7 @@
       const row = document.createElement("div");
       row.className = "price-item" + (isSel ? " selected" : "");
       row.dataset.line = it.l;
-      row.dataset.price = it.p;
+      row.dataset.price = it.p == null ? "" : it.p;
       row.dataset.photo = photo ? "1" : "0";
       row.setAttribute("role", "button");
       row.setAttribute("tabindex", "0");
@@ -2373,7 +2479,7 @@
         </div>
         <div class="pi-right">
           <div class="pi-price" translate="no">${fmtKrw(it.p)}</div>
-          <div class="pi-unit" translate="no">${unit !== null ? t("perLens") + " " + fmtKrw(unit) : "—"}</div>
+          <div class="pi-unit" translate="no">${unit !== null ? t("perLens") + " " + fmtKrw(unit) : (it.p == null ? "" : "—")}</div>
         </div>
       `;
       const pickRow = () => {
