@@ -83,8 +83,21 @@ h1,h2,h3,h4,p{margin:0}
 .brand-s{font-size:11px;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
 @media (max-width:430px){.brand-s{display:none}.topbar .btn-sm{padding:0 11px}.topbar .wrap{gap:8px}}
 .topbar-actions{display:flex;align-items:center;gap:8px;flex:none}
-/* 🌐 언어 전환 — 8개 이동 탭과 겹치지 않게 상단 바 안쪽에만 */
-.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;background:var(--card-3);border:1px solid var(--line);border-radius:11px;flex:none;margin-left:auto}
+/* 🌐 언어 전환 · 💱 통화 선택 — 8개 이동 탭과 겹치지 않게 상단 바 안쪽에만 */
+.head-tools{display:inline-flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;background:var(--card-3);border:1px solid var(--line);border-radius:11px;flex:none}
+.cur-switch{position:relative;display:inline-flex;align-items:center;flex:none}
+.cur-select{
+  -webkit-appearance:none;appearance:none;min-height:44px;padding:0 24px 0 10px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card-3);color:var(--ink);font-family:inherit;
+  font-size:12.5px;font-weight:800;letter-spacing:0;line-height:1;cursor:pointer;touch-action:manipulation;
+  font-variant-numeric:tabular-nums;
+}
+.cur-select:hover{border-color:var(--accent-line);background:var(--card)}
+.cur-select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cur-arrow{position:absolute;right:9px;pointer-events:none;font-size:10px;color:var(--muted)}
+.cur-rate{margin:8px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted);font-weight:700}
+.cur-rate[hidden]{display:none}
 .lang-btn{
   border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:11.5px;font-weight:800;
   letter-spacing:.02em;line-height:1;padding:7px 6px;border-radius:8px;cursor:pointer;touch-action:manipulation;
@@ -99,6 +112,9 @@ html[lang="en"] .ev-lbl text{font-size:8px}
   .topbar .btn-sm .bi{display:none}
   .lang-switch{padding:2px;gap:1px}
   .lang-btn{font-size:10.5px;padding:6px 4px;letter-spacing:0}
+  .head-tools{gap:4px}
+  .cur-select{min-height:44px;padding:0 19px 0 8px;font-size:11.5px}
+  .cur-arrow{right:6px}
 }
 @media (max-width:374px){.brand-mark{display:none}}
 
@@ -1893,9 +1909,24 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         <div class="brand-s" data-en-html="Lens Guide">Single Vision Lens Guide</div>
       </div>
     </div>
-    <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
-      <button class="lang-btn on" type="button" data-lang="ko" aria-pressed="true" title="Korean">KR</button>
-      <button class="lang-btn" type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+    <div class="head-tools">
+      <span class="cur-switch">
+        <select class="cur-select" id="svCurSelect" aria-label="통화 선택" title="통화 선택">
+          <option value="KRW">🇰🇷 KRW</option>
+          <option value="USD">🇺🇸 USD</option>
+          <option value="JPY">🇯🇵 JPY</option>
+          <option value="CNY">🇨🇳 CNY</option>
+          <option value="EUR">🇪🇺 EUR</option>
+          <option value="SGD">🇸🇬 SGD</option>
+          <option value="TWD">🇹🇼 TWD</option>
+          <option value="HKD">🇭🇰 HKD</option>
+        </select>
+        <span class="cur-arrow" aria-hidden="true">▾</span>
+      </span>
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+        <button class="lang-btn on" type="button" data-lang="ko" aria-pressed="true" title="Korean">KR</button>
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+      </div>
     </div>
     <div class="topbar-actions">
       <div class="tf-tools">
@@ -1936,7 +1967,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
     <div class="hero-tags">
       <span class="tagpill">기성 <b>10종</b></span>
       <span class="tagpill">맞춤 <b>12종</b></span>
-      <span class="tagpill">가격 <b>₩50,000~₩480,000</b></span>
+      <span class="tagpill">가격 <b id="svHeroRange">₩50,000~₩480,000</b></span>
       <span class="tagpill"><b>PDF 가격표 기준</b></span>
     </div>
     <div class="ruler" aria-hidden="true"></div>
@@ -1989,6 +2020,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
       </div>
       <span class="price-src" id="priceSrcNote">렌즈 가격(원) · 안경테 별도</span>
     </div>
+    <p class="cur-rate" id="svCurRate" hidden></p>
 
     <div class="price-panel" id="priceNormal" role="tabpanel" aria-labelledby="priceTabNormal">
     <div class="price-pick" id="pricePick">
@@ -2022,7 +2054,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         <tbody id="matrixBody"></tbody>
       </table>
     </div>
-    <p class="note" style="margin-top:8px" data-en-html="※ Prices are the <b>lens prices</b> on the price sheet (KRW); frame and fitting are not included. A split price such as ₩400,000 / ₩440,000 is the base price and the price with the add-on coating. The current index column is shaded.">※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. ‘₩400,000 / ₩440,000’처럼 두 값이 있는 제품은 기본 가격과 추가 코팅을 더한 가격입니다. 현재 굴절률 열은 은은하게 표시됩니다.</p>
+    <p class="note" id="svMatrixNote" style="margin-top:8px" data-en-html="※ Prices are the <b>lens prices</b> on the price sheet (KRW); frame and fitting are not included. A split price such as ₩400,000 / ₩440,000 is the base price and the price with the add-on coating. The current index column is shaded.">※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. ‘₩400,000 / ₩440,000’처럼 두 값이 있는 제품은 기본 가격과 추가 코팅을 더한 가격입니다. 현재 굴절률 열은 은은하게 표시됩니다.</p>
 
     <details class="price-all" id="priceAll">
       <summary>
@@ -2044,7 +2076,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
           <button class="seg-btn" type="button" data-pfilter="stock" role="tab" aria-selected="false">기성 <b id="pfStock">—</b></button>
           <button class="seg-btn" type="button" data-pfilter="custom" role="tab" aria-selected="false">맞춤 <b id="pfCustom">—</b></button>
         </div>
-        <span class="price-src">가격표 · 렌즈 가격(원)</span>
+        <span class="price-src" id="svPriceAllUnit">가격표 · 렌즈 가격(원)</span>
       </div>
 
       <div id="priceBody"></div>
@@ -2869,7 +2901,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         <div class="qrow"><span class="k">렌즈</span><span class="v" id="qLens">—</span></div>
         <div class="qrow">
           <span class="k">안경테</span>
-          <span class="frame-input"><span style="color:var(--faint)">₩</span><input id="framePrice" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="안경테 금액"></span>
+          <span class="frame-input"><span id="svFrameSym" style="color:var(--faint)">₩</span><input id="framePrice" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="안경테 금액"></span>
         </div>
         <div class="qrow"><span class="k">옵션</span><span class="v" id="qOpts">없음</span></div>
         <div class="qtotal"><span class="k">합계</span><span class="v" id="qTotal">₩0</span></div>
@@ -3637,6 +3669,7 @@ const singleVisionData = {
    · 영어에서는 숫자·단위·제품명까지 원문 그대로 두고 문구만 바꿉니다.
    ══════════════════════════════════════════════════════════════════ */
 const SV_EN = {
+"통화 선택": "Currency",
 "비구면 · DualOptim": "Aspheric · DualOptim",
 "프리폼 설계": "Freeform design",
 "세미 커스텀 설계": "Semi-custom design",
@@ -4511,14 +4544,17 @@ const SV_EN = {
 "맨 위로 이동": "Back to top",
 };
 
+/* ── 금액 표기 정리: '50,000원' · '50,000' → '₩50,000', '$35.34' · '₩50,000' 은 그대로 ── */
+const SV_EN_AMT = a => { a = String(a); return /^[\d,]+원$/.test(a) ? '₩' + a.slice(0, -1) : (/^[\d,]+$/.test(a) ? '₩' + a : a); };
+
 const SV_EN_RULES = [
   /* ── 크게 보기 버튼 ── */
   [/^(.+?) 격자 왜곡 크게 보기$/, (m, a) => 'Zoom: ' + (SV_I18N.tr(a) || a) + ' grid distortion'],
-  /* ── 추가 옵션 문구 (블루가드 · BLUEVISION MAX) ── */
-  [/^추가 옵션 (.+?) \(\+(\d[\d,]*)원\)(?: · (견적에 반영됨|선택 가능))?$/, (m, a, b, c) => 'Add-on ' + (SV_I18N.tr(a) || a) + ' (+₩' + b + ')' + (c ? ' · ' + (c === '견적에 반영됨' ? 'applied to the quote' : 'available') : '')],
-  [/^(.+?) \(\+(\d[\d,]*)원\)$/, (m, a, b) => (SV_I18N.tr(a) || a) + ' (+₩' + b + ')'],
-  [/^(.+?) → 합계 (₩[\d,]+)$/, (m, a, b) => (SV_I18N.tr(a) || a) + ' → total ' + b],
-  [/^합계 (₩[\d,]+)$/, (m, a) => 'Total ' + a],
+  /* ── 추가 옵션 문구 (블루가드 · BLUEVISION MAX) — 원화(50,000원 · ₩50,000)든 환산 외화($35.34)든 같은 규칙 ── */
+  [/^추가 옵션 (.+?) \(\+(.+?)\)(?: · (견적에 반영됨|선택 가능))?$/, (m, a, b, c) => 'Add-on ' + (SV_I18N.tr(a) || a) + ' (+' + SV_EN_AMT(b) + ')' + (c ? ' · ' + (c === '견적에 반영됨' ? 'applied to the quote' : 'available') : '')],
+  [/^(.+?) \(\+(.+?)\)$/, (m, a, b) => (SV_I18N.tr(a) || a) + ' (+' + SV_EN_AMT(b) + ')'],
+  [/^(.+?) → 합계 (.+)$/, (m, a, b) => (SV_I18N.tr(a) || a) + ' → total ' + b],
+  [/^합계 (.+)$/, (m, a) => 'Total ' + a],
   [/^(.+?) \(별도\)$/, (m, a) => (SV_I18N.tr(a) || a) + ' (extra)'],
   /* ── 숫자가 섞인 문장 (위에서부터 먼저 맞는 규칙 하나만 적용) ── */
   [/^(\d+(?:\.\d+)?) · 가장자리 ([\d.]+)mm$/, (m, a, b) => a + ' · edge ' + b + 'mm'],
@@ -4575,11 +4611,11 @@ const SV_EN_RULES = [
   [/^(.+?) 비교군 담기$/, (m, a) => 'Add the ' + (SV_I18N.tr(a) || a) + ' set to compare'],
   [/^눈 (\d+)% (크게|작게)$/, (m, a, b) => 'eye ' + a + '% ' + (b === '크게' ? 'larger' : 'smaller')],
   [/^(.+?) · 눈 (\d+)% (크게|작게)$/, (m, a, b, c) => (SV_I18N.tr(a) || a) + ' · eye ' + b + '% ' + (c === '크게' ? 'larger' : 'smaller')],
-  [/^정가 ([\d,]+)원 → (\d+)% 할인$/, (m, a, b) => 'List ₩' + a + ' → ' + b + '% off'],
+  [/^정가 (.+?) → (\d+)% 할인$/, (m, a, b) => 'List ' + SV_EN_AMT(a) + ' → ' + b + '% off'],
   [/^\+MAX (\d+)만$/, (m, a) => '+MAX ₩' + (Number(a) * 10000).toLocaleString('en-US')],
-  [/^BLUEVISION MAX \+([\d,]+)원 옵션 · 도수 범위 S (.*?) ~ \+(.*?) \/ C (.*)$/, (m, a, b, c, d) => 'BLUEVISION MAX +₩' + a + ' option · power range S ' + b + ' to +' + c + ' / C ' + d],
-  [/^BLUEVISION MAX \+([\d,]+)원 옵션$/, (m, a) => 'BLUEVISION MAX +₩' + a + ' option'],
-  [/^BLUEVISION MAX \+(₩[\d,]+) \(시야 확대 · 별도\)$/, (m, a) => 'BLUEVISION MAX +' + a + ' (wider field of view, extra)'],
+  [/^BLUEVISION MAX \+(.+?) 옵션 · 도수 범위 S (.*?) ~ \+(.*?) \/ C (.*)$/, (m, a, b, c, d) => 'BLUEVISION MAX +' + SV_EN_AMT(a) + ' option · power range S ' + b + ' to +' + c + ' / C ' + d],
+  [/^BLUEVISION MAX \+(.+?) 옵션$/, (m, a) => 'BLUEVISION MAX +' + SV_EN_AMT(a) + ' option'],
+  [/^BLUEVISION MAX \+(.+?) \(시야 확대 · 별도\)$/, (m, a) => 'BLUEVISION MAX +' + a + ' (wider field of view, extra)'],
   [/^([A-Z]+) ([\d.]+)(?:도)? (감소|증가)$/, (m, a, b, c) => a + ' ' + b + ' ' + (c === '감소' ? 'decrease' : 'increase')],
   [/^([A-Z]+) 슬라이더$/, (m, a) => a + ' slider'],
   [/^(.+?) 렌즈로 본 눈 — 실제 인물 사진 비교$/, (m, a) => (SV_I18N.tr(a) || a) + ' lens view of the eye — real photo comparison'],
@@ -4592,7 +4628,7 @@ const SV_EN_RULES = [
   [/^(.+?) 제품 보기$/, (m, a) => 'See ' + a + ' lenses'],
   [/^견적에 반영되었습니다 · (.+)$/, (m, a) => 'Added to the quote · ' + (SV_I18N.tr(a) || a)],
   [/^(.+?) ※ (.+)$/, (m, a, b) => (SV_I18N.tr(a) || a) + ' ' + (SV_I18N.tr(b) || b)],
-  [/^※ 정가 ([\d,]+)원 → (\d+)% 할인$/, (m, a, b) => '※ List ₩' + a + ' → ' + b + '% off'],
+  [/^※ 정가 (.+?) → (\d+)% 할인$/, (m, a, b) => '※ List ' + SV_EN_AMT(a) + ' → ' + b + '% off'],
   [/^※ (.+)$/, (m, a) => { const e = SV_I18N.tr(a); return e && !/[가-힣]/.test(e) ? '※ ' + e : m; }],
   [/^호야 뉴럭스(.+)$/, (m, a) => 'HOYA NULUX' + a],
   [/^(.+?) · 비교용 추정값$/, (m, a) => (SV_I18N.tr(a) || a) + ' · estimate'],
@@ -4933,8 +4969,169 @@ const SV_I18N = (function () {
     el.href = KC_URL + '?' + q.join('&');
   }
 
+  /* ───────────── 💱 실시간 환율 · 통화 선택 (kkabi-office /lens/ 과 같은 방식) ─────────────
+     가격 데이터 · 저장값 · 안경테 입력은 모두 원화(KRW) 기준 그대로 두고,
+     화면에 그릴 때만 고른 통화로 환산한다. KRW 일 때는 예전처럼 ₩50,000 표기 그대로. */
+  const SV_CURRENCIES = ['KRW', 'USD', 'JPY', 'CNY', 'EUR', 'SGD', 'TWD', 'HKD'];
+  const SV_CUR_SYMBOL = { KRW: '₩', USD: '$', JPY: '¥', CNY: '¥', EUR: '€', SGD: 'S$', TWD: 'NT$', HKD: 'HK$' };
+  const SV_CUR_FLAG = { KRW: '🇰🇷', USD: '🇺🇸', JPY: '🇯🇵', CNY: '🇨🇳', EUR: '🇪🇺', SGD: '🇸🇬', TWD: '🇹🇼', HKD: '🇭🇰' };
+  const SV_CUR_DEC = { KRW: 0, JPY: 0, CNY: 0, TWD: 0, HKD: 0, USD: 2, EUR: 2, SGD: 2 };
+  /* 실시간 환율을 못 불러오고 저장된 환율도 없을 때 쓰는 안전 폴백(1 USD 기준) — kkabi-office /lens/ 기본값 + 나머지 통화 */
+  const SV_CUR_FALLBACK = { USD: 1, KRW: 1415, JPY: 150, EUR: 0.95, CNY: 7.25, SGD: 1.35, TWD: 32.5, HKD: 7.8 };
+  const SV_CUR_STORE = 'sv_cur';
+  const SV_RATES_STORE = 'sv_rates_cache';
+  let svRates = Object.assign({}, SV_CUR_FALLBACK);
+  let svRateSource = 'fallback';   /* fallback | cached | live */
+  let svCur = (function () {
+    try { const s = localStorage.getItem(SV_CUR_STORE); return SV_CURRENCIES.indexOf(s) >= 0 ? s : 'KRW'; } catch (e) { return 'KRW'; }
+  })();
+  function svRateReady(code) {
+    if (!code || code === 'KRW') return true;
+    return !!(svRates && Number.isFinite(svRates.KRW) && svRates.KRW > 0 && Number.isFinite(svRates[code]) && svRates[code] > 0);
+  }
+  function svActiveCur() { return (svCur !== 'KRW' && svRateReady(svCur)) ? svCur : 'KRW'; }
+  function svConvKrw(krw, cur) {
+    const n = Number(krw) || 0;
+    if (cur === 'KRW') return n;
+    return n / svRates.KRW * svRates[cur];
+  }
+  function svFmtAmount(krw, code) {
+    const cur = code || svActiveCur();
+    const n = Number(krw) || 0;
+    if (cur === 'KRW') return '₩' + Math.round(n).toLocaleString('ko-KR');
+    const dec = SV_CUR_DEC[cur] == null ? 0 : SV_CUR_DEC[cur];
+    return SV_CUR_SYMBOL[cur] + svConvKrw(n, cur).toLocaleString(SV_I18N.lang === 'en' ? 'en-US' : 'ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function svFmtRate(code) {   /* 1 외화 = ? 원 */
+    const r = svRates.KRW / svRates[code];
+    if (!Number.isFinite(r)) return '';
+    return r.toLocaleString('ko-KR', { minimumFractionDigits: 0, maximumFractionDigits: r >= 100 ? 1 : 2 });
+  }
+  /* 문장 안에 박힌 원화 금액(₩40,000 · 40,000원 · 20,000 won)도 고른 통화로 바꾼다 */
+  function svPriceText(s) {
+    if (s == null) return s;
+    const cur = svActiveCur();
+    if (cur === 'KRW') return s;
+    const conv = n => svFmtAmount(Number(String(n).replace(/,/g, '')), cur);
+    return String(s)
+      .replace(/₩\s?([\d,]+)/g, (m, n) => conv(n))
+      .replace(/(\d[\d,]*)\s*원/g, (m, n) => conv(n))
+      .replace(/(\d[\d,]*)\s*won\b/g, (m, n) => conv(n));
+  }
+  /* 데이터에 한국어로만 있는 문구(feats · note)를 현재 언어로 바꾼 뒤 금액을 환산 */
+  function svDataText(ko, en) {
+    if (SV_I18N.lang === 'en') {
+      const src = en != null ? en : (SV_I18N.tr(ko) || ko);
+      return svPriceText(src);
+    }
+    return svActiveCur() === 'KRW' ? ko : svPriceText(ko);
+  }
+  function svApplyRates(r, source) {
+    if (!r) return;
+    if (Number.isFinite(r.KRW) && r.KRW > 0) svRates.KRW = r.KRW;
+    SV_CURRENCIES.forEach(c => { if (c !== 'KRW' && Number.isFinite(r[c]) && r[c] > 0) svRates[c] = r[c]; });
+    svRateSource = source;
+  }
+  function svLoadCachedRates() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(SV_RATES_STORE) || 'null');
+      if (cached && cached.rates && Number.isFinite(cached.rates.KRW) && cached.rates.KRW > 0) {
+        svApplyRates(cached.rates, 'cached');
+        return true;
+      }
+    } catch (e) { /* 무시 */ }
+    return false;
+  }
+  let svFetching = false;
+  function svFetchRates() {
+    if (svFetching || typeof fetch !== 'function') return;
+    svFetching = true;
+    fetch('https://open.er-api.com/v6/latest/USD')
+      .then(res => res.json())
+      .then(data => {
+        svFetching = false;
+        if (!data || data.result !== 'success' || !data.rates) return;
+        svApplyRates(data.rates, 'live');
+        try { localStorage.setItem(SV_RATES_STORE, JSON.stringify({ rates: data.rates, at: Date.now() })); } catch (e) { /* 무시 */ }
+        /* 환율이 도착하면 환산 중인 화면만 다시 그린다 (원화 표시 중이면 바뀌는 금액 없음) */
+        if (svActiveCur() !== 'KRW') svApplyCurrency();
+        else svPaintStatic();
+      })
+      .catch(() => { svFetching = false; /* 오프라인 · 실패 → 저장된 환율 또는 안전 폴백 유지 */ });
+  }
+  /* 고정 문구(히어로 가격 범위 · 가격표 안내 · 단위 · 액면 기호 · 환율 안내)를 현재 통화에 맞춤 */
+  function svPaintStatic() {
+    const cur = svActiveCur();
+    const en = SV_I18N.lang === 'en';
+    const hero = $('#svHeroRange');
+    if (hero) hero.textContent = svFmtAmount(50000) + '~' + svFmtAmount(480000);
+    const src = $('#priceSrcNote');
+    if (src) src.textContent = en ? ('Lens price (' + cur + ') · frame extra') : ('렌즈 가격(' + (cur === 'KRW' ? '원' : cur) + ') · 안경테 별도');
+    const unit = $('#svPriceAllUnit');
+    if (unit) unit.textContent = en ? ('Price sheet · lens prices (' + cur + ')') : ('가격표 · 렌즈 가격(' + (cur === 'KRW' ? '원' : cur) + ')');
+    const sym = $('#svFrameSym');
+    if (sym) sym.textContent = SV_CUR_SYMBOL[cur];
+    const note = $('#svMatrixNote');
+    if (note) {
+      const ex = svFmtAmount(400000) + ' / ' + svFmtAmount(440000);
+      const koHtml = cur === 'KRW'
+        ? '※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. ‘₩400,000 / ₩440,000’처럼 두 값이 있는 제품은 기본 가격과 추가 코팅을 더한 가격입니다. 현재 굴절률 열은 은은하게 표시됩니다.'
+        : '※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>을 현재 환율로 환산한 금액이며 안경테 · 가공비는 포함되지 않습니다. ‘' + ex + '’처럼 두 값이 있는 제품은 기본 가격과 추가 코팅을 더한 가격입니다. 현재 굴절률 열은 은은하게 표시됩니다.';
+      const enHtml = cur === 'KRW'
+        ? '※ Prices are the <b>lens prices</b> on the price sheet (KRW); frame and fitting are not included. A split price such as ₩400,000 / ₩440,000 is the base price and the price with the add-on coating. The current index column is shaded.'
+        : '※ Prices are the <b>lens prices</b> on the price sheet (KRW) converted at the current exchange rate; frame and fitting are not included. A split price such as ' + ex + ' is the base price and the price with the add-on coating. The current index column is shaded.';
+      note.setAttribute('data-en-html', enHtml);
+      note.innerHTML = en ? enHtml : koHtml;
+    }
+    const hint = $('#svCurRate');
+    if (hint) {
+      if (cur === 'KRW') { hint.hidden = true; hint.textContent = ''; }
+      else {
+        const r = svFmtRate(cur), symTxt = SV_CUR_SYMBOL[cur];
+        const basis = svRateSource === 'live' ? (en ? 'Live rate' : '실시간 환율 기준') : (svRateSource === 'cached' ? (en ? 'Saved rate' : '저장된 환율 기준') : (en ? 'Reference rate' : '기본 환율 기준'));
+        hint.hidden = false;
+        hint.textContent = en
+          ? basis + ' · 1 ' + cur + ' = ' + r + ' KRW · KRW prices converted to ' + cur + ' (' + symTxt + ') for reference.'
+          : basis + ' · 1 ' + cur + ' = ' + r + '원 · 원화 가격을 ' + cur + '(' + symTxt + ')로 환산한 참고 금액입니다.';
+      }
+    }
+    const sel = $('#svCurSelect');
+    if (sel && sel.value !== cur) sel.value = cur;
+  }
+  /* 통화를 바꾸면 가격이 그려지는 모든 곳을 다시 그린다 */
+  function svApplyCurrency() {
+    renderAll();
+    renderTrans();
+    renderSun();
+    renderHighAstig();
+    SV_I18N.applyAll();
+    svPaintStatic();
+    syncAllPills(true);
+    measureCmpBar();
+    paintSplit();
+  }
+  function initCurrency() {
+    const sel = $('#svCurSelect');
+    if (!sel) return;
+    sel.value = svCur;
+    sel.addEventListener('change', () => {
+      const next = SV_CURRENCIES.indexOf(sel.value) >= 0 ? sel.value : 'KRW';
+      svCur = next;
+      try { localStorage.setItem(SV_CUR_STORE, svCur); } catch (e) { /* 무시 */ }
+      svApplyCurrency();
+      const en = SV_I18N.lang === 'en';
+      if (next !== 'KRW') {
+        toast(en
+          ? (SV_CUR_FLAG[next] + ' Showing ' + next + ' · 1 ' + next + ' = ' + svFmtRate(next) + ' KRW')
+          : (SV_CUR_FLAG[next] + ' ' + next + '로 환산했어요 · 1 ' + next + ' = ' + svFmtRate(next) + '원'));
+      } else {
+        toast(en ? 'Showing prices in Korean won (₩)' : '원화(₩)로 표시합니다');
+      }
+    });
+  }
+
   /* ───────────── 유틸 ───────────── */
-  const won = n => '₩' + Math.round(n).toLocaleString('ko-KR');
+  const won = n => svFmtAmount(n);
   const mm = n => (Math.round(n * 10) / 10).toFixed(1);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   /* 구역 이동 — 세로로만 움직이고 가로 위치·탭 바는 건드리지 않습니다 */
@@ -5096,7 +5293,15 @@ const SV_I18N = (function () {
   const priceText = p => won(p.price) + (p.altPrice ? ' / ' + won(p.altPrice) : '');
   const priceHTML = p => won(p.price) + (p.altPrice ? '<small class="pr-alt"> / ' + won(p.altPrice) + '</small>' : '');
   /* 옵션 표기 — 제품 카드 · 견적 체크박스 · 손님용 화면이 모두 같은 문구를 씁니다 */
-  const optText = p => p.optLabel + ' (+' + Number(p.optAdd).toLocaleString('ko-KR') + '원)';
+  const optText = p => {
+    const label = SV_L(p.optLabel, null);
+    if (svActiveCur() === 'KRW') {
+      return SV_I18N.lang === 'en'
+        ? label + ' (+₩' + Number(p.optAdd).toLocaleString('en-US') + ')'
+        : label + ' (+' + Number(p.optAdd).toLocaleString('ko-KR') + '원)';
+    }
+    return label + ' (+' + svFmtAmount(p.optAdd) + ')';
+  };
   /* 표 한 줄 = 같은 제품명의 굴절률별 가격 묶음 (가격표 순서대로) */
   function buildPriceRows() {
     const out = [];
@@ -5184,8 +5389,8 @@ const SV_I18N = (function () {
       '<div class="ha-price"><b>' + won(p.price) + '</b>' +
         (p.altPrice ? '<small>/ ' + won(p.altPrice) + '</small>' : '') + '</div>' +
       (meta.length ? '<div class="pr-meta">' + meta.join(' · ') + '</div>' : '') +
-      '<ul class="ha-feats">' + p.feats.map(f => '<li>' + f + '</li>').join('') + '</ul>' +
-      (p.note ? '<div class="pr-note"><span aria-hidden="true">※ </span>' + p.note + '</div>' : '') +
+      '<ul class="ha-feats">' + p.feats.map(f => '<li>' + svDataText(f) + '</li>').join('') + '</ul>' +
+      (p.note ? '<div class="pr-note"><span aria-hidden="true">※ </span>' + svDataText(p.note) + '</div>' : '') +
       '<div class="ha-act">' +
         '<button class="pbtn ha-pick" type="button" data-prpick="' + p.id + '" data-prgroup="' + it.group + '"' +
           ' aria-pressed="' + on + '" aria-label="' + p.name + ' ' + it.group + ' ' + priceText(p) + ' 선택">' +
@@ -5410,7 +5615,7 @@ const SV_I18N = (function () {
       (it.desc ? '<p class="trx-desc"><span class="ha-ko">' + it.desc + '</span><span class="ha-en">' + (it.descEn || it.desc) + '</span></p>' : '') +
       '<div class="ha-price"><b>' + won(it.price) + '</b></div>' +
       '<ul class="ha-feats">' + it.feats.map((ko, i) =>
-        '<li><span class="ha-ko">' + ko + '</span><span class="ha-en">' + (it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
+        '<li><span class="ha-ko">' + svPriceText(ko) + '</span><span class="ha-en">' + svPriceText(it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
       '<div class="ha-foot">' +
         '<span class="trx-lead"><span class="ha-ko">출고</span><span class="ha-en">Lead time</span></span>' +
         '<span class="ha-lead-d' + (it.lead ? '' : ' is-na') + '">' + (it.lead || '—') + '</span>' +
@@ -5476,7 +5681,7 @@ const SV_I18N = (function () {
       '<h4 class="ha-name">' + it.name + '</h4>' +
       '<div class="ha-price"><b>' + won(it.price) + '</b></div>' +
       '<ul class="ha-feats">' + it.feats.map((ko, i) =>
-        '<li><span class="ha-ko">' + ko + '</span><span class="ha-en">' + (it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
+        '<li><span class="ha-ko">' + svPriceText(ko) + '</span><span class="ha-en">' + svPriceText(it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
       (it.limit ? '<div class="ha-spec"><b><span class="ha-ko">도수 제한</span><span class="ha-en">Prescription limit</span></b>' +
         '<span>' + it.limit + '</span></div>' : '') +
       '<div class="ha-foot">' +
@@ -5586,7 +5791,7 @@ const SV_I18N = (function () {
       '<h4 class="ha-name">' + it.name + '</h4>' +
       '<div class="ha-price"><b>' + won(it.price) + '</b></div>' +
       '<ul class="ha-feats">' + it.feats.map((ko, i) =>
-        '<li><span class="ha-ko">' + ko + '</span><span class="ha-en">' + (it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
+        '<li><span class="ha-ko">' + svPriceText(ko) + '</span><span class="ha-en">' + svPriceText(it.featsEn[i] || '') + '</span></li>').join('') + '</ul>' +
       (it.spec ? '<div class="ha-spec"><b><span class="ha-ko">공식 생산범위</span><span class="ha-en">Official range</span></b>' +
         '<span class="ha-ko">' + it.spec + '</span><span class="ha-en">' + (it.specEn || it.spec) + '</span></div>' : '') +
       '<div class="ha-foot">' +
@@ -6254,8 +6459,8 @@ const SV_I18N = (function () {
     ];
     if (p.optAdd) rows.push(['추가 옵션', optText(p) + (p.altPrice ? ' → 합계 ' + won(p.price + p.optAdd) : ' (별도)')]);
     return '<dl class="det-grid">' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>').join('') + '</dl>' +
-      '<ul class="det-feats">' + p.feats.map(f => '<li>' + f + '</li>').join('') + '</ul>' +
-      (p.note ? '<p class="note" style="margin-top:6px">※ ' + p.note + '</p>' : '') +
+      '<ul class="det-feats">' + p.feats.map(f => '<li>' + svDataText(f) + '</li>').join('') + '</ul>' +
+      (p.note ? '<p class="note" style="margin-top:6px">※ ' + svDataText(p.note) + '</p>' : '') +
       '<div class="prod-tools"><button class="pbtn" type="button" data-useprod="' + p.id + '">이 제품으로 견적 보기 →</button></div>';
   }
   function productCardHTML(p, ctx) {
@@ -6269,11 +6474,11 @@ const SV_I18N = (function () {
       '<span class="prod-price">' + won(p.price) + '<small>' + p.tier.toUpperCase() + ' · ' + p.grade + '</small></span>' +
       '<span class="prod-sub">' + mat + ' · ' + (p.blue != null ? '청광 ' + p.blue + '%' : (p.blueLabel || '청광 표기 없음')) +
         (p.designLabel ? ' · ' + p.designLabel : (p.design ? ' · ' + designObj(p.design).ko : '')) + '</span>' +
-      '<ul class="prod-feat">' + p.feats.slice(0, 6).map(f => '<li>' + f + '</li>').join('') + '</ul>' +
+      '<ul class="prod-feat">' + p.feats.slice(0, 6).map(f => '<li>' + svDataText(f) + '</li>').join('') + '</ul>' +
       '<span class="prod-tags">' +
         '<span class="ptag ' + (ctx.custom ? 'gold' : 'blue') + '">' + (ctx.custom ? '맞춤' : '기성') + '</span>' +
         (brand ? '<span class="brand-chip">' + brand + '</span>' : '') +
-        (p.note ? '<span class="ptag gold">' + p.note + '</span>' : '') +
+        (p.note ? '<span class="ptag gold">' + svDataText(p.note) + '</span>' : '') +
       '</span>' +
       '<div class="prod-tools">' +
         '<button class="pbtn" type="button" data-cmp="' + p.id + '" aria-pressed="' + inCmp + '"><i class="bx" aria-hidden="true">' + (inCmp ? '✓' : '') + '</i>비교하기</button>' +
@@ -6419,7 +6624,7 @@ const SV_I18N = (function () {
   }
   /* 비교표 비고 — 등록 메모가 없으면 공식 도수범위(고난시는 생산범위)를 보여 준다 */
   function cmpNote(p) {
-    if (p.note) return p.note;
+    if (p.note) return svDataText(p.note);
     if (p.ha && p.spec) return SV_T('공식 생산범위 ', 'Official range ') + (SV_I18N.lang === 'en' ? (p.specEn || p.spec) : p.spec);
     const f = (p.feats || []).find(x => x.indexOf('공식 도수범위') === 0);
     return f || '—';
@@ -6442,7 +6647,7 @@ const SV_I18N = (function () {
       ['코팅', h => h.p.coatLabel || ('Lv.' + rng2(coatTier(h.p.tier).coat))],
       ['청광', h => blueOf(h.p)],
       ['가격', h => '<b>' + priceText(h.p) + '</b>'],
-      ['특징', h => { const fs = (en && h.p.featsEn) ? h.p.featsEn : h.p.feats; return fs.slice(0, 3).map(f => '<span>' + f + '</span>').join(' · '); }],
+      ['특징', h => { const fs = (en && h.p.featsEn) ? h.p.featsEn : h.p.feats; return fs.slice(0, 3).map(f => '<span>' + svDataText(f) + '</span>').join(' · '); }],
       ['비고', h => cmpNote(h.p)]
     ];
     const diffRows = rows.filter(r => { const v = items.map(r[1]); return v.some(x => x !== v[0]); });
@@ -7881,7 +8086,7 @@ const SV_I18N = (function () {
     const frame = Math.max(0, Number(state.framePrice) || 0);
     const opt = (state.optOn && p.optAdd) ? p.optAdd : 0;
     $('#qLens').textContent = won(p.price);
-    $('#qOpts').textContent = (p.ha ? p.grade.toUpperCase() + ' · 고난시' : designObj(state.design).ko + ' · ' + state.tier.toUpperCase()) + (opt ? ' · ' + p.optLabel + ' +' + won(opt) : '');
+    $('#qOpts').textContent = (p.ha ? p.grade.toUpperCase() + ' · 고난시' : designObj(state.design).ko + ' · ' + state.tier.toUpperCase()) + (opt ? ' · ' + SV_L(p.optLabel, null) + ' +' + won(opt) : '');
     $('#qTotal').textContent = won(p.price + frame + opt);    const st = $('#qState');
     st.classList.toggle('on', state.confirmed);
     st.querySelector('span:last-child').textContent = state.confirmed
@@ -8922,6 +9127,7 @@ const SV_I18N = (function () {
     paintCopy();                           /* 데이터 기반 안내 문구 */
     renderAll();                           /* 동적 문구를 해당 언어 기준으로 다시 그린다 */
     SV_I18N.setLang(target);               /* 정적 문구 번역/복원 + html lang + 제목 */
+    svPaintStatic();                       /* 고정 가격 문구도 고른 통화 · 언어에 맞춘다 */
     syncAllPills(true);
     paintSplit();
     measureCmpBar();
@@ -9485,6 +9691,7 @@ const SV_I18N = (function () {
   }
 
   function init() {
+    svLoadCachedRates();   /* 저장된 실시간 환율이 있으면 먼저 쓴다 */
     loadState();
     applyQuery();          /* ?sph=…&cyl=… — /fx/ 에서 넘어온 도수를 그대로 복원 */
     paintCopy();
@@ -9510,6 +9717,7 @@ const SV_I18N = (function () {
     if (parseFloat($('#frameRange').value) !== state.frameA) $('#frameRange').value = state.frameA;
     renderAll();
     bind();
+    initCurrency();
     setPriceTab(state.priceTab);
     setTrxTab(state.trxTab);
     renderTrans();
@@ -9521,6 +9729,8 @@ const SV_I18N = (function () {
     SV_I18N.observe();
     SV_I18N.applyAll();
     SV_I18N.setLang(SV_I18N.lang);
+    svPaintStatic();
+    svFetchRates();        /* 실시간 환율 — 실패하면 저장된 환율 · 안전 폴백 유지 */
     updateLangBtns();
     refreshPills(document);
     syncAllPills(true);
