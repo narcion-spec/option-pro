@@ -8062,7 +8062,8 @@ const SV_I18N = (function () {
   const pillObserved = new WeakSet();
   function setupPill(container) {
     if (!container) return null;
-    container.classList.add('pill-ready');
+    /* classList.add 는 이미 있어도 class 속성 변경을 만들므로 한 번만 붙인다 */
+    if (!container.classList.contains('pill-ready')) container.classList.add('pill-ready');
     let ind = container.querySelector(':scope > .seg-pill');
     if (!ind) {
       ind = document.createElement('span');
@@ -8075,7 +8076,7 @@ const SV_I18N = (function () {
       let raf = 0;
       const mo = new MutationObserver(list => {
         if (raf) return;
-        if (list.every(m => m.target === ind)) return;
+        if (list.every(m => m.target === ind || (m.target === container && m.attributeName === 'class'))) return;
         raf = requestAnimationFrame(() => { raf = 0; syncPill(container); });
       });
       mo.observe(container, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'aria-selected'] });
@@ -8088,10 +8089,12 @@ const SV_I18N = (function () {
     const active = container.querySelector(':scope > .seg-btn.on, :scope > button.on');
     if (!active || active.hidden || !active.offsetWidth) { ind.style.opacity = '0'; return; }
     if (immediate || reduceMotion) ind.classList.add('no-anim');
-    ind.style.width = active.offsetWidth + 'px';
-    ind.style.height = active.offsetHeight + 'px';
-    ind.style.transform = 'translate3d(' + active.offsetLeft + 'px,' + active.offsetTop + 'px,0)';
-    ind.style.opacity = '1';
+    const w = active.offsetWidth + 'px', h = active.offsetHeight + 'px';
+    const tf = 'translate3d(' + active.offsetLeft + 'px, ' + active.offsetTop + 'px, 0px)';
+    if (ind.style.width !== w) ind.style.width = w;
+    if (ind.style.height !== h) ind.style.height = h;
+    if (ind.style.transform !== tf) ind.style.transform = tf;
+    if (ind.style.opacity !== '1') ind.style.opacity = '1';
     if (ind.classList.contains('no-anim')) {
       void ind.offsetWidth;
       requestAnimationFrame(() => ind.classList.remove('no-anim'));
