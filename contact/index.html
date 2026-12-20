@@ -1691,6 +1691,8 @@
   .rx-body-clip { min-height: 0; overflow: hidden; }
   .rx-body { padding: 6px; margin: -6px; }
   .rx-card.collapsed .rx-body-wrap { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+  /* 처방 도수 접힘 시 도수 기반 추천 배지(도수 범위 내 등)도 숨김 — 상품 사진·가격만 노출 */
+  body.rx-collapsed .prod-fit { display: none; }
   .rx-body .settings-row {
     background: var(--surface-2);
     border-radius: 11px;
@@ -1738,7 +1740,6 @@
     <section class="eye-card rx-card" id="rxCard">
       <button type="button" class="eye-head rx-toggle" id="rxToggle" aria-expanded="true" aria-controls="rxBody">
         <span class="eye-badge"><span class="dot rx"></span><span data-i18n="rxEye"></span></span>
-        <span class="rx-summary" id="rxSummary" hidden></span>
         <span class="rx-ctl"><span id="rxToggleText"></span><span class="rx-chev" aria-hidden="true">▴</span></span>
       </button>
       <div class="rx-body-wrap" id="rxBody">
@@ -1782,7 +1783,7 @@
     </section>
   </div>
 
-  <section class="action-card">
+  <section class="action-card" id="actionCard">
     <div id="summaryOut" style="font-family:var(--mono);font-size:13px;font-weight:700;padding:8px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);margin-bottom:8px;user-select:text;-webkit-user-select:text;"></div>
     <div class="selected-out" id="selectedOut"></div>
     <div class="copy-row">
@@ -3003,24 +3004,6 @@
   function t(key) { return STR[state.lang][key]; }
 
   // ---- 🔽 처방 도수 칸 접기·펼치기 ----
-  function buildRxSummary(r) {
-    const parts = [
-      "SPH " + fmtD(state.rx.sph),
-      "CYL " + fmtD(state.rx.cyl),
-      t("rxSumAx") + " " + state.rx.axis
-    ];
-    if (state.rx.add > 0) parts.push(t("rxSumAdd") + " " + fmtD(state.rx.add));
-    let out;
-    if (state.mode === "toric") {
-      out = r.commToricCyl === 0
-        ? fmtD(r.commSphSE) + " D"
-        : fmtD(r.commToricSph) + " / " + fmtD(r.commToricCyl) + " × " + r.commToricAxis + "°";
-    } else {
-      out = fmtD(r.commSphSE) + " D";
-    }
-    return parts.join(" · ") + " → " + out;
-  }
-
   function syncRxToggleUI(r) {
     const card = document.getElementById("rxCard");
     const btn = document.getElementById("rxToggle");
@@ -3031,11 +3014,9 @@
     btn.setAttribute("aria-label", t(collapsed ? "rxToggleAriaExpand" : "rxToggleAriaCollapse"));
     const txt = document.getElementById("rxToggleText");
     if (txt) txt.textContent = t(collapsed ? "rxExpand" : "rxCollapse");
-    const sum = document.getElementById("rxSummary");
-    if (sum) {
-      if (r) sum.textContent = buildRxSummary(r);
-      sum.hidden = !collapsed;
-    }
+    document.body.classList.toggle("rx-collapsed", collapsed);
+    const actionCard = document.getElementById("actionCard");
+    if (actionCard) actionCard.hidden = collapsed;
     const body = document.getElementById("rxBody");
     if (body) {
       if (collapsed) {
