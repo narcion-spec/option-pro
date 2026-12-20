@@ -1621,6 +1621,89 @@
   .cf-cc-num { font: 800 11px/1.1 var(--mono); color: var(--accent); }
   .cf-cc-links a { color: var(--accent); font-weight: 800; }
 
+  /* ---- 🔽 처방 도수 칸 접기·펼치기 ---- */
+  .rx-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    width: 100%;
+    min-height: 44px;
+    margin: -2px 0 8px;
+    padding: 2px 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--sans);
+    text-align: left;
+    cursor: pointer;
+  }
+  .rx-toggle .eye-badge { flex-shrink: 0; }
+  .rx-summary {
+    order: 2;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .rx-summary[hidden] { display: none !important; }
+  .rx-ctl {
+    order: 3;
+    margin-left: auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 30px;
+    padding: 4px 10px;
+    border: 1px solid rgba(15, 98, 254, 0.24);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .rx-chev {
+    display: inline-block;
+    font-size: 11px;
+    line-height: 1;
+    transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .rx-card.collapsed .rx-chev { transform: rotate(180deg); }
+  .rx-card.collapsed .rx-toggle { margin-bottom: 0; }
+  .rx-body-wrap {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s ease;
+  }
+  .rx-body-clip { min-height: 0; overflow: hidden; }
+  .rx-body { padding: 6px; margin: -6px; }
+  .rx-card.collapsed .rx-body-wrap { grid-template-rows: 0fr; opacity: 0; pointer-events: none; }
+  .rx-body .settings-row {
+    background: var(--surface-2);
+    border-radius: 11px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+  }
+  /* 고객 보여주기 모드에서는 접힘 상태와 무관하게 추천 결과를 항상 표시 */
+  body.simple .rx-body-wrap { grid-template-rows: 1fr !important; opacity: 1 !important; pointer-events: auto !important; }
+  body.simple .rx-summary { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .rx-body-wrap, .rx-chev { transition: none !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -1651,43 +1734,50 @@
     <button type="button" role="tab" aria-selected="false" data-mode="color" data-i18n="mode_color"></button>
   </div>
 
-  <div class="settings-row">
-    <div class="vd-group">
-      <span data-i18n="vdLabel"></span>
-      <button type="button" class="vd-btn" id="vdMinus" data-i18n-aria="ariaVdDec">-</button>
-      <span class="vd-val" id="vdVal" translate="no">12 mm</span>
-      <button type="button" class="vd-btn" id="vdPlus" data-i18n-aria="ariaVdInc">+</button>
-    </div>
-    <label class="step-toggle">
-      <input type="checkbox" id="highStepChk" checked>
-      <span data-i18n="highStep"></span>
-    </label>
-  </div>
-
   <div class="eyes-grid">
-    <section class="eye-card">
-      <div class="eye-head">
+    <section class="eye-card rx-card" id="rxCard">
+      <button type="button" class="eye-head rx-toggle" id="rxToggle" aria-expanded="true" aria-controls="rxBody">
         <span class="eye-badge"><span class="dot rx"></span><span data-i18n="rxEye"></span></span>
-      </div>
-      <div class="inputs-grid" id="inputs-rx"></div>
-      <div class="result-box" id="res-rx" role="status" aria-live="polite"></div>
-      <div class="mf-guide" id="mfGuide" hidden>
-        <div class="mf-head">
-          <h3 data-i18n="mfGuideTitle"></h3>
-          <span class="mf-sub" data-i18n="mfGuideSub"></span>
-        </div>
-        <div class="dom-row">
-          <span class="dom-label" data-i18n="dominantLabel"></span>
-          <div class="seg" id="domSeg" role="group">
-            <button type="button" data-dom="OD" data-i18n="domOD"></button>
-            <button type="button" data-dom="OS" data-i18n="domOS"></button>
-            <button type="button" data-dom="unknown" data-i18n="domUnknown"></button>
+        <span class="rx-summary" id="rxSummary" hidden></span>
+        <span class="rx-ctl"><span id="rxToggleText"></span><span class="rx-chev" aria-hidden="true">▴</span></span>
+      </button>
+      <div class="rx-body-wrap" id="rxBody">
+        <div class="rx-body-clip">
+          <div class="rx-body">
+            <div class="settings-row">
+              <div class="vd-group">
+                <span data-i18n="vdLabel"></span>
+                <button type="button" class="vd-btn" id="vdMinus" data-i18n-aria="ariaVdDec">-</button>
+                <span class="vd-val" id="vdVal" translate="no">12 mm</span>
+                <button type="button" class="vd-btn" id="vdPlus" data-i18n-aria="ariaVdInc">+</button>
+              </div>
+              <label class="step-toggle">
+                <input type="checkbox" id="highStepChk" checked>
+                <span data-i18n="highStep"></span>
+              </label>
+            </div>
+            <div class="inputs-grid" id="inputs-rx"></div>
+            <div class="result-box" id="res-rx" role="status" aria-live="polite"></div>
+            <div class="mf-guide" id="mfGuide" hidden>
+              <div class="mf-head">
+                <h3 data-i18n="mfGuideTitle"></h3>
+                <span class="mf-sub" data-i18n="mfGuideSub"></span>
+              </div>
+              <div class="dom-row">
+                <span class="dom-label" data-i18n="dominantLabel"></span>
+                <div class="seg" id="domSeg" role="group">
+                  <button type="button" data-dom="OD" data-i18n="domOD"></button>
+                  <button type="button" data-dom="OS" data-i18n="domOS"></button>
+                  <button type="button" data-dom="unknown" data-i18n="domUnknown"></button>
+                </div>
+              </div>
+              <div class="mf-sum" id="mfSummary"></div>
+              <div class="mf-brands" id="mfBrands"></div>
+              <div class="mf-consult" data-i18n="mfConsult"></div>
+              <div class="mf-note" data-i18n="mfNote"></div>
+            </div>
           </div>
         </div>
-        <div class="mf-sum" id="mfSummary"></div>
-        <div class="mf-brands" id="mfBrands"></div>
-        <div class="mf-consult" data-i18n="mfConsult"></div>
-        <div class="mf-note" data-i18n="mfNote"></div>
       </div>
     </section>
   </div>
@@ -2226,6 +2316,12 @@
       vdLabel: "정점간거리(VD)",
       highStep: "-6.00D 초과 0.50D 스텝 적용",
       rxEye: "처방 도수 (단일 입력)",
+      rxCollapse: "접기",
+      rxExpand: "펼치기",
+      rxToggleAriaCollapse: "처방 도수 입력칸 접기",
+      rxToggleAriaExpand: "처방 도수 입력칸 펼치기",
+      rxSumAx: "AX",
+      rxSumAdd: "ADD",
       f_sph: "SPH (구면)",
       f_cyl: "CYL (난시)",
       f_axis: "AXIS (축)",
@@ -2404,6 +2500,12 @@
       vdLabel: "Vertex distance (VD)",
       highStep: "Use 0.50D steps above -6.00D",
       rxEye: "Prescription (single entry)",
+      rxCollapse: "Collapse",
+      rxExpand: "Expand",
+      rxToggleAriaCollapse: "Collapse prescription power inputs",
+      rxToggleAriaExpand: "Expand prescription power inputs",
+      rxSumAx: "AXIS",
+      rxSumAdd: "ADD",
       f_sph: "SPH (sphere)",
       f_cyl: "CYL (cyl)",
       f_axis: "AXIS",
@@ -2582,6 +2684,12 @@
       vdLabel: "顶点距离(VD)",
       highStep: "-6.00D以上按0.50D步进",
       rxEye: "处方度数 (单次输入)",
+      rxCollapse: "收起",
+      rxExpand: "展开",
+      rxToggleAriaCollapse: "收起处方度数输入栏",
+      rxToggleAriaExpand: "展开处方度数输入栏",
+      rxSumAx: "轴位",
+      rxSumAdd: "下加",
       f_sph: "SPH (球镜)",
       f_cyl: "CYL (散光)",
       f_axis: "AXIS (轴位)",
@@ -2783,6 +2891,7 @@
     rx: JSON.parse(localStorage.getItem(LS_PREFIX + "rx") || localStorage.getItem(LS_PREFIX + "R") || '{"sph":-4.50,"cyl":-1.00,"axis":180,"add":0}'),
     history: JSON.parse(localStorage.getItem(LS_PREFIX + "history") || "[]"),
     lang: sessionStorage.getItem(LANG_KEY) || "ko",
+    rxCollapsed: sessionStorage.getItem(LS_PREFIX + "rxCollapsed") === "1",
     view: "recommend",
     brand: "all",
     cat: "all",
@@ -2892,6 +3001,58 @@
   });
 
   function t(key) { return STR[state.lang][key]; }
+
+  // ---- 🔽 처방 도수 칸 접기·펼치기 ----
+  function buildRxSummary(r) {
+    const parts = [
+      "SPH " + fmtD(state.rx.sph),
+      "CYL " + fmtD(state.rx.cyl),
+      t("rxSumAx") + " " + state.rx.axis
+    ];
+    if (state.rx.add > 0) parts.push(t("rxSumAdd") + " " + fmtD(state.rx.add));
+    let out;
+    if (state.mode === "toric") {
+      out = r.commToricCyl === 0
+        ? fmtD(r.commSphSE) + " D"
+        : fmtD(r.commToricSph) + " / " + fmtD(r.commToricCyl) + " × " + r.commToricAxis + "°";
+    } else {
+      out = fmtD(r.commSphSE) + " D";
+    }
+    return parts.join(" · ") + " → " + out;
+  }
+
+  function syncRxToggleUI(r) {
+    const card = document.getElementById("rxCard");
+    const btn = document.getElementById("rxToggle");
+    if (!card || !btn) return;
+    const collapsed = state.rxCollapsed && !state.simple;
+    card.classList.toggle("collapsed", collapsed);
+    btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    btn.setAttribute("aria-label", t(collapsed ? "rxToggleAriaExpand" : "rxToggleAriaCollapse"));
+    const txt = document.getElementById("rxToggleText");
+    if (txt) txt.textContent = t(collapsed ? "rxExpand" : "rxCollapse");
+    const sum = document.getElementById("rxSummary");
+    if (sum) {
+      if (r) sum.textContent = buildRxSummary(r);
+      sum.hidden = !collapsed;
+    }
+    const body = document.getElementById("rxBody");
+    if (body) {
+      if (collapsed) {
+        body.setAttribute("inert", "");
+        body.setAttribute("aria-hidden", "true");
+      } else {
+        body.removeAttribute("inert");
+        body.removeAttribute("aria-hidden");
+      }
+    }
+  }
+
+  function setRxCollapsed(next) {
+    state.rxCollapsed = !!next;
+    try { sessionStorage.setItem(LS_PREFIX + "rxCollapsed", state.rxCollapsed ? "1" : "0"); } catch (e) {}
+    syncRxToggleUI(computeEye(state.rx));
+  }
   function reduceMotion() {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
@@ -4178,6 +4339,7 @@
     if (sumEl) sumEl.textContent = formatSummaryLine();
     updateSelectedOut();
     renderMultifocalGuide(r);
+    syncRxToggleUI(r);
   }
 
   function renderResults() {
@@ -4443,6 +4605,7 @@
   function setSimple(on) {
     state.simple = !!on;
     document.body.classList.toggle("simple", state.simple);
+    syncRxToggleUI(computeEye(state.rx));
     const btn = document.getElementById("simpleModeBtn");
     if (btn) {
       btn.textContent = state.simple ? t("simpleOff") : t("simpleOn");
@@ -5117,10 +5280,13 @@
   document.getElementById("simpleModeBtn").addEventListener("click", () => {
     setSimple(!state.simple);
   });
+  const rxToggleBtn = document.getElementById("rxToggle");
+  if (rxToggleBtn) rxToggleBtn.addEventListener("click", () => setRxCollapsed(!state.rxCollapsed));
   document.addEventListener("fullscreenchange", () => {
     if (!document.fullscreenElement && state.simple) {
       state.simple = false;
       document.body.classList.remove("simple");
+      syncRxToggleUI(computeEye(state.rx));
       const sb = document.getElementById("simpleModeBtn");
       if (sb) {
         sb.textContent = t("simpleOn");
