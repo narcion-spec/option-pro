@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>RX 영수증</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand">🧾 RX 영수증 <span id="appBuild" class="build-badge" title="OCR 엔진 빌드">OCR v4</span></div>
+    <span id="saveState" class="chip-static">새 영수증</span>
+  </div>
+  <nav class="tabs" id="mainTabs" aria-label="메인 메뉴">
+    <button type="button" data-tab="sale" class="on">🧾 새 영수증</button>
+    <button type="button" data-tab="customers">👤 고객</button>
+    <button type="button" data-tab="products">📦 상품</button>
+    <button type="button" data-tab="admin">⚙️ 상품관리</button>
+    <button type="button" data-tab="receipts">🧾 영수증</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ==================== 새 영수증 ==================== -->
+  <section id="tab-sale" class="tab on">
+    <div class="sale-toolbar">
+      <button type="button" class="btn small" id="btnNewReceipt">＋ 새 영수증</button>
+      <button type="button" class="btn small" id="btnCustomerSearch">🔍 고객 검색</button>
+      <button type="button" class="btn small" id="btnOcr">📷 판매화면 이미지 불러오기</button>
+      <span class="chip-static" id="saleChip">새 영수증</span>
+    </div>
+
+    <div class="sale-grid">
+      <div class="sale-form">
+
+        <div class="card">
+          <div class="card-head">
+            <h2>고객 정보 <span class="sub">Customer Information</span></h2>
+            <button type="button" class="btn small" id="btnCustomerSearch2">고객 검색</button>
+          </div>
+          <div class="form-grid">
+            <label class="field"><span class="lbl">Date</span><input type="date" id="fDate"></label>
+            <label class="field"><span class="lbl">D.O.B</span><input type="date" id="fDob"></label>
+            <label class="field"><span class="lbl">Name</span><input type="text" id="fName" placeholder="고객 이름" autocomplete="off"></label>
+            <label class="field"><span class="lbl">Custom Number</span><input type="text" id="fCustomNo" inputmode="numeric" autocomplete="off"></label>
+            <label class="field"><span class="lbl">Membership NO.</span><input type="text" id="fMembership" autocomplete="off"></label>
+            <label class="field"><span class="lbl">Person in charge</span><input type="text" id="fStaff" placeholder="담당자" autocomplete="off"></label>
+            <label class="field span2"><span class="lbl">Address</span><input type="text" id="fAddress" autocomplete="off"></label>
+            <label class="field"><span class="lbl">Phone number</span><input type="tel" id="fPhone" autocomplete="off"></label>
+            <label class="field"><span class="lbl">E-mail</span><input type="email" id="fEmail" autocomplete="off"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="fAutosaveCust" checked> 고객 정보 자동 저장 (고객 탭에 저장 · 삭제 가능)</label>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>처방 정보 <span class="sub">Glasses Prescription</span></h2>
+            <button type="button" class="btn small" id="btnClearRx">처방 비우기</button>
+          </div>
+          <div class="rx-scroll">
+            <table class="rx-input">
+              <thead>
+                <tr><th>Eye</th><th>SPH</th><th>CYL</th><th>AXIS</th><th>FAR PD</th><th>ADD</th><th>NEAR PD</th><th>Prism</th><th>VA</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="eye">R / OD</td>
+                  <td><input type="text" id="rx-r-sph" inputmode="decimal" placeholder="0.00" autocomplete="off"></td>
+                  <td><input type="text" id="rx-r-cyl" inputmode="decimal" placeholder="0.00" autocomplete="off"></td>
+                  <td><input type="text" id="rx-r-axis" inputmode="numeric" placeholder="0~180" autocomplete="off"></td>
+                  <td><input type="text" id="rx-r-far_pd" inputmode="decimal" autocomplete="off"></td>
+                  <td><input type="text" id="rx-r-add" inputmode="decimal" autocomplete="off"></td>
+                  <td><input type="text" id="rx-r-near_pd" inputmode="decimal" autocomplete="off"></td>
+                  <td><input type="text" id="rx-r-prism" autocomplete="off"></td>
+                  <td><input type="text" id="rx-r-va" inputmode="decimal" autocomplete="off"></td>
+                </tr>
+                <tr>
+                  <td class="eye">L / OS</td>
+                  <td><input type="text" id="rx-l-sph" inputmode="decimal" placeholder="0.00" autocomplete="off"></td>
+                  <td><input type="text" id="rx-l-cyl" inputmode="decimal" placeholder="0.00" autocomplete="off"></td>
+                  <td><input type="text" id="rx-l-axis" inputmode="numeric" placeholder="0~180" autocomplete="off"></td>
+                  <td><input type="text" id="rx-l-far_pd" inputmode="decimal" autocomplete="off"></td>
+                  <td><input type="text" id="rx-l-add" inputmode="decimal" autocomplete="off"></td>
+                  <td><input type="text" id="rx-l-near_pd" inputmode="decimal" autocomplete="off"></td>
+                  <td><input type="text" id="rx-l-prism" autocomplete="off"></td>
+                  <td><input type="text" id="rx-l-va" inputmode="decimal" autocomplete="off"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="rx-helper">
+            <button type="button" data-rxfill="sph">SPH</button>
+            <button type="button" data-rxfill="cyl">CYL</button>
+            <button type="button" data-rxfill="axis">AXIS</button>
+            <button type="button" data-rxfill="far_pd">PD</button>
+            <button type="button" data-rxfill="add">ADD</button>
+          </div>
+          <div class="rx-error" id="rxError" role="alert"></div>
+
+          <div class="lens-picker">
+            <div class="lens-slot" id="slotR"></div>
+            <button type="button" class="btn" id="btnSameBoth">양안 동일</button>
+            <div class="lens-slot" id="slotL"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>구매 상품 <span class="sub">Purchase List</span></h2>
+            <div class="row">
+              <button type="button" class="btn" id="btnFavAdd" title="즐겨찾기 상품 보기">⭐ 즐겨찾기</button>
+              <button type="button" class="btn key" id="btnAddItem">＋ 상품 추가</button>
+            </div>
+          </div>
+          <div class="item-list" id="itemList"></div>
+          <div class="total-row">
+            <span>총 수량 <b id="totalQty">0</b></span>
+            <span>합계 <b id="totalAmount">₩0</b></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>렌즈 정보 <span class="sub">Lens Information</span></h2>
+            <button type="button" class="btn small" id="btnResetLensNote">기본 문구</button>
+          </div>
+          <textarea id="fLensNote" rows="4" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <aside class="sale-preview">
+        <div class="preview-head">
+          <h2 class="section-title">RX Receipt Preview</h2>
+          <button type="button" class="btn small" id="btnPreviewZoom">크게 보기</button>
+        </div>
+        <div class="preview-scroll">
+          <div class="receipt" id="receiptPreview"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="action-bar" id="actionBar">
+      <button type="button" class="btn key grow" id="btnSave">저장</button>
+      <button type="button" class="btn" id="btnExcel">Excel 다운로드</button>
+      <button type="button" class="btn" id="btnPdf">PDF 다운로드</button>
+      <button type="button" class="btn" id="btnPrint">인쇄</button>
+      <button type="button" class="btn danger" id="btnReset">초기화</button>
+    </div>
+  </section>
+
+  <!-- ==================== 고객 ==================== -->
+  <section id="tab-customers" class="tab">
+    <div class="card">
+      <div class="card-head">
+        <h2>고객 관리 <span class="sub">이름 · 고객번호 · 전화번호 검색</span></h2>
+        <button type="button" class="btn small danger" id="btnClearCustomers">전체 삭제</button>
+      </div>
+      <div class="search-row">
+        <input type="text" id="custSearch" placeholder="이름, 고객번호, 전화번호 검색" autocomplete="off">
+        <button type="button" class="btn" id="btnCustSearch">검색</button>
+      </div>
+      <div class="list-box" id="customerList"></div>
+      <div class="row" style="justify-content:center;margin-top:10px">
+        <button type="button" class="btn small" id="btnMoreCustomers" hidden>더 보기</button>
+      </div>
+      <p class="faint" style="margin-top:10px">고객 정보는 서버로 전송되지 않고 <b>이 브라우저(IndexedDB)</b>에만 저장되며, 개별/전체 삭제할 수 있습니다. 다른 기기와 공유되지 않습니다.</p>
+    </div>
+  </section>
+
+  <!-- ==================== 상품 ==================== -->
+  <section id="tab-products" class="tab">
+    <div class="card">
+      <div class="card-head">
+        <h2>상품 <span class="sub">검색 후 영수증에 바로 추가</span></h2>
+      </div>
+      <div class="search-row">
+        <input type="text" id="prodSearch" placeholder="상품명 · 브랜드 · 상품코드 검색" autocomplete="off">
+      </div>
+      <div class="chip-row" id="prodCats"></div>
+      <div class="row" style="margin-bottom:8px">
+        <label class="field" style="flex:1 1 140px"><span class="lbl">정렬</span>
+          <select id="prodSort">
+            <option value="name">이름순</option>
+            <option value="price_asc">판매가 낮은 순</option>
+            <option value="price_desc">판매가 높은 순</option>
+            <option value="recent">최근 등록순</option>
+            <option value="code">상품코드순</option>
+          </select>
+        </label>
+        <label class="field" style="flex:1 1 140px"><span class="lbl">브랜드</span>
+          <select id="prodBrand"><option value="">전체 브랜드</option></select>
+        </label>
+      </div>
+      <div class="vlist" id="catalogList" style="height: 62vh"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 상품관리 ==================== -->
+  <section id="tab-admin" class="tab">
+    <div class="card">
+      <div class="card-head">
+        <h2>상품관리 <span class="sub">등록 · 수정 · 삭제 · 가져오기/내보내기</span></h2>
+        <div class="row">
+          <button type="button" class="btn key small" id="btnAdminAdd">＋ 상품 추가</button>
+        </div>
+      </div>
+      <div class="search-row">
+        <input type="text" id="adminSearch" placeholder="상품명 · 브랜드 · 상품코드 검색" autocomplete="off">
+      </div>
+      <div class="chip-row" id="adminCats"></div>
+      <div class="row" style="margin-bottom:8px">
+        <label class="field" style="flex:1 1 120px"><span class="lbl">정렬</span>
+          <select id="adminSort">
+            <option value="name">이름순</option>
+            <option value="price_asc">판매가 낮은 순</option>
+            <option value="price_desc">판매가 높은 순</option>
+            <option value="recent">최근 등록순</option>
+            <option value="code">상품코드순</option>
+          </select>
+        </label>
+        <label class="field" style="flex:1 1 120px"><span class="lbl">브랜드</span>
+          <select id="adminBrand"><option value="">전체 브랜드</option></select>
+        </label>
+        <label class="field" style="flex:1 1 100px"><span class="lbl">사용 여부</span>
+          <select id="adminActive">
+            <option value="all">전체</option>
+            <option value="1">사용</option>
+            <option value="0">미사용</option>
+          </select>
+        </label>
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <button type="button" class="btn small" id="btnImport">📥 상품목록 가져오기</button>
+        <button type="button" class="btn small" id="btnExportXlsx">📤 Excel 내보내기</button>
+        <button type="button" class="btn small" id="btnExportCsv">📤 CSV 내보내기</button>
+        <span class="muted" id="adminCount" style="margin-left:auto"></span>
+      </div>
+      <div class="vlist" id="adminList" style="height: 62vh"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 영수증 ==================== -->
+  <section id="tab-receipts" class="tab">
+    <div class="card">
+      <div class="card-head">
+        <h2>저장된 영수증 <span class="sub">고객명 · 날짜 · 번호 검색</span></h2>
+      </div>
+      <div class="search-row">
+        <input type="text" id="receiptSearch" placeholder="고객명, 날짜(2026-12-21), 번호" autocomplete="off">
+        <button type="button" class="btn" id="btnReceiptSearch">검색</button>
+      </div>
+      <div class="list-box" id="receiptList"></div>
+      <div class="row" style="justify-content:center;margin-top:10px">
+        <button type="button" class="btn small" id="btnMoreReceipts" hidden>더 보기</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<div id="downloadResult" class="download-result" hidden></div>
+<div id="printArea" class="receipt"></div>
+
+<script src="assets/receipt-images.js"></script>
+<script src="assets/template-data.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/pdf/html2canvas.min.js"></script>
+<script src="vendor/pdf/jspdf.umd.min.js"></script>
+<script src="local-api.js"></script>
+<script src="vendor/tesseract/tesseract.min.js"></script>
+<script src="ocr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
