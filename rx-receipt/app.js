@@ -7,7 +7,116 @@
    * ================================================================ */
   var CATS = ['Frame', 'Lens', 'Contact Lens', 'Accessory', 'Other'];
   var RX_FIELDS = ['sph', 'cyl', 'axis', 'far_pd', 'add', 'near_pd', 'prism', 'va'];
-  var DEFAULT_LENS_NOTE = "Progressive Lens\nCoating : BlueUV Coating  ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things";
+  /* Lens Information 견본 — 실제 매장 영수증 엑셀 6종의 A33 리치텍스트를 그대로 옮긴 목록.
+     (임의 문구 없음 · 이 목록에 있는 멘트만 선택 가능) */
+  var LENS_PRESETS = [
+    { id: "prog-seeuv", label: "Progressive · SEE+UV Coating",
+      text: "Progressive Lens\nCoating : SEE+UV Coating ( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Progressive Lens",sz:26,b:1,u:1},
+        {t:"\n",sz:11,b:1},
+        {t:"Coating : SEE+UV Coating",sz:14,b:1,c:"FF00B050"},
+        {t:" ",sz:11,b:1,c:"FF00B050"},
+        {t:"( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:11,b:1},
+        {t:"\n",sz:14,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-custom-ultrav", label: "Single Focus Customized · Ultra V",
+      text: "Single Focus Customized Lens\nCoating : Ultra V ( Anti-Bacterial, Anti-Viral, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Single Focus Customized Lens",sz:26,b:1,u:1},
+        {t:"\n",sz:11,b:1},
+        {t:"Coating : Ultra V",sz:14,b:1,c:"FF00B050"},
+        {t:" ",sz:11,b:1,c:"FF00B050"},
+        {t:"( Anti-Bacterial, Anti-Viral, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:10,b:1},
+        {t:"\n",sz:14,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "prog-uv", label: "Progressive · UV Coating",
+      text: "Progressive Lens\nCoating : UV Coating  ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Progressive Lens",sz:26,b:1,u:1},
+        {t:"\n",sz:10,b:1},
+        {t:"Coating : UV Coating",sz:14,b:1,c:"FF00B050"},
+        {t:"  ",sz:10,b:1,c:"FF00B050"},
+        {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, Anti-Blue Ray )",sz:10.5,b:1},
+        {t:"\n",sz:10,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-transitions", label: "Single Focus Transitions · SEE+UV",
+      text: "Single Focus Transitons Lens     Transitions Color : Gray\nCoating : SEE+UV Coating ( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Single Focus Transitons Lens",sz:26,b:1,u:1},
+        {t:" ",sz:20,b:1},
+        {t:"    ",sz:18,b:1},
+        {t:"Transitions Color : Gray",sz:18,b:1,c:"FF00B0F0"},
+        {t:"\n",sz:11,b:1},
+        {t:"Coating : SEE+UV Coating",sz:14,b:1,c:"FF00B050"},
+        {t:" ",sz:11,b:1,c:"FF00B050"},
+        {t:"( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Anti-Blue Ray )",sz:11,b:1},
+        {t:"\n",sz:14,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "prog-vg", label: "Progressive · VG Coating",
+      text: "Progressive Lens\nCoating : VG Coating ( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-BlueRay )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Progressive Lens",sz:26,b:1,u:1},
+        {t:"\n",sz:11,b:1},
+        {t:"Coating : VG Coating",sz:14,b:1,c:"FF00B050"},
+        {t:" ",sz:11,b:1,c:"FF00B050"},
+        {t:"( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-BlueRay )",sz:11,b:1},
+        {t:"\n",sz:14,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-personal-seeuv", label: "Single Focus Personalization · SEE+UV",
+      text: "Single Focus Personalization Lens\nCoating : SEE+UV Coating  ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Single Focus Personalization Lens",sz:24,b:1,u:1},
+        {t:"\n",sz:10,b:1},
+        {t:"Coating : SEE+UV Coating",sz:14,b:1,c:"FF00B050"},
+        {t:"  ",sz:10,b:1,c:"FF00B050"},
+        {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:10.5,b:1},
+        {t:"\n",sz:10,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] }
+  ];
+  var DEFAULT_LENS_NOTE = LENS_PRESETS[0].text;
+  var LENS_COLORS = { 'FF00B050': '#00B050', 'FFFF0000': '#FF0000', 'FF00B0F0': '#00B0F0' };
+  function normNote(v) { return String(v == null ? '' : v).replace(/\r\n?/g, '\n').trim(); }
+  function lensPresetOf(note) {
+    var n = normNote(note);
+    for (var i = 0; i < LENS_PRESETS.length; i++) if (normNote(LENS_PRESETS[i].text) === n) return LENS_PRESETS[i];
+    return null;
+  }
+  function lensFallbackRuns(note) {
+    // 목록에 없는 직접 수정 문구도 원본과 같은 3단 서식(제목 밑줄 / Coating 초록 / Warning 빨강)으로 표시
+    var lines = normNote(note).split('\n');
+    var runs = [];
+    lines.forEach(function (ln, li) {
+      if (li > 0) runs.push({ t: '\n', sz: 11 });
+      if (li === 0) { runs.push({ t: ln, sz: 24, b: 1, u: 1 }); return; }
+      var m = /^(Warning)(\s*:[\s\S]*)$/.exec(ln);
+      if (m) { runs.push({ t: m[1], sz: 14, b: 1, u: 1, c: 'FFFF0000' }); runs.push({ t: m[2], sz: 14, b: 1, c: 'FFFF0000' }); return; }
+      m = /^(Coating[^()]*?)(\s*)(\([\s\S]*\))?$/.exec(ln);
+      if (m) {
+        runs.push({ t: m[1], sz: 14, b: 1, c: 'FF00B050' });
+        if (m[2]) runs.push({ t: m[2], sz: 10, b: 1, c: 'FF00B050' });
+        if (m[3]) runs.push({ t: m[3], sz: 10.5, b: 1 });
+        return;
+      }
+      runs.push({ t: ln, sz: 11, b: 1 });
+    });
+    return runs;
+  }
+  function lensRuns(note) { var p = lensPresetOf(note); return p ? p.runs : lensFallbackRuns(note); }
+  function lensColorCss(c) { return (c && LENS_COLORS[c]) ? LENS_COLORS[c] : '#000000'; }
+  function lensNoteHTML(note) {
+    var runs = lensRuns(note);
+    var out = '<div class="ln-wrap">';
+    runs.forEach(function (r) {
+      var st = 'font-size:calc(var(--u)*' + (r.sz || 11) + ');';
+      if (r.b) st += 'font-weight:800;';
+      if (r.u) st += 'text-decoration:underline;text-underline-offset:calc(var(--u)*1.2);';
+      st += 'color:' + lensColorCss(r.c) + ';';
+      out += '<span class="ln-run" style="' + st + '">' + esc(r.t).replace(/\n/g, '<br>') + '</span>';
+    });
+    out += '</div>';
+    return out;
+  }
   var BRAND_ALIASES = {
     NIKON: ['니콘', 'NIKON'], HANMI: ['HANMI', '한미'], HOYA: ['HOYA', '호야'], ESSILOR: ['ESSILOR', '에실로'],
     ZEISS: ['ZEISS', '자이스'], BIBIEM: ['BIBIEM', '비비엠'], 'DARK SPECTER': ['DARK SPECTER', 'DARKSPECTER', '다크스펙터']
@@ -134,7 +243,7 @@
       if (v !== '') {
         var n = Number(v);
         if (!/^\d{1,3}$/.test(v) || !(n >= 0 && n <= 180)) {
-          msgs.push((eye === 'r' ? 'R / OD' : 'L / OS') + ' AXIS는 0~180 사이의 정수여야 합니다.');
+          msgs.push((eye === 'r' ? 'O.D' : 'O.S') + ' AXIS는 0~180 사이의 정수여야 합니다.');
         }
       }
     });
@@ -192,34 +301,20 @@
       '<div class="rt-title">Rx ( Prescription ) RECEIPT</div>' +
       '</div>';
 
-    // Customer Information + person in charge
+    // Customer Information — 원본 서식처럼 Date / D.O.B · Name / Custom Number 2줄만 (The person in charge 없음)
     h += '<table class="rt">' + COLS;
     h += tr('20.25', td('Customer Information', 'b-med bar-dark', 4) + td('', 'b-none', 5));
     h += tr('24', td('Date', 'b-med', 2) + td(esc(r.date || ''), '', 3) + td('D.O.B', '', 2) + td(esc(c.dob || ''), '', 2));
     h += tr('24', td('Name', '', 2) + td(esc(c.name || ''), '', 3) + td('Custom Number', '', 2) + td(esc(c.custom_number || ''), '', 2));
-    h += tr('24', td('Membership NO.', '', 2) + td(esc(c.membership_no || ''), '', 2) + td('D.O.B', '', 3) + td(esc(c.dob || ''), '', 2));
-    h += tr('24', td('Address', '', 2) + td(esc(c.address || ''), '', 7));
-    h += tr('20.25', td('The person in charge', 'b-med bar-gray', 4) + td('', 'b-none', 5));
-    h += tr('24', td('Name', '', 2) + td(esc(c.person_in_charge || ''), '', 3) + td('Phone number', '', 2) + td(esc(c.phone || ''), '', 2));
-    h += tr('24', td('E-mail', '', 2) + td(esc(c.email || ''), '', 7));
     h += '</table>';
 
     h += '<div class="rt-space"></div>';
 
-    // Glasses Prescription
+    // Glasses Prescription — 원본처럼 헤더 아래 O.D / O.S 두 줄만 (중복 R/L 블록 없음)
     h += '<table class="rt">' + COLS;
     h += tr('24', td('Glasses Prescription', 'b-med bar-blue', 4) + td('', 'b-none', 5));
     h += tr('26.25', ['', 'SPH', 'CYL', 'AXIS', 'FAR PD', 'ADD', 'NEAR PD', 'Prism', 'VA'].map(function (t) { return td(esc(t), 'rxhead'); }).join(''));
-    h += tr('17.45', new Array(10).join('<td class="rxval"></td>'));
-    h += tr('17.45', new Array(10).join('<td class="rxval"></td>'));
-    h += tr('24', ['', 'SPH', 'CYL', 'AXIS', 'PD', '', 'ADD', '', ''].map(function (t) { return td(esc(t), 'rxhead'); }).join(''));
     var rv = rx.r || emptyRx(), lv = rx.l || emptyRx();
-    function rxRow(label, e, cls) {
-      return tr('24', td(label, cls) + td(esc(e.sph || ''), cls) + td(esc(e.cyl || ''), cls) + td(esc(e.axis || ''), cls) +
-        td(esc(e.far_pd || ''), cls) + td('', cls) + td(esc(e.add || ''), cls) + td('', cls) + td('', cls));
-    }
-    h += rxRow('R', rv, 'rxval');
-    h += rxRow('L', lv, 'rxval');
     function rxRow2(label, e) {
       return tr('24', td(label, 'rxval-b') + td(esc(e.sph || ''), 'rxval-b') + td(esc(e.cyl || ''), 'rxval-b') + td(esc(e.axis || ''), 'rxval-b') +
         td(esc(e.far_pd || ''), 'rxval-b') + td(esc(e.add || ''), 'rxval-b') + td(esc(e.near_pd || ''), 'rxval-b') +
@@ -227,15 +322,24 @@
     }
     h += rxRow2('O.D', rv);
     h += rxRow2('O.S', lv);
-    // Lens information (rows 33-34 merged)
-    h += tr('146.25', '<td colspan="9" class="b-med lens-note" style="border-top:none">' + esc(r.lens_note || '') + '</td>');
+    // Lens information (rows 33-34 merged) — 선택한 견본의 리치텍스트(제목 밑줄·Coating 초록·Warning 빨강)
+    h += tr('146.25', '<td colspan="9" class="b-med lens-note" style="border-top:none">' + lensNoteHTML(r.lens_note || '') + '</td>');
     // Purchase List header row
     h += tr('24', td('Purchase List', 'b-med bar-green', 2) + '<td colspan="7" class="b-med" style="border-left:none">' + '</td>');
-    items.forEach(function (it) {
-      var desc = (it.eye ? (it.eye + ' : ') : '') + (it.desc || descOf(it));
-      h += tr('18', td(esc(it.category || 'Other'), 'cat-cell') + td('&nbsp;&nbsp;' + esc(desc), 'item-desc', 5) +
-        td(String(parseInt(it.qty, 10) || 1), 'center-11') + td(esc(won(it.price || 0)), 'num', 2));
-    });
+    // 연속으로 같은 카테고리(Frame/Lens)는 원본처럼 A열을 rowspan 으로 합쳐 한 번만 표시
+    for (var ii = 0; ii < items.length;) {
+      var jj = ii;
+      while (jj + 1 < items.length && (items[jj + 1].category || 'Other') === (items[ii].category || 'Other')) jj++;
+      var span = jj - ii + 1;
+      for (var kk = ii; kk <= jj; kk++) {
+        var it = items[kk];
+        var desc = (it.eye ? (it.eye + ' : ') : '') + (it.desc || descOf(it));
+        var rowHtml = (kk === ii ? '<td' + (span > 1 ? ' rowspan="' + span + '"' : '') + ' class="cat-cell">' + esc(it.category || 'Other') + '</td>' : '') +
+          td('&nbsp;&nbsp;' + esc(desc), 'item-desc', 5) + td(String(parseInt(it.qty, 10) || 1), 'center-11') + td(esc(won(it.price || 0)), 'num', 2);
+        h += tr('18', rowHtml);
+      }
+      ii = jj + 1;
+    }
     h += tr('24', td('', 'b-none', 6) + td('TOTAL', 'b-med tot') + td(esc(won(totals.total)), 'b-med tot-amt', 2));
     h += tr('45', '<td colspan="9" class="b-med" style="border-top:none"></td>');
     h += '</table>';
@@ -273,7 +377,7 @@
 
   function slotHTML(eye) {
     var it = findLensItem(eye);
-    var label = eye === 'R' ? 'R / OD 렌즈' : 'L / OS 렌즈';
+    var label = eye === 'R' ? 'O.D (우안) 렌즈' : 'O.S (좌안) 렌즈';
     if (!it) {
       return '<div class="slot-head"><span>' + label + '</span></div>' +
         '<div class="slot-empty">선택된 렌즈가 없습니다</div>' +
@@ -295,8 +399,8 @@
     var changed = it.base_price != null && Number(it.price) !== Number(it.base_price);
     var eyeSel = '<select data-field="eye">' +
       '<option value=""' + (!it.eye ? ' selected' : '') + '>없음</option>' +
-      '<option value="R"' + (it.eye === 'R' ? ' selected' : '') + '>R / OD</option>' +
-      '<option value="L"' + (it.eye === 'L' ? ' selected' : '') + '>L / OS</option></select>';
+      '<option value="R"' + (it.eye === 'R' ? ' selected' : '') + '>O.D (우안)</option>' +
+      '<option value="L"' + (it.eye === 'L' ? ' selected' : '') + '>O.S (좌안)</option></select>';
     var meta = [];
     if (it.code) meta.push('코드 ' + esc(it.code));
     if (it.option) meta.push('옵션 ' + esc(it.option));
@@ -344,15 +448,28 @@
     if (amt) amt.textContent = won((parseInt(it.price, 10) || 0) * (parseInt(it.qty, 10) || 1));
   }
 
+  function renderLensPresetOptions() {
+    var sel = $('fLensPreset'); if (!sel) return;
+    var opts = LENS_PRESETS.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.label) + '</option>'; }).join('');
+    opts += '<option value="__custom">직접 입력</option>';
+    sel.innerHTML = opts;
+  }
+  function syncLensPresetSelect() {
+    var sel = $('fLensPreset'); if (!sel) return;
+    if (!sel.options.length) renderLensPresetOptions();
+    var p = lensPresetOf(S.receipt.lens_note);
+    sel.value = p ? p.id : '__custom';
+  }
+
   function renderSaleForm() {
     var r = S.receipt, c = r.customer;
     setVal('fDate', r.date); setVal('fDob', c.dob); setVal('fName', c.name); setVal('fCustomNo', c.custom_number);
-    setVal('fMembership', c.membership_no); setVal('fStaff', c.person_in_charge); setVal('fAddress', c.address);
-    setVal('fPhone', c.phone); setVal('fEmail', c.email);
+    setVal('fMembership', c.membership_no); setVal('fAddress', c.address);
     ['r', 'l'].forEach(function (eye) {
       RX_FIELDS.forEach(function (f) { setVal('rx-' + eye + '-' + f, r.prescription[eye][f] || ''); });
     });
     setVal('fLensNote', r.lens_note || '');
+    syncLensPresetSelect();
     var chk = $('fAutosaveCust'); if (chk) chk.checked = !!S.autosaveCust;
     renderRxErrors();
     renderSlots();
@@ -381,11 +498,8 @@
     bindText('fName', function (v) { S.receipt.customer.name = v; markDirty(); updatePreview(); });
     bindText('fCustomNo', function (v) { S.receipt.customer.custom_number = v; markDirty(); updatePreview(); });
     bindText('fMembership', function (v) { S.receipt.customer.membership_no = v; markDirty(); updatePreview(); });
-    bindText('fStaff', function (v) { S.receipt.customer.person_in_charge = v; markDirty(); updatePreview(); });
     bindText('fAddress', function (v) { S.receipt.customer.address = v; markDirty(); updatePreview(); });
-    bindText('fPhone', function (v) { S.receipt.customer.phone = v; markDirty(); updatePreview(); });
-    bindText('fEmail', function (v) { S.receipt.customer.email = v; markDirty(); updatePreview(); });
-    bindText('fLensNote', function (v) { S.receipt.lens_note = v; markDirty(); updatePreview(); });
+    bindText('fLensNote', function (v) { S.receipt.lens_note = v; syncLensPresetSelect(); markDirty(); updatePreview(); });
     var chk = $('fAutosaveCust');
     if (chk) chk.addEventListener('change', function () { S.autosaveCust = chk.checked; });
 
@@ -400,13 +514,13 @@
       });
     });
     document.querySelectorAll('[data-rxfill]').forEach(function (btn) {
-      btn.title = 'R / OD 값을 L / OS 에 복사';
+      btn.title = 'O.D 값을 O.S 에 복사';
       btn.addEventListener('click', function () {
         var f = btn.dataset.rxfill;
         S.receipt.prescription.l[f] = S.receipt.prescription.r[f] || '';
         setVal('rx-l-' + f, S.receipt.prescription.l[f]);
         renderRxErrors(); markDirty(); updatePreview();
-        toast('R / OD ' + f.toUpperCase() + ' 값을 L / OS 에 복사했습니다');
+        toast('O.D ' + f.toUpperCase() + ' 값을 O.S 에 복사했습니다');
       });
     });
     var clearRx = $('btnClearRx');
@@ -415,9 +529,11 @@
       ['r', 'l'].forEach(function (eye) { RX_FIELDS.forEach(function (f) { setVal('rx-' + eye + '-' + f, ''); }); });
       renderRxErrors(); markDirty(); updatePreview();
     });
-    var resetNote = $('btnResetLensNote');
-    if (resetNote) resetNote.addEventListener('click', function () {
-      S.receipt.lens_note = DEFAULT_LENS_NOTE; setVal('fLensNote', DEFAULT_LENS_NOTE); markDirty(); updatePreview();
+    var lensSel = $('fLensPreset');
+    if (lensSel) lensSel.addEventListener('change', function () {
+      var p = LENS_PRESETS.find(function (x) { return x.id === lensSel.value; });
+      if (!p) return;
+      S.receipt.lens_note = p.text; setVal('fLensNote', p.text); markDirty(); updatePreview();
     });
 
     // R/L lens slots
@@ -435,7 +551,7 @@
     $('slotL').addEventListener('click', slotClick);
     $('btnSameBoth').addEventListener('click', function () {
       var rItem = findLensItem('R');
-      if (!rItem) { toast('먼저 R / OD 렌즈를 선택하세요.', true); return; }
+      if (!rItem) { toast('먼저 O.D 렌즈를 선택하세요.', true); return; }
       var lItem = findLensItem('L');
       if (lItem) {
         Object.assign(lItem, {
@@ -449,7 +565,7 @@
         S.receipt.items.push(copy);
       }
       renderItems(); renderSlots(); updatePreview(); markDirty();
-      toast('R / OD 렌즈를 L / OS 에 복사했습니다');
+      toast('O.D 렌즈를 O.S 에 복사했습니다');
     });
 
     // item list events
@@ -834,7 +950,7 @@
       loading: false, rows: [], reqSeq: 0, sectioned: mode === 'add',
       view: opts.favoritesOnly ? 'favorites' : 'all'
     };
-    var title = mode === 'add' ? '상품 선택' : (lensEye === 'R' ? 'R / OD 렌즈 선택' : 'L / OS 렌즈 선택');
+    var title = mode === 'add' ? '상품 선택' : (lensEye === 'R' ? 'O.D (우안) 렌즈 선택' : 'O.S (좌안) 렌즈 선택');
     var m = openModal('<div class="modal picker-modal">' +
       '<div class="modal-head"><h3>' + title + '</h3><button type="button" class="btn small" data-close>닫기</button></div>' +
       '<div class="modal-body">' +
@@ -990,7 +1106,7 @@
     else S.receipt.items.push(it);
     recordRecent(prod.id);
     renderItems(); renderSlots(); updatePreview(); markDirty();
-    toast((eye === 'R' ? 'R / OD' : 'L / OS') + ' 렌즈: ' + it.desc + ' 선택됨');
+    toast((eye === 'R' ? 'O.D' : 'O.S') + ' 렌즈: ' + it.desc + ' 선택됨');
   }
 
   /* ================================================================
@@ -1768,7 +1884,6 @@
       });
       return {
         date: parsed.meta.date || todayISO(),
-        staff: parsed.meta.staff || '',
         rx: {
           r: { sph: r.sph || '', cyl: r.cyl || '', axis: r.axis || '', far_pd: r.far_pd || '', add: r.add || '', near_pd: r.near_pd || '', prism: r.prism || '', va: r.va || '' },
           l: { sph: l.sph || '', cyl: l.cyl || '', axis: l.axis || '', far_pd: l.far_pd || '', add: l.add || '', near_pd: l.near_pd || '', prism: l.prism || '', va: l.va || '' }
@@ -1800,19 +1915,18 @@
       }
       h += '<div class="review-block"><h4>기본 정보</h4><div class="review-grid">' +
         '<label class="field"><span class="lbl">Date (판매일)</span><input type="date" id="orvDate" value="' + esc(rv.date) + '"></label>' +
-        '<label class="field"><span class="lbl">Person in charge (담당자)</span><input type="text" id="orvStaff" value="' + esc(rv.staff) + '" placeholder="담당자"></label>' +
         '</div><div class="faint" style="margin-top:6px">' + [meta.sale_date ? '판매일자 ' + meta.sale_date : '', meta.exam_date ? '검사일자 ' + meta.exam_date : '', meta.exam_staff ? '검사담당 ' + meta.exam_staff : '', meta.sale_staff ? '판매담당 ' + meta.sale_staff : ''].filter(Boolean).map(esc).join(' · ') + '</div></div>';
 
       // prescription review
       var rxLabels = [['sph', 'SPH'], ['cyl', 'CYL'], ['axis', 'AXIS (0-180)'], ['far_pd', 'FAR PD'], ['add', 'ADD'], ['near_pd', 'NEAR PD'], ['prism', 'Prism'], ['va', 'VA(교정)']];
-      h += '<div class="review-block"><h4>처방 정보 (R / OD · L / OS)</h4><div style="overflow-x:auto"><table class="review-rx"><thead><tr><th></th>' +
+      h += '<div class="review-block"><h4>처방 정보 (O.D · O.S)</h4><div style="overflow-x:auto"><table class="review-rx"><thead><tr><th></th>' +
         rxLabels.map(function (x) { return '<th>' + x[1] + '</th>'; }).join('') + '</tr></thead><tbody>';
       ['r', 'l'].forEach(function (eye) {
-        h += '<tr><th>' + (eye === 'r' ? 'R / OD' : 'L / OS') + '</th>' + rxLabels.map(function (x) {
+        h += '<tr><th>' + (eye === 'r' ? 'O.D' : 'O.S') + '</th>' + rxLabels.map(function (x) {
           return '<td><input type="text" data-rxeye="' + eye + '" data-rxfield="' + x[0] + '" value="' + esc(rv.rx[eye][x[0]]) + '" inputmode="' + (x[0] === 'axis' ? 'numeric' : 'decimal') + '"></td>';
         }).join('') + '</tr>';
       });
-      h += '</tbody></table></div><div class="faint" style="margin-top:4px">나안(비교정) 시력 — R: ' + esc(rv.vaUncorrected.r || '-') + ' / L: ' + esc(rv.vaUncorrected.l || '-') + ' · VA에는 교정시력을 넣었습니다.</div></div>';
+      h += '</tbody></table></div><div class="faint" style="margin-top:4px">나안(비교정) 시력 — O.D: ' + esc(rv.vaUncorrected.r || '-') + ' / O.S: ' + esc(rv.vaUncorrected.l || '-') + ' · VA에는 교정시력을 넣었습니다.</div></div>';
 
       // items
       rv.items.forEach(function (it, idx) {
@@ -1826,7 +1940,7 @@
           '<label class="field" style="grid-column: span 2"><span class="lbl">상품명 (OCR)</span><input type="text" data-ifield="name" value="' + esc(it.name) + '"></label>' +
           '<label class="field"><span class="lbl">수량</span><input type="number" min="1" data-ifield="qty" value="' + it.qty + '"></label>' +
           '<label class="field"><span class="lbl">판매가</span><input type="text" inputmode="numeric" data-ifield="price" value="' + esc(fmtNum(it.price)) + '"></label>' +
-          '<label class="field"><span class="lbl">R / L</span><select data-ifield="eye"><option value=""' + (!it.eye ? ' selected' : '') + '>없음</option><option value="R"' + (it.eye === 'R' ? ' selected' : '') + '>R / OD</option><option value="L"' + (it.eye === 'L' ? ' selected' : '') + '>L / OS</option></select></label>' +
+          '<label class="field"><span class="lbl">O.D / O.S</span><select data-ifield="eye"><option value=""' + (!it.eye ? ' selected' : '') + '>없음</option><option value="R"' + (it.eye === 'R' ? ' selected' : '') + '>O.D (우안)</option><option value="L"' + (it.eye === 'L' ? ' selected' : '') + '>O.S (좌안)</option></select></label>' +
           '<label class="field"><span class="lbl">비고</span><input type="text" data-ifield="remark" value="' + esc(it.remark) + '"></label>' +
           '</div>' +
           '<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:var(--quiet)">상품 DB 매칭 결과 — ' + (it.candidates.length ? '선택해 주세요' : '후보 없음') + '</div>' +
@@ -1851,7 +1965,6 @@
       var rv = ocrState.review;
       var t = e.target;
       if (t.id === 'orvDate') { rv.date = t.value; return; }
-      if (t.id === 'orvStaff') { rv.staff = t.value; return; }
       if (t.dataset.rxeye) { rv.rx[t.dataset.rxeye][t.dataset.rxfield] = t.value.trim(); return; }
       var card = t.closest('[data-oitem]');
       if (!card) return;
@@ -1890,7 +2003,7 @@
         var eye = k === 0 ? 'r' : 'l';
         var ax = String(rv.rx[eye].axis || '').trim();
         if (ax !== '' && (!/^\d{1,3}$/.test(ax) || Number(ax) > 180)) {
-          toast((eye === 'r' ? 'R / OD' : 'L / OS') + ' AXIS는 0~180 사이여야 합니다.', true); return;
+          toast((eye === 'r' ? 'O.D' : 'O.S') + ' AXIS는 0~180 사이여야 합니다.', true); return;
         }
       }
       // every item needs a choice
@@ -1903,7 +2016,6 @@
       // apply into receipt
       var r = S.receipt;
       r.date = rv.date || r.date;
-      r.customer.person_in_charge = rv.staff || r.customer.person_in_charge;
       ['r', 'l'].forEach(function (eye) {
         RX_FIELDS.forEach(function (f) { r.prescription[eye][f] = rv.rx[eye][f] || ''; });
       });

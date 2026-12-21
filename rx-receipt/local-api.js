@@ -31,7 +31,53 @@
     'BIBIEM': ['BIBIEM', '비비엠'],
     'DARK SPECTER': ['DARK SPECTER', '다크스펙터', 'DARKSPECTER']
   };
-  var DEFAULT_LENS_NOTE = "Progressive Lens\nCoating : BlueUV Coating  ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things";
+  /* Lens Information 견본 — 실제 매장 영수증 엑셀 6종의 A33 리치텍스트 (app.js 와 동일 목록) */
+  var LENS_PRESETS = [
+    { id: "prog-seeuv", label: "Progressive · SEE+UV Coating",
+      text: "Progressive Lens\nCoating : SEE+UV Coating ( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Progressive Lens",sz:26,b:1,u:1}, {t:"\n",sz:11,b:1}, {t:"Coating : SEE+UV Coating",sz:14,b:1,c:"FF00B050"}, {t:" ",sz:11,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:11,b:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-custom-ultrav", label: "Single Focus Customized · Ultra V",
+      text: "Single Focus Customized Lens\nCoating : Ultra V ( Anti-Bacterial, Anti-Viral, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Single Focus Customized Lens",sz:26,b:1,u:1}, {t:"\n",sz:11,b:1}, {t:"Coating : Ultra V",sz:14,b:1,c:"FF00B050"}, {t:" ",sz:11,b:1,c:"FF00B050"}, {t:"( Anti-Bacterial, Anti-Viral, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:10,b:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "prog-uv", label: "Progressive · UV Coating",
+      text: "Progressive Lens\nCoating : UV Coating  ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Progressive Lens",sz:26,b:1,u:1}, {t:"\n",sz:10,b:1}, {t:"Coating : UV Coating",sz:14,b:1,c:"FF00B050"}, {t:"  ",sz:10,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, Anti-Blue Ray )",sz:10.5,b:1}, {t:"\n",sz:10,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-transitions", label: "Single Focus Transitions · SEE+UV",
+      text: "Single Focus Transitons Lens     Transitions Color : Gray\nCoating : SEE+UV Coating ( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Single Focus Transitons Lens",sz:26,b:1,u:1}, {t:" ",sz:20,b:1}, {t:"    ",sz:18,b:1}, {t:"Transitions Color : Gray",sz:18,b:1,c:"FF00B0F0"}, {t:"\n",sz:11,b:1}, {t:"Coating : SEE+UV Coating",sz:14,b:1,c:"FF00B050"}, {t:" ",sz:11,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Anti-Blue Ray )",sz:11,b:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "prog-vg", label: "Progressive · VG Coating",
+      text: "Progressive Lens\nCoating : VG Coating ( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-BlueRay )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Progressive Lens",sz:26,b:1,u:1}, {t:"\n",sz:11,b:1}, {t:"Coating : VG Coating",sz:14,b:1,c:"FF00B050"}, {t:" ",sz:11,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-BlueRay )",sz:11,b:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-personal-seeuv", label: "Single Focus Personalization · SEE+UV",
+      text: "Single Focus Personalization Lens\nCoating : SEE+UV Coating  ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Single Focus Personalization Lens",sz:24,b:1,u:1}, {t:"\n",sz:10,b:1}, {t:"Coating : SEE+UV Coating",sz:14,b:1,c:"FF00B050"}, {t:"  ",sz:10,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:10.5,b:1}, {t:"\n",sz:10,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] }
+  ];
+  var DEFAULT_LENS_NOTE = LENS_PRESETS[0].text;
+  function normNote(v) { return String(v == null ? '' : v).replace(/\r\n?/g, '\n').trim(); }
+  function lensPresetOf(note) {
+    var n = normNote(note);
+    for (var i = 0; i < LENS_PRESETS.length; i++) if (normNote(LENS_PRESETS[i].text) === n) return LENS_PRESETS[i];
+    return null;
+  }
+  function lensFallbackRuns(note) {
+    var lines = normNote(note).split('\n'), runs = [];
+    lines.forEach(function (ln, li) {
+      if (li > 0) runs.push({ t: '\n', sz: 11, b: 1 });
+      if (li === 0) { runs.push({ t: ln, sz: 24, b: 1, u: 1 }); return; }
+      var m = /^(Warning)(\s*:[\s\S]*)$/.exec(ln);
+      if (m) { runs.push({ t: m[1], sz: 14, b: 1, u: 1, c: 'FFFF0000' }); runs.push({ t: m[2], sz: 14, b: 1, c: 'FFFF0000' }); return; }
+      m = /^(Coating[^()]*?)(\s*)(\([\s\S]*\))?$/.exec(ln);
+      if (m) {
+        runs.push({ t: m[1], sz: 14, b: 1, c: 'FF00B050' });
+        if (m[2]) runs.push({ t: m[2], sz: 10, b: 1, c: 'FF00B050' });
+        if (m[3]) runs.push({ t: m[3], sz: 10.5, b: 1 });
+        return;
+      }
+      runs.push({ t: ln, sz: 11, b: 1 });
+    });
+    return runs;
+  }
+  function lensRuns(note) { var p = lensPresetOf(note); return p ? p.runs : lensFallbackRuns(note); }
   var RX_FIELDS = ['sph', 'cyl', 'axis', 'far_pd', 'add', 'near_pd', 'prism', 'va'];
 
   /* ====================================================================== */
@@ -600,6 +646,40 @@
     var style = sm ? sm[1] : null;
     return xml.slice(0, m.index) + xcellXml(ref, style, value, numeric) + xml.slice(m.index + old.length);
   }
+  function xhideRow(sheet, rnum) {
+    var pat = new RegExp('<row\\b([^>]*?\\br="' + rnum + '"[^>]*?)(/?)>');
+    var m = pat.exec(sheet);
+    if (!m) return sheet;
+    if (m[1].indexOf('hidden="1"') >= 0 || m[1].indexOf('hidden="true"') >= 0) return sheet;
+    return sheet.slice(0, m.index) + '<row' + m[1] + ' hidden="1"' + m[2] + '>' + sheet.slice(m.index + m[0].length);
+  }
+  function xcolorXml(c) {
+    c = String(c || '');
+    if (c.indexOf('theme:') === 0) return '<color theme="' + c.split(':')[1] + '"/>';
+    if (c) return '<color rgb="' + c + '"/>';
+    return '<color theme="1"/>';
+  }
+  function xszStr(sz) { var f = parseFloat(sz); if (!isFinite(f)) return '11'; return (f === Math.floor(f)) ? String(f) : String(f); }
+  function xrichRunsXml(runs) {
+    var out = [];
+    (runs || []).forEach(function (r) {
+      var t = String(r.t || '');
+      if (t === '') return;
+      var rpr = '<rPr>' + (r.b ? '<b/>' : '') + (r.u ? '<u/>' : '') + '<sz val="' + xszStr(r.sz || 11) + '"/>' + xcolorXml(r.c)
+        + '<rFont val="맑은 고딕"/><family val="3"/><charset val="129"/><scheme val="minor"/></rPr>';
+      out.push('<r>' + rpr + '<t xml:space="preserve">' + xesc(t) + '</t></r>');
+    });
+    return out.join('');
+  }
+  function xpatchRichCell(xml, ref, runs) {
+    var pat = new RegExp('<c r="' + ref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"(?:\\s[^>]*?)?(?:/>|>[\\s\\S]*?</c>)');
+    var m = pat.exec(xml);
+    if (!m) return xml;
+    var old = m[0], sm = /\ss="(\d+)"/.exec(old), style = sm ? sm[1] : null;
+    var sattr = style != null ? ' s="' + style + '"' : '';
+    var nw = '<c r="' + ref + '"' + sattr + ' t="inlineStr"><is>' + xrichRunsXml(runs) + '</is></c>';
+    return xml.slice(0, m.index) + nw + xml.slice(m.index + old.length);
+  }
   function xiterTopLevel(xml, tag) {
     var pat = new RegExp('<' + tag + '\\b[^>]*?/>|<' + tag + '\\b[^>]*?>[\\s\\S]*?</' + tag + '>', 'g');
     var out = [], m;
@@ -722,9 +802,9 @@
     sheet = xpatchCell(sheet, 'C18', c.membership_no);
     sheet = xpatchCell(sheet, 'H18', fmtDate(c.dob));
     sheet = xpatchCell(sheet, 'C19', c.address);
-    sheet = xpatchCell(sheet, 'C21', c.person_in_charge);
-    sheet = xpatchCell(sheet, 'H21', c.phone);
-    sheet = xpatchCell(sheet, 'C22', c.email);
+    // The person in charge (20~22행) 완전 제거: 템플릿 견본 값 지우고 행 숨김 (행 번호·병합·인쇄영역 유지)
+    ['A20', 'A21', 'C21', 'F21', 'H21', 'A22', 'C22'].forEach(function (ref) { sheet = xpatchCell(sheet, ref, ''); });
+    [20, 21, 22].forEach(function (rn) { sheet = xhideRow(sheet, rn); });
 
     // Glasses Prescription
     [['r', 29], ['l', 30]].forEach(function (p) {
@@ -750,15 +830,11 @@
       sheet = xpatchCell(sheet, 'I' + row, e.va);
     });
 
-    // Lens Information (A33) : keep the template rich text when default
-    if (s(receipt.lens_note) !== s(DEFAULT_LENS_NOTE)) sheet = xpatchCell(sheet, 'A33', receipt.lens_note || '');
+    // Lens Information (A33) — 선택한 견본(또는 직접 수정 문구)의 리치텍스트를 그대로 넣는다.
+    sheet = xpatchRichCell(sheet, 'A33', lensRuns(receipt.lens_note || ''));
 
-    // C22 mailto hyperlink
-    if (c.email) {
-      rels2 = rels2.replace(/(<Relationship\b[^>]*\bId="rId1"[^>]*?\bTarget=")[^"]*(")/, function (m, p1, p2) { return p1 + xescAttr('mailto:' + c.email) + p2; });
-    } else {
-      sheet = sheet.replace(/<hyperlink\b[^>]*\bref="C22"[^>]*\/>/, '');
-    }
+    // C22 mailto hyperlink : The person in charge 제거로 항상 삭제
+    sheet = sheet.replace(/<hyperlink\b[^>]*\bref="C22"[^>]*\/>/, '');
 
     // Purchase List
     var total = 0, n = items.length, i;
