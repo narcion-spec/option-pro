@@ -47,10 +47,7 @@
             <label class="field"><span class="lbl">Name</span><input type="text" id="fName" placeholder="고객 이름" autocomplete="off"></label>
             <label class="field"><span class="lbl">Custom Number</span><input type="text" id="fCustomNo" inputmode="numeric" autocomplete="off"></label>
             <label class="field"><span class="lbl">Membership NO.</span><input type="text" id="fMembership" autocomplete="off"></label>
-            <label class="field"><span class="lbl">Person in charge</span><input type="text" id="fStaff" placeholder="담당자" autocomplete="off"></label>
             <label class="field span2"><span class="lbl">Address</span><input type="text" id="fAddress" autocomplete="off"></label>
-            <label class="field"><span class="lbl">Phone number</span><input type="tel" id="fPhone" autocomplete="off"></label>
-            <label class="field"><span class="lbl">E-mail</span><input type="email" id="fEmail" autocomplete="off"></label>
           </div>
           <label class="check"><input type="checkbox" id="fAutosaveCust" checked> 고객 정보 자동 저장 (고객 탭에 저장 · 삭제 가능)</label>
         </div>
@@ -67,7 +64,7 @@
               </thead>
               <tbody>
                 <tr>
-                  <td class="eye">R / OD</td>
+                  <td class="eye">O.D (우안)</td>
                   <td><input type="text" id="rx-r-sph" inputmode="decimal" placeholder="0.00" autocomplete="off"></td>
                   <td><input type="text" id="rx-r-cyl" inputmode="decimal" placeholder="0.00" autocomplete="off"></td>
                   <td><input type="text" id="rx-r-axis" inputmode="numeric" placeholder="0~180" autocomplete="off"></td>
@@ -78,7 +75,7 @@
                   <td><input type="text" id="rx-r-va" inputmode="decimal" autocomplete="off"></td>
                 </tr>
                 <tr>
-                  <td class="eye">L / OS</td>
+                  <td class="eye">O.S (좌안)</td>
                   <td><input type="text" id="rx-l-sph" inputmode="decimal" placeholder="0.00" autocomplete="off"></td>
                   <td><input type="text" id="rx-l-cyl" inputmode="decimal" placeholder="0.00" autocomplete="off"></td>
                   <td><input type="text" id="rx-l-axis" inputmode="numeric" placeholder="0~180" autocomplete="off"></td>
@@ -125,9 +122,12 @@
         <div class="card">
           <div class="card-head">
             <h2>렌즈 정보 <span class="sub">Lens Information</span></h2>
-            <button type="button" class="btn small" id="btnResetLensNote">기본 문구</button>
           </div>
-          <textarea id="fLensNote" rows="4" spellcheck="false"></textarea>
+          <label class="field lens-preset-field"><span class="lbl">문구 선택 (매장 견본 6종)</span>
+            <select id="fLensPreset" aria-label="Lens Information 문구 선택"></select>
+          </label>
+          <textarea id="fLensNote" rows="5" spellcheck="false" aria-label="Lens Information 문구 (직접 수정 가능)"></textarea>
+          <p class="faint lens-preset-hint">견본을 고르면 아래 문구가 바뀝니다. 직접 고쳐 쓸 수도 있습니다.</p>
         </div>
       </div>
 
