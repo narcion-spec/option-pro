@@ -16,10 +16,8 @@
   </div>
   <nav class="tabs" id="mainTabs" aria-label="메인 메뉴">
     <button type="button" data-tab="sale" class="on">🧾 새 영수증</button>
-    <button type="button" data-tab="customers">👤 고객</button>
     <button type="button" data-tab="products">📦 상품</button>
     <button type="button" data-tab="admin">⚙️ 상품관리</button>
-    <button type="button" data-tab="receipts">🧾 영수증</button>
   </nav>
 </header>
 
@@ -28,7 +26,6 @@
   <section id="tab-sale" class="tab on">
     <div class="sale-toolbar">
       <button type="button" class="btn small" id="btnNewReceipt">＋ 새 영수증</button>
-      <button type="button" class="btn small" id="btnCustomerSearch">🔍 고객 검색</button>
       <button type="button" class="btn small" id="btnOcr">📷 판매화면 이미지 불러오기</button>
       <span class="chip-static" id="saleChip">새 영수증</span>
     </div>
@@ -39,7 +36,6 @@
         <div class="card">
           <div class="card-head">
             <h2>고객 정보 <span class="sub">Customer Information</span></h2>
-            <button type="button" class="btn small" id="btnCustomerSearch2">고객 검색</button>
           </div>
           <div class="form-grid">
             <label class="field"><span class="lbl">Date</span><input type="date" id="fDate"></label>
@@ -47,9 +43,7 @@
             <label class="field"><span class="lbl">Name</span><input type="text" id="fName" placeholder="고객 이름" autocomplete="off"></label>
             <label class="field"><span class="lbl">Custom Number</span><input type="text" id="fCustomNo" inputmode="numeric" autocomplete="off"></label>
             <label class="field"><span class="lbl">Membership NO.</span><input type="text" id="fMembership" autocomplete="off"></label>
-            <label class="field span2"><span class="lbl">Address</span><input type="text" id="fAddress" autocomplete="off"></label>
           </div>
-          <label class="check"><input type="checkbox" id="fAutosaveCust" checked> 고객 정보 자동 저장 (고객 탭에 저장 · 삭제 가능)</label>
         </div>
 
         <div class="card">
@@ -151,24 +145,6 @@
     </div>
   </section>
 
-  <!-- ==================== 고객 ==================== -->
-  <section id="tab-customers" class="tab">
-    <div class="card">
-      <div class="card-head">
-        <h2>고객 관리 <span class="sub">이름 · 고객번호 · 전화번호 검색</span></h2>
-        <button type="button" class="btn small danger" id="btnClearCustomers">전체 삭제</button>
-      </div>
-      <div class="search-row">
-        <input type="text" id="custSearch" placeholder="이름, 고객번호, 전화번호 검색" autocomplete="off">
-        <button type="button" class="btn" id="btnCustSearch">검색</button>
-      </div>
-      <div class="list-box" id="customerList"></div>
-      <div class="row" style="justify-content:center;margin-top:10px">
-        <button type="button" class="btn small" id="btnMoreCustomers" hidden>더 보기</button>
-      </div>
-      <p class="faint" style="margin-top:10px">고객 정보는 서버로 전송되지 않고 <b>이 브라우저(IndexedDB)</b>에만 저장되며, 개별/전체 삭제할 수 있습니다. 다른 기기와 공유되지 않습니다.</p>
-    </div>
-  </section>
 
   <!-- ==================== 상품 ==================== -->
   <section id="tab-products" class="tab">
@@ -242,22 +218,7 @@
     </div>
   </section>
 
-  <!-- ==================== 영수증 ==================== -->
-  <section id="tab-receipts" class="tab">
-    <div class="card">
-      <div class="card-head">
-        <h2>저장된 영수증 <span class="sub">고객명 · 날짜 · 번호 검색</span></h2>
-      </div>
-      <div class="search-row">
-        <input type="text" id="receiptSearch" placeholder="고객명, 날짜(2026-12-21), 번호" autocomplete="off">
-        <button type="button" class="btn" id="btnReceiptSearch">검색</button>
-      </div>
-      <div class="list-box" id="receiptList"></div>
-      <div class="row" style="justify-content:center;margin-top:10px">
-        <button type="button" class="btn small" id="btnMoreReceipts" hidden>더 보기</button>
-      </div>
-    </div>
-  </section>
+
 </main>
 
 <div id="modalRoot"></div>

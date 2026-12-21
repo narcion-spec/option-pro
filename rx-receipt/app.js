@@ -624,8 +624,8 @@
     $('btnFavAdd').addEventListener('click', function () { openProductPicker({ mode: 'add', favoritesOnly: true }); });
     $('btnPreviewZoom').addEventListener('click', function () { openPreviewZoom(); });
     $('btnNewReceipt').addEventListener('click', function () { newReceiptFlow(); });
-    $('btnCustomerSearch').addEventListener('click', openCustomerSearch);
-    $('btnCustomerSearch2').addEventListener('click', openCustomerSearch);
+    var csBtn1 = $('btnCustomerSearch'); if (csBtn1) csBtn1.addEventListener('click', openCustomerSearch);
+    var csBtn2 = $('btnCustomerSearch2'); if (csBtn2) csBtn2.addEventListener('click', openCustomerSearch);
     $('btnSave').addEventListener('click', function () { saveReceipt(); });
     $('btnExcel').addEventListener('click', function () { downloadReceipt('excel'); });
     $('btnPdf').addEventListener('click', function () { downloadReceipt('pdf'); });
@@ -663,8 +663,6 @@
       S.receipt.customer.customer_id = res.receipt && res.receipt.customer ? res.receipt.customer.customer_id : S.receipt.customer.customer_id;
       markDirty(false);
       if (!silent) toast('영수증이 저장되었습니다 (# ' + res.id + ')');
-      loadCustomers(true);
-      loadReceipts(true);
       return res;
     } catch (e) { toast(e.message, true); return null; }
   }
@@ -1246,7 +1244,8 @@
     } catch (e) { toast(e.message, true); }
   }
   function bindCustomerTabEvents() {
-    var search = $('custSearch'); var timer = null;
+    var search = $('custSearch'); if (!search) return;
+    var timer = null;
     search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { custState.q = search.value.trim(); loadCustomers(true); }, 250); });
     $('btnCustSearch').addEventListener('click', function () { custState.q = search.value.trim(); loadCustomers(true); });
     $('btnMoreCustomers').addEventListener('click', function () { loadCustomers(false); });
@@ -1743,6 +1742,7 @@
     } catch (e) { toast(e.message, true); }
   }
   function bindReceiptTabEvents() {
+    if (!$('receiptSearch') || !$('receiptList')) return;
     var timer = null;
     $('receiptSearch').addEventListener('input', function () { clearTimeout(timer); var v = this.value; timer = setTimeout(function () { receiptState.q = v.trim(); loadReceipts(true); }, 250); });
     $('btnReceiptSearch').addEventListener('click', function () { receiptState.q = $('receiptSearch').value.trim(); loadReceipts(true); });
