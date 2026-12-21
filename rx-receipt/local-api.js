@@ -299,6 +299,52 @@
     await putObj('meta', { key: 'sv_catalog_version', value: cat.version });
     return changed;
   }
+  /* ---------------- 콘택트렌즈 연동 가격 목록 (idempotent upsert) --------
+     contact-lens-catalog.js (window.CL_LENS_CATALOG) 의 CL- 코드 상품만 갱신/추가한다.
+     1팩(박스) 가격 그대로. 기존 사용자 상품·SV- 상품은 건드리지 않는다. */
+  async function syncClCatalog() {
+    var cat = global.CL_LENS_CATALOG;
+    if (!cat || !cat.items || !cat.items.length) return 0;
+    var vr = await getOne('meta', 'cl_catalog_version');
+    if (vr && vr.value === cat.version) return 0;
+    var rows = await all('products');
+    var byCode = {};
+    rows.forEach(function (r) { if (r.code && !byCode[r.code]) byCode[r.code] = r; });
+    var ts = nowISO();
+    var changed = 0;
+    for (var i = 0; i < cat.items.length; i++) {
+      var it = cat.items[i];
+      if (!it.code || it.code.indexOf('CL-') !== 0) continue;
+      var price = Number(it.sale_price != null ? it.sale_price : it.price) || 0;
+      var memo = it.memo || '';
+      var ex = byCode[it.code];
+      if (!ex) {
+        var pid = await addObj('products', {
+          category: 'Contact Lens', code: it.code, brand: it.brand || '', name: it.name, option: it.option || '',
+          refractive_index: '', price: price, sale_price: price, active: 1, memo: memo,
+          image: '', favorite: 0, created_at: ts, updated_at: ts, use_count: 0, last_used_at: null
+        });
+        await addPriceHistory(pid, price, price, '콘택트렌즈 연동 최초 등록');
+        changed += 1;
+        continue;
+      }
+      var same = ex.category === 'Contact Lens' && (ex.brand || '') === (it.brand || '') && ex.name === it.name &&
+        (ex.option || '') === (it.option || '') && (ex.refractive_index || '') === '' &&
+        Number(ex.price) === price && Number(ex.sale_price) === price && (ex.memo || '') === memo;
+      if (same) continue;
+      var upd = Object.assign({}, ex, {
+        category: 'Contact Lens', brand: it.brand || '', name: it.name, option: it.option || '',
+        refractive_index: '', price: price, sale_price: price, memo: memo, updated_at: ts
+      });
+      await putObj('products', upd);
+      if (Number(ex.price) !== price || Number(ex.sale_price) !== price) {
+        await addPriceHistory(ex.id, price, price, '콘택트렌즈 동기화');
+      }
+      changed += 1;
+    }
+    await putObj('meta', { key: 'cl_catalog_version', value: cat.version });
+    return changed;
+  }
   var initPromise = null;
   function ensureInit() {
     if (initPromise) return initPromise;
@@ -307,6 +353,8 @@
       return seedSamples().then(function () { return putObj('meta', { key: 'seeded', value: '1' }); });
     }).then(function () {
       return syncSvCatalog();
+    }).then(function () {
+      return syncClCatalog();
     }).catch(function (e) { initPromise = null; throw e; });
     return initPromise;
   }
