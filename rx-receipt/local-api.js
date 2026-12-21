@@ -254,12 +254,59 @@
     });
     return chain;
   }
+  /* ---------------- 싱글비전 연동 렌즈 카탈로그 (idempotent upsert) --------
+     single-vision-catalog.js (window.SV_LENS_CATALOG) 의 SV- 코드 상품만 갱신/추가한다.
+     기존 사용자 상품(다른 code)과 기존 저장 데이터는 건드리지 않는다. */
+  async function syncSvCatalog() {
+    var cat = global.SV_LENS_CATALOG;
+    if (!cat || !cat.items || !cat.items.length) return 0;
+    var vr = await getOne('meta', 'sv_catalog_version');
+    if (vr && vr.value === cat.version) return 0;
+    var rows = await all('products');
+    var byCode = {};
+    rows.forEach(function (r) { if (r.code && !byCode[r.code]) byCode[r.code] = r; });
+    var ts = nowISO();
+    var changed = 0;
+    for (var i = 0; i < cat.items.length; i++) {
+      var it = cat.items[i];
+      var price = Number(it.sale_price != null ? it.sale_price : it.price) || 0;
+      var memo = it.memo || '';
+      var ex = byCode[it.code];
+      if (!ex) {
+        var pid = await addObj('products', {
+          category: 'Lens', code: it.code, brand: it.brand || '', name: it.name, option: it.option || '',
+          refractive_index: it.refractive_index || '', price: price, sale_price: price, active: 1, memo: memo,
+          image: '', favorite: 0, created_at: ts, updated_at: ts, use_count: 0, last_used_at: null
+        });
+        await addPriceHistory(pid, price, price, '싱글비전 연동 최초 등록');
+        changed += 1;
+        continue;
+      }
+      var same = ex.category === 'Lens' && (ex.brand || '') === (it.brand || '') && ex.name === it.name &&
+        (ex.option || '') === (it.option || '') && (ex.refractive_index || '') === (it.refractive_index || '') &&
+        Number(ex.price) === price && Number(ex.sale_price) === price && (ex.memo || '') === memo;
+      if (same) continue;
+      var upd = Object.assign({}, ex, {
+        category: 'Lens', brand: it.brand || '', name: it.name, option: it.option || '',
+        refractive_index: it.refractive_index || '', price: price, sale_price: price, memo: memo, updated_at: ts
+      });
+      await putObj('products', upd);
+      if (Number(ex.price) !== price || Number(ex.sale_price) !== price) {
+        await addPriceHistory(ex.id, price, price, '싱글비전 동기화');
+      }
+      changed += 1;
+    }
+    await putObj('meta', { key: 'sv_catalog_version', value: cat.version });
+    return changed;
+  }
   var initPromise = null;
   function ensureInit() {
     if (initPromise) return initPromise;
     initPromise = openDB().then(function () { return getOne('meta', 'seeded'); }).then(function (row) {
       if (row) return;
       return seedSamples().then(function () { return putObj('meta', { key: 'seeded', value: '1' }); });
+    }).then(function () {
+      return syncSvCatalog();
     }).catch(function (e) { initPromise = null; throw e; });
     return initPromise;
   }
