@@ -2594,17 +2594,23 @@
         var mr = matches.find(function (x) { return x.index === idx; }) || { candidates: [] };
         var cands = mr.candidates || [];
         var selected = null;
-        if (cands.length && (cands[0].tier === 4 || cands[0].tier >= 3)) selected = cands[0].id;
+        // 상품코드가 정확히 일치(tier 4)할 때만 자동 선택한다.
+        // 상품명 유사(tier 2·3)는 후보로만 보여 주고, OCR 가 읽은 코드·판매가를 그대로 둔다.
+        if (cands.length && cands[0].tier === 4) selected = cands[0].id;
         return {
           no: it.no, code: it.code, name: it.name, sph: it.sph, cyl: it.cyl, axis: it.axis,
           qty: it.qty || 1, price: (cands.length && selected != null) ? (cands[0].sale_price != null ? cands[0].sale_price : cands[0].price) : (it.price != null ? it.price : 0),
           ocrPrice: it.price, amount: it.amount, remark: it.remark || '', eye: it.eye || '',
-          candidates: cands, selected: selected, none: false
+          candidates: cands, selected: selected, none: selected == null
         };
       });
+      var cust = parsed.customer || {};
       return {
         date: parsed.meta.date || todayISO(),
         dob: formatDobValue(parsed.meta.dob || ''),
+        name: cust.name || '',
+        customNo: cust.custom_number || '',
+        gender: cust.gender || '',
         rx: {
           r: { sph: r.sph || '', cyl: r.cyl || '', axis: r.axis || '', far_pd: r.far_pd || '', add: r.add || '', near_pd: r.near_pd || '', prism: r.prism || '', va: r.va || '' },
           l: { sph: l.sph || '', cyl: l.cyl || '', axis: l.axis || '', far_pd: l.far_pd || '', add: l.add || '', near_pd: l.near_pd || '', prism: l.prism || '', va: l.va || '' }
@@ -2637,7 +2643,9 @@
       h += '<div class="review-block"><h4>기본 정보</h4><div class="review-grid">' +
         '<label class="field"><span class="lbl">Date (판매일)</span><input type="date" id="orvDate" value="' + esc(rv.date) + '"></label>' +
         '<label class="field"><span class="lbl">D.O.B</span><input type="text" id="orvDob" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD (예: 19880430)" value="' + esc(rv.dob || '') + '"></label>' +
-        '</div><div class="faint" style="margin-top:6px">' + [meta.sale_date ? '판매일자 ' + meta.sale_date : '', meta.exam_date ? '검사일자 ' + meta.exam_date : '', meta.exam_staff ? '검사담당 ' + meta.exam_staff : '', meta.sale_staff ? '판매담당 ' + meta.sale_staff : ''].filter(Boolean).map(esc).join(' · ') + '</div></div>';
+        '<label class="field"><span class="lbl">Name (고객명)</span><input type="text" id="orvName" placeholder="고객 이름" autocomplete="off" value="' + esc(rv.name || '') + '"></label>' +
+        '<label class="field"><span class="lbl">Custom Number (고객번호)</span><input type="text" id="orvCustomNo" inputmode="numeric" placeholder="고객번호" autocomplete="off" value="' + esc(rv.customNo || '') + '"></label>' +
+        '</div><div class="faint" style="margin-top:6px">' + [rv.gender ? '성별 ' + rv.gender : '', meta.sale_date ? '판매일자 ' + meta.sale_date : '', meta.exam_date ? '검사일자 ' + meta.exam_date : '', meta.exam_staff ? '검사담당 ' + meta.exam_staff : '', meta.sale_staff ? '판매담당 ' + meta.sale_staff : ''].filter(Boolean).map(esc).join(' · ') + '</div></div>';
 
       // prescription review
       var rxLabels = [['sph', 'SPH'], ['cyl', 'CYL'], ['axis', 'AXIS (0-180)'], ['far_pd', 'FAR PD'], ['add', 'ADD'], ['near_pd', 'NEAR PD'], ['prism', 'Prism'], ['va', 'VA(교정)']];
@@ -2689,6 +2697,8 @@
       var t = e.target;
       if (t.id === 'orvDate') { rv.date = t.value; return; }
       if (t.id === 'orvDob') { rv.dob = applyDobMask(t); return; }
+      if (t.id === 'orvName') { rv.name = t.value.trim(); return; }
+      if (t.id === 'orvCustomNo') { rv.customNo = t.value.trim(); return; }
       if (t.dataset.rxeye) { rv.rx[t.dataset.rxeye][t.dataset.rxfield] = t.value.trim(); return; }
       var card = t.closest('[data-oitem]');
       if (!card) return;
@@ -2740,6 +2750,8 @@
       // apply into receipt
       var r = S.receipt;
       r.date = rv.date || r.date;
+      if (rv.name != null && rv.name !== '') r.customer.name = rv.name;
+      if (rv.customNo != null && rv.customNo !== '') r.customer.custom_number = rv.customNo;
       if (rv.dob != null && rv.dob !== '') r.customer.dob = formatDobValue(rv.dob);
       ['r', 'l'].forEach(function (eye) {
         RX_FIELDS.forEach(function (f) { r.prescription[eye][f] = rv.rx[eye][f] || ''; });

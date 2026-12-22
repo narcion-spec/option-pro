@@ -14,7 +14,7 @@
 (function (global) {
   'use strict';
 
-  var OCR_BUILD = 'OCR v5';
+  var OCR_BUILD = 'OCR v6';
   var VENDOR = 'vendor/tesseract/';
   var LANGS = 'kor+eng';
   var WORKER_ID = 1;
@@ -538,7 +538,31 @@
     };
     if (onProgress) onProgress({ stage: 'engine', progress: 0 });
     var engine = await getEngine(progressFn);
-    return await runOnEngine(engine, loaded, bytes);
+    var res = await runOnEngine(engine, loaded, bytes);
+    /* 2차 패스: 메인 작업영역(표 영역)만 잘라 확대해 한 번 더 인식한다.
+     * 전체 화면에는 좌측 고객 패널·우측 버튼 패널이 섞여 표 헤더와 작은 글씨가
+     * 잘 읽히지 않으므로, 1차 결과의 단어 좌표로 표 영역을 추정해 정밀하게 다시 읽는다. */
+    try {
+      if (onProgress) onProgress({ stage: 'recognize', progress: 0, label: '표 영역 정밀 인식 중…' });
+      var rect = computeMainRect(res.lines, loaded.width, loaded.height);
+      if (rect) {
+        var cw = rect.x1 - rect.x0, ch = rect.y1 - rect.y0;
+        var f = 2200 / cw;
+        if (f < 1.25) f = 1.25;
+        if (cw * f > 2600) f = 2600 / cw;
+        if (ch * f > 4200) f = 4200 / ch;
+        var c2 = document.createElement('canvas');
+        c2.width = Math.round(cw * f); c2.height = Math.round(ch * f);
+        var ctx2 = c2.getContext('2d');
+        ctx2.imageSmoothingEnabled = true; ctx2.imageSmoothingQuality = 'high';
+        ctx2.fillStyle = '#ffffff'; ctx2.fillRect(0, 0, c2.width, c2.height);
+        ctx2.drawImage(loaded.canvas, rect.x0, rect.y0, cw, ch, 0, 0, c2.width, c2.height);
+        var bytes2 = await canvasToPngBytes(c2);
+        var res2 = await runOnEngine(engine, { width: c2.width, height: c2.height, scale: 1 }, bytes2);
+        res.main = { lines: res2.lines, text: res2.text, width: res2.width, height: res2.height, rect: rect };
+      }
+    } catch (e2) { /* 정밀 패스 실패 시 전체 패스 결과만 사용 */ }
+    return res;
   }
 
   /* ------------------------------------------------------------------ */
@@ -654,264 +678,723 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* parser: optical shop sales-screen capture                           */
+  /* parser: optical shop sales-screen capture (판매 탭 · 검사 탭)        */
   /* ------------------------------------------------------------------ */
+  function fw2ascii(s) {
+    return String(s || '').replace(/[\uFF01-\uFF5E]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); }).replace(/\u3000/g, ' ');
+  }
+  function wcx(w) { return (w.x0 + w.x1) / 2; }
+  function byYc(a, b) { return a.yc - b.yc; }
+  function byX0(a, b) { return a.x0 - b.x0; }
+
+  /* 전체 화면 OCR 단어 위치로 메인 작업영역(표)의 좌우 경계를 추정한다.
+   *  - 좌측 경계: '구분'·'판매일자'·'판매구분' 등 표 라벨의 x 에서 왼쪽 여백을 뺀 값
+   *  - 우측 경계: '저장'·'반품'·'Print'·'지불일자' 등 우측 패널 버튼의 x 에서 여백을 뺀 값
+   * 이 영역만 잘라 한 번 더 OCR(정밀 패스)하면 작은 표 글씨와 파란 헤더가 훨씬 잘 읽힌다. */
+  function computeMainRect(lines, W, H) {
+    var leftSet = { '구분': 1, '판매일자': 1, '검사일자': 1, '판매담당': 1, '검사담당': 1, '판매구분': 1, '검사구분': 1 };
+    var rightSet = { '저장': 1, '반품': 1, 'Print': 1, '지불일자': 1, '지불수단': 1, '검사등록': 1, '검사결과': 1 };
+    var lefts = [], rights = [];
+    (lines || []).forEach(function (l) {
+      (l.words || []).forEach(function (w) {
+        var t = compact(fw2ascii(w.text)).replace(/^[\[\](){}|<>]+|[\[\](){}|<>]+$/g, '');
+        if (leftSet[t] && w.x0 > W * 0.025 && w.x0 < W * 0.42) lefts.push(w.x0);
+        if (rightSet[t] && w.x0 > W * 0.60 && w.x0 < W * 0.99) rights.push(w.x0);
+      });
+    });
+    var x0 = lefts.length ? Math.min.apply(null, lefts) - W * 0.04 : W * 0.11;
+    var x1 = rights.length ? Math.min.apply(null, rights) - W * 0.012 : W;
+    x0 = Math.max(0, Math.round(x0));
+    x1 = Math.min(W, Math.round(x1));
+    if (x1 - x0 < W * 0.25) return null;
+    return { x0: x0, y0: 0, x1: x1, y1: H };
+  }
+
+  function clipLinesToRect(lines, rect) {
+    if (!rect) return lines || [];
+    var out = [];
+    (lines || []).forEach(function (l) {
+      var ws = (l.words || []).filter(function (w) { return w.x1 > rect.x0 && w.x0 < rect.x1; }).slice().sort(byX0);
+      if (!ws.length) return;
+      out.push({
+        text: ws.map(function (w) { return w.text; }).join(' '),
+        conf: l.conf || 0, x0: ws[0].x0, x1: ws[ws.length - 1].x1, y0: l.y0, y1: l.y1, yc: l.yc, words: ws,
+      });
+    });
+    return out;
+  }
+
+  /* 숫자 토큰 정리: O→0, l/|→1, 전각/대시 부호 보정, 끝 점 제거 ('7.'→'7') */
+  function rxToken(raw) {
+    var t = cleanNumericToken(raw);
+    if (!t) return '';
+    t = t.replace(/^[~:=]+/, '').replace(/[.,]+$/, '');
+    return t;
+  }
+  function isNumericTok(t) { return /^[+-]?\d+(\.\d+)?$/.test(t); }
+  /* 금액 토큰: '40,000' / OCR 이 점으로 읽은 '40.000' 모두 지원 */
+  function isMoneyTok(t) { return /^\d{1,3}(,\d{3})+$/.test(t) || /^\d{1,3}\.\d{3}$/.test(t); }
+  function isAmountTok(t) { return isNumericTok(t) || isMoneyTok(t); }
+  function moneyValue(t) {
+    var s = String(t || '').replace(/,/g, '');
+    if (/^\d+\.\d{3}$/.test(s)) s = s.replace('.', '');
+    var n = parseInt(s.replace(/[^\d]/g, ''), 10);
+    return isNaN(n) ? null : n;
+  }
+
+  /* 도수(SPH/CYL/ADD) — 소수점이 빠진 '-650'→-6.50, '-075'→-0.75, '+200'→+2.00 보정 */
+  function diopterNum(tok) {
+    var v = rxToken(tok);
+    if (!/^[+-]?\d+(\.\d+)?$/.test(v)) return null;
+    var neg = v.charAt(0) === '-', plus = v.charAt(0) === '+';
+    var body = v.replace(/^[+-]/, '');
+    var n;
+    if (body.indexOf('.') >= 0) n = parseFloat(body);
+    else {
+      n = parseInt(body, 10);
+      if (body.length >= 3 && Math.abs(n) >= 25) n = n / 100;
+    }
+    if (isNaN(n)) return null;
+    return { n: n, neg: neg, plus: plus, signed: neg || plus, dec: body.indexOf('.') >= 0 };
+  }
+  function fmtDiopter(n, sign) {
+    if (Math.abs(n) < 0.0001) return sign === '-' ? '-0.00' : (sign === '+' ? '+0.00' : '0.00');
+    var s = Math.abs(n).toFixed(2);
+    if (sign === '-') return '-' + s;
+    if (sign === '+') return '+' + s;
+    return s;
+  }
+  function diopterSign(d) { return d.neg ? '-' : (d.plus ? '+' : ''); }
+
+  /* PD(원용·근용) — 15~48 범위. '285'→28.5, '325'→32.5, '305'→30.5 */
+  function pdNum(tok) {
+    var v = rxToken(tok);
+    if (!/^\d+(\.\d+)?$/.test(v)) return null;
+    var n;
+    if (v.indexOf('.') >= 0) n = parseFloat(v);
+    else {
+      n = parseInt(v, 10);
+      if (n >= 100 && n <= 490) n = n / 10;
+    }
+    if (isNaN(n) || n < 15 || n > 48) return null;
+    return n;
+  }
+  function fmtPd(n) {
+    return (Math.abs(n - Math.round(n)) < 0.001) ? String(Math.round(n)) : (Math.round(n * 10) / 10).toFixed(1);
+  }
+
+  /* 시력(나안/교정) — '01'→0.1, '08'→0.8, '10'→1.0 */
+  function vaNum(tok) {
+    var v = rxToken(tok);
+    if (!/^\d+(\.\d+)?$/.test(v)) return null;
+    var n;
+    if (v.indexOf('.') >= 0) n = parseFloat(v);
+    else {
+      if (v.length !== 2) return null;
+      n = parseInt(v, 10) / 10;
+    }
+    if (isNaN(n) || n < 0.05 || n > 1.55) return null;
+    return n.toFixed(1);
+  }
+
+  /* 판매(/검사) 표 처방 헤더에서 열 위치(anchor)를 뽑는다. 헤더 글자가 일부 흐려져도
+   * 인식된 열들의 비율로 나머지 열 위치를 채운다. */
+  function rxHeaderAnchors(headerLine) {
+    var a = {};
+    if (!headerLine || !headerLine.words) return a;
+    var nw = headerLine.words.slice().sort(byX0).map(function (w) {
+      return { text: fw2ascii(w.text), x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1 };
+    });
+    var tmp = { words: nw };
+    function cx(label) { var f = findLabel(tmp, label); return f ? f.cx : null; }
+    function cxUpper(re) { for (var i = 0; i < nw.length; i++) { if (re.test(compact(nw[i].text).toUpperCase())) return (nw[i].x0 + nw[i].x1) / 2; } return null; }
+    a.sph = cx('SPH') || cxUpper(/^S?PH$|^SPH$|^5PH$|^TSH$/);
+    a.cyl = cx('CYL') || cxUpper(/^CYL$|^CVL$|^LYL$/);
+    a.axis = cx('AXIS') || cxUpper(/^AXIS$|^AX1S$|^AIS$|^AXES$/);
+    a.add = cx('ADD') || cxUpper(/^ADD$|^ABD$|^AOD$/);
+    a.naan = cx('나안');
+    a.va = cx('교정') || cxUpper(/^VA$/);
+    a.bc = cxUpper(/^BC$/);
+    var pds = [];
+    nw.forEach(function (w) { if (/^PD$/i.test(compact(w.text))) pds.push((w.x0 + w.x1) / 2); });
+    if (pds.length >= 2) { a.far_pd = pds[0]; a.near_pd = pds[1]; }
+    else if (pds.length === 1) a.far_pd = pds[0];
+    if (a.axis == null && a.cyl != null && a.add != null) a.axis = a.cyl + (a.add - a.cyl) / 3;
+    if (a.far_pd == null && a.axis != null && a.add != null) a.far_pd = (a.axis + a.add) / 2;
+    if (a.near_pd == null && a.add != null && a.far_pd != null) a.near_pd = a.add + (a.add - a.far_pd);
+    if (a.naan == null && a.va != null && a.bc != null) a.naan = a.va - (a.bc - a.va);
+    return a;
+  }
+
+  function emptyRx() {
+    return { sph: '', cyl: '', axis: '', far_pd: '', add: '', near_pd: '', prism: '', va: '', va_uncorrected: '' };
+  }
+
+  /* 처방 한 줄의 숫자 토큰을 값 패턴(부호·소수·범위)과 열 위치(anchor)로 배정한다. */
+  function assignRxTokens(toks, anchors, imgW) {
+    var out = emptyRx();
+    var a = anchors || {};
+    var addTol = Math.max(120, (imgW || 2200) * 0.08);
+    function near(key, x) { return a[key] == null ? 9999 : Math.abs(x - a[key]); }
+    for (var i = 0; i < toks.length; i++) {
+      var v = toks[i].tok, x = toks[i].x;
+      var d = diopterNum(v);
+      // 1) SPH — 행의 첫 숫자
+      if (!out.sph) {
+        if (d != null) { out.sph = fmtDiopter(d.n, diopterSign(d)); }
+        continue;
+      }
+      // 2) CYL — SPH 다음, |값|<=12, 소수/부호가 있는 값. 헤더 anchor 가 있으면 CYL 열 근처만
+      if (!out.cyl && d != null && Math.abs(d.n) <= 12 && (d.dec || d.signed)) {
+        var inCylCol = (a.cyl == null || a.far_pd == null) ? true : (near('cyl', x) <= near('far_pd', x));
+        if (inCylCol) { out.cyl = fmtDiopter(d.n, diopterSign(d)); continue; }
+      }
+      // 3) AXIS — PD 보다 왼쪽 열, 부호 없는 정수 1~180
+      if (!out.axis && !out.far_pd && d != null && !d.dec && !d.signed) {
+        var iv = parseInt(v.replace(/^[+-]/, ''), 10);
+        if (iv >= 1 && iv <= 180) {
+          var axD = near('axis', x), fpD = near('far_pd', x);
+          var closerToAxis = (a.axis == null || axD <= fpD + 1);
+          var looksPd = (a.far_pd != null && fpD < axD && iv >= 15 && iv <= 45);
+          if (closerToAxis && !looksPd) { out.axis = String(iv); continue; }
+        }
+      }
+      // 4) ADD — 부호가 있거나 소수점이 있는 0.25~5.5 도수, ADD 열 근처
+      if (!out.add && d != null && Math.abs(d.n) >= 0.25 && Math.abs(d.n) <= 5.5 && (d.signed || d.dec)) {
+        var inAddCol = (a.add == null) ? true : (Math.abs(x - a.add) <= addTol);
+        if (inAddCol) { out.add = fmtDiopter(d.n, (d.plus ? '+' : (d.neg ? '-' : ''))); continue; }
+      }
+      // 5) 원용 PD → 근용 PD
+      var pn = pdNum(v);
+      if (pn != null) {
+        if (!out.far_pd) { out.far_pd = fmtPd(pn); continue; }
+        if (!out.near_pd) { out.near_pd = fmtPd(pn); continue; }
+      }
+      // 6) 나안(비교정) → 교정 VA
+      var vn = vaNum(v);
+      if (vn != null) {
+        if (!out.va_uncorrected) { out.va_uncorrected = vn; continue; }
+        if (!out.va) { out.va = vn; continue; }
+      }
+    }
+    return out;
+  }
+
+  function rxEyeKey(w) {
+    var t = compact(fw2ascii(w.text)).toUpperCase();
+    if (t === 'R' || t === 'OD' || t === 'O.D' || t === 'O,D' || t === '6' || t === '>' || t === 'B') return 'r';
+    if (t === 'L' || t === 'OS' || t === 'O.S' || t === 'Ｌ' || t === 'l') return 'l';
+    return '';
+  }
+
+  /* 메인 표 영역에서 처방 행(R/L)을 찾고, 위에서부터 첫 유효 블록(최신 검사)을 고른다. */
+  function parseRxBlocks(lines, imgW, imgH) {
+    var ls = (lines || []).slice().sort(byYc);
+    var headerLine = null;
+    for (var i = 0; i < ls.length; i++) {
+      var c = compact(fw2ascii(ls[i].text)).toUpperCase();
+      var hasSph = c.indexOf('SPH') >= 0 || c.indexOf('TSH') >= 0;
+      var hasCyl = c.indexOf('CYL') >= 0 || c.indexOf('CVL') >= 0;
+      var hasCtx = c.indexOf('ADD') >= 0 || c.indexOf('AXIS') >= 0 || c.indexOf('나안') >= 0 || c.indexOf('교정') >= 0;
+      if (hasSph && hasCyl && hasCtx) { headerLine = ls[i]; break; }
+    }
+    var anchors = rxHeaderAnchors(headerLine);
+    var rows = [];
+    ls.forEach(function (l) {
+      var ws = (l.words || []).slice().sort(byX0);
+      if (ws.length < 3) return;
+      var eyeKey = '', eyeIdx = -1;
+      for (var k = 0; k < ws.length - 1; k++) {
+        var ek = rxEyeKey(ws[k]);
+        var generic = false;
+        if (!ek) {
+          // 'L' 이 '3'·'' 처럼 한 글자로 잘못 읽힌 경우: 줄 맨 앞의 짧은 토큰 + 바로 뒤 도수값이면 처방 행 후보
+          var wc = compact(fw2ascii(ws[k].text));
+          if (k === 0 && wc.length <= 2 && !/[.,]/.test(wc)) { ek = '?'; generic = true; }
+          else continue;
+        }
+        if (ws[k].x1 > imgW * 0.5) continue;
+        if ((ws[k].x1 - ws[k].x0) > imgW * 0.05) continue;
+        var j = k + 1, hops = 0, okTok = false;
+        while (j < ws.length && hops < 3) {
+          var raw = String(ws[j].text || '').trim();
+          if (isNumericTok(rxToken(raw))) { okTok = true; break; }
+          if (/^[|ㅣ:\[\]()\-=]$/.test(compact(raw))) { j++; hops++; continue; }
+          break;
+        }
+        if (!okTok || !((ws[j].x0 - ws[k].x1) <= imgW * 0.09 && ws[j].x0 > ws[k].x0)) continue;
+        if (generic) {
+          var gv = rxToken(ws[j].text), gd = diopterNum(gv);
+          if (gd == null || Math.abs(gd.n) > 30 || !(gd.dec || gd.signed || gv.replace(/[+-]/, '').length >= 3)) continue;
+        }
+        eyeKey = ek; eyeIdx = k; break;
+      }
+      if (!eyeKey) return;
+      var toks = [];
+      for (var q = eyeIdx + 1; q < ws.length; q++) {
+        var t = rxToken(ws[q].text);
+        if (isNumericTok(t)) toks.push({ tok: t, x: wcx(ws[q]) });
+      }
+      if (!toks.length) return;
+      // 첫 토큰이 도수로 보이지 않으면 처방 행이 아니다
+      var d0 = diopterNum(toks[0].tok);
+      if (d0 == null || Math.abs(d0.n) > 30) return;
+      rows.push({ eye: eyeKey, y: l.yc, y0: l.y0, y1: l.y1, line: l, toks: toks });
+    });
+    rows.sort(function (a, b) { return a.y - b.y; });
+    // 눈 표시를 못 읽은 행은 표 구조(위=R, 아래=L)대로 배정
+    var prevEye = 'l';
+    rows.forEach(function (r) { if (r.eye === '?') r.eye = (prevEye === 'r') ? 'l' : 'r'; prevEye = r.eye; });
+    var blocks = [];
+    for (var ri = 0; ri < rows.length; ri++) {
+      if (rows[ri].eye !== 'r') continue;
+      var last = blocks[blocks.length - 1];
+      if (last && Math.abs(rows[ri].y - (last.r.y)) < imgH * 0.06) continue;
+      var rowH = Math.max(12, rows[ri].y1 - rows[ri].y0);
+      var maxGap = Math.max(rowH * 4.5, imgH * 0.055);
+      var blk = { r: rows[ri], l: null, date: parseDate(rows[ri].line.text || '') };
+      for (var rj = ri + 1; rj < rows.length; rj++) {
+        if (rows[rj].eye === 'r') break;
+        if (rows[rj].y - rows[ri].y > maxGap) break;
+        if (rows[rj].eye === 'l') { blk.l = rows[rj]; if (!blk.date) blk.date = parseDate(rows[rj].line.text || ''); break; }
+      }
+      blocks.push(blk);
+    }
+    var chosen = null, chosenVals = null;
+    for (var bi = 0; bi < blocks.length; bi++) {
+      var blk2 = blocks[bi];
+      var rv = assignRxTokens(blk2.r.toks, anchors, imgW);
+      var lv = blk2.l ? assignRxTokens(blk2.l.toks, anchors, imgW) : emptyRx();
+      var any = rv.sph || rv.cyl || lv.sph || lv.cyl || rv.va || lv.va;
+      if (any) { chosen = blk2; chosenVals = { r: rv, l: lv }; break; }
+    }
+    if (!chosen) return { r: emptyRx(), l: emptyRx(), date: '', found: false };
+    return { r: chosenVals.r, l: chosenVals.l, date: chosen.date || '', found: true, anchors: anchors };
+  }
+
+  /* 메인 패스(정밀 크롭)와 전체 패스의 처방을 비교해 부호가 누락된 값만 보완한다.
+   * 예: 182066 L SPH '2.00' (크롭 패스에서 '-' 누락) ↔ 전체 패스 '-2.00' → '-2.00' */
+  function mergeRxSigns(primary, alt) {
+    if (!primary || !alt) return primary;
+    ['r', 'l'].forEach(function (eye) {
+      ['sph', 'cyl'].forEach(function (f) {
+        var p = primary[eye][f], q = alt[eye][f];
+        if (!p || !q) return;
+        var pm = p.replace(/^[+-]/, ''), qm = q.replace(/^[+-]/, '');
+        if (pm !== qm) return;
+        var ps = p.charAt(0) === '-' ? '-' : (p.charAt(0) === '+' ? '+' : '');
+        var qs = q.charAt(0) === '-' ? '-' : (q.charAt(0) === '+' ? '+' : '');
+        if (ps !== qs) primary[eye][f] = q;
+      });
+    });
+    return primary;
+  }
+
+  /* 상품명 OCR 보정 — 안경원 렌즈 제품명에서 반복적으로 깨지는 표기만 보수적으로 되돌린다. */
+  function normalizeProductName(raw) {
+    var s = String(raw || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    var comp = compact(s);
+    if (/비용$/.test(comp) && comp.length <= 6) return 'RX비용';
+    if (/^RX[A-Za-z]{1,5}$/.test(comp)) return 'RX비용';
+    // 굴절률 3자리 (156→1.56, 160→1.60, 167→1.67, 174→1.74, 175→1.75)
+    s = s.replace(/(^|[\s(])(1[4-9]\d)(?=$|[\s)])/g, function (m, p1, p2) { return p1 + p2.charAt(0) + '.' + p2.slice(1); });
+    // 흔한 렌즈 용어 오인
+    s = s.replace(/여별/g, '여벌');
+    s = s.replace(/BLuv|BLUv|BLuv/gi, 'BLUV');
+    s = s.replace(/\b(Ecc|ECC|ecc|Eec)\s*[Uu][Vv]\b/g, 'ECC UV');
+    s = s.replace(/블랙[메에]디션\s*[S65５s]?/g, '블랙에디션S');
+    // '니콘 비구면 BLUV 여벌 ECC UV' — BLUV·여벌 부분이 통째로 뭉개지거나 'BLUV OB' 처럼 깨진 경우 보정
+    if (/비구면/.test(s) && /ECC\s*UV/i.test(s)) {
+      s = s.replace(/비구면[\s\S]*?(?=ECC\s*UV)/i, '비구면 BLUV 여벌 ');
+    }
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  /* 상품 표 헤더(No/SPH/CYL/AXIS/수량/판매가/판매금액/서비스/할인사유/비고) 열 위치.
+   * 정밀 크롭(2200px 폭) 기준 열 간격이 항상 일정해, 인식된 열 하나를 기준으로 나머지를 채운다. */
+  var ITEM_COL_OFFS = { no: -809, sph: -669, cyl: -509, axis: -351, qty: -197, price: 0, amount: 250, service: 470, discount: 686, remark: 962 };
+  function itemHeaderAnchors(headerLine, imgW) {
+    var k = (imgW || 2200) / 2200;
+    var a = {};
+    if (headerLine && headerLine.words) {
+      var nw = headerLine.words.slice().sort(byX0).map(function (w) {
+        return { text: fw2ascii(w.text), x0: w.x0, x1: w.x1, y0: w.y0, y1: w.y1 };
+      });
+      var tmp = { words: nw };
+      function cx(label) { var f = findLabel(tmp, label); return f ? f.cx : null; }
+      var f;
+      f = findLabel(tmp, 'No'); if (f) a.no = f.cx;
+      f = findLabel(tmp, 'SPH'); if (f) a.sph = f.cx;
+      f = findLabel(tmp, 'CYL'); if (f) a.cyl = f.cx;
+      f = findLabel(tmp, 'AXIS'); if (f) a.axis = f.cx;
+      f = findLabel(tmp, '수량'); if (f) a.qty = f.cx;
+      f = findLabel(tmp, '판매가'); if (f) a.price = f.cx;
+      f = findLabel(tmp, '판매금액'); if (f) a.amount = f.cx;
+      f = findLabel(tmp, '서비스'); if (f) a.service = f.cx;
+      f = findLabel(tmp, '할인사유'); if (f) a.discount = f.cx;
+      f = findLabel(tmp, '비고'); if (f) a.remark = f.cx;
+      // 할인사유 OCR 오인 ('할연사유') 대비
+      if (a.discount == null) { for (var i = 0; i < nw.length; i++) { if (/^할[인연]사유$/.test(compact(nw[i].text))) { a.discount = (nw[i].x0 + nw[i].x1) / 2; break; } } }
+    }
+    var baseKey = null;
+    ['price', 'service', 'amount', 'remark', 'qty', 'axis', 'sph', 'discount'].forEach(function (key) {
+      if (baseKey == null && a[key] != null) baseKey = key;
+    });
+    var baseX = baseKey != null ? a[baseKey] : (imgW || 2200) * (909 / 2200);
+    var baseOff = baseKey != null ? ITEM_COL_OFFS[baseKey] : 0;
+    Object.keys(ITEM_COL_OFFS).forEach(function (key) {
+      if (a[key] == null) a[key] = baseX + (ITEM_COL_OFFS[key] - baseOff) * k;
+    });
+    return a;
+  }
+
+  function appendRemark(item, txt) {
+    item.remark = (item.remark ? item.remark + ' ' : '') + txt;
+  }
+
+  /* 판매 탭 상품 상세행(SPH CYL AXIS 수량 판매가 판매금액 서비스 할인사유 비고)을
+   * 헤더 열 위치(anchor)와 값 패턴으로 배정한다. */
+  function parseSaleDetailLine(dws, item, anchors, imgW) {
+    var span = Math.abs(ITEM_COL_OFFS.amount - ITEM_COL_OFFS.price) * ((imgW || 2200) / 2200); // ≈250
+    var tol = span * 0.62;
+    var toks = [];
+    dws.forEach(function (w) {
+      var raw = String(w.text || '').trim();
+      if (!raw) return;
+      var up = compact(fw2ascii(raw)).toUpperCase();
+      var x = wcx(w);
+      if (/^[RL]$/.test(up)) { appendRemark(item, up); if (!item.eye) item.eye = up; return; }
+      if (up === 'YES' || up === 'NO' || up === 'N/A' || up === 'VES' || up === 'Y' || up === 'N') { item.service = (up === 'VES' ? 'YES' : up); return; }
+      var t = rxToken(raw);
+      if (isAmountTok(t)) { toks.push({ tok: t, x: x }); return; }
+      // 텍스트 토큰(할인사유/비고)
+      if (/[가-힣A-Za-z]/.test(raw) && raw.length > 1 && /^[가-힣A-Za-z0-9()\[\]\/+._-]+$/.test(raw.replace(/\s+/g, ''))) {
+        var mid = (anchors.discount + anchors.remark) / 2;
+        if (x >= mid) appendRemark(item, raw);
+        else item.discount = item.discount ? item.discount + ' ' + raw : raw;
+      }
+    });
+    for (var i = 0; i < toks.length; i++) {
+      var t = toks[i], d = diopterNum(t.tok);
+      var nearKey = null, nearD = Infinity;
+      Object.keys(anchors).forEach(function (key) {
+        var dd = Math.abs(t.x - anchors[key]);
+        if (dd < nearD) { nearD = dd; nearKey = key; }
+      });
+      var useAnchor = nearD <= tol;
+      var key = useAnchor ? nearKey : null;
+      // 값 패턴 우선 보정
+      if (key === 'sph' && d != null && !item.sph) { item.sph = fmtDiopter(d.n, diopterSign(d)); continue; }
+      if (key === 'cyl' && d != null && !item.cyl && Math.abs(d.n) <= 12) { item.cyl = fmtDiopter(d.n, diopterSign(d)); continue; }
+      if (key === 'axis' && /^\d{1,3}$/.test(t.tok) && !item.axis) { item.axis = String(parseInt(t.tok, 10)); continue; }
+      if (key === 'qty' && /^\d{1,2}$/.test(t.tok) && parseInt(t.tok, 10) >= 1) { item.qty = parseInt(t.tok, 10); item._qtyFound = true; continue; }
+      if (key === 'price' && item.price == null) { item.price = moneyValue(t.tok); continue; }
+      if (key === 'amount' && item.amount == null) { item.amount = moneyValue(t.tok); continue; }
+      if (key === 'discount') { item.discount = item.discount ? item.discount + ' ' + t.tok : t.tok; continue; }
+      if (key === 'remark') { appendRemark(item, t.tok); continue; }
+      // anchor 를 못 믿을 때(헤더 없음) 값 패턴만으로 배정
+      if (!useAnchor) {
+        if (!item.sph && d != null) { item.sph = fmtDiopter(d.n, diopterSign(d)); continue; }
+        if (!item.cyl && d != null && Math.abs(d.n) <= 12 && (d.dec || d.signed)) { item.cyl = fmtDiopter(d.n, diopterSign(d)); continue; }
+        if (!item.axis && /^\d{1,3}$/.test(t.tok) && d != null && !d.dec && !d.signed) { item.axis = String(parseInt(t.tok, 10)); continue; }
+        if (item.price == null) { item.price = moneyValue(t.tok); continue; }
+        if (item.amount == null) { item.amount = moneyValue(t.tok); continue; }
+      }
+    }
+  }
+
+  /* 검사 탭 '판매 상세 내역(정상)' — 한 줄에 [No] [상품명…] [SPH] [CYL] [수량] [판매가] [판매금액] [비고 R/L] */
+  function parseExamInlineItem(ws, noIdx, line, item, imgW) {
+    var after = ws.slice(noIdx + 1);
+    var end = after.length - 1;
+    // 줄 끝 비고 R/L
+    while (end >= 0) {
+      var upEnd = compact(fw2ascii(after[end].text)).toUpperCase();
+      if (/^[RL]$/.test(upEnd)) { item.remark = upEnd; item.eye = upEnd; end--; }
+      break;
+    }
+    // 뒤에서부터 숫자 토큰 모으기
+    var nums = [];
+    while (end >= 0) {
+      var t = rxToken(after[end].text);
+      if (isAmountTok(t)) { nums.unshift(t); end--; continue; }
+      break;
+    }
+    // 이름: line.text 에서 No 뒤 ~ 첫 숫자 토큰 앞까지
+    var lt = String(line.text || '');
+    var joinedPrefix = ws.slice(0, noIdx + 1).map(function (w) { return w.text; }).join(' ');
+    var rest = lt;
+    if (lt.indexOf(joinedPrefix) === 0) rest = lt.slice(joinedPrefix.length);
+    else { var mNo = lt.match(new RegExp('(^|\\s)' + escapeRe(item.no) + '(?=\\s|$)')); if (mNo) rest = lt.slice(mNo.index + mNo[0].length); }
+    rest = rest.replace(/^[\s:|]+/, '');
+    if (nums.length) {
+      var firstNum = nums[0];
+      var pos = rest.indexOf(firstNum);
+      if (pos > 0) rest = rest.slice(0, pos);
+      else if (pos === 0) rest = '';
+    }
+    item.name = rest.replace(/\s+/g, ' ').trim();
+    var idx = 0;
+    if (idx < nums.length) { var d = diopterNum(nums[idx]); if (d) { item.sph = fmtDiopter(d.n, diopterSign(d)); idx++; } }
+    if (idx < nums.length) {
+      var d2 = diopterNum(nums[idx]);
+      if (d2 && (Math.abs(d2.n) <= 12) && (d2.dec || d2.signed || nums[idx] === '0')) { item.cyl = fmtDiopter(d2.n, diopterSign(d2)); idx++; }
+    }
+    var restNums = nums.slice(idx);
+    if (restNums.length >= 2 && /^\d{1,2}$/.test(restNums[0])) {
+      var q = parseInt(restNums[0], 10);
+      if (q >= 1 && q <= 20) { item.qty = q; item._qtyFound = true; restNums.shift(); }
+    }
+    if (restNums.length >= 1) item.price = moneyValue(restNums[0]);
+    if (restNums.length >= 2) item.amount = moneyValue(restNums[1]);
+  }
+
+  /* 메인 표 영역에서 상품 목록(판매 탭 상품표 / 검사 탭 판매 상세 내역)을 파싱한다. */
+  function parseItemsFromLines(lines, imgW, imgH) {
+    var out = [];
+    var ls = (lines || []).slice().sort(byYc);
+    var starts = [];
+    for (var i = 0; i < ls.length; i++) {
+      var ws = (ls[i].words || []).slice().sort(byX0);
+      if (!ws.length) continue;
+      var noIdx = -1, noTxt = '';
+      for (var k = 0; k < ws.length; k++) {
+        var t = compact(fw2ascii(ws[k].text));
+        if (/^\d{3}$/.test(t) && ws[k].x0 < imgW * 0.45) { noIdx = k; noTxt = t; break; }
+      }
+      if (noIdx < 0) continue;
+      var nxt = ws[noIdx + 1];
+      if (!nxt) continue;
+      var nxtComp = compact(fw2ascii(nxt.text));
+      var isSale = /^\d{5,12}$/.test(nxtComp);
+      if (!isSale) {
+        // 검사 탭: No 다음은 상품명(문자) 이어야 하고, 줄 안에 숫자가 2개 이상이어야 한다
+        if (isNumericTok(rxToken(nxt.text))) continue;
+        var numCnt = 0;
+        for (var q = noIdx + 1; q < ws.length; q++) if (isNumericTok(rxToken(ws[q].text))) numCnt++;
+        if (numCnt < 2) continue;
+      }
+      starts.push({ idx: i, noIdx: noIdx, no: noTxt, sale: isSale, ws: ws });
+    }
+    if (!starts.length) return out;
+
+    var headerLine = null;
+    for (var hi = 0; hi < ls.length; hi++) {
+      var hc = compact(fw2ascii(ls[hi].text));
+      if ((hc.indexOf('수량') >= 0 && (hc.indexOf('판매가') >= 0 || hc.indexOf('판매금액') >= 0) && (hc.indexOf('SPH') >= 0 || hc.indexOf('CYL') >= 0 || hc.indexOf('No') >= 0 || hc.indexOf('NO') >= 0)) ||
+          (hc.indexOf('판매가') >= 0 && hc.indexOf('판매금액') >= 0 && hc.indexOf('서비스') >= 0)) { headerLine = ls[hi]; break; }
+    }
+    var anchors = itemHeaderAnchors(headerLine, imgW);
+
+    for (var s = 0; s < starts.length; s++) {
+      var st = starts[s];
+      var l = ls[st.idx];
+      var item = { no: st.no, code: '', name: '', sph: '', cyl: '', axis: '', qty: 1, price: null, amount: null, service: '', discount: '', remark: '', eye: '' };
+      if (st.sale) {
+        item.code = compact(fw2ascii(st.ws[st.noIdx + 1].text));
+        var lt = String(l.text || '');
+        var joinedPrefix = st.ws.slice(0, st.noIdx + 2).map(function (w) { return w.text; }).join(' ');
+        var rest = lt;
+        if (lt.indexOf(joinedPrefix) === 0) rest = lt.slice(joinedPrefix.length);
+        else rest = lt.replace(new RegExp('^[\\s\\S]*?' + escapeRe(st.no) + '\\s+' + escapeRe(item.code)), '');
+        // Image 열 아이콘 등 우측 잡음(x>0.9W) 제거
+        st.ws.forEach(function (w) {
+          if (w.x0 > imgW * 0.90) {
+            var jt = String(w.text || '').trim();
+            if (jt && rest.replace(/\s+$/, '').slice(-jt.length) === jt) rest = rest.replace(new RegExp('\\s*' + escapeRe(jt) + '\\s*$'), '');
+          }
+        });
+        item.name = rest.replace(/^[\s:|]+|[\s:|]+$/g, '').trim();
+        var endIdx = (s + 1 < starts.length) ? starts[s + 1].idx : ls.length;
+        for (var di = st.idx + 1; di < endIdx; di++) {
+          var dl = ls[di];
+          if (compact(fw2ascii(dl.text)).indexOf('합계') >= 0) break;
+          if (dl.y0 - l.y1 > imgH * 0.05) break;      // 표 아래 메모/안내 줄은 무시
+          var dws = (dl.words || []).slice().sort(byX0);
+          var dnum = 0;
+          for (var dq = 0; dq < dws.length; dq++) if (isNumericTok(rxToken(dws[dq].text))) dnum++;
+          if (dnum < 1) continue;
+          parseSaleDetailLine(dws, item, anchors, imgW);
+        }
+      } else {
+        parseExamInlineItem(st.ws, st.noIdx, l, item, imgW);
+      }
+      // 수량 추론: 수량 토큰을 못 읽었으면 판매금액 ÷ 판매가 로 계산 (예: 20,000×2=40,000)
+      if (!item._qtyFound && item.qty === 1 && item.price != null && item.amount != null && item.price > 0 && item.amount > item.price) {
+        var qq = Math.round(item.amount / item.price);
+        if (qq >= 2 && qq <= 99 && Math.abs(qq * item.price - item.amount) < 2) item.qty = qq;
+      }
+      delete item._qtyFound;
+      if (item.price == null && item.amount != null) item.price = item.amount;
+      if (item.amount == null && item.price != null) item.amount = item.price * item.qty;
+      if (item.eye) item.remark = item.remark || item.eye;
+      item.name = normalizeProductName(item.name);
+      out.push(item);
+    }
+    return out;
+  }
+
+  function parseTotalsFromLines(lines) {
+    var totals = { qty: null, amount: null, settled: null };
+    for (var i = 0; i < (lines || []).length; i++) {
+      var tc = compact(fw2ascii(lines[i].text));
+      if (tc.indexOf('합계') < 0) continue;
+      var mt = tc.match(/합계(\d+)판매금액([\d.,]+)/);
+      if (mt) {
+        totals.qty = parseInt(mt[1], 10);
+        totals.amount = parseInt(String(mt[2]).replace(/[^\d]/g, ''), 10);
+      } else {
+        var mt2 = tc.match(/합계.*?(\d+).*?금액([\d.,]+)/);
+        if (mt2) {
+          totals.qty = parseInt(mt2[1], 10);
+          totals.amount = parseInt(String(mt2[2]).replace(/[^\d]/g, ''), 10);
+        }
+      }
+      var ms = tc.match(/정산금액([\d.,]+)/);
+      if (ms) totals.settled = parseInt(String(ms[1]).replace(/[^\d]/g, ''), 10);
+      if (totals.amount != null) break;
+    }
+    return totals;
+  }
+
+  /* 좌측 사이드바 고객 정보: 고객명 · 성별 · 고객번호(Custom Number) */
+  function parseCustomer(fullLines, fullW, fullH, boundary) {
+    var out = { name: '', gender: '', custom_number: '' };
+    var stop = {
+      '발신자': 1, '기록조회': 1, '최근고객조회': 1, '담당자': 1, '통합회원': 1, '비회원판매': 1, 'EYEBOOK': 1, '단순상담': 1,
+      '고객': 1, '검사': 1, '판매': 1, '판매내역': 1, '안경렌즈': 1, '콘택트': 1, '약속관리': 1, '디케이': 1, '상품반품': 1, '확인': 1,
+      '약관미동의': 1, '미동의': 1, '판매관리': 1, '판매등록': 1, '리마스터': 1
+    };
+    var top = (fullLines || []).slice().sort(byYc).filter(function (l) { return l.y0 < fullH * 0.16; });
+    top.forEach(function (l) {
+      var ws = (l.words || []).filter(function (w) { return w.x0 < boundary; });
+      ws.forEach(function (w) {
+        var t = compact(fw2ascii(w.text));
+        if (!out.custom_number && /^\d{8}$/.test(t)) out.custom_number = t;
+        if (!out.gender && /^(남자|여자|남|여)$/.test(t)) out.gender = t;
+      });
+    });
+    var nameTokens = null;
+    for (var i = 0; i < top.length; i++) {
+      var l = top[i];
+      var ws = (l.words || []).filter(function (w) { return w.x0 < boundary && w.x1 <= boundary + fullW * 0.03; });
+      if (!ws.length) continue;
+      var rawAll = ws.map(function (w) { return compact(fw2ascii(w.text)); });
+      if (rawAll.indexOf('>') >= 0) continue;      // 상단 breadcrumb 줄
+      var cand = [];
+      ws.forEach(function (w) {
+        var t = fw2ascii(w.text).trim();
+        var c = compact(t);
+        if (!c) return;
+        if (stop[c]) return;
+        if (/^[\d,.\-]+$/.test(c)) return;
+        if (/^(남자|여자|남|여)$/.test(c)) return;
+        var plain = c.replace(/^[^0-9A-Za-z가-힣]+|[^0-9A-Za-z가-힣]+$/g, '');
+        if (!plain) return;
+        if (/^[가-힣]$/.test(plain)) { cand.push({ t: t, plain: plain, hangul1: true }); return; }
+        if (plain.length < 2) return;
+        if (!/[A-Za-z가-힣]/.test(plain)) return;
+        cand.push({ t: t, plain: plain, hangul1: false });
+      });
+      if (cand.length) { nameTokens = cand; break; }
+    }
+    if (nameTokens) {
+      if (nameTokens.every(function (x) { return x.hangul1; })) {
+        out.name = nameTokens.map(function (x) { return x.plain; }).join('');
+      } else {
+        out.name = nameTokens.map(function (x) {
+          var t = x.t;
+          // 패널 왼쪽이 잘려 생긴 앞 기호 보정: '{ED'→'MED', '\EL'→'EL'
+          if (/^\{[A-Z]{2,3}$/.test(t)) t = 'M' + t.slice(1);
+          t = t.replace(/^[\\\/|`'_]+/, '');
+          return t;
+        }).join(' ').replace(/\s+/g, ' ').trim();
+      }
+    }
+    return out;
+  }
+
   function parseSalesScreen(ocr) {
-    var lines = (ocr.lines || []).slice().sort(function (a, b) { return a.yc - b.yc; });
-    var imgW = ocr.width || 1000;
-    var gap = Math.max(22, imgW * 0.022);
+    var fullLines = (ocr.lines || []).slice().sort(byYc);
+    var fullW = ocr.width || 1000, fullH = ocr.height || 1000;
+    var useMain = !!(ocr.main && ocr.main.lines && ocr.main.lines.length);
+    var mainW = useMain ? (ocr.main.width || fullW) : fullW;
+    var mainH = useMain ? (ocr.main.height || fullH) : fullH;
+    var mainLines;
+    var fullRect = computeMainRect(fullLines, fullW, fullH);
+    if (useMain) {
+      mainLines = ocr.main.lines.slice().sort(byYc);
+    } else {
+      mainLines = clipLinesToRect(fullLines, fullRect);
+    }
+
     var out = {
       meta: { sale_date: '', exam_date: '', date: '', exam_staff: '', sale_staff: '', staff: '' },
-      prescription: {
-        r: { sph: '', cyl: '', axis: '', far_pd: '', add: '', near_pd: '', prism: '', va: '', va_uncorrected: '' },
-        l: { sph: '', cyl: '', axis: '', far_pd: '', add: '', near_pd: '', prism: '', va: '', va_uncorrected: '' },
-      },
+      customer: { name: '', gender: '', custom_number: '' },
+      prescription: { r: emptyRx(), l: emptyRx() },
       items: [],
       totals: { qty: null, amount: null, settled: null },
       warnings: [],
+      engine: {
+        mainPass: useMain,
+        mainRect: useMain ? (ocr.main.rect || null) : fullRect,
+      },
     };
 
-    /* ---- sale / exam info ---- */
-    lines.forEach(function (line) {
-      var c = compact(line.text);
-      if (/판매일자/.test(c)) {
-        var d = parseDate(c.replace(/판매일자/, ''));
+    /* ---- sale / exam info (전체 패스 + 메인 패스) ---- */
+    var allForMeta = fullLines.concat(useMain ? mainLines : []);
+    allForMeta.forEach(function (line) {
+      var c = compact(fw2ascii(line.text));
+      if (/판매일자/.test(c) && !out.meta.sale_date) {
+        var d = parseDate(c.replace(/[^0-9]{0,4}판매일자/, ''));
+        if (!d) d = parseDate(c);
         if (d) out.meta.sale_date = d;
-        var st = extractStaff(line, '판매담당');
-        if (st) out.meta.sale_staff = st;
       }
-      if (/검사일자/.test(c)) {
-        var d2 = parseDate(c.replace(/검사일자/, ''));
+      if (/검사일자/.test(c) && !out.meta.exam_date) {
+        var d2 = parseDate(c);
         if (d2) out.meta.exam_date = d2;
       }
-      if (/검사담당/.test(c)) {
-        var st2 = extractStaff(line, '검사담당');
-        if (st2) out.meta.exam_staff = st2;
-      }
-      if (/판매담당/.test(c) && !out.meta.sale_staff) {
-        var st3 = extractStaff(line, '판매담당');
-        if (st3) out.meta.sale_staff = st3;
-      }
+      if (/검사담당/.test(c) && !out.meta.exam_staff) { var st2 = extractStaff(line, '검사담당'); if (st2) out.meta.exam_staff = st2; }
+      if (/판매담당/.test(c) && !out.meta.sale_staff) { var st3 = extractStaff(line, '판매담당'); if (st3) out.meta.sale_staff = st3; }
     });
+
+    /* ---- customer (좌측 사이드바) ---- */
+    var boundary = fullRect ? fullRect.x0 : fullW * 0.14;
+    out.customer = parseCustomer(fullLines, fullW, fullH, boundary);
+
+    /* ---- prescription ---- */
+    var rx = parseRxBlocks(mainLines, mainW, mainH);
+    if (useMain) {
+      // 정밀 패스에서 빠진 부호(예: L SPH '2.00' → '-2.00')를 전체 패스 결과로 보완
+      var altLines = clipLinesToRect(fullLines, fullRect || { x0: 0, y0: 0, x1: fullW, y1: fullH });
+      var altRx = parseRxBlocks(altLines, fullW, fullH);
+      if (altRx.found && (!rx.date || altRx.date === rx.date)) mergeRxSigns(rx, altRx);
+    }
+    out.prescription = { r: rx.r, l: rx.l };
+    if (rx.date) {
+      if (!out.meta.exam_date) out.meta.exam_date = rx.date;
+      if (!out.meta.sale_date) out.meta.sale_date = rx.date;
+    }
     out.meta.date = out.meta.sale_date || out.meta.exam_date || '';
     out.meta.staff = out.meta.exam_staff || out.meta.sale_staff || '';
 
-    /* ---- prescription table ---- */
-    var headerLine = null;
-    for (var i = 0; i < lines.length; i++) {
-      var c = compact(lines[i].text).toUpperCase();
-      if (c.indexOf('SPH') >= 0 && c.indexOf('CYL') >= 0 && (c.indexOf('AXIS') >= 0 || c.indexOf('AX1S') >= 0) &&
-          (c.indexOf('ADD') >= 0 || c.indexOf('교정') >= 0 || c.indexOf('나안') >= 0)) {
-        headerLine = lines[i];
-        break;
-      }
-    }
-    if (headerLine) {
-      var anchors = {};
-      var wSph = findLabel(headerLine, 'SPH');
-      var wCyl = findLabel(headerLine, 'CYL');
-      var wAxis = findLabel(headerLine, 'AXIS');
-      var wAdd = findLabel(headerLine, 'ADD');
-      var wNaan = findLabel(headerLine, '나안');
-      var wGyo = findLabel(headerLine, '교정') || findLabel(headerLine, 'VA');
-      anchors.sph = wSph ? wSph.cx : null;
-      anchors.cyl = wCyl ? wCyl.cx : null;
-      anchors.axis = wAxis ? wAxis.cx : (anchors.sph != null && anchors.cyl != null ? anchors.sph + (anchors.cyl - anchors.sph) * 2 : null);
-      anchors.add = wAdd ? wAdd.cx : null;
-      if (anchors.axis != null && anchors.add != null) {
-        anchors.far_pd = (anchors.axis + anchors.add) / 2;
-        anchors.near_pd = anchors.add + (anchors.add - anchors.far_pd);
-      }
-      anchors.naan = wNaan ? wNaan.cx : null;
-      anchors.gyo = wGyo ? wGyo.cx : (anchors.naan != null ? anchors.naan + (anchors.add != null && anchors.axis != null ? (anchors.add - anchors.axis) * 1.0 : imgW * 0.06) : null);
-      // prism columns (BASE ... PRISM / U-D PRISM)
-      var prismWords = [];
-      headerLine.words.forEach(function (w) {
-        if (compact(w.text).toUpperCase() === 'PRISM') prismWords.push(w);
-      });
-      if (prismWords.length) anchors.prism = prismWords[0].xc;
-
-      var colTol = (anchors.cyl != null && anchors.sph != null) ? Math.abs(anchors.cyl - anchors.sph) * 0.72 : imgW * 0.045;
-      // stop boundary: sales info line below
-      var stopY = null;
-      for (var k = 0; k < lines.length; k++) {
-        if (lines[k].yc > headerLine.yc && /판매일자|판매담당|상품코드/.test(compact(lines[k].text))) { stopY = lines[k].yc; break; }
-      }
-      if (stopY == null) stopY = headerLine.yc + (ocr.height || imgW) * 0.3;
-
-      lines.forEach(function (line) {
-        if (line.yc <= headerLine.yc + 2 || line.yc >= stopY) return;
-        var chunks = chunksByGap(line, gap);
-        if (!chunks.length) return;
-        var first = chunks[0];
-        var eyeTxt = compact(first.text).toUpperCase();
-        if (!/^(R|L|O\.?D|O\.?S)$/.test(eyeTxt)) return;
-        if (anchors.sph != null && first.cx > anchors.sph - (anchors.sph - (anchors.sph - colTol)) ) {
-          // first token must sit left of the SPH column
-          if (first.cx >= anchors.sph - colTol * 0.5) return;
-        }
-        var eye = (eyeTxt === 'R' || eyeTxt === 'OD' || eyeTxt === 'O.D') ? 'r' : 'l';
-        var target = out.prescription[eye];
-        for (var ci = 1; ci < chunks.length; ci++) {
-          var ch = chunks[ci];
-          var tok = cleanNumericToken(ch.text);
-          if (!/^[+-]?\d+(\.\d+)?$/.test(tok)) continue;
-          var hit = nearestAnchor(ch.cx, anchors, colTol);
-          if (!hit) continue;
-          if (hit.key === 'sph' && !target.sph) target.sph = normalizeDiopter(tok);
-          else if (hit.key === 'cyl' && !target.cyl) target.cyl = normalizeDiopter(tok);
-          else if (hit.key === 'axis' && !target.axis) target.axis = String(parseInt(tok, 10));
-          else if (hit.key === 'far_pd' && !target.far_pd) target.far_pd = normalizeNum(tok);
-          else if (hit.key === 'add' && !target.add) target.add = normalizeDiopter(tok);
-          else if (hit.key === 'near_pd' && !target.near_pd) target.near_pd = normalizeNum(tok);
-          else if (hit.key === 'naan' && !target.va_uncorrected) target.va_uncorrected = normalizeVa(tok);
-          else if (hit.key === 'gyo' && !target.va) target.va = normalizeVa(tok);
-          else if (hit.key === 'prism' && !target.prism) target.prism = String(ch.text).trim();
-        }
-      });
-    }
-
     /* ---- purchase list ---- */
-    var itemHeader = null;
-    for (var j = 0; j < lines.length; j++) {
-      var cc = compact(lines[j].text);
-      if ((cc.indexOf('수량') >= 0 && (cc.indexOf('판매가') >= 0 || cc.indexOf('판매금') >= 0)) &&
-          (cc.indexOf('SPH') >= 0 || cc.indexOf('CYL') >= 0)) {
-        itemHeader = lines[j];
-        break;
-      }
-    }
-    if (itemHeader) {
-      var chunks = chunksByGap(itemHeader, gap);
-      var order = ['no', 'sph', 'cyl', 'axis', 'qty', 'price', 'amount', 'service', 'discount', 'remark'];
-      var names = [];
-      chunks.forEach(function (ch) {
-        var t = compact(ch.text).toUpperCase();
-        var nm = null;
-        if (/^NO$|^N0$/.test(t)) nm = 'no';
-        else if (t.indexOf('SPH') >= 0) nm = 'sph';
-        else if (t.indexOf('CYL') >= 0) nm = 'cyl';
-        else if (/^AX|AX1S|AXS/.test(t)) nm = 'axis';
-        else if (t.indexOf('수량') >= 0) nm = 'qty';
-        else if (t.indexOf('판매가') >= 0 && t.indexOf('금액') < 0) nm = 'price';
-        else if (t.indexOf('금액') >= 0) nm = 'amount';
-        else if (t.indexOf('서비스') >= 0) nm = 'service';
-        else if (t.indexOf('할인') >= 0) nm = 'discount';
-        else if (t.indexOf('비고') >= 0) nm = 'remark';
-        names.push(nm);
-      });
-      // fill unrecognized chunks in order with the remaining standard names
-      var remaining = order.filter(function (n) { return names.indexOf(n) < 0; });
-      for (var q = 0; q < names.length; q++) {
-        if (names[q] == null) names[q] = remaining.shift() || ('col' + q);
-      }
-      var anchors2 = {};
-      chunks.forEach(function (ch, idx) { if (anchors2[names[idx]] == null) anchors2[names[idx]] = ch.cx; });
-
-      var bodyLines = lines.filter(function (l) { return l.yc > itemHeader.yc + 4; });
-      var itemStarts = [];
-      var totalLine = null;
-      bodyLines.forEach(function (l, idx) {
-        var cs = chunksByGap(l, gap);
-        if (!cs.length) return;
-        var firstT = compact(cs[0].text);
-        var isNo = /^\d{2,3}$/.test(firstT) && (anchors2.no == null || Math.abs(cs[0].cx - anchors2.no) < Math.max(60, (anchors2.sph != null ? anchors2.sph - anchors2.no : 120) * 0.9));
-        if (isNo) {
-          itemStarts.push({ idx: idx, line: l, chunks: cs, no: firstT });
-        }
-        if (compact(l.text).indexOf('합계') >= 0 && totalLine == null) totalLine = l;
-      });
-
-      for (var s = 0; s < itemStarts.length; s++) {
-        var st = itemStarts[s];
-        var nextIdx = (s + 1 < itemStarts.length) ? itemStarts[s + 1].idx : (totalLine ? bodyLines.indexOf(totalLine) : bodyLines.length);
-        if (nextIdx < 0) nextIdx = bodyLines.length;
-        var l = st.line;
-        // code chunk
-        var code = '';
-        for (var ci2 = 1; ci2 < st.chunks.length; ci2++) {
-          var ct = compact(st.chunks[ci2].text);
-          if (/^\d{5,12}$/.test(ct)) { code = ct; break; }
-        }
-        var nameText = l.text || '';
-        nameText = nameText.replace(/^\s*\d{2,3}\s*/, '');
-        if (code) nameText = nameText.replace(code, '');
-        nameText = nameText.replace(/\s+/g, ' ').replace(/^[\s\-:|]+|[\s\-:|]+$/g, '').trim();
-        var item = {
-          no: st.no, code: code, name: nameText,
-          sph: '', cyl: '', axis: '', qty: 1, price: null, amount: null,
-          service: '', discount: '', remark: '', eye: '',
-        };
-        // detail lines until the next item
-        for (var di = st.idx + 1; di < nextIdx && di < bodyLines.length; di++) {
-          var dl = bodyLines[di];
-          if (compact(dl.text).indexOf('합계') >= 0) break;
-          var dchunks = chunksByGap(dl, gap);
-          dchunks.forEach(function (ch) {
-            var raw = String(ch.text || '').trim();
-            if (!raw) return;
-            var up = raw.toUpperCase().replace(/\s+/g, '');
-            if (/^[RL]$/.test(up)) { item.remark = (item.remark ? item.remark + ' ' : '') + up; return; }
-            if (up === 'NO' || up === 'YES' || up === 'N/A' || up === 'Y' || up === 'N') { item.service = up; return; }
-            if (!/^[+\-±]?[A-Za-z0-9가-힣]/.test(raw)) return; // ignore bracket / icon junk
-            var tok = cleanNumericToken(raw);
-            var hit = nearestAnchor(ch.cx, anchors2, null);
-            var key = hit ? hit.key : null;
-            if (key === 'service' && /^[A-Za-z]{2,4}$/.test(up)) { item.service = up; return; }
-            if (key === 'qty' && isIntegerToken(tok) && item.qty === 1) { item.qty = parseInt(tok, 10) || 1; return; }
-            if (key === 'price' && isMoneyToken(tok) && item.price == null) { item.price = parseInt(tok.replace(/,/g, ''), 10); return; }
-            if (key === 'amount' && isMoneyToken(tok) && item.amount == null) { item.amount = parseInt(tok.replace(/,/g, ''), 10); return; }
-            if (key === 'sph' && isDecimalToken(tok) && !item.sph) { item.sph = normalizeDiopter(tok); return; }
-            if (key === 'cyl' && isDecimalToken(tok) && !item.cyl) { item.cyl = normalizeDiopter(tok); return; }
-            if (key === 'axis' && isIntegerToken(tok) && !item.axis) { item.axis = tok; return; }
-            if (key === 'discount' && raw.length > 1) { item.discount = (item.discount ? item.discount + ' ' : '') + raw; return; }
-            if (key === 'remark' && raw.length > 1) { item.remark = (item.remark ? item.remark + ' ' : '') + raw; return; }
-            // fallback: unclassified text token (ignore pure numbers / symbols)
-            if (!/^[\d,.\-+]+$/.test(raw) && /^[A-Za-z0-9가-힣][A-Za-z0-9가-힣\-_./ ]*$/.test(raw) && raw.length > 1) {
-              item.remark = (item.remark ? item.remark + ' ' : '') + raw;
-            }
-          });
-        }
-        if (item.price == null && item.amount != null) item.price = item.amount;
-        if (item.amount == null && item.price != null) item.amount = item.price * item.qty;
-        if (/^[RL]$/.test(item.remark)) item.eye = item.remark;
-        out.items.push(item);
-      }
-    }
+    out.items = parseItemsFromLines(mainLines, mainW, mainH);
 
     /* ---- totals ---- */
-    if (!totalLine) {
-      for (var t = 0; t < lines.length; t++) {
-        if (compact(lines[t].text).indexOf('합계') >= 0) { totalLine = lines[t]; break; }
-      }
-    }
-    if (totalLine) {
-      var tc = compact(totalLine.text);
-      var mt = tc.match(/합계(\d+)판매금액([\d,]+)/);
-      if (mt) {
-        out.totals.qty = parseInt(mt[1], 10);
-        out.totals.amount = parseInt(mt[2].replace(/,/g, ''), 10);
-      } else {
-        var mt2 = tc.match(/합계.*?(\d+).*?금액([\d,]+)/);
-        if (mt2) {
-          out.totals.qty = parseInt(mt2[1], 10);
-          out.totals.amount = parseInt(mt2[2].replace(/,/g, ''), 10);
-        }
-      }
-      var ms = tc.match(/정산금액([\d,]+)/);
-      if (ms) out.totals.settled = parseInt(ms[1].replace(/,/g, ''), 10);
-    }
+    out.totals = parseTotalsFromLines(mainLines.concat(fullLines));
 
     /* ---- validation notes ---- */
     if (!out.items.length) out.warnings.push('구매 상품 목록을 찾지 못했습니다. 이미지를 확인해 주세요.');
+    var anyCode = out.items.some(function (it) { return !!it.code; });
     out.items.forEach(function (it) {
-      if (!it.code) out.warnings.push('No.' + it.no + ' 상품코드를 인식하지 못했습니다.');
+      if (anyCode && !it.code) out.warnings.push('No.' + it.no + ' 상품코드를 인식하지 못했습니다.');
       if (!it.name) out.warnings.push('No.' + it.no + ' 상품명을 인식하지 못했습니다.');
       if (it.price == null) out.warnings.push('No.' + it.no + ' 판매가를 인식하지 못했습니다.');
-      if (!it.eye && it.remark && /^[RL]$/.test(it.remark)) it.eye = it.remark;
     });
     var sumQty = out.items.reduce(function (a, b) { return a + (b.qty || 0); }, 0);
-    var sumAmt = out.items.reduce(function (a, b) { return a + ((b.price || 0) * (b.qty || 1)); }, 0);
+    var sumAmt = out.items.reduce(function (a, b) { return a + (b.amount != null ? b.amount : ((b.price || 0) * (b.qty || 1))); }, 0);
     if (out.totals.qty != null && out.items.length && sumQty !== out.totals.qty) {
       out.warnings.push('인식된 수량 합계(' + sumQty + ')와 화면의 합계(' + out.totals.qty + ')가 다릅니다.');
     }
@@ -928,6 +1411,8 @@
     parseSalesScreen: parseSalesScreen,
     normalizeDiopter: normalizeDiopter,
     normalizeNum: normalizeNum,
+    normalizeProductName: normalizeProductName,
+    computeMainRect: computeMainRect,
     helpers: { findLabel: findLabel, chunksByGap: chunksByGap, compact: compact },
     engineMode: function () { return sharedEngine ? sharedEngine.mode : null; },
     lastDiag: function () { return lastDiag; },
