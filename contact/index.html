@@ -1581,10 +1581,6 @@
   .cf-num { position: absolute; top: 6px; left: 6px; background: var(--accent); color: #fff; font: 800 11px/1.1 var(--mono); padding: 4px 6px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
   .cf-num.cf-new { background: #7c3aed; }
   .cf-num.cf-old { background: #475569; }
-  .dv-move-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; padding: 8px 10px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 11px; font-size: 12px; font-weight: 700; color: var(--text); word-break: keep-all; }
-  .dv-move-note span { flex: 1 1 180px; }
-  .dv-move-btn { min-height: 36px; padding: 4px 12px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-family: var(--sans); font-weight: 800; font-size: 12px; cursor: pointer; }
-  body.simple .dv-move-note { display: none !important; }
   .cf-badges { position: absolute; top: 6px; right: 6px; display: flex; flex-direction: column; gap: 3px; align-items: flex-end; }
   .cf-badge { font-size: 9.5px; font-weight: 800; border-radius: 999px; padding: 3px 6px; line-height: 1.15; white-space: nowrap; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
   .cf-order { background: #1e3a8a; color: #fff; }
@@ -1796,10 +1792,6 @@
   </section>
 
   <section class="rec-card">
-    <div class="dv-move-note" id="dvMoveNote" role="note">
-      <span data-i18n="dvMoveNote"></span>
-      <button type="button" class="dv-move-btn" id="dvMoveBtn" data-i18n="dvMoveBtn"></button>
-    </div>
     <div class="quick-filters" id="quickFilters" role="group" aria-labelledby="qfLabel">
       <span class="qf-label" id="qfLabel" data-i18n="quickFilter"></span>
       <div class="qf-group" id="qfCyc"></div>
@@ -2863,14 +2855,9 @@
   STR.ko.cfCmpRemoveAria = function (n) { return n + " 비교에서 빼기"; };
   STR.en.cfCmpRemoveAria = function (n) { return "Remove " + n + " from compare"; };
   STR.ko.cfLegacyBadge = "기존"; STR.en.cfLegacyBadge = "Line";
-  STR.ko.dvMoveNote = "다비치렌즈 컬러렌즈는 🎨 컬러 탭으로 옮겼어요. 이 목록에는 다비치렌즈 투명 렌즈만 표시됩니다.";
-  STR.en.dvMoveNote = "Davich Lens color lenses now live in the 🎨 Color tab. Only clear Davich lenses are listed here.";
-  STR.ko.dvMoveBtn = "🎨 컬러 탭 열기"; STR.en.dvMoveBtn = "Open 🎨 Color tab";
   Object.assign(STR.zh, {"mode_color": "🎨 彩片", "colorTitle": "彩色隐形眼镜系列", "colorSub": "门店彩片色板 83色 · 一眼对比度数·G.DIA·价格·Order", "colorMixNote": "同价位产品可自由混搭颜色及度数", "colorSearchAria": "搜索彩色隐形眼镜", "colorSearchPh": "搜索名称·英文名·编号(#37)·系列", "colorSearchClearAria": "清除搜索词", "cfCycle": "周期", "cfCycleAll": "全部", "cfCycleFixing": "Fixing·新品", "cfVis": "视力类型", "cfVisAll": "全部", "cfVisMyopia": "近视", "cfVisToric": "近视&散光 OK", "cfGdia": "G.DIA 直径", "cfGdiaAll": "全部", "cfColor": "色系", "cfColorAll": "全部", "cfColorBrown": "棕色", "cfColorGray": "灰色", "cfColorDark": "巧色·黑色", "cfColorOlive": "橄榄·卡其", "cfColorOther": "其他(蓝·粉·米)", "cfOrderEx": "排除订购产品(Order)", "cfReset": "重置筛选", "colorCountPrefix": "显示颜色", "colorEmptyTitle": "没有符合条件的颜色", "colorEmptySub": "请减少筛选或更换搜索词。", "colorFoot": "价格·包装·Order标示以门店色板(2026-12-20拍摄)为准，BC·DIA·含水量·材质·度数范围为与达菲奇商城·MYFiPN官方标示交叉核对的参考值。实际库存·可订购情况请到店确认。", "cfOrderBadge": "订购(Order)", "cfToricBadge": "近视&散光 OK", "cfNewBadge": "新品", "cfVisMyopiaRow": "近视用", "cfVisToricRow": "散光用", "cfAltSuffix": "佩戴效果图", "cfCmpAdd": "加入对比", "cfCmpAdded": "已加入 ✓", "cfCmpFull": "对比栏最多可放4件", "cfCmpBarTitle": "彩片对比栏", "cfCmpBarAria": "彩片对比栏", "cfCmpClear": "清空", "cfCmpOpen": "对比", "cfCmpTitle": "彩片对比", "cfCmpClose": "关闭对比", "cfCmpNeed": "添加2件以上即可并排对比", "cfCmpCleared": "已清空彩片对比栏", "cfLine": "系列", "cfPrice": "周期·价格", "cfOrder": "Order", "cfW": "含水量", "cfMat": "材质", "cfModel": "型号", "cfLinks": "购买渠道", "cfLinkDV": "达菲奇商城", "cfLinkMY": "MYFiPN", "cfNoMarket": "未售"});
   STR.zh.cfCmpRemoveAria = function (n) { return "从对比中移除 " + n; };
   STR.zh.cfLegacyBadge = "原有";
-  STR.zh.dvMoveNote = "达菲奇彩色隐形眼镜已移至 🎨 彩片标签页。本列表仅显示达菲奇透明片。";
-  STR.zh.dvMoveBtn = "打开 🎨 彩片标签页";
   STR.ko.docTitle = "콘택트렌즈 도수 변환기 · 매장 가격표";
   STR.en.docTitle = "Contact Lens Power Converter · Store Price List";
   STR.zh.docTitle = "隐形眼镜度数换算器 · 门店价格表";
@@ -5252,11 +5239,6 @@
     renderColorFilters();
     renderColorGrid();
     renderCCBar();
-  })();
-
-  (function () {
-    const b = document.getElementById("dvMoveBtn");
-    if (b) b.addEventListener("click", function () { setColorMode(true); });
   })();
 
   // ---- Event bindings ----
