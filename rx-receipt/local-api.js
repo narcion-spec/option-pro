@@ -107,13 +107,17 @@
   }
   /* Lens sub-classification (DB category stays 'Lens' — filter-only virtual chips)
    *   싱글비전: code SV-* or 단초점/싱글비전/비구면/여벌/BLUV/Single Vision/Single Focus
-   *   누진: code BE7-* or BLACK EDITION/누진/다초점/Progressive/PAL/MIDAS/VARILUX
+   *   누진: code BE5/BE7/BE9/BEK/BES-* (변색은 T 접미: BE5T-*),
+   *         HOYA-VD4/HD4/WD4/XD4-* (변색 Sensity hybrid: -SH-, Sensity2: -S2-),
+   *         ESS-2FIT~5FIT-* (변색 Transition GenS: -GS-)
+   *         or BLACK EDITION/누진/다초점/Progressive/PAL/MIDAS/VARILUX
    *   Lens (기타): anything else still in category 'Lens' (never dropped) */
   var LENS_CHIP_SUB = { '싱글비전': 'single', '누진': 'progressive', 'Lens (기타)': 'other' };
+  var PR_CODE_RE = /^(BE[579KS]T?-|HOYA-(?:VD|HD|WD|XD)4(?:-(?:SH|S2))?-|ESS-[2-5]FIT(?:-GS)?-)/;
   function lensSubOf(r) {
     var c = s(r.code).toUpperCase();
     if (c.indexOf('SV-') === 0) return 'single';
-    if (c.indexOf('BE7-') === 0) return 'progressive';
+    if (PR_CODE_RE.test(c)) return 'progressive';
     var txt = s(r.name) + ' ' + s(r.memo);
     if (/BLACK\s*EDITION|누진|다초점|progressive|\bPAL\b|MIDAS|VARILUX/i.test(txt)) return 'progressive';
     if (/단초점|싱글비전|비구면|여벌|BLUV|single\s*vision|single\s*focus/i.test(txt)) return 'single';
@@ -172,7 +176,7 @@
       no: ('00' + (idx + 1)).slice(-3),
       product_id: it.product_id == null ? null : it.product_id,
       category: cat, code: s(it.code), brand: s(it.brand), name: s(it.name), option: s(it.option),
-      refractive_index: s(it.refractive_index), desc: desc, eye: eye, remark: s(it.remark),
+      refractive_index: s(it.refractive_index), desc: desc, eye: eye, remark: s(it.remark), photo_color: s(it.photo_color),
       qty: qty, price: price, amount: price * qty
     };
   }
@@ -433,6 +437,56 @@
     await putObj('meta', { key: 'cl_catalog_version', value: cat.version });
     return changed;
   }
+  /* ---------------- 누진다초점 연동 렌즈 카탈로그 (idempotent upsert) ----
+     progressive-catalog.js (window.PR_LENS_CATALOG) 의 100종(일반 44 + 변색 56)만 갱신/추가한다.
+       · 한미 일반 BE5/BE7/BE9/BEK/BES 20 + 한미 Transition(BE*T-) 20
+       · HOYA 일반 VD4/HD4/WD4/XD4 12 + Sensity hybrid(-SH-) 12 + Sensity2(-S2-) 12
+       · Essilor 일반 2FIT~5FIT 12 + Transition GenS(-GS-) 12
+     기존 BE7-* 4종(시드 포함)은 같은 code 로 찾아 중복 없이 갱신·통합한다.
+     기존 사용자 상품(다른 code)과 SV-·CL- 상품은 건드리지 않는다. */
+  async function syncPrCatalog() {
+    var cat = global.PR_LENS_CATALOG;
+    if (!cat || !cat.items || !cat.items.length) return 0;
+    var vr = await getOne('meta', 'pr_catalog_version');
+    if (vr && vr.value === cat.version) return 0;
+    var rows = await all('products');
+    var byCode = {};
+    rows.forEach(function (r) { if (r.code && !byCode[r.code]) byCode[r.code] = r; });
+    var ts = nowISO();
+    var changed = 0;
+    for (var i = 0; i < cat.items.length; i++) {
+      var it = cat.items[i];
+      if (!it.code || !PR_CODE_RE.test(it.code.toUpperCase())) continue;
+      var price = Number(it.sale_price != null ? it.sale_price : it.price) || 0;
+      var memo = it.memo || '';
+      var ex = byCode[it.code];
+      if (!ex) {
+        var pid = await addObj('products', {
+          category: 'Lens', code: it.code, brand: it.brand || '', name: it.name, option: it.option || '',
+          refractive_index: it.refractive_index || '', price: price, sale_price: price, active: 1, memo: memo,
+          image: '', favorite: 0, created_at: ts, updated_at: ts, use_count: 0, last_used_at: null
+        });
+        await addPriceHistory(pid, price, price, '누진다초점 연동 최초 등록');
+        changed += 1;
+        continue;
+      }
+      var same = ex.category === 'Lens' && (ex.brand || '') === (it.brand || '') && ex.name === it.name &&
+        (ex.option || '') === (it.option || '') && (ex.refractive_index || '') === (it.refractive_index || '') &&
+        Number(ex.price) === price && Number(ex.sale_price) === price && (ex.memo || '') === memo;
+      if (same) continue;
+      var upd = Object.assign({}, ex, {
+        category: 'Lens', brand: it.brand || '', name: it.name, option: it.option || '',
+        refractive_index: it.refractive_index || '', price: price, sale_price: price, memo: memo, updated_at: ts
+      });
+      await putObj('products', upd);
+      if (Number(ex.price) !== price || Number(ex.sale_price) !== price) {
+        await addPriceHistory(ex.id, price, price, '누진다초점 동기화');
+      }
+      changed += 1;
+    }
+    await putObj('meta', { key: 'pr_catalog_version', value: cat.version });
+    return changed;
+  }
   var initPromise = null;
   function ensureInit() {
     if (initPromise) return initPromise;
@@ -443,6 +497,8 @@
       return syncSvCatalog();
     }).then(function () {
       return syncClCatalog();
+    }).then(function () {
+      return syncPrCatalog();
     }).catch(function (e) { initPromise = null; throw e; });
     return initPromise;
   }

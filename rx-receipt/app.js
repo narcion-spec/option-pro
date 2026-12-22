@@ -220,14 +220,42 @@
      DB category 는 'Lens' 그대로 두고, 조회 필터만 서브분류로 나눈다. */
   var LENS_CHIP_SUB = { '싱글비전': 'single', '누진': 'progressive', 'Lens (기타)': 'other' };
   var LENS_SUB_LABEL = { single: '싱글비전', progressive: '누진', other: 'Lens (기타)' };
+  var PR_CODE_RE = /^(BE[579KS]T?-|HOYA-(?:VD|HD|WD|XD)4(?:-(?:SH|S2))?-|ESS-[2-5]FIT(?:-GS)?-)/;
   function lensSubOfProd(it) {
     var c = String((it && it.code) || '').trim().toUpperCase();
     if (c.indexOf('SV-') === 0) return 'single';
-    if (c.indexOf('BE7-') === 0) return 'progressive';
+    if (PR_CODE_RE.test(c)) return 'progressive';
     var txt = String((it && it.name) || '') + ' ' + String((it && it.memo) || '');
     if (/BLACK\s*EDITION|누진|다초점|progressive|\bPAL\b|MIDAS|VARILUX/i.test(txt)) return 'progressive';
     if (/단초점|싱글비전|비구면|여벌|BLUV|single\s*vision|single\s*focus/i.test(txt)) return 'single';
     return 'other';
+  }
+  /* ---------- 변색 렌즈 색상 (Transition / Transition GenS / Sensity hybrid / Sensity2) ---------- */
+  var PHOTO_COLORS = ['GREY', 'BROWN', 'GREEN', 'BLUE', 'AMETHYST', 'AMBER', 'EMERALD', 'SAPPHIRE', 'RUBY'];
+  function isPhotoLens(it) {
+    if (!it) return false;
+    var txt = [it.name, it.desc, it.memo, it.group].join(' ');
+    return /transition|gens|sensity|변색/i.test(txt);
+  }
+  function photoColorList(sel) {
+    var cur = String(sel || '').trim();
+    var list = PHOTO_COLORS.slice();
+    if (cur && !list.some(function (c) { return c.toLowerCase() === cur.toLowerCase(); })) list.push(cur);
+    return list;
+  }
+  function photoColorOptionsHTML(sel) {
+    var cur = String(sel || '').trim();
+    var html = '<option value="">선택 안 함</option>';
+    photoColorList(cur).forEach(function (c) {
+      var on = cur && c.toLowerCase() === cur.toLowerCase();
+      html += '<option value="' + esc(c) + '"' + (on ? ' selected' : '') + '>' + esc(c) + '</option>';
+    });
+    html += '<option value="__custom">직접 입력…</option>';
+    return html;
+  }
+  function descWithPhotoColor(base, color) {
+    var b = String(base || '').trim(), c = String(color || '').trim();
+    return c ? (b + ' ' + c).trim() : b;
   }
   function catLabel(it) {
     if (it && it.category === 'Lens') return LENS_SUB_LABEL[lensSubOfProd(it)] || 'Lens (기타)';
@@ -463,7 +491,7 @@
         return {
           product_id: it.product_id || null, category: it.category || 'Other', code: it.code || '', brand: it.brand || '',
           name: it.name || '', option: it.option || '', refractive_index: it.refractive_index || '',
-          desc: it.desc || descOf(it), eye: it.eye || '', remark: it.remark || '',
+          desc: it.desc || descOf(it), eye: it.eye || '', remark: it.remark || '', photo_color: it.photo_color || '',
           qty: Math.max(1, parseInt(it.qty, 10) || 1), price: Math.max(0, parseInt(it.price, 10) || 0)
         };
       }),
@@ -598,12 +626,15 @@
   /* ================================================================
    * sale form
    * ================================================================ */
-  function productToItem(p) {
+  function productToItem(p, photoColor) {
     var base = (p.sale_price != null && p.sale_price !== '') ? Number(p.sale_price) : Number(p.price || 0);
+    var pc = isPhotoLens(p) ? String(photoColor || '').trim() : '';
+    var desc = descOf(p);
+    if (pc) desc = descWithPhotoColor(desc, pc);
     return {
       key: uid(), product_id: p.id || null, category: p.category || 'Other', code: p.code || '', brand: p.brand || '',
-      name: p.name || '', option: p.option || '', refractive_index: p.refractive_index || '',
-      desc: descOf(p), eye: '', remark: '', qty: 1, price: base, base_price: base
+      name: p.name || '', option: p.option || '', refractive_index: p.refractive_index || '', photo_color: pc,
+      desc: desc, eye: '', remark: '', qty: 1, price: base, base_price: base
     };
   }
   function findLensItem(eye) {
@@ -696,6 +727,7 @@
         '<div class="item-meta">' + (meta.join(' · ') || '직접 입력 상품') + '</div>' +
         '<div class="item-controls">' +
           '<label>R/L ' + eyeSel + '</label>' +
+          (isPhotoLens(it) ? '<label>변색 색상 <select data-field="photo_color" aria-label="변색 색상">' + photoColorOptionsHTML(it.photo_color) + '</select></label>' : '') +
           '<div class="stepper"><button type="button" data-step="-1" aria-label="수량 감소">−</button>' +
           '<input class="qty" type="number" min="1" inputmode="numeric" data-field="qty" value="' + (parseInt(it.qty, 10) || 1) + '" aria-label="수량">' +
           '<button type="button" data-step="1" aria-label="수량 증가">＋</button></div>' +
@@ -947,7 +979,7 @@
       if (lItem) {
         Object.assign(lItem, {
           product_id: rItem.product_id, category: 'Lens', code: rItem.code, brand: rItem.brand, name: rItem.name,
-          option: rItem.option, refractive_index: rItem.refractive_index, desc: rItem.desc, price: rItem.price,
+          option: rItem.option, refractive_index: rItem.refractive_index, desc: rItem.desc, photo_color: rItem.photo_color || '', price: rItem.price,
           base_price: rItem.base_price, eye: 'L'
         });
       } else {
@@ -991,6 +1023,17 @@
       var it = S.receipt.items.find(function (x) { return x.key === card.dataset.key; }); if (!it) return;
       var f = e.target.dataset.field;
       if (f === 'eye') { it.eye = e.target.value; renderSlots(); updatePreview(); markDirty(); }
+      if (f === 'photo_color') {
+        var cv = e.target.value;
+        if (cv === '__custom') {
+          var custom = (window.prompt('변색 색상 이름 (예: GREY)', it.photo_color || '') || '').trim();
+          cv = custom;
+        }
+        it.photo_color = cv;
+        it.desc = descWithPhotoColor(descOf(it), cv);
+        renderItems(); renderSlots(); updatePreview(); markDirty();
+        return;
+      }
       if (f === 'qty') { if (!(parseInt(it.qty, 10) >= 1)) it.qty = 1; e.target.value = it.qty; }
       if (f === 'price') { e.target.value = fmtNum(it.price); }
     });
@@ -1306,15 +1349,20 @@
   var HEAD_ROW_H = 42;
   var FOOT_ROW_H = 46;
 
-  function productRowHTML(it) {
+  function productRowHTML(it, opts) {
     var img = it.has_image ? '<img loading="lazy" src="' + esc(it.image_url || ('api/products/' + it.id + '/image')) + '" alt="" onerror="this.remove()">' : PLACEHOLDER_SVG;
     var sub = [it.brand, it.code, it.option, it.refractive_index ? 'R.I ' + it.refractive_index : ''].filter(Boolean).map(esc).join(' · ');
+    var photoSel = '';
+    if (opts && opts.colorSelect && isPhotoLens(it)) {
+      var pc = (opts.photoColors && opts.photoColors[it.id]) || '';
+      photoSel = '<select class="p-photo-color" data-pcolor="' + it.id + '" aria-label="변색 색상" title="변색 색상">' + photoColorOptionsHTML(pc) + '</select>';
+    }
     return '<div class="p-row" data-pick="' + it.id + '">' +
       '<div class="p-thumb">' + img + '</div>' +
       '<div class="p-info"><div class="p-title"><span class="cat cat-' + catKey(it.category) + '">' + esc(catLabel(it)) + '</span>' +
       '<span class="nm">' + esc(it.desc || descOf(it)) + '</span></div>' +
       '<div class="p-sub">' + (sub || '&nbsp;') + '</div></div>' +
-      '<div class="p-right"><div class="p-price">' + esc(won(it.sale_price)) + '</div>' +
+      '<div class="p-right">' + photoSel + '<div class="p-price">' + esc(won(it.sale_price)) + '</div>' +
       (it.sale_price !== it.price && it.price > 0 ? '<div class="faint">정가 ' + esc(won(it.price)) + '</div>' : '') + '</div>' +
       '<button type="button" class="p-star' + (it.favorite ? ' on' : '') + '" data-star="' + it.id + '" aria-label="즐겨찾기">' + (it.favorite ? '★' : '☆') + '</button>' +
       '</div>';
@@ -1339,7 +1387,7 @@
     var st = {
       mode: mode, q: '', category: lensEye ? '싱글비전' : '', brand: '', refr: '', clsub: '', sort: 'name', page: 0, hasMore: false,
       loading: false, rows: [], reqSeq: 0, sectioned: mode === 'add', facets: null,
-      view: opts.favoritesOnly ? 'favorites' : 'all'
+      view: opts.favoritesOnly ? 'favorites' : 'all', photoColors: {}
     };
     var title = mode === 'add' ? '상품 선택' : (lensEye === 'R' ? 'O.D (우안) 렌즈 선택' : 'O.S (좌안) 렌즈 선택');
     var m = openModal('<div class="modal picker-modal">' +
@@ -1364,7 +1412,7 @@
       render: function (r) {
         if (r.type === 'header') return '<div class="vhead">' + esc(r.title) + '</div>';
         if (r.type === 'footer') return '<div class="vfoot">' + esc(r.text || '') + '</div>';
-        return productRowHTML(r.item);
+        return productRowHTML(r.item, { colorSelect: true, photoColors: st.photoColors });
       },
       onBottom: function () { if (st.hasMore && !st.loading) loadMore(); },
       emptyHTML: '<div class="empty-state">상품이 없습니다.<br>⚙️ 상품관리 탭에서 상품을 등록해 주세요.</div>'
@@ -1461,12 +1509,14 @@
     }
 
     function pickItem(item) {
+      var color = st.photoColors[item.id] || '';
       m.close();
-      if (lensEye) setLensSlot(lensEye, item);
-      else addProductToReceipt(item);
+      if (lensEye) setLensSlot(lensEye, item, color);
+      else addProductToReceipt(item, color);
     }
 
     m.q('#pkList').addEventListener('click', async function (e) {
+      if (e.target.closest('[data-pcolor]')) return;
       var star = e.target.closest('[data-star]');
       if (star) {
         e.stopPropagation();
@@ -1480,6 +1530,17 @@
         var row = st.rows.find(function (r) { return r.type === 'item' && r.item.id === id; });
         if (row) pickItem(row.item);
       }
+    });
+    m.q('#pkList').addEventListener('change', function (e) {
+      var sel = e.target.closest('[data-pcolor]'); if (!sel) return;
+      var id = Number(sel.dataset.pcolor), v = sel.value;
+      if (v === '__custom') {
+        var custom = (window.prompt('변색 색상 이름 (예: GREY)', '') || '').trim();
+        v = custom;
+        if (v) { sel.innerHTML = photoColorOptionsHTML(v); sel.value = v; }
+        else { sel.value = ''; }
+      }
+      st.photoColors[id] = v;
     });
     m.q('#pkCats').addEventListener('click', function (e) {
       var b = e.target.closest('[data-cat]'); if (!b) return;
@@ -1530,17 +1591,17 @@
     loadFirst();
   }
 
-  function addProductToReceipt(prod) {
-    var it = productToItem(prod);
+  function addProductToReceipt(prod, photoColor) {
+    var it = productToItem(prod, photoColor);
     S.receipt.items.push(it);
     recordRecent(prod.id);
     renderItems(); renderSlots(); updatePreview(); markDirty();
     toast(it.desc + ' 추가됨');
   }
 
-  function setLensSlot(eye, prod) {
+  function setLensSlot(eye, prod, photoColor) {
     var existing = findLensItem(eye);
-    var it = productToItem(prod);
+    var it = productToItem(prod, photoColor);
     it.category = 'Lens';
     it.eye = eye;
     if (existing) Object.assign(existing, it, { key: existing.key });
@@ -2223,7 +2284,7 @@
           return {
             key: uid(), product_id: it.product_id || null, category: it.category || 'Other', code: it.code || '', brand: it.brand || '',
             name: it.name || '', option: it.option || '', refractive_index: it.refractive_index || '', desc: it.desc || descOf(it),
-            eye: it.eye || '', remark: it.remark || '', qty: it.qty || 1, price: it.price || 0, base_price: null
+            eye: it.eye || '', remark: it.remark || '', photo_color: it.photo_color || '', qty: it.qty || 1, price: it.price || 0, base_price: null
           };
         })
       };
