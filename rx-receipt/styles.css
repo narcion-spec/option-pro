@@ -152,6 +152,29 @@ label.check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; c
   white-space: nowrap;
 }
 .chip.on { background: var(--key); color: var(--on-key); }
+/* OCR source buttons (화면 캡처 / 카메라 촬영 / 이미지 불러오기) */
+.ocr-source-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ocr-src-btn { min-height: 54px; padding: 8px 10px; justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.2; }
+.ocr-src-btn > span:last-child { display: flex; flex-direction: column; min-width: 0; font-size: 13.5px; font-weight: 700; }
+.ocr-src-btn .ocr-src-ico { font-size: 18px; line-height: 1; flex: 0 0 auto; }
+.ocr-src-btn small { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--quiet); }
+.ocr-src-btn.key small { color: inherit; opacity: .72; }
+.ocr-msg { display: none; margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--amber-soft); color: var(--amber); font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+.ocr-msg.show { display: block; }
+.ocr-drop-on { outline: 2px dashed var(--key); outline-offset: -6px; border-radius: var(--radius-s); }
+@media (max-width: 480px) {
+  .ocr-source-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ocr-src-btn#ocrFileLabel { grid-column: 1 / -1; }
+}
+/* Lens sub filter rows (회사 · 굴절률) — compact, horizontally scrollable */
+.sub-filter { display: flex; flex-direction: column; gap: 1px; margin: -3px 0 6px; }
+.sub-filter[hidden] { display: none; }
+.subchip-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.subchip-label { flex: 0 0 auto; width: 38px; font-size: 11px; font-weight: 800; color: var(--faint); letter-spacing: -0.01em; }
+.sub-chip-row { flex: 1 1 auto; min-width: 0; padding: 2px 0; }
+.sub-chip-row .chip { min-height: 32px; padding: 0 10px; font-size: 12px; gap: 3px; }
+.sub-chip-row .chip .faint { font-size: 11px; }
+@media (pointer: coarse) { .sub-chip-row .chip { min-height: 36px; } }
 .chip-static { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 12px; font-weight: 600; }
 .tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
 .tag.red { background: var(--red-soft); color: var(--red); }
@@ -203,6 +226,16 @@ table.rx-input input { min-height: 42px; padding: 6px 6px; text-align: center; f
 .rx-helper button { min-height: 30px; padding: 0 9px; border-radius: 8px; border: none; background: var(--fill); color: var(--quiet); font-size: 12px; font-weight: 600; }
 .rx-helper button.clear-v { color: var(--red); background: var(--red-soft); }
 
+/* Frame direct input card (between lens slots and purchase list) */
+.frame-input-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 10px; }
+.frame-input-grid input { min-height: 44px; padding: 8px 10px; }
+.frame-hint { margin-top: 8px; line-height: 1.4; }
+/* Lens Information 내 문구 저장 도구 */
+.lens-tpl-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.lens-tpl-tools input { flex: 1 1 150px; min-width: 0; min-height: 40px; padding: 6px 10px; font-size: 13px; }
+.lens-tpl-tools .btn { flex: 0 0 auto; }
+@media (max-width: 340px) { .frame-input-grid { grid-template-columns: 1fr; } }
+
 .lens-picker { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch; margin-top: 12px; }
 .lens-slot { background: var(--fill); border-radius: var(--radius-s); padding: 10px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .lens-slot .slot-head { font-size: 12px; font-weight: 800; color: var(--quiet); display: flex; justify-content: space-between; align-items: center; }
@@ -224,9 +257,9 @@ table.rx-input input { min-height: 42px; padding: 6px 6px; text-align: center; f
 .item-controls label { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--quiet); font-weight: 600; }
 .item-controls input, .item-controls select { min-height: 36px; padding: 4px 8px; font-size: 13.5px; border-radius: 8px; width: auto; }
 .item-controls select { padding-right: 24px; }
-.item-controls .qty input { width: 52px; text-align: center; }
-.item-controls .price input { width: 104px; text-align: right; }
-.item-controls .remark input { width: 90px; }
+.item-controls input.qty { width: 52px; text-align: center; }
+.item-controls input.price { width: 104px; text-align: right; }
+.item-controls input.remark { width: 90px; }
 .stepper { display: inline-flex; align-items: center; gap: 2px; }
 .stepper button { width: 34px; height: 36px; border-radius: 8px; border: none; background: var(--fill-2); font-size: 17px; font-weight: 700; }
 .item-amount { margin-left: auto; font-weight: 800; font-size: 14px; }
@@ -318,7 +351,7 @@ table.rx-input input { min-height: 42px; padding: 6px 6px; text-align: center; f
 /* ---------- lists / tabs ---------- */
 .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
 .search-row input { flex: 1 1 auto; }
-.chip-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.chip-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .chip-row::-webkit-scrollbar { display: none; }
 .list-box { display: flex; flex-direction: column; gap: 8px; }
 .row-card { background: var(--card); border-radius: var(--radius-s); padding: 12px 14px; }

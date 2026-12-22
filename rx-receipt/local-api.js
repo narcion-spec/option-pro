@@ -12,7 +12,7 @@
   'use strict';
 
   var DB_NAME = 'rx_receipt_web';
-  var DB_VER = 1;
+  var DB_VER = 2;
   var CATEGORIES = ['Frame', 'Lens', 'Contact Lens', 'Accessory', 'Other'];
   var CATEGORY_ALIASES = {
     'frame': 'Frame', '안경테': 'Frame', '테': 'Frame', '안경': 'Frame',
@@ -105,6 +105,36 @@
     var n = parseInt(t, 10);
     return isNaN(n) ? null : n;
   }
+  /* Lens sub-classification (DB category stays 'Lens' — filter-only virtual chips)
+   *   싱글비전: code SV-* or 단초점/싱글비전/비구면/여벌/BLUV/Single Vision/Single Focus
+   *   누진: code BE7-* or BLACK EDITION/누진/다초점/Progressive/PAL/MIDAS/VARILUX
+   *   Lens (기타): anything else still in category 'Lens' (never dropped) */
+  var LENS_CHIP_SUB = { '싱글비전': 'single', '누진': 'progressive', 'Lens (기타)': 'other' };
+  function lensSubOf(r) {
+    var c = s(r.code).toUpperCase();
+    if (c.indexOf('SV-') === 0) return 'single';
+    if (c.indexOf('BE7-') === 0) return 'progressive';
+    var txt = s(r.name) + ' ' + s(r.memo);
+    if (/BLACK\s*EDITION|누진|다초점|progressive|\bPAL\b|MIDAS|VARILUX/i.test(txt)) return 'progressive';
+    if (/단초점|싱글비전|비구면|여벌|BLUV|single\s*vision|single\s*focus/i.test(txt)) return 'single';
+    return 'other';
+  }
+  function normRefr(v) {
+    var t = s(v).replace(',', '.').replace(/\s+/g, '');
+    if (!t) return '';
+    var m = /^(\d)(\d{2})$/.exec(t);
+    if (m) return m[1] + '.' + m[2];
+    m = /^(\d)\.(\d)$/.exec(t);
+    if (m) return m[1] + '.' + m[2] + '0';
+    return t;
+  }
+  function formatDob(v) {
+    var d = s(v).replace(/\D/g, '').slice(0, 8);
+    if (!d) return '';
+    if (d.length <= 4) return d;
+    if (d.length <= 6) return d.slice(0, 4) + '-' + d.slice(4);
+    return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6);
+  }
   function normCat(v) {
     var t = s(v).toLowerCase().replace(/_/g, ' ');
     if (!t) return 'Other';
@@ -156,12 +186,12 @@
       date: s(data.date) || todayISO(),
       customer: {
         customer_id: cust.customer_id == null ? null : cust.customer_id,
-        name: s(cust.name), dob: s(cust.dob), custom_number: s(cust.custom_number),
+        name: s(cust.name), dob: formatDob(cust.dob), custom_number: s(cust.custom_number),
         membership_no: s(cust.membership_no), address: s(cust.address),
         person_in_charge: s(cust.person_in_charge), phone: s(cust.phone), email: s(cust.email)
       },
       prescription: { r: eyeVals(rx.r), l: eyeVals(rx.l) },
-      lens_note: s(data.lens_note) || DEFAULT_LENS_NOTE,
+      lens_note: (data.lens_note == null ? DEFAULT_LENS_NOTE : s(data.lens_note)),
       items: items,
       totals: { qty: qty, total: total }
     };
@@ -196,6 +226,7 @@
         if (!db.objectStoreNames.contains('customers')) db.createObjectStore('customers', { keyPath: 'id', autoIncrement: true });
         if (!db.objectStoreNames.contains('receipts')) db.createObjectStore('receipts', { keyPath: 'id', autoIncrement: true });
         if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+        if (!db.objectStoreNames.contains('lens_templates')) db.createObjectStore('lens_templates', { keyPath: 'id', autoIncrement: true });
       };
       req.onsuccess = function () { resolve(req.result); };
       req.onerror = function () { reject(req.error || new Error('IndexedDB를 열 수 없습니다.')); };
@@ -411,17 +442,25 @@
   async function queryProducts(params) {
     var rows = await all('products');
     var q = s(params.q).trim(), category = s(params.category).trim(), brand = s(params.brand).trim();
+    var lens = s(params.lens).toLowerCase(), refr = normRefr(params.refr);
     var sort = params.sort || 'name', view = params.view || 'all';
     var activeFilter = (params.active === '1' || params.active === '0') ? params.active : null;
     var includeInactive = params.admin === '1';
     var activeOnly = !includeInactive;
+    if (LENS_CHIP_SUB[category]) { lens = LENS_CHIP_SUB[category]; category = 'Lens'; }
     var out = rows.filter(function (r) {
       if (activeFilter) { if (String(r.active ? 1 : 0) !== activeFilter) return false; }
       else if (activeOnly && !r.active) return false;
       if (view === 'favorites' && !r.favorite) return false;
       if (view === 'recent' && !(r.use_count > 0)) return false;
       if (category && r.category !== category) return false;
-      if (brand && r.brand !== brand) return false;
+      if (lens && lensSubOf(r) !== lens) return false;
+      if (refr && normRefr(r.refractive_index) !== refr) return false;
+      if (brand) {
+        var rb = s(r.brand).toLowerCase();
+        if (brand === '__none__') { if (rb !== '') return false; }
+        else if (rb !== brand.toLowerCase()) return false;
+      }
       if (q) {
         var needle = q.toLowerCase();
         var hay = [r.name, r.brand, r.code, r.option, r.memo].map(function (x) { return String(x == null ? '' : x).toLowerCase(); });
@@ -1069,14 +1108,26 @@
         var cats = {}; CATEGORIES.forEach(function (c) { cats[c] = 0; });
         var bmap = {};
         var tot = 0;
+        var lmap = {}, ltot = { single: 0, progressive: 0, other: 0 };
         arows.forEach(function (r) {
           if (!r.active) return;
           tot += 1;
           if (Object.prototype.hasOwnProperty.call(cats, r.category)) cats[r.category] += 1;
           if (r.brand) bmap[r.brand] = (bmap[r.brand] || 0) + 1;
+          if (r.category === 'Lens') {
+            var sub = lensSubOf(r), lk = sub + '\u0001' + s(r.brand) + '\u0001' + normRefr(r.refractive_index);
+            lmap[lk] = (lmap[lk] || 0) + 1;
+            ltot[sub] = (ltot[sub] || 0) + 1;
+          }
         });
         var brands = Object.keys(bmap).map(function (b) { return { brand: b, count: bmap[b] }; }).sort(function (x, y) { return cmpStr(x.brand, y.brand); });
-        return { ok: true, categories: cats, brands: brands, total: tot };
+        var lensFacets = Object.keys(lmap).map(function (k) {
+          var p = k.split('\u0001');
+          return { sub: p[0], brand: p[1], refr: p[2], count: lmap[k] };
+        }).sort(function (a, b) {
+          return cmpStr(a.sub, b.sub) || cmpNoCase(a.brand, b.brand) || cmpStr(a.refr, b.refr);
+        });
+        return { ok: true, categories: cats, brands: brands, total: tot, lens_facets: lensFacets, lens_totals: ltot };
       }
       if (seg3 === 'match' && method === 'POST') {
         var ocrItems = body.items || [];
@@ -1320,6 +1371,29 @@
             .map(function (r) { return { id: r.id, date: r.date, customer_name: r.customer_name, total: r.total, qty: r.qty, item_count: r.item_count, created_at: r.created_at }; });
           return { ok: true, items: rrows };
         }
+      }
+    }
+
+    /* ---------------- lens templates (custom Lens Information 문구) -------- */
+    if (seg2 === 'lens-templates') {
+      if (parts.length === 2 && method === 'GET') {
+        var tplRows = await all('lens_templates');
+        tplRows.sort(function (a, b) { return (a.id || 0) - (b.id || 0); });
+        return { ok: true, items: tplRows.map(function (t) { return { id: t.id, title: t.title, body: t.body, created_at: t.created_at }; }) };
+      }
+      if (parts.length === 2 && method === 'POST') {
+        var tplTitle = s(body.title).slice(0, 80);
+        var tplBody = s(body.body).slice(0, 6000);
+        if (!tplTitle) fail('문구 제목을 입력해 주세요.');
+        if (!tplBody) fail('문구 내용을 먼저 입력해 주세요.');
+        var tplTs = nowISO();
+        var tplId = await addObj('lens_templates', { title: tplTitle, body: tplBody, created_at: tplTs });
+        return { ok: true, item: { id: tplId, title: tplTitle, body: tplBody, created_at: tplTs } };
+      }
+      if (seg3 && /^\d+$/.test(seg3) && parts.length === 3 && method === 'DELETE') {
+        var tplId2 = parseInt(seg3, 10);
+        await delObj('lens_templates', tplId2);
+        return { ok: true, deleted: tplId2 };
       }
     }
 

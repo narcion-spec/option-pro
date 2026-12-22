@@ -75,10 +75,44 @@
         {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] }
   ];
   var DEFAULT_LENS_NOTE = LENS_PRESETS[0].text;
+  var customLensTemplates = [];   // 내 문구 (SQLite / IndexedDB 에 영구 저장)
   var LENS_COLORS = { 'FF00B050': '#00B050', 'FFFF0000': '#FF0000', 'FF00B0F0': '#00B0F0' };
   function normNote(v) { return String(v == null ? '' : v).replace(/\r\n?/g, '\n').trim(); }
+  /* D.O.B 마스크: 숫자 8자리 → YYYY-MM-DD (입력 중에도 자연스럽게 단계별 포맷) */
+  function formatDobValue(v) {
+    var d = String(v == null ? '' : v).replace(/\D/g, '').slice(0, 8);
+    if (!d) return '';
+    if (d.length <= 4) return d;
+    if (d.length <= 6) return d.slice(0, 4) + '-' + d.slice(4);
+    return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6);
+  }
+  function applyDobMask(el) {
+    var rawVal = el.value;
+    var pos = (typeof el.selectionStart === 'number') ? el.selectionStart : rawVal.length;
+    var digitsBefore = rawVal.slice(0, pos).replace(/\D/g, '').length;
+    var formatted = formatDobValue(rawVal);
+    if (formatted !== rawVal) {
+      el.value = formatted;
+      var newPos = 0, seen = 0;
+      while (newPos < formatted.length && seen < digitsBefore) {
+        if (/\d/.test(formatted.charAt(newPos))) seen++;
+        newPos++;
+      }
+      try { el.setSelectionRange(newPos, newPos); } catch (e) {}
+    }
+    return formatted;
+  }
   function lensPresetOf(note) {
     var n = normNote(note);
+    if (!n) return null;
+    for (var j = 0; j < customLensTemplates.length; j++) {
+      var c = customLensTemplates[j];
+      if (normNote(c.body) === n) {
+        var baseRuns = lensFallbackRuns(c.body);
+        for (var k = 0; k < LENS_PRESETS.length; k++) if (normNote(LENS_PRESETS[k].text) === n) { baseRuns = LENS_PRESETS[k].runs; break; }
+        return { id: 'tpl:' + c.id, label: c.title, text: c.body, runs: baseRuns, custom: true };
+      }
+    }
     for (var i = 0; i < LENS_PRESETS.length; i++) if (normNote(LENS_PRESETS[i].text) === n) return LENS_PRESETS[i];
     return null;
   }
@@ -143,6 +177,119 @@
   function fmtNum(n) { return (Number(n) || 0).toLocaleString('ko-KR'); }
   function won(n) { return '₩' + fmtNum(n); }
   function catKey(c) { return c === 'Contact Lens' ? 'ContactLens' : c; }
+
+  /* ---------- Lens sub-chips (싱글비전 / 누진) + 회사·굴절률 필터 ----------
+     DB category 는 'Lens' 그대로 두고, 조회 필터만 서브분류로 나눈다. */
+  var LENS_CHIP_SUB = { '싱글비전': 'single', '누진': 'progressive', 'Lens (기타)': 'other' };
+  var LENS_SUB_LABEL = { single: '싱글비전', progressive: '누진', other: 'Lens (기타)' };
+  function lensSubOfProd(it) {
+    var c = String((it && it.code) || '').trim().toUpperCase();
+    if (c.indexOf('SV-') === 0) return 'single';
+    if (c.indexOf('BE7-') === 0) return 'progressive';
+    var txt = String((it && it.name) || '') + ' ' + String((it && it.memo) || '');
+    if (/BLACK\s*EDITION|누진|다초점|progressive|\bPAL\b|MIDAS|VARILUX/i.test(txt)) return 'progressive';
+    if (/단초점|싱글비전|비구면|여벌|BLUV|single\s*vision|single\s*focus/i.test(txt)) return 'single';
+    return 'other';
+  }
+  function catLabel(it) {
+    if (it && it.category === 'Lens') return LENS_SUB_LABEL[lensSubOfProd(it)] || 'Lens (기타)';
+    return (it && it.category) || 'Other';
+  }
+  function normBrandKey(b) {
+    var t = String(b == null ? '' : b).replace(/\s+/g, ' ').trim();
+    return t ? t.toLowerCase() : '__none__';
+  }
+  function normRefrVal(v) {
+    var t = String(v == null ? '' : v).replace(',', '.').replace(/\s+/g, '');
+    if (!t) return '';
+    var m = /^(\d)(\d{2})$/.exec(t); if (m) return m[1] + '.' + m[2];
+    m = /^(\d)\.(\d)$/.exec(t); if (m) return m[1] + '.' + m[2] + '0';
+    return t;
+  }
+  function refrNum(v) { var f = parseFloat(v); return isNaN(f) ? 9999 : f; }
+  function lensChipList(facets) {
+    var lt = (facets && facets.lens_totals) || {};
+    var list = ['Frame', '싱글비전', '누진'];
+    if ((lt.other || 0) > 0) list.push('Lens (기타)');
+    list.push('Contact Lens', 'Accessory', 'Other');
+    return list;
+  }
+  function catChipCount(facets, c) {
+    if (!facets) return 0;
+    if (c === '') return facets.total || 0;
+    if (LENS_CHIP_SUB[c]) return ((facets.lens_totals || {})[LENS_CHIP_SUB[c]] || 0);
+    return (facets.categories || {})[c] || 0;
+  }
+  function prodFilterQuery(st) {
+    var parts = [];
+    if (LENS_CHIP_SUB[st.category]) {
+      parts.push('category=Lens');
+      parts.push('lens=' + encodeURIComponent(LENS_CHIP_SUB[st.category]));
+    } else if (st.category) {
+      parts.push('category=' + encodeURIComponent(st.category));
+    } else {
+      parts.push('category=');
+    }
+    if (st.brand) parts.push('brand=' + encodeURIComponent(st.brand));
+    if (st.refr && LENS_CHIP_SUB[st.category]) parts.push('refr=' + encodeURIComponent(st.refr));
+    return parts.join('&');
+  }
+  function lensChipState(facets, sub, brandKey, refrVal) {
+    var lf = (facets && facets.lens_facets) || [];
+    var bmap = {}, rmapAll = {};
+    lf.forEach(function (f) {
+      if (f.sub !== sub) return;
+      var bk = normBrandKey(f.brand);
+      var rv = normRefrVal(f.refr);
+      var e = bmap[bk];
+      if (!e) { e = bmap[bk] = { key: bk, count: 0, labels: {}, refrs: {} }; }
+      e.count += f.count;
+      var lbl = String(f.brand == null ? '' : f.brand).replace(/\s+/g, ' ').trim();
+      if (lbl) e.labels[lbl] = (e.labels[lbl] || 0) + f.count;
+      e.refrs[rv] = (e.refrs[rv] || 0) + f.count;
+      rmapAll[rv] = (rmapAll[rv] || 0) + f.count;
+    });
+    var brands = Object.keys(bmap).map(function (k) {
+      var e = bmap[k];
+      var label = '브랜드 없음';
+      if (k !== '__none__') {
+        var best = '', bestN = -1;
+        Object.keys(e.labels).forEach(function (l) {
+          if (e.labels[l] > bestN || (e.labels[l] === bestN && l < best)) { best = l; bestN = e.labels[l]; }
+        });
+        label = best || k;
+      }
+      return { value: k, label: label, count: e.count, on: !!brandKey && brandKey === k };
+    }).sort(function (a, b) {
+      if (a.value === '__none__') return 1;
+      if (b.value === '__none__') return -1;
+      return a.label.localeCompare(b.label, 'ko', { sensitivity: 'base' });
+    });
+    var rsrc = (brandKey && bmap[brandKey]) ? bmap[brandKey].refrs : rmapAll;
+    var refrs = Object.keys(rsrc).sort(function (a, b) { return refrNum(a) - refrNum(b); }).map(function (rv) {
+      return { value: rv, label: rv || '굴절률 없음', count: rsrc[rv], on: !!refrVal && refrVal === rv };
+    });
+    return { brands: brands, refrs: refrs };
+  }
+  function subChipsHTML(cs, brandKey, refrVal, brandAttr, refrAttr) {
+    var bh = '<button type="button" class="chip' + (!brandKey ? ' on' : '') + '" ' + brandAttr + '="">전체</button>' +
+      cs.brands.map(function (b) {
+        return '<button type="button" class="chip' + (b.on ? ' on' : '') + '" ' + brandAttr + '="' + esc(b.value) + '">' + esc(b.label) + ' <span class="faint">' + b.count + '</span></button>';
+      }).join('');
+    var rh = '<button type="button" class="chip' + (!refrVal ? ' on' : '') + '" ' + refrAttr + '="">전체</button>' +
+      cs.refrs.map(function (r) {
+        return '<button type="button" class="chip' + (r.on ? ' on' : '') + '" ' + refrAttr + '="' + esc(r.value) + '">' + esc(r.label) + ' <span class="faint">' + r.count + '</span></button>';
+      }).join('');
+    return { brand: bh, refr: rh };
+  }
+  function resetRefrIfMissing(facets, category, brandKey, refrVal) {
+    var sub = LENS_CHIP_SUB[category];
+    if (!sub || !refrVal) return refrVal;
+    var cs = lensChipState(facets, sub, brandKey, '');
+    var ok = cs.refrs.some(function (r) { return r.value === refrVal; });
+    return ok ? refrVal : '';
+  }
+
   function descOf(it) {
     var brand = String(it.brand || '').trim();
     var name = String(it.name || '').trim();
@@ -374,6 +521,52 @@
   function findLensItem(eye) {
     return S.receipt.items.find(function (it) { return it.category === 'Lens' && it.eye === eye; }) || null;
   }
+  /* ---------- 프레임(Frame) 직접 입력 카드 ↔ 구매 상품 전용 행 ---------- */
+  function findFrameInputItem() {
+    return S.receipt.items.find(function (it) { return it.source === 'frame_input'; }) || null;
+  }
+  function clearFrameInputs() {
+    var n = $('fFrameName'), p = $('fFramePrice');
+    if (n) n.value = '';
+    if (p) p.value = '';
+  }
+  function setFrameInputsFromItem() {
+    var n = $('fFrameName'), p = $('fFramePrice');
+    if (!n || !p) return;
+    var it = findFrameInputItem();
+    n.value = it ? (it.name || '') : '';
+    var pr = it ? (parseInt(it.price, 10) || 0) : 0;
+    p.value = pr ? fmtNum(pr) : '';
+  }
+  function onFrameInput() {
+    var nameEl = $('fFrameName'), priceEl = $('fFramePrice');
+    if (!nameEl || !priceEl) return;
+    var name = nameEl.value.trim();
+    var price = Math.max(0, parseInt(String(priceEl.value).replace(/\D/g, ''), 10) || 0);
+    var existing = findFrameInputItem();
+    var hasAny = !!(name || price > 0);
+    if (!hasAny) {
+      if (existing) {
+        var ix = S.receipt.items.indexOf(existing);
+        if (ix >= 0) S.receipt.items.splice(ix, 1);
+        renderItems(); updatePreview(); markDirty();
+      }
+      return;
+    }
+    if (existing) {
+      existing.category = 'Frame';
+      existing.name = name;
+      existing.desc = name || '프레임';
+      existing.price = price;
+    } else {
+      S.receipt.items.push({
+        key: uid(), source: 'frame_input', product_id: null, category: 'Frame', code: '', brand: '',
+        name: name, option: '', refractive_index: '', desc: name || '프레임', eye: '', remark: '',
+        qty: 1, price: price, base_price: null
+      });
+    }
+    renderItems(); updatePreview(); markDirty();
+  }
 
   function slotHTML(eye) {
     var it = findLensItem(eye);
@@ -406,6 +599,7 @@
     if (it.option) meta.push('옵션 ' + esc(it.option));
     if (it.refractive_index) meta.push('R.I ' + esc(it.refractive_index));
     if (it.product_id) meta.push('상품 #' + it.product_id);
+    if (it.source === 'frame_input') meta.push('프레임 직접 입력');
     return '<div class="item-card" data-key="' + it.key + '">' +
       '<div class="item-no">' + pad(idx + 1, 3) + '</div>' +
       '<div>' +
@@ -450,20 +644,34 @@
 
   function renderLensPresetOptions() {
     var sel = $('fLensPreset'); if (!sel) return;
-    var opts = LENS_PRESETS.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.label) + '</option>'; }).join('');
-    opts += '<option value="__custom">직접 입력</option>';
+    var opts = '<optgroup label="매장 견본 6종">' + LENS_PRESETS.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.label) + '</option>'; }).join('') + '</optgroup>';
+    if (customLensTemplates.length) {
+      opts += '<optgroup label="내 문구">' + customLensTemplates.map(function (t) {
+        return '<option value="tpl:' + t.id + '">' + esc(t.title) + '</option>';
+      }).join('') + '</optgroup>';
+    }
+    opts += '<option value="__custom">직접 입력 (빈 칸)</option>';
     sel.innerHTML = opts;
+  }
+  function syncLensTplDeleteBtn() {
+    var btn = $('btnLensTplDel'); if (!btn) return;
+    var p = lensPresetOf(S.receipt.lens_note);
+    var isCustom = !!(p && p.custom);
+    btn.hidden = !isCustom;
+    btn.dataset.tplId = isCustom ? String(p.id).slice(4) : '';
   }
   function syncLensPresetSelect() {
     var sel = $('fLensPreset'); if (!sel) return;
-    if (!sel.options.length) renderLensPresetOptions();
+    renderLensPresetOptions();
     var p = lensPresetOf(S.receipt.lens_note);
     sel.value = p ? p.id : '__custom';
+    syncLensTplDeleteBtn();
   }
 
   function renderSaleForm() {
     var r = S.receipt, c = r.customer;
-    setVal('fDate', r.date); setVal('fDob', c.dob); setVal('fName', c.name); setVal('fCustomNo', c.custom_number);
+    r.customer.dob = formatDobValue(c.dob);
+    setVal('fDate', r.date); setVal('fDob', r.customer.dob); setVal('fName', c.name); setVal('fCustomNo', c.custom_number);
     setVal('fMembership', c.membership_no); setVal('fAddress', c.address);
     ['r', 'l'].forEach(function (eye) {
       RX_FIELDS.forEach(function (f) { setVal('rx-' + eye + '-' + f, r.prescription[eye][f] || ''); });
@@ -473,6 +681,7 @@
     var chk = $('fAutosaveCust'); if (chk) chk.checked = !!S.autosaveCust;
     renderRxErrors();
     renderSlots();
+    setFrameInputsFromItem();
     renderItems();
     updatePreview();
     updateSaveState();
@@ -482,6 +691,7 @@
     S.receipt = emptyReceipt();
     S.savedId = null;
     S.dirty = false;
+    setVal('fLensTplTitle', '');
     renderSaleForm();
   }
 
@@ -494,14 +704,75 @@
       el.addEventListener('change', function () { fn(el.value); });
     }
     bindText('fDate', function (v) { S.receipt.date = v; markDirty(); updatePreview(); });
-    bindText('fDob', function (v) { S.receipt.customer.dob = v; markDirty(); updatePreview(); });
+    var dobEl = $('fDob');
+    if (dobEl) {
+      dobEl.addEventListener('input', function () {
+        var f = applyDobMask(dobEl);
+        S.receipt.customer.dob = f; markDirty(); updatePreview();
+      });
+      dobEl.addEventListener('blur', function () {
+        var f = formatDobValue(dobEl.value);
+        if (dobEl.value !== f) dobEl.value = f;
+        S.receipt.customer.dob = f; markDirty(); updatePreview();
+      });
+    }
     bindText('fName', function (v) { S.receipt.customer.name = v; markDirty(); updatePreview(); });
     bindText('fCustomNo', function (v) { S.receipt.customer.custom_number = v; markDirty(); updatePreview(); });
     bindText('fMembership', function (v) { S.receipt.customer.membership_no = v; markDirty(); updatePreview(); });
     bindText('fAddress', function (v) { S.receipt.customer.address = v; markDirty(); updatePreview(); });
     bindText('fLensNote', function (v) { S.receipt.lens_note = v; syncLensPresetSelect(); markDirty(); updatePreview(); });
+    var lensTplAddBtn = $('btnLensTplAdd');
+    if (lensTplAddBtn) lensTplAddBtn.addEventListener('click', async function () {
+      var titleEl = $('fLensTplTitle');
+      var title = titleEl ? titleEl.value.trim() : '';
+      var body = String(S.receipt.lens_note || '').trim();
+      if (!title) { toast('새 문구 제목을 입력해 주세요.', true); if (titleEl) titleEl.focus(); return; }
+      if (!body) { toast('저장할 문구 내용을 먼저 입력해 주세요.', true); return; }
+      try {
+        lensTplAddBtn.disabled = true;
+        var res = await api('api/lens-templates', { method: 'POST', body: { title: title, body: body } });
+        customLensTemplates.push(res.item);
+        if (titleEl) titleEl.value = '';
+        S.receipt.lens_note = body;
+        syncLensPresetSelect();
+        var selEl = $('fLensPreset'); if (selEl) selEl.value = 'tpl:' + res.item.id;
+        syncLensTplDeleteBtn();
+        toast('내 문구에 추가했습니다: ' + res.item.title);
+      } catch (e2) { toast(e2.message, true); }
+      finally { lensTplAddBtn.disabled = false; }
+    });
+    var lensTplDelBtn = $('btnLensTplDel');
+    if (lensTplDelBtn) lensTplDelBtn.addEventListener('click', async function () {
+      var p = lensPresetOf(S.receipt.lens_note);
+      if (!p || !p.custom) { toast('매장 견본 6종은 삭제할 수 없습니다.', true); return; }
+      var tid = parseInt(String(p.id).slice(4), 10);
+      var yes = await openConfirm({ title: '내 문구 삭제', message: '「' + p.label + '」 문구를 목록에서 삭제할까요?', okText: '삭제', danger: true });
+      if (!yes) return;
+      try {
+        await api('api/lens-templates/' + tid, { method: 'DELETE' });
+        customLensTemplates = customLensTemplates.filter(function (x) { return x.id !== tid; });
+        syncLensPresetSelect();
+        toast('내 문구에서 삭제했습니다');
+      } catch (e3) { toast(e3.message, true); }
+    });
     var chk = $('fAutosaveCust');
     if (chk) chk.addEventListener('change', function () { S.autosaveCust = chk.checked; });
+
+    // 프레임(Frame) 직접 입력 카드
+    var frameNameEl = $('fFrameName'), framePriceEl = $('fFramePrice');
+    if (frameNameEl) frameNameEl.addEventListener('input', onFrameInput);
+    if (framePriceEl) {
+      framePriceEl.addEventListener('input', function () {
+        var raw = String(framePriceEl.value).replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+        var formatted = raw ? Number(raw).toLocaleString('ko-KR') : '';
+        if (framePriceEl.value !== formatted) framePriceEl.value = formatted;
+        onFrameInput();
+      });
+      framePriceEl.addEventListener('blur', function () {
+        var n = parseInt(String(framePriceEl.value).replace(/\D/g, ''), 10) || 0;
+        framePriceEl.value = n ? fmtNum(n) : '';
+      });
+    }
 
     ['r', 'l'].forEach(function (eye) {
       RX_FIELDS.forEach(function (f) {
@@ -531,9 +802,18 @@
     });
     var lensSel = $('fLensPreset');
     if (lensSel) lensSel.addEventListener('change', function () {
-      var p = LENS_PRESETS.find(function (x) { return x.id === lensSel.value; });
-      if (!p) return;
-      S.receipt.lens_note = p.text; setVal('fLensNote', p.text); markDirty(); updatePreview();
+      var v = lensSel.value;
+      if (v === '__custom') {
+        S.receipt.lens_note = ''; setVal('fLensNote', ''); markDirty(); updatePreview(); syncLensPresetSelect();
+        return;
+      }
+      var p = LENS_PRESETS.find(function (x) { return x.id === v; });
+      if (p) { S.receipt.lens_note = p.text; setVal('fLensNote', p.text); markDirty(); updatePreview(); syncLensPresetSelect(); return; }
+      if (/^tpl:/.test(v)) {
+        var id = parseInt(v.slice(4), 10);
+        var ct = customLensTemplates.find(function (x) { return x.id === id; });
+        if (ct) { S.receipt.lens_note = ct.body; setVal('fLensNote', ct.body); markDirty(); updatePreview(); syncLensPresetSelect(); }
+      }
     });
 
     // R/L lens slots
@@ -581,6 +861,7 @@
       } else if (f === 'price') {
         var p = parseInt(String(e.target.value).replace(/\D/g, ''), 10);
         it.price = p > 0 ? p : 0;
+        if (it.source === 'frame_input') { var fpEl = $('fFramePrice'); if (fpEl) fpEl.value = it.price ? fmtNum(it.price) : ''; }
         updateItemAmount(card, it); updateTotals(); updatePreview(); markDirty();
         var hint = card.querySelector('.price-changed');
         var need = it.base_price != null && Number(it.price) !== Number(it.base_price);
@@ -616,6 +897,7 @@
       if (del) {
         var idx = S.receipt.items.indexOf(it);
         if (idx >= 0) S.receipt.items.splice(idx, 1);
+        if (it.source === 'frame_input') clearFrameInputs();
         renderItems(); renderSlots(); updatePreview(); markDirty();
       }
     });
@@ -918,7 +1200,7 @@
     var sub = [it.brand, it.code, it.option, it.refractive_index ? 'R.I ' + it.refractive_index : ''].filter(Boolean).map(esc).join(' · ');
     return '<div class="p-row" data-pick="' + it.id + '">' +
       '<div class="p-thumb">' + img + '</div>' +
-      '<div class="p-info"><div class="p-title"><span class="cat cat-' + catKey(it.category) + '">' + esc(it.category) + '</span>' +
+      '<div class="p-info"><div class="p-title"><span class="cat cat-' + catKey(it.category) + '">' + esc(catLabel(it)) + '</span>' +
       '<span class="nm">' + esc(it.desc || descOf(it)) + '</span></div>' +
       '<div class="p-sub">' + (sub || '&nbsp;') + '</div></div>' +
       '<div class="p-right"><div class="p-price">' + esc(won(it.sale_price)) + '</div>' +
@@ -944,8 +1226,8 @@
     var mode = opts.mode || 'add';
     var lensEye = mode === 'lensR' ? 'R' : (mode === 'lensL' ? 'L' : null);
     var st = {
-      mode: mode, q: '', category: lensEye ? 'Lens' : '', sort: 'name', page: 0, hasMore: false,
-      loading: false, rows: [], reqSeq: 0, sectioned: mode === 'add',
+      mode: mode, q: '', category: lensEye ? '싱글비전' : '', brand: '', refr: '', sort: 'name', page: 0, hasMore: false,
+      loading: false, rows: [], reqSeq: 0, sectioned: mode === 'add', facets: null,
       view: opts.favoritesOnly ? 'favorites' : 'all'
     };
     var title = mode === 'add' ? '상품 선택' : (lensEye === 'R' ? 'O.D (우안) 렌즈 선택' : 'O.S (좌안) 렌즈 선택');
@@ -955,6 +1237,10 @@
       '<div class="picker-tools">' +
       '<div class="search-row" style="margin-bottom:6px"><input type="text" id="pkSearch" placeholder="🔍 상품명 · 브랜드 · 상품코드 검색" autocomplete="off"></div>' +
       '<div class="chip-row" id="pkCats"></div>' +
+      '<div class="sub-filter" id="pkSubFilter" hidden>' +
+        '<div class="subchip-line"><span class="subchip-label">회사</span><div class="chip-row sub-chip-row" id="pkBrandChips" aria-label="회사 필터"></div></div>' +
+        '<div class="subchip-line"><span class="subchip-label">굴절률</span><div class="chip-row sub-chip-row" id="pkRefrChips" aria-label="굴절률 필터"></div></div>' +
+      '</div>' +
       '<div class="row" style="margin-bottom:4px">' +
       '<select id="pkSort" style="flex:0 1 150px; min-height:38px; font-size:13px"><option value="name">이름순</option><option value="price_asc">판매가 낮은 순</option><option value="price_desc">판매가 높은 순</option><option value="recent">최근 등록순</option></select>' +
       '<span class="faint" id="pkCount" style="margin-left:auto"></span></div>' +
@@ -972,15 +1258,26 @@
       emptyHTML: '<div class="empty-state">상품이 없습니다.<br>⚙️ 상품관리 탭에서 상품을 등록해 주세요.</div>'
     });
 
+    function renderSubChips() {
+      var wrap = m.q('#pkSubFilter'); if (!wrap) return;
+      var sub = LENS_CHIP_SUB[st.category];
+      if (!sub) { wrap.hidden = true; return; }
+      wrap.hidden = false;
+      var cs = lensChipState(st.facets, sub, st.brand, st.refr);
+      var h = subChipsHTML(cs, st.brand, st.refr, 'data-bchip', 'data-rchip');
+      m.q('#pkBrandChips').innerHTML = h.brand;
+      m.q('#pkRefrChips').innerHTML = h.refr;
+    }
     function renderCats() {
       var box = m.q('#pkCats');
-      var list = [''].concat(CATS);
+      var list = [''].concat(lensChipList(st.facets));
       var html = '<button type="button" class="chip' + (st.view === 'favorites' ? ' on' : '') + '" data-cat="__fav">⭐ 즐겨찾기</button>';
       html += list.map(function (c) {
         var on = st.view === 'all' && st.category === c;
         return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-cat="' + esc(c) + '">' + (c === '' ? '전체' : esc(c)) + '</button>';
       }).join('');
       box.innerHTML = html;
+      renderSubChips();
     }
     function addSection(title, items) {
       if (!items || !items.length) return;
@@ -1003,7 +1300,7 @@
       st.loading = true;
       try {
         st.page = 0; st.rows = []; st.total = null;
-        st.sectioned = mode === 'add' && st.view === 'all' && !st.q && !st.category;
+        st.sectioned = mode === 'add' && st.view === 'all' && !st.q && !st.category && !st.brand && !st.refr;
         if (st.sectioned) {
           var results = await Promise.all([
             api('api/products?view=favorites&limit=30'),
@@ -1016,7 +1313,7 @@
           addSection('전체 상품', results[2].items);
           st.page = 1; st.hasMore = results[2].has_more; st.total = results[2].total;
         } else {
-          var q = 'api/products?view=' + st.view + '&q=' + encodeURIComponent(st.q) + '&category=' + encodeURIComponent(st.category) + '&sort=' + st.sort + '&page=0&limit=30';
+          var q = 'api/products?view=' + st.view + '&' + prodFilterQuery(st) + '&q=' + encodeURIComponent(st.q) + '&sort=' + st.sort + '&page=0&limit=30';
           var res = await api(q);
           if (seq !== st.reqSeq) return;
           res.items.forEach(function (it) { st.rows.push({ type: 'item', item: it, h: ITEM_ROW_H }); });
@@ -1031,7 +1328,7 @@
       if (st.loading || !st.hasMore) return;
       var seq = st.reqSeq; st.loading = true;
       try {
-        var q = 'api/products?view=' + st.view + '&q=' + encodeURIComponent(st.q) + '&category=' + encodeURIComponent(st.category) + '&sort=' + st.sort + '&page=' + st.page + '&limit=30';
+        var q = 'api/products?view=' + st.view + '&' + prodFilterQuery(st) + '&q=' + encodeURIComponent(st.q) + '&sort=' + st.sort + '&page=' + st.page + '&limit=30';
         var res = await api(q);
         if (seq !== st.reqSeq) return;
         if (st.rows.length && st.rows[st.rows.length - 1].type === 'footer') st.rows.pop();
@@ -1065,6 +1362,7 @@
     });
     m.q('#pkCats').addEventListener('click', function (e) {
       var b = e.target.closest('[data-cat]'); if (!b) return;
+      var prev = st.category;
       if (b.dataset.cat === '__fav') {
         st.view = st.view === 'favorites' ? 'all' : 'favorites';
         st.category = '';
@@ -1072,9 +1370,24 @@
         st.view = 'all';
         st.category = b.dataset.cat;
       }
+      if (st.category !== prev) { st.brand = ''; st.refr = ''; }
       renderCats();
       loadFirst();
     });
+    m.q('#pkBrandChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-bchip]'); if (!b) return;
+      st.brand = b.dataset.bchip;
+      st.refr = resetRefrIfMissing(st.facets, st.category, st.brand, st.refr);
+      renderSubChips();
+      loadFirst();
+    });
+    m.q('#pkRefrChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rchip]'); if (!b) return;
+      st.refr = b.dataset.rchip;
+      renderSubChips();
+      loadFirst();
+    });
+    api('api/products/facets').then(function (f) { st.facets = f; renderCats(); }).catch(function () {});
     var searchTimer = null;
     m.q('#pkSearch').addEventListener('input', function (e) {
       clearTimeout(searchTimer);
@@ -1156,7 +1469,7 @@
   function applyCustomerToReceipt(c) {
     var cu = S.receipt.customer;
     cu.customer_id = c.id;
-    cu.name = c.name || ''; cu.dob = c.dob || ''; cu.custom_number = c.custom_number || '';
+    cu.name = c.name || ''; cu.dob = formatDobValue(c.dob); cu.custom_number = c.custom_number || '';
     cu.membership_no = c.membership_no || ''; cu.address = c.address || ''; cu.phone = c.phone || '';
     cu.email = c.email || '';
     renderSaleForm(); markDirty();
@@ -1282,7 +1595,7 @@
    * ================================================================ */
   var catalog = null;
   function initCatalog() {
-    var st = { q: '', category: '', brand: '', sort: 'name', page: 0, hasMore: false, loading: false, rows: [], reqSeq: 0 };
+    var st = { q: '', category: '', brand: '', refr: '', sort: 'name', page: 0, hasMore: false, loading: false, rows: [], reqSeq: 0 };
     var vl = new VirtualList($('catalogList'), {
       render: function (r) { return r.type === 'footer' ? '<div class="vfoot">' + esc(r.text) + '</div>' : productRowHTML(r.item); },
       onBottom: function () { if (st.hasMore && !st.loading) load(false); },
@@ -1294,7 +1607,7 @@
       if (reset) { st.page = 0; st.rows = []; st.hasMore = false; }
       st.loading = true;
       try {
-        var res = await api('api/products?q=' + encodeURIComponent(st.q) + '&category=' + encodeURIComponent(st.category) + '&brand=' + encodeURIComponent(st.brand) + '&sort=' + st.sort + '&page=' + st.page + '&limit=30');
+        var res = await api('api/products?' + prodFilterQuery(st) + '&q=' + encodeURIComponent(st.q) + '&sort=' + st.sort + '&page=' + st.page + '&limit=30');
         if (seq !== st.reqSeq) return;
         if (st.rows.length && st.rows[st.rows.length - 1].type === 'footer') st.rows.pop();
         res.items.forEach(function (it) { st.rows.push({ type: 'item', item: it, h: ITEM_ROW_H }); });
@@ -1326,20 +1639,51 @@
     var timer = null;
     $('prodSearch').addEventListener('input', function () { clearTimeout(timer); var v = this.value; timer = setTimeout(function () { st.q = v.trim(); load(true); }, 250); });
     $('prodSort').addEventListener('change', function () { st.sort = this.value; load(true); });
-    $('prodBrand').addEventListener('change', function () { st.brand = this.value; load(true); });
+    $('prodBrand').addEventListener('change', function () { st.brand = this.value; st.refr = ''; load(true); });
+    function renderProdSubChips() {
+      var wrap = $('prodSubFilter'); if (!wrap) return;
+      var sub = LENS_CHIP_SUB[st.category];
+      var bf = $('prodBrandField');
+      if (!sub) { wrap.hidden = true; if (bf) bf.hidden = false; return; }
+      wrap.hidden = false; if (bf) bf.hidden = true;
+      var cs = lensChipState(catalog && catalog.facets, sub, st.brand, st.refr);
+      var h = subChipsHTML(cs, st.brand, st.refr, 'data-bchip', 'data-rchip');
+      $('prodBrandChips').innerHTML = h.brand;
+      $('prodRefrChips').innerHTML = h.refr;
+    }
+    $('prodBrandChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-bchip]'); if (!b) return;
+      st.brand = b.dataset.bchip;
+      st.refr = resetRefrIfMissing(catalog && catalog.facets, st.category, st.brand, st.refr);
+      renderProdSubChips();
+      load(true);
+    });
+    $('prodRefrChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-rchip]'); if (!b) return;
+      st.refr = b.dataset.rchip;
+      renderProdSubChips();
+      load(true);
+    });
     $('prodCats').addEventListener('click', function (e) {
       var b = e.target.closest('[data-cat]'); if (!b) return;
-      st.category = b.dataset.cat; renderCatChips($('prodCats'), st.category); load(true);
+      var nc = b.dataset.cat;
+      if (nc !== st.category) { st.brand = ''; st.refr = ''; $('prodBrand').value = ''; }
+      st.category = nc;
+      renderCatChips($('prodCats'), st.category);
+      renderProdSubChips();
+      load(true);
     });
     catalog = { load: load, renderChips: function (facets) {
-      $('prodCats').innerHTML = [''].concat(CATS).map(function (c) {
-        var n = c === '' ? facets.total : (facets.categories[c] || 0);
+      catalog.facets = facets;
+      $('prodCats').innerHTML = [''].concat(lensChipList(facets)).map(function (c) {
+        var n = catChipCount(facets, c);
         return '<button type="button" class="chip' + (st.category === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' + (c === '' ? '전체' : esc(c)) + ' <span class="faint">' + n + '</span></button>';
       }).join('');
       var sel = $('prodBrand');
       var cur = sel.value;
       sel.innerHTML = '<option value="">전체 브랜드</option>' + facets.brands.map(function (b) { return '<option value="' + esc(b.brand) + '">' + esc(b.brand) + ' (' + b.count + ')</option>'; }).join('');
       sel.value = cur && facets.brands.some(function (b) { return b.brand === cur; }) ? cur : '';
+      renderProdSubChips();
     }, list: vl };
   }
   function renderCatChips(box, active) {
@@ -1384,8 +1728,8 @@
     }
     function refreshFacets() {
       api('api/products/facets').then(function (f) {
-        $('adminCats').innerHTML = [''].concat(CATS).map(function (c) {
-          var n = c === '' ? f.total : (f.categories[c] || 0);
+        $('adminCats').innerHTML = [''].concat(lensChipList(f)).map(function (c) {
+          var n = catChipCount(f, c);
           return '<button type="button" class="chip' + (st.category === c ? ' on' : '') + '" data-cat="' + esc(c) + '">' + (c === '' ? '전체' : esc(c)) + ' <span class="faint">' + n + '</span></button>';
         }).join('');
         var sel = $('adminBrand'); var cur = sel.value;
@@ -1441,7 +1785,7 @@
     return '<div class="a-row' + (it.active ? '' : ' off') + '" data-id="' + it.id + '">' +
       '<div class="p-thumb">' + img + '</div>' +
       '<div class="a-info">' +
-      '<div class="a-title"><span class="cat cat-' + catKey(it.category) + '">' + esc(it.category) + '</span> ' + esc(it.desc || descOf(it)) + '</div>' +
+      '<div class="a-title"><span class="cat cat-' + catKey(it.category) + '">' + esc(catLabel(it)) + '</span> ' + esc(it.desc || descOf(it)) + '</div>' +
       '<div class="a-sub">' + sub + '</div>' +
       '<div class="a-actions">' +
       '<button type="button" class="switch' + (it.active ? ' on' : '') + '" data-act="toggle" aria-label="사용 여부" title="' + (it.active ? '사용 중 (눌러서 미사용)' : '미사용 (눌러서 사용)') + '"></button>' +
@@ -1789,28 +2133,252 @@
       '<div class="modal-foot" id="ocrFoot"></div></div>');
     var body = m.q('#ocrBody'), foot = m.q('#ocrFoot');
     var ocrState = null;
+    var ocrBusy = false;
+
+    /* ---------- 화면 캡처 / 카메라 촬영 도우미 ---------- */
+    function screenCaptureSupported() {
+      try {
+        return !!(window.navigator && navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function');
+      } catch (e) { return false; }
+    }
+    function friendlyCaptureError(err) {
+      var name = (err && err.name) ? String(err.name) : '';
+      var msg = (err && err.message) ? String(err.message) : '';
+      if (name === 'NotAllowedError' || name === 'AbortError' || name === 'PermissionDeniedError') {
+        return '화면 캡처가 취소되었거나 허용되지 않았어요. 캡처할 판매 화면을 고르고 [공유]를 눌러 주세요.';
+      }
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        return '캡처할 수 있는 화면을 찾지 못했어요. 판매 프로그램 창을 열어 두고 다시 시도해 주세요.';
+      }
+      if (name === 'NotReadableError') {
+        return '화면을 읽지 못했어요. 다른 앱이 화면을 쓰고 있다면 잠시 후 다시 시도해 주세요.';
+      }
+      if (name === 'SecurityError' || /permissions policy|iframe|disallowed|cross-origin|not allowed/i.test(msg)) {
+        return '이 환경에서는 화면 캡처가 제한돼요. 카메라 촬영이나 이미지 불러오기/붙여넣기를 써 주세요.';
+      }
+      return '화면 캡처를 시작하지 못했어요' + (name ? ' (' + name + ')' : '') + '. 카메라 촬영이나 이미지 불러오기/붙여넣기를 써 주세요.';
+    }
+    function showCaptureMsg(text) {
+      var el = document.getElementById('ocrPickMsg');
+      if (el) { el.textContent = text; el.className = 'ocr-msg show'; el.setAttribute('role', 'alert'); }
+      else { toast(text, true, 4200); }
+    }
+    /* 영상 스트림에서 프레임 1장을 캔버스에 담고 즉시 트랙을 정지한다. */
+    function grabStreamFrame(stream) {
+      return new Promise(function (resolve, reject) {
+        var video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        video.setAttribute('autoplay', '');
+        video.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:2147483647';
+        document.body.appendChild(video);
+        var settled = false;
+        var startedAt = Date.now();
+        function stopTracks() {
+          try { stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e1) {} }); } catch (e2) {}
+        }
+        function cleanup() {
+          try { video.pause(); } catch (e3) {}
+          try { video.removeAttribute('src'); video.srcObject = null; } catch (e4) {}
+          if (video.parentNode) video.parentNode.removeChild(video);
+        }
+        function fail(name, message) {
+          if (settled) return; settled = true;
+          stopTracks(); cleanup();
+          var err = new Error(message || '화면을 읽지 못했어요.');
+          if (name) err.name = name;
+          reject(err);
+        }
+        function finish() {
+          if (settled) return;
+          var vw = video.videoWidth || video.width || 0;
+          var vh = video.videoHeight || video.height || 0;
+          if (!vw || !vh) {
+            try {
+              var tr = stream.getVideoTracks && stream.getVideoTracks()[0];
+              var st = tr && tr.getSettings ? tr.getSettings() : {};
+              vw = st.width || 0; vh = st.height || 0;
+            } catch (e5) {}
+          }
+          if (!vw || !vh) { fail('NotReadableError', '화면 프레임을 받지 못했어요.'); return; }
+          var maxDim = 3200;
+          var scale = Math.min(1, maxDim / Math.max(vw, vh));
+          var cw = Math.max(1, Math.round(vw * scale));
+          var ch = Math.max(1, Math.round(vh * scale));
+          var canvas = document.createElement('canvas');
+          canvas.width = cw; canvas.height = ch;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) { fail('NotReadableError', '화면 캡처 이미지를 만들지 못했어요.'); return; }
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+          try { ctx.drawImage(video, 0, 0, cw, ch); }
+          catch (e6) { fail('NotReadableError', '화면 프레임을 캡처하지 못했어요.'); return; }
+          settled = true;
+          stopTracks(); cleanup();
+          canvas.toBlob(function (blob) {
+            if (!blob) { var be = new Error('화면 캡처 이미지를 만들지 못했어요.'); be.name = 'NotReadableError'; reject(be); return; }
+            var fname = 'screen-capture-' + Date.now() + '.png';
+            var f;
+            try { f = new File([blob], fname, { type: 'image/png' }); }
+            catch (e7) { f = blob; try { f.name = fname; } catch (e8) {} }
+            resolve(f);
+          }, 'image/png');
+        }
+        var armed = false;
+        function armFinish() {
+          if (armed || settled) return;
+          armed = true;
+          var done = false;
+          function go() { if (done || settled) return; done = true; finish(); }
+          /* 새 프레임이 실제로 표시된 뒤에 캡처한다(초기 검은 프레임 방지). */
+          if (typeof video.requestVideoFrameCallback === 'function') {
+            try {
+              video.requestVideoFrameCallback(function () {
+                if (settled) return;
+                try {
+                  video.requestVideoFrameCallback(function () { setTimeout(go, 40); });
+                } catch (e0) { setTimeout(go, 80); }
+              });
+            } catch (e1) {}
+          }
+          setTimeout(go, 500);
+        }
+        function pollReady() {
+          if (settled) return;
+          if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) { armFinish(); return; }
+          if (Date.now() - startedAt > 2500) { finish(); return; }
+          setTimeout(pollReady, 50);
+        }
+        video.onloadedmetadata = function () {
+          try { var p = video.play(); if (p && p.catch) p.catch(function () {}); } catch (e9) {}
+        };
+        video.onerror = function () { fail('NotReadableError', '화면 스트림을 열지 못했어요.'); };
+        try { video.srcObject = stream; }
+        catch (e10) { fail('NotReadableError', '화면 스트림을 열지 못했어요.'); return; }
+        /* MediaStream 비디오는 play()를 바로 불러야 프레임 로딩이 시작된다. */
+        try { var p0 = video.play(); if (p0 && p0.catch) p0.catch(function () {}); } catch (e11) {}
+        setTimeout(pollReady, 40);
+      });
+    }
+    function captureScreen() {
+      if (ocrBusy) return;
+      if (!screenCaptureSupported()) {
+        showCaptureMsg('이 환경에서는 화면 캡처가 제한돼요. 카메라 촬영이나 이미지 불러오기/붙여넣기를 써 주세요.');
+        return;
+      }
+      var req;
+      try {
+        req = navigator.mediaDevices.getDisplayMedia({ video: { cursor: 'never' }, audio: false });
+      } catch (err) {
+        showCaptureMsg(friendlyCaptureError(err));
+        return;
+      }
+      Promise.resolve(req).then(function (stream) {
+        if (!stream) { showCaptureMsg('화면 캡처가 취소되었어요. 캡처할 판매 화면을 고르고 [공유]를 눌러 주세요.'); return; }
+        return grabStreamFrame(stream).then(function (file) {
+          return runOcr(file, 'screen');
+        }, function (err) {
+          try { stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e1) {} }); } catch (e2) {}
+          showCaptureMsg(friendlyCaptureError(err));
+        });
+      }, function (err) {
+        showCaptureMsg(friendlyCaptureError(err));
+      }).catch(function () {});
+    }
+    function firstImageFile(list) {
+      if (!list) return null;
+      for (var i = 0; i < list.length; i++) {
+        var f = list[i];
+        if (f && /^image\//i.test(f.type || '')) return f;
+      }
+      return null;
+    }
+    function releaseOcrState() {
+      if (ocrState && ocrState.previewUrl) { try { URL.revokeObjectURL(ocrState.previewUrl); } catch (e) {} }
+      ocrState = null;
+    }
+    function canRecapture() { return screenCaptureSupported(); }
+    function recaptureBtnHTML() {
+      return canRecapture() ? '<button type="button" class="btn" id="ocrRecapture">🖥️ 다시 캡처</button>' : '';
+    }
+    function bindRecapture(btn) {
+      if (btn) btn.addEventListener('click', function () { captureScreen(); });
+    }
+
     body.addEventListener('input', function (e) { onReviewInput(e); });
     body.addEventListener('change', function (e) { onReviewInput(e); });
+    body.addEventListener('dragover', function (e) {
+      if (ocrState || ocrBusy) return;
+      e.preventDefault(); body.classList.add('ocr-drop-on');
+    });
+    body.addEventListener('dragleave', function (e) {
+      if (e.target === body) body.classList.remove('ocr-drop-on');
+    });
+    body.addEventListener('drop', function (e) {
+      if (ocrState || ocrBusy) return;
+      e.preventDefault(); body.classList.remove('ocr-drop-on');
+      var dt = e.dataTransfer; if (!dt) return;
+      var f = firstImageFile(dt.files);
+      if (f) runOcr(f, 'drop');
+      else showCaptureMsg('이미지 파일만 올려 주세요. (PNG · JPG 등)');
+    });
+    function onDocPaste(e) {
+      if (!document.body.contains(m.el)) { document.removeEventListener('paste', onDocPaste); return; }
+      if (ocrState || ocrBusy) return;
+      var cd = e.clipboardData || window.clipboardData; if (!cd) return;
+      var files = [];
+      if (cd.items) { for (var i = 0; i < cd.items.length; i++) { var it = cd.items[i]; if (it && it.kind === 'file' && it.getAsFile) { var f = it.getAsFile(); if (f) files.push(f); } } }
+      if (!files.length && cd.files) { for (var j = 0; j < cd.files.length; j++) files.push(cd.files[j]); }
+      var img = firstImageFile(files);
+      if (img) { e.preventDefault(); runOcr(img, 'paste'); }
+    }
+    document.addEventListener('paste', onDocPaste);
 
     function renderPick() {
-      body.innerHTML = '<p class="muted" style="font-size:13px;line-height:1.5">안경원 판매 프로그램의 판매 화면을 캡처한 이미지를 올려 주세요.<br>이미지는 이 기기 안에서만 OCR 처리되며 서버·외부로 전송되지 않습니다.</p>' +
+      ocrBusy = false;
+      body.classList.remove('ocr-drop-on');
+      body.innerHTML = '<p class="muted" style="font-size:13px;line-height:1.5">안경원 판매 프로그램의 판매 화면을 <b>직접 캡처</b>하거나 <b>카메라로 촬영</b>해 올려 주세요.<br>이미지는 이 기기 안에서만 OCR 처리되며 서버·외부로 전송되지 않습니다.</p>' +
+        '<div class="ocr-source-grid" style="margin-top:10px">' +
+          '<button type="button" class="btn key ocr-src-btn" id="ocrScreenBtn"><span class="ocr-src-ico">🖥️</span><span>화면 캡처<small>PC · 브라우저</small></span></button>' +
+          '<button type="button" class="btn ocr-src-btn" id="ocrCameraBtn"><span class="ocr-src-ico">📷</span><span>카메라 촬영<small>모바일</small></span></button>' +
+          '<label class="btn ocr-src-btn" id="ocrFileLabel"><span class="ocr-src-ico">📁</span><span>이미지 불러오기<small>파일 선택</small></span>' +
+            '<input type="file" id="ocrFile" accept="image/*" hidden></label>' +
+        '</div>' +
+        '<input type="file" id="ocrCameraInput" accept="image/*" capture="environment" hidden>' +
+        '<div id="ocrPickMsg" class="ocr-msg" role="status" aria-live="polite"></div>' +
+        '<div class="faint" style="margin-top:8px">드래그앤드롭 · 클립보드 붙여넣기(Ctrl+V)도 됩니다.</div>' +
         '<div class="review-block" style="margin-top:10px">' +
-        '<input type="file" id="ocrFile" accept="image/*" style="min-height:44px;padding:8px">' +
-        '<p class="faint" style="margin-top:6px">인식 항목: 고객/검사/판매 담당 · 날짜 · R/L 처방(SPH·CYL·AXIS·원용PD·ADD·근용PD·교반) · 나안/교정 VA · 상품코드/상품명/수량/판매가/비고</p></div>' +
+        '<p class="faint">인식 항목: 고객/검사/판매 담당 · 날짜 · R/L 처방(SPH·CYL·AXIS·원용PD·ADD·근용PD·교반) · 나안/교정 VA · 상품코드/상품명/수량/판매가/비고</p></div>' +
         '<div class="faint">Tip: 화면 전체가 선명하게 보이는 캡처일수록 정확도가 높습니다. 결과는 반드시 검수 후 적용됩니다.</div>';
       foot.innerHTML = '<button type="button" class="btn" data-close>닫기</button>';
       foot.querySelector('[data-close]').addEventListener('click', function () { m.close(); });
+      body.querySelector('#ocrScreenBtn').addEventListener('click', captureScreen);
+      body.querySelector('#ocrCameraBtn').addEventListener('click', function () {
+        var inp = document.getElementById('ocrCameraInput'); if (inp) inp.click();
+      });
+      body.querySelector('#ocrCameraInput').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (f) runOcr(f, 'camera');
+      });
       body.querySelector('#ocrFile').addEventListener('change', function (e) {
-        var f = e.target.files && e.target.files[0]; if (f) runOcr(f);
+        var f = e.target.files && e.target.files[0];
+        if (f) runOcr(f, 'file');
       });
     }
 
-    async function runOcr(file) {
+    async function runOcr(file, source) {
+      if (ocrBusy) return;
+      ocrBusy = true;
+      releaseOcrState();
       var previewUrl = URL.createObjectURL(file);
+      body.classList.remove('ocr-drop-on');
       body.innerHTML = '<img class="ocr-img" src="' + previewUrl + '" alt="">' +
         '<div class="ocr-progress"><div class="pct" id="ocrPct">0%</div><div class="bar"><i id="ocrBar"></i></div><div class="muted" id="ocrStage">OCR 엔진 준비 중…</div></div>';
-      foot.innerHTML = '<button type="button" class="btn" data-close>취소</button>';
+      foot.innerHTML = '<button type="button" class="btn" data-close>취소</button>' +
+        (source === 'screen' ? recaptureBtnHTML() : '');
       foot.querySelector('[data-close]').addEventListener('click', function () { m.close(); });
+      if (source === 'screen') bindRecapture(foot.querySelector('#ocrRecapture'));
       try {
         var t0 = performance.now();
         var ocr = await RxOCR.recognize(file, function (p) {
@@ -1835,13 +2403,17 @@
         }
         ocrState = {
           file: file, previewUrl: previewUrl, parsed: parsed, ocr: ocr, elapsed: Math.round((performance.now() - t0) / 100) / 10,
-          review: buildOcrReview(parsed, matchRes.results || []), page: 0
+          review: buildOcrReview(parsed, matchRes.results || []), page: 0, source: source || ''
         };
+        ocrBusy = false;
         renderReview();
       } catch (err) {
+        ocrBusy = false;
+        if (previewUrl) { try { URL.revokeObjectURL(previewUrl); } catch (e0) {} }
         body.innerHTML = renderOcrError(err);
-        foot.innerHTML = '<button type="button" class="btn" data-close>닫기</button>';
+        foot.innerHTML = '<button type="button" class="btn" data-close>닫기</button>' + recaptureBtnHTML();
         foot.querySelector('[data-close]').addEventListener('click', function () { m.close(); });
+        bindRecapture(foot.querySelector('#ocrRecapture'));
         body.querySelector('#ocrRetry').addEventListener('click', renderPick);
       }
     }
@@ -1884,6 +2456,7 @@
       });
       return {
         date: parsed.meta.date || todayISO(),
+        dob: formatDobValue(parsed.meta.dob || ''),
         rx: {
           r: { sph: r.sph || '', cyl: r.cyl || '', axis: r.axis || '', far_pd: r.far_pd || '', add: r.add || '', near_pd: r.near_pd || '', prism: r.prism || '', va: r.va || '' },
           l: { sph: l.sph || '', cyl: l.cyl || '', axis: l.axis || '', far_pd: l.far_pd || '', add: l.add || '', near_pd: l.near_pd || '', prism: l.prism || '', va: l.va || '' }
@@ -1915,6 +2488,7 @@
       }
       h += '<div class="review-block"><h4>기본 정보</h4><div class="review-grid">' +
         '<label class="field"><span class="lbl">Date (판매일)</span><input type="date" id="orvDate" value="' + esc(rv.date) + '"></label>' +
+        '<label class="field"><span class="lbl">D.O.B</span><input type="text" id="orvDob" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD (예: 19880430)" value="' + esc(rv.dob || '') + '"></label>' +
         '</div><div class="faint" style="margin-top:6px">' + [meta.sale_date ? '판매일자 ' + meta.sale_date : '', meta.exam_date ? '검사일자 ' + meta.exam_date : '', meta.exam_staff ? '검사담당 ' + meta.exam_staff : '', meta.sale_staff ? '판매담당 ' + meta.sale_staff : ''].filter(Boolean).map(esc).join(' · ') + '</div></div>';
 
       // prescription review
@@ -1953,9 +2527,10 @@
       });
       h += '<p class="faint">OCR이 잘못 읽은 값은 위에서 직접 고친 뒤 [적용]을 눌러 주세요. OCR은 자동 확정하지 않습니다.</p>';
       body.innerHTML = h;
-      foot.innerHTML = '<button type="button" class="btn" data-close>취소</button><button type="button" class="btn" id="ocrAgain">다른 이미지</button><button type="button" class="btn key" id="ocrApply">검수 완료 · 적용</button>';
+      foot.innerHTML = '<button type="button" class="btn" data-close>취소</button>' + recaptureBtnHTML() + '<button type="button" class="btn" id="ocrAgain">다른 이미지</button><button type="button" class="btn key" id="ocrApply">검수 완료 · 적용</button>';
       foot.querySelector('[data-close]').addEventListener('click', function () { m.close(); });
-      foot.querySelector('#ocrAgain').addEventListener('click', function () { if (ocrState && ocrState.previewUrl) URL.revokeObjectURL(ocrState.previewUrl); ocrState = null; renderPick(); });
+      bindRecapture(foot.querySelector('#ocrRecapture'));
+      foot.querySelector('#ocrAgain').addEventListener('click', function () { releaseOcrState(); renderPick(); });
       foot.querySelector('#ocrApply').addEventListener('click', applyReview);
 
     }
@@ -1965,6 +2540,7 @@
       var rv = ocrState.review;
       var t = e.target;
       if (t.id === 'orvDate') { rv.date = t.value; return; }
+      if (t.id === 'orvDob') { rv.dob = applyDobMask(t); return; }
       if (t.dataset.rxeye) { rv.rx[t.dataset.rxeye][t.dataset.rxfield] = t.value.trim(); return; }
       var card = t.closest('[data-oitem]');
       if (!card) return;
@@ -2016,6 +2592,7 @@
       // apply into receipt
       var r = S.receipt;
       r.date = rv.date || r.date;
+      if (rv.dob != null && rv.dob !== '') r.customer.dob = formatDobValue(rv.dob);
       ['r', 'l'].forEach(function (eye) {
         RX_FIELDS.forEach(function (f) { r.prescription[eye][f] = rv.rx[eye][f] || ''; });
       });
@@ -2053,7 +2630,7 @@
           remark: it.remark || '', qty: Math.max(1, parseInt(it.qty, 10) || 1), price: Math.max(0, parseInt(it.price, 10) || 0), base_price: null
         };
       });
-      if (ocrState.previewUrl) URL.revokeObjectURL(ocrState.previewUrl);
+      releaseOcrState();
       m.close();
       renderSaleForm();
       markDirty(true);
@@ -2090,6 +2667,10 @@
       var init = window.initialData || await api('api/load');
       if (init && init.default_lens_note && !S.receipt.lens_note) S.receipt.lens_note = init.default_lens_note;
     } catch (e) { /* ignore */ }
+    try {
+      var tplRes = await api('api/lens-templates');
+      customLensTemplates = (tplRes.items || []).slice();
+    } catch (e) { customLensTemplates = []; }
 
     if (window.ResizeObserver && previewEl) {
       var ro = new ResizeObserver(function () { fitReceipt(); });
