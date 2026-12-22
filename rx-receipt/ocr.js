@@ -14,7 +14,7 @@
 (function (global) {
   'use strict';
 
-  var OCR_BUILD = 'OCR v6';
+  var OCR_BUILD = 'OCR v7';
   var VENDOR = 'vendor/tesseract/';
   var LANGS = 'kor+eng';
   var WORKER_ID = 1;
@@ -387,6 +387,101 @@
     });
   }
 
+  /* 재스크린샷·여백 캡처 대응: 화면에 띄운 판매화면 사진을 다시 스샷 찍으면 상하좌우에 앱 배경·
+   * 상태표시줄·대화 입력창·여백이 붙어 판매 화면이 작아진다. 그러면 1차 전체 OCR 이 흐려지고
+   * 표 영역 크롭 좌표도 어긋나 상품/처방이 통째로 누락된다(예: 세로 폰 스샷 1080×2400).
+   * 그래서 OCR 전에 배경 여백을 잘라내 판매 화면 부분만 남긴다.
+   *  - 가장자리 밝기 중앙값을 배경으로 보고, 그와 18 이상 다른 픽셀을 '내용'으로 본다.
+   *  - 균일한 테두리 줄(내용 0.4% 미만)은 잘라낸다.
+   *  - 세로로 빈 줄(내용 0.3% 미만)이 화면 높이의 6% 이상 이어지며 블록이 나뉘면(상태표시줄·
+   *    헤더·입력창 등) 가장 큰 내용 블록만 남긴다(가로 범위도 내용 열로 좁힘).
+   *  - 원본 판매화면 스크린샷처럼 여백이 거의 없으면 아무것도 자르지 않는다(기존 동작 유지). */
+  function detectContentCrop(img, w, h) {
+    try {
+      var maxDim = 320;
+      var s = Math.min(1, maxDim / Math.max(w, h));
+      var tw = Math.max(1, Math.round(w * s)), th = Math.max(1, Math.round(h * s));
+      if (tw < 40 || th < 40) return null;
+      var tc = document.createElement('canvas'); tc.width = tw; tc.height = th;
+      var tx = tc.getContext('2d', { willReadFrequently: true });
+      if (!tx) return null;
+      tx.drawImage(img, 0, 0, tw, th);
+      var d = tx.getImageData(0, 0, tw, th).data;
+      var lum = new Float32Array(tw * th);
+      for (var i = 0, p = 0; i < lum.length; i++, p += 4) lum[i] = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+      var edge = [];
+      for (var ex = 0; ex < tw; ex++) { edge.push(lum[ex]); edge.push(lum[(th - 1) * tw + ex]); }
+      for (var ey = 0; ey < th; ey++) { edge.push(lum[ey * tw]); edge.push(lum[ey * tw + tw - 1]); }
+      edge.sort(function (a, b) { return a - b; });
+      var bg = edge[Math.floor(edge.length / 2)];
+      var T = 18;
+      var rowFrac = new Float32Array(th), colCnt = new Float32Array(tw);
+      for (var yy = 0; yy < th; yy++) {
+        var rc = 0;
+        for (var xx = 0; xx < tw; xx++) {
+          if (Math.abs(lum[yy * tw + xx] - bg) > T) { rc++; colCnt[xx]++; }
+        }
+        rowFrac[yy] = rc / tw;
+      }
+      var y0 = 0, y1 = th;
+      while (y0 < y1 && rowFrac[y0] < 0.004) y0++;
+      while (y1 > y0 && rowFrac[y1 - 1] < 0.004) y1--;
+      var colFrac = new Float32Array(tw);
+      for (var cx = 0; cx < tw; cx++) colFrac[cx] = colCnt[cx] / th;
+      var x0 = 0, x1 = tw;
+      while (x0 < x1 && colFrac[x0] < 0.004) x0++;
+      while (x1 > x0 && colFrac[x1 - 1] < 0.004) x1--;
+      var tw2 = x1 - x0, th2 = y1 - y0;
+      if (tw2 < 20 || th2 < 20) return null;
+      var trimArea = (tw2 * th2) / (tw * th);
+      /* 잘라낸 영역 안에서 빈 줄 기준으로 세로 블록 나누기 */
+      var rowCnt = new Float32Array(th2);
+      for (var ry = y0; ry < y1; ry++) {
+        var c = 0;
+        for (var rx = x0; rx < x1; rx++) if (Math.abs(lum[ry * tw + rx] - bg) > T) c++;
+        rowCnt[ry - y0] = c;
+      }
+      var gapMin = Math.max(1, Math.round(th2 * 0.06));
+      function nonEmpty(r) { return rowCnt[r] / tw2 >= 0.003; }
+      var blocks = [];
+      var r = 0;
+      while (r < th2) {
+        if (!nonEmpty(r)) { r++; continue; }
+        var bStart = r, last = r, gap = 0; r++;
+        while (r < th2) {
+          if (nonEmpty(r)) { last = r; gap = 0; r++; }
+          else { gap++; if (gap >= gapMin) break; r++; }
+        }
+        blocks.push([bStart, last + 1]);
+      }
+      if (!blocks.length) return null;
+      var best = blocks[0];
+      for (var bi = 1; bi < blocks.length; bi++) if (blocks[bi][1] - blocks[bi][0] > best[1] - best[0]) best = blocks[bi];
+      var bH = best[1] - best[0];
+      var bestFrac = bH / th2;
+      if (trimArea > 0.93 && bestFrac > 0.5) return null;   /* 여백 거의 없는 원본 스크린샷 — 그대로 둔다 */
+      var useBlock = blocks.length > 1 && bestFrac < 0.8;
+      var ry0 = y0 + (useBlock ? best[0] : 0), ry1 = y0 + (useBlock ? best[1] : th2);
+      var rx0 = x0, rx1 = x1;
+      if (useBlock) {
+        var bx0 = x1, bx1 = x0;
+        for (var bx = x0; bx < x1; bx++) {
+          var cc = 0;
+          for (var by = ry0; by < ry1; by++) if (Math.abs(lum[by * tw + bx] - bg) > T) cc++;
+          if (cc / bH >= 0.01) { if (bx < bx0) bx0 = bx; if (bx + 1 > bx1) bx1 = bx + 1; }
+        }
+        if (bx1 - bx0 > tw2 * 0.2) { rx0 = bx0; rx1 = bx1; }
+      }
+      var cw = rx1 - rx0, ch = ry1 - ry0;
+      if (cw < tw * 0.15 || ch < th * 0.10) return null;
+      if ((cw * ch) / (tw * th) > 0.93) return null;
+      var kx = w / tw, ky = h / th;
+      var nx0 = Math.round(rx0 * kx), nx1 = Math.round(rx1 * kx), ny0 = Math.round(ry0 * ky), ny1 = Math.round(ry1 * ky);
+      if (nx1 - nx0 < w * 0.15 || ny1 - ny0 < h * 0.10) return null;
+      return { x: nx0, y: ny0, w: nx1 - nx0, h: ny1 - ny0 };
+    } catch (e) { return null; }
+  }
+
   async function loadImageCanvas(file) {
     var url = await readFileAsDataUrl(file);   // data: URL — blob: URL 을 쓰지 않는다
     var img = await new Promise(function (resolve, reject) {
@@ -397,19 +492,27 @@
     });
     var w = img.naturalWidth || img.width;
     var h = img.naturalHeight || img.height;
-    var scale = Math.max(2, 1800 / w);
-    if (w * scale > 2800) scale = 2800 / w;
-    if (h * scale > 2800) scale = Math.min(scale, 2800 / h);
+    /* 여백·재스크린샷이 있으면 판매 화면 부분만 잘라 OCR 정확도를 지킨다 */
+    var crop = detectContentCrop(img, w, h);
+    var sx = crop ? crop.x : 0, sy = crop ? crop.y : 0, sw = crop ? crop.w : w, sh = crop ? crop.h : h;
+    var scale = Math.max(2, 1800 / sw);
+    if (sw * scale > 2800) scale = 2800 / sw;
+    if (sh * scale > 2800) scale = Math.min(scale, 2800 / sh);
+    if (crop) {
+      /* 여백을 잘라 낸 재스크린샷은 판매 화면 부분을 원본 스크린샷과 같은 2800px 폭으로 올린다 */
+      var cs = Math.min(2800 / sw, 2800 / sh);
+      if (cs > scale) scale = cs;
+    }
     if (scale < 1) scale = 1;
     var c = document.createElement('canvas');
-    c.width = Math.round(w * scale);
-    c.height = Math.round(h * scale);
+    c.width = Math.round(sw * scale);
+    c.height = Math.round(sh * scale);
     var ctx = c.getContext('2d');
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(img, 0, 0, c.width, c.height);
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
     // grayscale for cleaner OCR
     var data = ctx.getImageData(0, 0, c.width, c.height);
     var a = data.data;
@@ -419,7 +522,7 @@
     }
     invertDarkBackdrop(a, c.width, c.height);
     ctx.putImageData(data, 0, 0);
-    return { canvas: c, width: c.width, height: c.height, scale: scale };
+    return { canvas: c, width: c.width, height: c.height, scale: scale, crop: crop, origW: w, origH: h };
   }
 
   /* 어두운 배경(예: 판매 화면의 진한 파란 표 헤더) 위 흰 글자는 Tesseract가 '반전된 글자'로
@@ -497,6 +600,7 @@
       width: loaded.width,
       height: loaded.height,
       scale: loaded.scale,
+      crop: loaded.crop || null,
     };
   }
 
@@ -1001,6 +1105,7 @@
     s = s.replace(/(^|[\s(])(1[4-9]\d)(?=$|[\s)])/g, function (m, p1, p2) { return p1 + p2.charAt(0) + '.' + p2.slice(1); });
     // 흔한 렌즈 용어 오인
     s = s.replace(/여별/g, '여벌');
+    s = s.replace(/^니콜(?=\s|$)/, '니콘');
     s = s.replace(/BLuv|BLUv|BLuv/gi, 'BLUV');
     s = s.replace(/\b(Ecc|ECC|ecc|Eec)\s*[Uu][Vv]\b/g, 'ECC UV');
     s = s.replace(/블랙[메에]디션\s*[S65５s]?/g, '블랙에디션S');
@@ -1267,21 +1372,22 @@
       '약관미동의': 1, '미동의': 1, '판매관리': 1, '판매등록': 1, '리마스터': 1
     };
     var top = (fullLines || []).slice().sort(byYc).filter(function (l) { return l.y0 < fullH * 0.16; });
-    top.forEach(function (l) {
+    var anchorIdx = -1;
+    top.forEach(function (l, li) {
       var ws = (l.words || []).filter(function (w) { return w.x0 < boundary; });
       ws.forEach(function (w) {
         var t = compact(fw2ascii(w.text));
         if (!out.custom_number && /^\d{8}$/.test(t)) out.custom_number = t;
         if (!out.gender && /^(남자|여자|남|여)$/.test(t)) out.gender = t;
       });
+      if (anchorIdx < 0 && (out.custom_number || out.gender)) anchorIdx = li;
     });
-    var nameTokens = null;
-    for (var i = 0; i < top.length; i++) {
-      var l = top[i];
+    /* 한 줄에서 고객명 후보 낱말을 뽑는다. 상단 브레드크럼/도구막대 낱말은 제외. */
+    function nameFromLine(l) {
       var ws = (l.words || []).filter(function (w) { return w.x0 < boundary && w.x1 <= boundary + fullW * 0.03; });
-      if (!ws.length) continue;
+      if (!ws.length) return null;
       var rawAll = ws.map(function (w) { return compact(fw2ascii(w.text)); });
-      if (rawAll.indexOf('>') >= 0) continue;      // 상단 breadcrumb 줄
+      if (rawAll.indexOf('>') >= 0) return null;      // 상단 breadcrumb 줄
       var cand = [];
       ws.forEach(function (w) {
         var t = fw2ascii(w.text).trim();
@@ -1292,12 +1398,23 @@
         if (/^(남자|여자|남|여)$/.test(c)) return;
         var plain = c.replace(/^[^0-9A-Za-z가-힣]+|[^0-9A-Za-z가-힣]+$/g, '');
         if (!plain) return;
+        /* 상단 메뉴/도구막대 낱말(판매관리·판매등록(리마스터)·기록조회 등)은 고객명이 아니다 */
+        if (/판매관|판매등|리마스터|리마스타|기록조회|기둑조회|비회원|단순상담|영수증|담당자|조회|저장|입력|출력|닫기|메뉴|^판매$|^등록$|^관리$/.test(plain)) return;
         if (/^[가-힣]$/.test(plain)) { cand.push({ t: t, plain: plain, hangul1: true }); return; }
         if (plain.length < 2) return;
         if (!/[A-Za-z가-힣]/.test(plain)) return;
         cand.push({ t: t, plain: plain, hangul1: false });
       });
-      if (cand.length) { nameTokens = cand; break; }
+      return cand.length ? cand : null;
+    }
+    /* 고객번호/성별 줄 바로 위 줄을 우선 고객명 줄로 본다(도구막대 줄 오인 방지), 없으면 기존 순서대로. */
+    var nameTokens = null;
+    var order = [];
+    if (anchorIdx > 0) for (var pi = anchorIdx - 1; pi >= 0; pi--) order.push(pi);
+    for (var qi = 0; qi < top.length; qi++) if (qi !== anchorIdx && order.indexOf(qi) < 0) order.push(qi);
+    for (var oi = 0; oi < order.length; oi++) {
+      var cand2 = nameFromLine(top[order[oi]]);
+      if (cand2) { nameTokens = cand2; break; }
     }
     if (nameTokens) {
       if (nameTokens.every(function (x) { return x.hangul1; })) {
@@ -1371,6 +1488,12 @@
       var altRx = parseRxBlocks(altLines, fullW, fullH);
       if (altRx.found && (!rx.date || altRx.date === rx.date)) mergeRxSigns(rx, altRx);
     }
+    if (useMain && !rx.found) {
+      /* 정밀 크롭 패스에서 처방 행을 못 찾으면 전체 패스에서 다시 찾는다 */
+      var altLines0 = clipLinesToRect(fullLines, fullRect || { x0: 0, y0: 0, x1: fullW, y1: fullH });
+      var altRx0 = parseRxBlocks(altLines0.length ? altLines0 : fullLines, fullW, fullH);
+      if (altRx0.found) rx = altRx0;
+    }
     out.prescription = { r: rx.r, l: rx.l };
     if (rx.date) {
       if (!out.meta.exam_date) out.meta.exam_date = rx.date;
@@ -1381,6 +1504,18 @@
 
     /* ---- purchase list ---- */
     out.items = parseItemsFromLines(mainLines, mainW, mainH);
+    if (!out.items.length && useMain) {
+      /* 정밀 크롭 좌표가 어긋나 상품이 통째로 비면 전체 패스(표 영역 클립 → 전체)로 재시도 */
+      var fbRect = fullRect || { x0: 0, y0: 0, x1: fullW, y1: fullH };
+      var fbLines = clipLinesToRect(fullLines, fbRect);
+      var fbItems = parseItemsFromLines(fbLines, fullW, fullH);
+      if (!fbItems.length && fbLines.length !== fullLines.length) fbItems = parseItemsFromLines(fullLines, fullW, fullH);
+      if (fbItems.length) {
+        out.items = fbItems;
+        out.engine.mainPass = false;
+        out.engine.mainFallback = 'full';
+      }
+    }
 
     /* ---- totals ---- */
     out.totals = parseTotalsFromLines(mainLines.concat(fullLines));
@@ -1413,6 +1548,7 @@
     normalizeNum: normalizeNum,
     normalizeProductName: normalizeProductName,
     computeMainRect: computeMainRect,
+    detectContentCrop: detectContentCrop,
     helpers: { findLabel: findLabel, chunksByGap: chunksByGap, compact: compact },
     engineMode: function () { return sharedEngine ? sharedEngine.mode : null; },
     lastDiag: function () { return lastDiag; },
