@@ -221,28 +221,79 @@
   /* IndexedDB                                                              */
   /* ====================================================================== */
   var dbPromise = null;
+  function ensureStores(db) {
+    if (!db.objectStoreNames.contains('products')) db.createObjectStore('products', { keyPath: 'id', autoIncrement: true });
+    if (!db.objectStoreNames.contains('price_history')) db.createObjectStore('price_history', { keyPath: 'id', autoIncrement: true });
+    if (!db.objectStoreNames.contains('customers')) db.createObjectStore('customers', { keyPath: 'id', autoIncrement: true });
+    if (!db.objectStoreNames.contains('receipts')) db.createObjectStore('receipts', { keyPath: 'id', autoIncrement: true });
+    if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+    if (!db.objectStoreNames.contains('lens_templates')) db.createObjectStore('lens_templates', { keyPath: 'id', autoIncrement: true });
+  }
+  function bindVersionChange(db) {
+    try {
+      db.onversionchange = function () {
+        try { db.close(); } catch (e) {}
+        dbPromise = null; // 다음 호출 때 새 버전으로 다시 연다
+      };
+    } catch (e) {}
+  }
   function openDB() {
     if (dbPromise) return dbPromise;
+    var req;
+    try { req = global.indexedDB.open(DB_NAME, DB_VER); }
+    catch (e) { return Promise.reject(e); }
     dbPromise = new Promise(function (resolve, reject) {
-      var req = global.indexedDB.open(DB_NAME, DB_VER);
-      req.onupgradeneeded = function () {
+      var done = false;
+      var blockTimer = null;
+      function failBlocked(ms) {
+        if (done) return;
+        if (blockTimer) return;
+        blockTimer = setTimeout(function () {
+          if (done) return;
+          done = true;
+          dbPromise = null;
+          var err = new Error('저장소가 다른 창에서 사용 중입니다. 열려 있는 창을 닫고 새로고침해 주세요.');
+          err.blocked = true;
+          reject(err);
+        }, ms);
+      }
+      // 안전망: onblocked 이벤트가 오지 않고 조용히 큐에만 쌓이는 경우까지 포함해
+      // 0.8초 안에 열리지 않으면 실패로 돌려 앱이 멈추지 않게 한다.
+      var hardTimer = setTimeout(function () { failBlocked(0); }, 800);
+      req.onupgradeneeded = function () { ensureStores(req.result); };
+      req.onsuccess = function () {
         var db = req.result;
-        if (!db.objectStoreNames.contains('products')) db.createObjectStore('products', { keyPath: 'id', autoIncrement: true });
-        if (!db.objectStoreNames.contains('price_history')) db.createObjectStore('price_history', { keyPath: 'id', autoIncrement: true });
-        if (!db.objectStoreNames.contains('customers')) db.createObjectStore('customers', { keyPath: 'id', autoIncrement: true });
-        if (!db.objectStoreNames.contains('receipts')) db.createObjectStore('receipts', { keyPath: 'id', autoIncrement: true });
-        if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
-        if (!db.objectStoreNames.contains('lens_templates')) db.createObjectStore('lens_templates', { keyPath: 'id', autoIncrement: true });
+        bindVersionChange(db);
+        if (done) { dbPromise = Promise.resolve(db); return; } // 막혔던 업그레이드가 뒤늦게 성공한 경우
+        done = true; clearTimeout(hardTimer);
+        resolve(db);
       };
-      req.onsuccess = function () { resolve(req.result); };
-      req.onerror = function () { reject(req.error || new Error('IndexedDB를 열 수 없습니다.')); };
+      req.onerror = function () {
+        if (done) return;
+        done = true; clearTimeout(hardTimer); dbPromise = null;
+        reject(req.error || new Error('IndexedDB를 열 수 없습니다.'));
+      };
+      // 다른 탭(업그레이드 전에 열어 둔 예전 탭 등)이 DB 연결을 잡고 있으면 버전 업그레이드가
+      // 무한정 막힌다. 이때는 잠시 뒤 실패로 돌려 API가 영원히 기다리지 않게 하고
+      // (드롭다운·기본 문구는 정적 데이터로 이미 그려짐), 요청 자체는 살려 두어 예전 탭이
+      // 닫히면 그때 업그레이드가 성공해 다음 호출부터 정상 동작한다.
+      req.onblocked = function () { failBlocked(200); };
     });
     return dbPromise;
   }
   function reqP(req) { return new Promise(function (resolve, reject) { req.onsuccess = function () { resolve(req.result); }; req.onerror = function () { reject(req.error); }; }); }
-  function store(name, mode) { return openDB().then(function (db) { return db.transaction(name, mode || 'readonly').objectStore(name); }); }
-  function all(name) { return store(name).then(function (st) { return reqP(st.getAll()); }); }
-  function getOne(name, id) { return store(name).then(function (st) { return reqP(st.get(id)); }); }
+  function store(name, mode) {
+    mode = mode || 'readonly';
+    return openDB().then(function (db) {
+      if (!db.objectStoreNames.contains(name)) {
+        if (mode === 'readonly') return null;
+        throw new ApiError(503, '저장소를 준비하는 중입니다. 예전에 열어 둔 창을 닫고 새로고침해 주세요.');
+      }
+      return db.transaction(name, mode).objectStore(name);
+    });
+  }
+  function all(name) { return store(name).then(function (st) { return st ? reqP(st.getAll()) : []; }); }
+  function getOne(name, id) { return store(name).then(function (st) { return st ? reqP(st.get(id)) : undefined; }); }
   function addObj(name, obj) { return store(name, 'readwrite').then(function (st) { return reqP(st.add(obj)); }); }
   function putObj(name, obj) { return store(name, 'readwrite').then(function (st) { return reqP(st.put(obj)); }); }
   function delObj(name, id) { return store(name, 'readwrite').then(function (st) { return reqP(st.delete(id)); }); }

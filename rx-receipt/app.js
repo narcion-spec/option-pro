@@ -2749,13 +2749,27 @@
     initCatalog();
     initAdmin();
 
+    // 저장소(IndexedDB) 응답을 기다리지 않고 먼저 렌더한다.
+    // 매장 견본 6종 드롭다운과 기본 문구는 정적 데이터라 즉시 그릴 수 있고,
+    // 저장소가 막히거나 느려도 화면이 비어 보이지 않게 한다.
+    renderSaleForm();
+    fitReceipt();
+    requestAnimationFrame(fitReceipt);
+
+    function withTimeout(p, ms) {
+      return Promise.race([
+        p,
+        new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms || 4000); })
+      ]);
+    }
+
     // initial data (from mini-app host) — only non-sensitive metadata
     try {
-      var init = window.initialData || await api('api/load');
+      var init = window.initialData || await withTimeout(api('api/load'));
       if (init && init.default_lens_note && !S.receipt.lens_note) S.receipt.lens_note = init.default_lens_note;
     } catch (e) { /* ignore */ }
     try {
-      var tplRes = await api('api/lens-templates');
+      var tplRes = await withTimeout(api('api/lens-templates'));
       customLensTemplates = (tplRes.items || []).slice();
     } catch (e) { customLensTemplates = []; }
 
@@ -2766,7 +2780,9 @@
     window.addEventListener('resize', fitReceipt);
     window.addEventListener('beforeprint', function () { previewEl.innerHTML = buildReceiptHTML(S.receipt); printEl.innerHTML = previewEl.innerHTML; });
 
-    renderSaleForm();
+    setVal('fLensNote', S.receipt.lens_note || '');
+    syncLensPresetSelect();
+    updatePreview();
     fitReceipt();
     requestAnimationFrame(fitReceipt);
   }
