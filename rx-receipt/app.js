@@ -78,6 +78,44 @@
   var customLensTemplates = [];   // 내 문구 (SQLite / IndexedDB 에 영구 저장)
   var LENS_COLORS = { 'FF00B050': '#00B050', 'FFFF0000': '#FF0000', 'FF00B0F0': '#00B0F0' };
   function normNote(v) { return String(v == null ? '' : v).replace(/\r\n?/g, '\n').trim(); }
+  /* SPH/CYL 자동 포맷 (Enter/blur 시 적용)
+     규칙:
+     - 빈 문자열은 '' 유지, 0·00·-0·+0·0.0·PL·Plano → '0.00'
+     - 명시적 부호(+/-)는 보존, 부호가 없으면 '-' (근시) 기본
+     - 소수점이 있으면 2자리 소수로 (예: 2.0 → -2.00, +1.5 → +1.50, .25 → -0.25)
+     - 소수점 없는 정수: 한 자리(1~9)는 디옵터 그대로(2 → -2.00),
+       두 자리 이상(10 이상이거나 0으로 시작)은 1/100 (200 → -2.00, 75 → -0.75, 025 → -0.25, 1050 → -10.50)
+     - 숫자로 해석할 수 없는 값은 깨뜨리지 않고 공백만 제거해 그대로 둔다 */
+  function formatRxPower(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    // 전각 숫자·부호와 유니코드 마이너스 정규화 후 공백 제거
+    s = s.replace(/[\uFF0B]/g, '+').replace(/[\uFF0D\u2212\u2010-\u2015]/g, '-')
+         .replace(/[\uFF10-\uFF19]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+         .replace(/\s+/g, '');
+    if (/^(pl|plano)$/i.test(s)) return '0.00';
+    var m = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))$/.exec(s);
+    if (!m) return s;
+    var sign = m[1];
+    var intPart = m[2] != null ? m[2] : '0';
+    var fracPart = m[4] != null ? m[4] : (m[3] != null ? m[3] : null);
+    var hasDot = (m[3] != null) || (m[4] != null);
+    var num;
+    if (hasDot) {
+      num = parseFloat(intPart + '.' + (fracPart || '0'));
+    } else {
+      var n = parseInt(intPart, 10);
+      if (n === 0) num = 0;
+      else if (n < 10 && !/^0/.test(intPart)) num = n;
+      else num = n / 100;
+    }
+    if (!isFinite(num) || num === 0) return '0.00';
+    var outSign = (sign === '+') ? '+' : '-';
+    var rounded = Math.round(Math.abs(num) * 100) / 100;
+    return outSign + rounded.toFixed(2);
+  }
+  window.__rxFormatPower = formatRxPower;
+
   /* D.O.B 마스크: 숫자 8자리 → YYYY-MM-DD (입력 중에도 자연스럽게 단계별 포맷) */
   function formatDobValue(v) {
     var d = String(v == null ? '' : v).replace(/\D/g, '').slice(0, 8);
@@ -824,13 +862,36 @@
       });
     }
 
+    var rxInputEls = Array.prototype.slice.call(document.querySelectorAll('.rx-input input'));
     ['r', 'l'].forEach(function (eye) {
       RX_FIELDS.forEach(function (f) {
         var el = $('rx-' + eye + '-' + f);
         if (!el) return;
+        function syncRx(maybeFormat) {
+          if (maybeFormat && (f === 'sph' || f === 'cyl')) {
+            var formatted = formatRxPower(el.value);
+            if (el.value !== formatted) el.value = formatted;
+          }
+          S.receipt.prescription[eye][f] = el.value.trim();
+          renderRxErrors(); markDirty(); updatePreview();
+        }
         el.addEventListener('input', function () {
           S.receipt.prescription[eye][f] = el.value.trim();
           renderRxErrors(); markDirty(); updatePreview();
+        });
+        el.addEventListener('blur', function () { syncRx(true); });
+        el.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+          e.preventDefault();
+          syncRx(true);
+          var idx = rxInputEls.indexOf(el);
+          var next = idx >= 0 ? rxInputEls[idx + 1] : null;
+          if (next) {
+            next.focus();
+            try { next.select(); } catch (e2) {}
+          } else {
+            el.blur();
+          }
         });
       });
     });
