@@ -230,6 +230,7 @@
     } else {
       parts.push('category=');
     }
+    if (st.category === 'Contact Lens' && st.clsub) parts.push('clsub=' + encodeURIComponent(st.clsub));
     if (st.brand) parts.push('brand=' + encodeURIComponent(st.brand));
     if (st.refr && LENS_CHIP_SUB[st.category]) parts.push('refr=' + encodeURIComponent(st.refr));
     return parts.join('&');
@@ -271,16 +272,65 @@
     });
     return { brands: brands, refrs: refrs };
   }
-  function subChipsHTML(cs, brandKey, refrVal, brandAttr, refrAttr) {
-    var bh = '<button type="button" class="chip' + (!brandKey ? ' on' : '') + '" ' + brandAttr + '="">전체</button>' +
-      cs.brands.map(function (b) {
+  function brandChipsHTML(brands, brandKey, brandAttr) {
+    return '<button type="button" class="chip' + (!brandKey ? ' on' : '') + '" ' + brandAttr + '="">전체</button>' +
+      brands.map(function (b) {
         return '<button type="button" class="chip' + (b.on ? ' on' : '') + '" ' + brandAttr + '="' + esc(b.value) + '">' + esc(b.label) + ' <span class="faint">' + b.count + '</span></button>';
       }).join('');
+  }
+  function subChipsHTML(cs, brandKey, refrVal, brandAttr, refrAttr) {
+    var bh = brandChipsHTML(cs.brands, brandKey, brandAttr);
     var rh = '<button type="button" class="chip' + (!refrVal ? ' on' : '') + '" ' + refrAttr + '="">전체</button>' +
       cs.refrs.map(function (r) {
         return '<button type="button" class="chip' + (r.on ? ' on' : '') + '" ' + refrAttr + '="' + esc(r.value) + '">' + esc(r.label) + ' <span class="faint">' + r.count + '</span></button>';
       }).join('');
     return { brand: bh, refr: rh };
+  }
+  /* Contact Lens(투명/컬러) 회사 칩 */
+  function clBrandState(facets, clsub, brandKey) {
+    var cf = (facets && facets.cl_facets) || [];
+    var bmap = {};
+    cf.forEach(function (f) {
+      if (clsub && f.sub !== clsub) return;
+      var bk = normBrandKey(f.brand);
+      var e = bmap[bk];
+      if (!e) { e = bmap[bk] = { key: bk, count: 0, labels: {} }; }
+      e.count += f.count;
+      var lbl = String(f.brand == null ? '' : f.brand).replace(/\s+/g, ' ').trim();
+      if (lbl) e.labels[lbl] = (e.labels[lbl] || 0) + f.count;
+    });
+    var brands = Object.keys(bmap).map(function (k) {
+      var e = bmap[k];
+      var label = '브랜드 없음';
+      if (k !== '__none__') {
+        var best = '', bestN = -1;
+        Object.keys(e.labels).forEach(function (l) {
+          if (e.labels[l] > bestN || (e.labels[l] === bestN && l < best)) { best = l; bestN = e.labels[l]; }
+        });
+        label = best || k;
+      }
+      return { value: k, label: label, count: e.count, on: !!brandKey && brandKey === k };
+    }).sort(function (a, b) {
+      if (a.value === '__none__') return 1;
+      if (b.value === '__none__') return -1;
+      return a.label.localeCompare(b.label, 'ko', { sensitivity: 'base' });
+    });
+    return { brands: brands };
+  }
+  function clTypeChipsHTML(facets, clsub) {
+    var t = (facets && facets.cl_totals) || {};
+    var all = (t.clear || 0) + (t.color || 0) + (t.other || 0);
+    var h = '<button type="button" class="chip' + (!clsub ? ' on' : '') + '" data-cchip="">전체 <span class="faint">' + all + '</span></button>' +
+      '<button type="button" class="chip' + (clsub === 'clear' ? ' on' : '') + '" data-cchip="clear">투명 <span class="faint">' + (t.clear || 0) + '</span></button>' +
+      '<button type="button" class="chip' + (clsub === 'color' ? ' on' : '') + '" data-cchip="color">컬러 <span class="faint">' + (t.color || 0) + '</span></button>';
+    if (t.other) h += '<button type="button" class="chip' + (clsub === 'other' ? ' on' : '') + '" data-cchip="other">기타 <span class="faint">' + t.other + '</span></button>';
+    return h;
+  }
+  function resetClBrandIfMissing(facets, clsub, brandKey) {
+    if (!brandKey) return brandKey;
+    var cs = clBrandState(facets, clsub, '');
+    var ok = cs.brands.some(function (b) { return b.value === brandKey; });
+    return ok ? brandKey : '';
   }
   function resetRefrIfMissing(facets, category, brandKey, refrVal) {
     var sub = LENS_CHIP_SUB[category];
@@ -1226,7 +1276,7 @@
     var mode = opts.mode || 'add';
     var lensEye = mode === 'lensR' ? 'R' : (mode === 'lensL' ? 'L' : null);
     var st = {
-      mode: mode, q: '', category: lensEye ? '싱글비전' : '', brand: '', refr: '', sort: 'name', page: 0, hasMore: false,
+      mode: mode, q: '', category: lensEye ? '싱글비전' : '', brand: '', refr: '', clsub: '', sort: 'name', page: 0, hasMore: false,
       loading: false, rows: [], reqSeq: 0, sectioned: mode === 'add', facets: null,
       view: opts.favoritesOnly ? 'favorites' : 'all'
     };
@@ -1238,8 +1288,9 @@
       '<div class="search-row" style="margin-bottom:6px"><input type="text" id="pkSearch" placeholder="🔍 상품명 · 브랜드 · 상품코드 검색" autocomplete="off"></div>' +
       '<div class="chip-row" id="pkCats"></div>' +
       '<div class="sub-filter" id="pkSubFilter" hidden>' +
-        '<div class="subchip-line"><span class="subchip-label">회사</span><div class="chip-row sub-chip-row" id="pkBrandChips" aria-label="회사 필터"></div></div>' +
-        '<div class="subchip-line"><span class="subchip-label">굴절률</span><div class="chip-row sub-chip-row" id="pkRefrChips" aria-label="굴절률 필터"></div></div>' +
+        '<div class="subchip-line" id="pkClTypeLine" hidden><span class="subchip-label">분류</span><div class="chip-row sub-chip-row" id="pkClTypeChips" aria-label="콘택트 분류 필터"></div></div>' +
+        '<div class="subchip-line" id="pkBrandLine"><span class="subchip-label">회사</span><div class="chip-row sub-chip-row" id="pkBrandChips" aria-label="회사 필터"></div></div>' +
+        '<div class="subchip-line" id="pkRefrLine"><span class="subchip-label">굴절률</span><div class="chip-row sub-chip-row" id="pkRefrChips" aria-label="굴절률 필터"></div></div>' +
       '</div>' +
       '<div class="row" style="margin-bottom:4px">' +
       '<select id="pkSort" style="flex:0 1 150px; min-height:38px; font-size:13px"><option value="name">이름순</option><option value="price_asc">판매가 낮은 순</option><option value="price_desc">판매가 높은 순</option><option value="recent">최근 등록순</option></select>' +
@@ -1261,12 +1312,21 @@
     function renderSubChips() {
       var wrap = m.q('#pkSubFilter'); if (!wrap) return;
       var sub = LENS_CHIP_SUB[st.category];
-      if (!sub) { wrap.hidden = true; return; }
+      var isCl = st.category === 'Contact Lens';
+      if (!sub && !isCl) { wrap.hidden = true; return; }
       wrap.hidden = false;
-      var cs = lensChipState(st.facets, sub, st.brand, st.refr);
-      var h = subChipsHTML(cs, st.brand, st.refr, 'data-bchip', 'data-rchip');
-      m.q('#pkBrandChips').innerHTML = h.brand;
-      m.q('#pkRefrChips').innerHTML = h.refr;
+      m.q('#pkClTypeLine').hidden = !isCl;
+      m.q('#pkRefrLine').hidden = !sub;
+      if (sub) {
+        var cs = lensChipState(st.facets, sub, st.brand, st.refr);
+        var h = subChipsHTML(cs, st.brand, st.refr, 'data-bchip', 'data-rchip');
+        m.q('#pkBrandChips').innerHTML = h.brand;
+        m.q('#pkRefrChips').innerHTML = h.refr;
+      } else {
+        m.q('#pkClTypeChips').innerHTML = clTypeChipsHTML(st.facets, st.clsub);
+        var cbs = clBrandState(st.facets, st.clsub, st.brand);
+        m.q('#pkBrandChips').innerHTML = brandChipsHTML(cbs.brands, st.brand, 'data-bchip');
+      }
     }
     function renderCats() {
       var box = m.q('#pkCats');
@@ -1370,14 +1430,23 @@
         st.view = 'all';
         st.category = b.dataset.cat;
       }
-      if (st.category !== prev) { st.brand = ''; st.refr = ''; }
+      if (st.category !== prev) { st.brand = ''; st.refr = ''; st.clsub = ''; }
       renderCats();
+      loadFirst();
+    });
+    m.q('#pkClTypeChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cchip]'); if (!b) return;
+      st.clsub = b.dataset.cchip;
+      st.refr = '';
+      st.brand = resetClBrandIfMissing(st.facets, st.clsub, st.brand);
+      renderSubChips();
       loadFirst();
     });
     m.q('#pkBrandChips').addEventListener('click', function (e) {
       var b = e.target.closest('[data-bchip]'); if (!b) return;
       st.brand = b.dataset.bchip;
-      st.refr = resetRefrIfMissing(st.facets, st.category, st.brand, st.refr);
+      if (st.category === 'Contact Lens') st.refr = '';
+      else st.refr = resetRefrIfMissing(st.facets, st.category, st.brand, st.refr);
       renderSubChips();
       loadFirst();
     });
@@ -1595,7 +1664,7 @@
    * ================================================================ */
   var catalog = null;
   function initCatalog() {
-    var st = { q: '', category: '', brand: '', refr: '', sort: 'name', page: 0, hasMore: false, loading: false, rows: [], reqSeq: 0 };
+    var st = { q: '', category: '', brand: '', refr: '', clsub: '', sort: 'name', page: 0, hasMore: false, loading: false, rows: [], reqSeq: 0 };
     var vl = new VirtualList($('catalogList'), {
       render: function (r) { return r.type === 'footer' ? '<div class="vfoot">' + esc(r.text) + '</div>' : productRowHTML(r.item); },
       onBottom: function () { if (st.hasMore && !st.loading) load(false); },
@@ -1643,18 +1712,36 @@
     function renderProdSubChips() {
       var wrap = $('prodSubFilter'); if (!wrap) return;
       var sub = LENS_CHIP_SUB[st.category];
+      var isCl = st.category === 'Contact Lens';
       var bf = $('prodBrandField');
-      if (!sub) { wrap.hidden = true; if (bf) bf.hidden = false; return; }
+      if (!sub && !isCl) { wrap.hidden = true; if (bf) bf.hidden = false; return; }
       wrap.hidden = false; if (bf) bf.hidden = true;
-      var cs = lensChipState(catalog && catalog.facets, sub, st.brand, st.refr);
-      var h = subChipsHTML(cs, st.brand, st.refr, 'data-bchip', 'data-rchip');
-      $('prodBrandChips').innerHTML = h.brand;
-      $('prodRefrChips').innerHTML = h.refr;
+      $('prodClTypeLine').hidden = !isCl;
+      $('prodRefrLine').hidden = !sub;
+      if (sub) {
+        var cs = lensChipState(catalog && catalog.facets, sub, st.brand, st.refr);
+        var h = subChipsHTML(cs, st.brand, st.refr, 'data-bchip', 'data-rchip');
+        $('prodBrandChips').innerHTML = h.brand;
+        $('prodRefrChips').innerHTML = h.refr;
+      } else {
+        $('prodClTypeChips').innerHTML = clTypeChipsHTML(catalog && catalog.facets, st.clsub);
+        var cbs = clBrandState(catalog && catalog.facets, st.clsub, st.brand);
+        $('prodBrandChips').innerHTML = brandChipsHTML(cbs.brands, st.brand, 'data-bchip');
+      }
     }
+    $('prodClTypeChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cchip]'); if (!b) return;
+      st.clsub = b.dataset.cchip;
+      st.refr = '';
+      st.brand = resetClBrandIfMissing(catalog && catalog.facets, st.clsub, st.brand);
+      renderProdSubChips();
+      load(true);
+    });
     $('prodBrandChips').addEventListener('click', function (e) {
       var b = e.target.closest('[data-bchip]'); if (!b) return;
       st.brand = b.dataset.bchip;
-      st.refr = resetRefrIfMissing(catalog && catalog.facets, st.category, st.brand, st.refr);
+      if (st.category === 'Contact Lens') st.refr = '';
+      else st.refr = resetRefrIfMissing(catalog && catalog.facets, st.category, st.brand, st.refr);
       renderProdSubChips();
       load(true);
     });
@@ -1667,7 +1754,7 @@
     $('prodCats').addEventListener('click', function (e) {
       var b = e.target.closest('[data-cat]'); if (!b) return;
       var nc = b.dataset.cat;
-      if (nc !== st.category) { st.brand = ''; st.refr = ''; $('prodBrand').value = ''; }
+      if (nc !== st.category) { st.brand = ''; st.refr = ''; st.clsub = ''; $('prodBrand').value = ''; }
       st.category = nc;
       renderCatChips($('prodCats'), st.category);
       renderProdSubChips();

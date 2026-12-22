@@ -128,6 +128,12 @@
     if (m) return m[1] + '.' + m[2] + '0';
     return t;
   }
+  function clSubOf(r) {
+    var t = s(r && r.memo);
+    if (t.indexOf('컬러') >= 0) return 'color';
+    if (t.indexOf('투명') >= 0) return 'clear';
+    return 'other';
+  }
   function formatDob(v) {
     var d = s(v).replace(/\D/g, '').slice(0, 8);
     if (!d) return '';
@@ -443,6 +449,7 @@
     var rows = await all('products');
     var q = s(params.q).trim(), category = s(params.category).trim(), brand = s(params.brand).trim();
     var lens = s(params.lens).toLowerCase(), refr = normRefr(params.refr);
+    var clsub = s(params.clsub).toLowerCase();
     var sort = params.sort || 'name', view = params.view || 'all';
     var activeFilter = (params.active === '1' || params.active === '0') ? params.active : null;
     var includeInactive = params.admin === '1';
@@ -455,6 +462,7 @@
       if (view === 'recent' && !(r.use_count > 0)) return false;
       if (category && r.category !== category) return false;
       if (lens && lensSubOf(r) !== lens) return false;
+      if (category === 'Contact Lens' && (clsub === 'clear' || clsub === 'color' || clsub === 'other') && clSubOf(r) !== clsub) return false;
       if (refr && normRefr(r.refractive_index) !== refr) return false;
       if (brand) {
         var rb = s(r.brand).toLowerCase();
@@ -1109,6 +1117,7 @@
         var bmap = {};
         var tot = 0;
         var lmap = {}, ltot = { single: 0, progressive: 0, other: 0 };
+        var cmap = {}, ctot = { clear: 0, color: 0, other: 0 };
         arows.forEach(function (r) {
           if (!r.active) return;
           tot += 1;
@@ -1118,6 +1127,10 @@
             var sub = lensSubOf(r), lk = sub + '\u0001' + s(r.brand) + '\u0001' + normRefr(r.refractive_index);
             lmap[lk] = (lmap[lk] || 0) + 1;
             ltot[sub] = (ltot[sub] || 0) + 1;
+          } else if (r.category === 'Contact Lens') {
+            var csub = clSubOf(r), ck = csub + '\u0001' + s(r.brand);
+            cmap[ck] = (cmap[ck] || 0) + 1;
+            ctot[csub] = (ctot[csub] || 0) + 1;
           }
         });
         var brands = Object.keys(bmap).map(function (b) { return { brand: b, count: bmap[b] }; }).sort(function (x, y) { return cmpStr(x.brand, y.brand); });
@@ -1127,7 +1140,13 @@
         }).sort(function (a, b) {
           return cmpStr(a.sub, b.sub) || cmpNoCase(a.brand, b.brand) || cmpStr(a.refr, b.refr);
         });
-        return { ok: true, categories: cats, brands: brands, total: tot, lens_facets: lensFacets, lens_totals: ltot };
+        var clFacets = Object.keys(cmap).map(function (k) {
+          var p = k.split('\u0001');
+          return { sub: p[0], brand: p[1], count: cmap[k] };
+        }).sort(function (a, b) {
+          return cmpStr(a.sub, b.sub) || cmpNoCase(a.brand, b.brand);
+        });
+        return { ok: true, categories: cats, brands: brands, total: tot, lens_facets: lensFacets, lens_totals: ltot, cl_facets: clFacets, cl_totals: ctot };
       }
       if (seg3 === 'match' && method === 'POST') {
         var ocrItems = body.items || [];
