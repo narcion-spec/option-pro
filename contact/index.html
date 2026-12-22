@@ -113,10 +113,20 @@
   }
   @media (max-width: 560px) {
     header { flex-direction: column; align-items: stretch; gap: 8px; }
-    .header-btns { width: 100%; }
-    .header-btns .mini-btn { flex: 1 1 auto; }
-    .lang-switch { flex: 1 1 auto; }
+    .header-btns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px;
+      width: 100%;
+    }
+    .header-btns .mini-btn { width: 100%; }
+    #simpleModeBtn { grid-column: 1; grid-row: 1; }
+    #resetBtn { grid-column: 2; grid-row: 1; width: auto; }
+    .lang-switch { grid-column: 1; grid-row: 2; }
     .lang-switch button { flex: 1 1 0; }
+    .cur-switch { grid-column: 2; grid-row: 2; }
+    .cur-select { padding: 0 20px 0 8px; font-size: 12px; }
+    .cur-arrow { right: 6px; }
   }
   .pill-bar {
     display: flex;
@@ -275,6 +285,46 @@
     color: var(--text);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   }
+  .cur-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .cur-select {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 44px;
+    padding: 0 22px 0 9px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    font-variant-numeric: tabular-nums;
+  }
+  .cur-select:hover { border-color: var(--accent); background: var(--surface); }
+  .cur-arrow {
+    position: absolute;
+    right: 8px;
+    pointer-events: none;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .cur-rate {
+    margin: -2px 0 10px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--muted);
+    font-weight: 700;
+    word-break: keep-all;
+  }
+  .cur-rate[hidden] { display: none; }
 
   .inputs-grid {
     display: grid;
@@ -1721,9 +1771,24 @@
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
         <button type="button" data-lang="zh" aria-pressed="false">中文</button>
       </div>
+      <span class="cur-switch">
+        <select class="cur-select" id="contactCurSelect" data-i18n-aria="ariaCurSelect" data-i18n-title="ariaCurSelect">
+          <option value="KRW">🇰🇷 KRW</option>
+          <option value="USD">🇺🇸 USD</option>
+          <option value="JPY">🇯🇵 JPY</option>
+          <option value="CNY">🇨🇳 CNY</option>
+          <option value="EUR">🇪🇺 EUR</option>
+          <option value="SGD">🇸🇬 SGD</option>
+          <option value="TWD">🇹🇼 TWD</option>
+          <option value="HKD">🇭🇰 HKD</option>
+        </select>
+        <span class="cur-arrow" aria-hidden="true">▾</span>
+      </span>
       <button type="button" class="mini-btn" id="resetBtn" data-i18n="reset"></button>
     </div>
   </header>
+
+  <p class="cur-rate" id="contactCurRate" hidden role="status" aria-live="polite"></p>
 
   <div class="pill-bar" role="tablist" data-i18n-aria="ariaPillTabs">
     <button type="button" role="tab" aria-selected="true" class="active" data-mode="sphere" data-i18n="mode_sphere"></button>
@@ -2419,7 +2484,7 @@
       eyeOS: "왼쪽(OS)",
       mfDomLbl: "우위안",
       mfNonDomLbl: "비우위안",
-      mfSumLine: function (se, add) { return "거리 구면대응치(SE) " + se + " D · 가입도(ADD) +" + add; },
+      mfSumLine: function (se, add) { return "거리 구면대응치(SE) " + se + " D · 가입도(ADD) " + add; },
       mfDomChosen: function (name) { return "우위안: " + name; },
       mfDomTip: "우위안 미지정 — 우위안을 알면 눈별 도수를 나눠 추천합니다. +1.00D 흐림 검사로 먼저 확인하세요.",
       mfInitialPower: "초기 거리 도수",
@@ -2512,7 +2577,7 @@
       resMfLabel: "Recommended multifocal (SE + ADD)",
       exactWord: "Exact",
       sphereWord: "sphere",
-      tipToric: function (cyl) { return "Corrected cyl " + cyl + " — toric lens recommended"; },
+      tipToric: function (cyl) { return "Vertex-corrected cyl " + cyl + " — toric lens recommended"; },
       tipVdOn: "VD correction applied",
       tipVdOff: "Under ±4.00D (small VD effect)",
       tipCylSmall: "Cyl under -0.625D → sphere (SE) is fine",
@@ -2601,17 +2666,17 @@
       domUnknown: "Unknown",
       eyeOD: "Right (OD)",
       eyeOS: "Left (OS)",
-      mfDomLbl: "dominant",
-      mfNonDomLbl: "non-dominant",
-      mfSumLine: function (se, add) { return "Distance SE " + se + " D · ADD +" + add; },
+      mfDomLbl: "Dominant",
+      mfNonDomLbl: "Non-dominant",
+      mfSumLine: function (se, add) { return "Distance SE " + se + " D · ADD " + add; },
       mfDomChosen: function (name) { return "Dominant eye: " + name; },
       mfDomTip: "Dominant eye not set — pick it to split dominant/non-dominant powers. Use the +1.00D blur test to check first.",
       mfInitialPower: "Initial distance power",
       mfSePlus: "SE +0.25D",
       mfAddNone: "No ADD — confirm the presbyopic ADD first.",
       mfAddOver: "Above the manufacturer ADD limit (+2.50D) — recheck the prescription.",
-      mfNearLbl: "Near blurry",
-      mfFarLbl: "Distance blurry",
+      mfNearLbl: "If near is blurry",
+      mfFarLbl: "If distance is blurry",
       mfNote: "A reference summary of initial selection steps from public manufacturer fitting guides. Actual prescribing and fitting follow the exam and the latest manufacturer guide.",
       mfConsult: "Final prescription and fitting are confirmed through in-store consultation — this recommendation is for initial selection only.",
       mfSrcLabel: "Source",
@@ -2671,7 +2736,7 @@
       navSV: "👓 眼镜镜片",
       langBtn: "🌐 中文",
       reset: "重置",
-      mode_sphere: "球面(近视)",
+      mode_sphere: "球面 (单光)",
       mode_toric: "散光(Toric)",
       mode_multifocal: "多焦点(老花)",
       vdLabel: "顶点距离(VD)",
@@ -2696,10 +2761,10 @@
       resMfLabel: "推荐多焦点 (按SE + ADD)",
       exactWord: "精确换算",
       sphereWord: "球面",
-      tipToric: function (cyl) { return "换算散光 " + cyl + " — 建议散光镜片"; },
+      tipToric: function (cyl) { return "换算后散光 " + cyl + " — 建议使用散光镜片"; },
       tipVdOn: "已应用VD换算",
       tipVdOff: "±4.00D以下 (VD影响较小)",
-      tipCylSmall: "散光不足 -0.625D → 可佩戴球面(SE)",
+      tipCylSmall: "散光低于 -0.625D → 可佩戴球面(SE)",
       tipAxis: "市售轴位10° · 散光0.50D步进匹配",
       tipMf: "看远不适时，主导眼 +0.25D 调整提示",
       mfSub: function (se, add) { return "远用 SE " + se + " · 眼镜 ADD " + add; },
@@ -2787,7 +2852,7 @@
       eyeOS: "左眼(OS)",
       mfDomLbl: "主导眼",
       mfNonDomLbl: "非主导眼",
-      mfSumLine: function (se, add) { return "远用等效球镜(SE) " + se + " D · 下加光(ADD) +" + add; },
+      mfSumLine: function (se, add) { return "远用等效球镜(SE) " + se + " D · 下加光(ADD) " + add; },
       mfDomChosen: function (name) { return "主导眼: " + name; },
       mfDomTip: "未指定主导眼 — 指定主导眼后可分别推荐左右眼度数。请先用 +1.00D 模糊测试确认。",
       mfInitialPower: "初始远用度数",
@@ -2872,6 +2937,54 @@
   STR.zh.photoWord = " 产品图片";
   STR.ko.cfOrderRow = "Order"; STR.en.cfOrderRow = "Order"; STR.zh.cfOrderRow = "订购";
 
+  /* 💱 통화 선택·환율 안내 문구 */
+  STR.ko.ariaCurSelect = "통화 선택";
+  STR.en.ariaCurSelect = "Currency";
+  STR.zh.ariaCurSelect = "选择货币";
+  STR.ko.rateLive = "실시간 환율 기준";
+  STR.en.rateLive = "Live rate";
+  STR.zh.rateLive = "实时汇率";
+  STR.ko.rateCached = "저장된 환율 기준";
+  STR.en.rateCached = "Saved rate";
+  STR.zh.rateCached = "已保存汇率";
+  STR.ko.rateFallback = "기본 환율 기준 (참고용)";
+  STR.en.rateFallback = "Reference rate (for reference)";
+  STR.zh.rateFallback = "参考汇率 (仅供参考)";
+  STR.ko.rateNote = function (cur) { return "원화 가격을 현재 환율로 환산한 " + cur + " 참고 금액입니다."; };
+  STR.en.rateNote = function (cur) { return "KRW prices converted to " + cur + " at this rate for reference."; };
+  STR.zh.rateNote = function (cur) { return "将韩元价格按当前汇率换算为 " + cur + "，仅供参考。"; };
+  STR.ko.toastCur = function (code, rate) { return code + "로 환산했어요 · 1 " + code + " = " + rate + "원"; };
+  STR.en.toastCur = function (code, rate) { return "Showing " + code + " · 1 " + code + " = " + rate + " KRW"; };
+  STR.zh.toastCur = function (code, rate) { return "已换算为 " + code + " · 1 " + code + " = " + rate + "韩元"; };
+  STR.ko.toastCurKrw = "원화(₩)로 표시합니다";
+  STR.en.toastCurKrw = "Showing prices in Korean won (₩)";
+  STR.zh.toastCurKrw = "以韩元(₩)显示";
+  STR.ko.footnoteCur = function (cur) { return "매장 판매가(KRW)를 현재 환율로 환산한 " + cur + " 참고 가격 · 재고·도수는 매장에서 확인 · 도수·포장 단위가 표기되지 않은 품목은 매장 확인 필요 · 제품 사진은 브랜드 공식·판매처 공개 자료(참고용)로 실제 포장과 다를 수 있음"; };
+  STR.en.footnoteCur = function (cur) { return "Store prices (KRW) converted to " + cur + " at the current rate for reference · confirm stock and prescription with staff · items without a listed pack qty need staff confirmation · product photos are from brand or retailer public sources (for reference) and may differ from actual packaging"; };
+  STR.zh.footnoteCur = function (cur) { return "门店售价(KRW)按当前汇率换算为 " + cur + " 的参考价格 · 库存·度数请到店确认 · 未标注度数·包装单位的产品请到店确认 · 产品图片来自品牌官方及销售平台公开资料(仅供参考)，可能与实际包装不同"; };
+  STR.ko.regBodyCur = function (cur) { return "이 페이지는 매장 상담과 제품·가격 안내를 위한 참고 자료입니다. 콘택트렌즈는 눈 검사(처방) 후 매장에서 상담·구매하는 의료기기이며, 이 페이지는 온라인 판매를 위한 것이 아닙니다. 표시 가격은 매장 판매가(KRW)를 현재 환율로 환산한 " + cur + " 참고 금액이고 재고·도수는 매장에서 확인해 주세요."; };
+  STR.en.regBodyCur = function (cur) { return "This page is a reference for in-store consultation and product/price guidance only. Contact lenses are medical devices fitted after an eye exam/prescription and purchased in store — this page is not for online sales. Prices are store prices in KRW converted to " + cur + " at the current rate for reference; confirm stock and prescription at the store."; };
+  STR.zh.regBodyCur = function (cur) { return "本页面仅供门店咨询及产品·价格说明参考。隐形眼镜属于需经眼部检查(处方)后在门店咨询·购买的医疗器械，本页面不用于线上销售。所示价格为门店售价(KRW)按当前汇率换算为 " + cur + " 的参考金额，库存·度数请到门店确认。"; };
+  STR.ko.colorFootCur = function (cur) { return "가격·팩·Order 표시는 매장 컬러 보드(2026-12-20 촬영) 기준이며 현재 환율로 " + cur + " 환산한 참고 금액입니다. BC·DIA·함수율·재질·도수 범위는 다비치마켓·MYFiPN 공식 표기를 교차 대조한 참고값입니다. 실제 재고·주문 가능 여부는 매장에서 확인하세요."; };
+  STR.en.colorFootCur = function (cur) { return "Prices, packs and Order marks follow the in-store color board (photos taken 2026-12-20) and are converted to " + cur + " at the current rate for reference. BC, DIA, water, material and power ranges are reference spec values cross-checked with Davich Market and MYFiPN official pages. Please confirm stock and order availability at the store."; };
+  STR.zh.colorFootCur = function (cur) { return "价格·包装·Order标示以门店色板(2026-12-20拍摄)为准，按当前汇率换算为 " + cur + " 仅供参考。BC·DIA·含水量·材质·度数范围为与达菲奇商城·MYFiPN官方标示交叉核对的参考值。实际库存·可订购情况请到店确认。"; };
+
+  /* ───────────── 💱 실시간 환율 · 통화 선택 (single-vision 과 같은 방식) ─────────────
+     가격 데이터는 원화(KRW) 기준 그대로 두고, 화면에 그릴 때만 고른 통화로 환산한다.
+     KRW 일 때는 예전처럼 ₩41,000 표기 그대로. */
+  const CURRENCIES = ["KRW", "USD", "JPY", "CNY", "EUR", "SGD", "TWD", "HKD"];
+  const CUR_SYMBOL = { KRW: "₩", USD: "$", JPY: "¥", CNY: "¥", EUR: "€", SGD: "S$", TWD: "NT$", HKD: "HK$" };
+  const CUR_FLAG = { KRW: "🇰🇷", USD: "🇺🇸", JPY: "🇯🇵", CNY: "🇨🇳", EUR: "🇪🇺", SGD: "🇸🇬", TWD: "🇹🇼", HKD: "🇭🇰" };
+  const CUR_DEC = { KRW: 0, JPY: 0, CNY: 0, TWD: 0, HKD: 0, USD: 2, EUR: 2, SGD: 2 };
+  /* 실시간 환율을 못 불러오고 저장된 환율도 없을 때 쓰는 안전 폴백(1 USD 기준) — single-vision 과 동일 */
+  const CUR_FALLBACK = { USD: 1, KRW: 1415, JPY: 150, EUR: 0.95, CNY: 7.25, SGD: 1.35, TWD: 32.5, HKD: 7.8 };
+  const CUR_STORE = LS_PREFIX + "cur";
+  const RATES_STORE = LS_PREFIX + "rates_cache";
+  let curRates = Object.assign({}, CUR_FALLBACK);
+  let curRateSource = "fallback";   /* fallback | cached | live */
+  let curRateAt = null;
+  let curFetching = false;
+
   const state = {
     mode: localStorage.getItem(LS_PREFIX + "mode") || "sphere",
     vd: parseInt(localStorage.getItem(LS_PREFIX + "vd") || "12", 10),
@@ -2879,6 +2992,7 @@
     rx: JSON.parse(localStorage.getItem(LS_PREFIX + "rx") || localStorage.getItem(LS_PREFIX + "R") || '{"sph":-4.50,"cyl":-1.00,"axis":180,"add":0}'),
     history: JSON.parse(localStorage.getItem(LS_PREFIX + "history") || "[]"),
     lang: sessionStorage.getItem(LANG_KEY) || "ko",
+    cur: (function () { try { const c = localStorage.getItem(CUR_STORE); return CURRENCIES.indexOf(c) >= 0 ? c : "KRW"; } catch (e) { return "KRW"; } })(),
     rxCollapsed: sessionStorage.getItem(LS_PREFIX + "rxCollapsed") === "1",
     view: "recommend",
     brand: "all",
@@ -2894,6 +3008,121 @@
     color: false
   };
   if (state.lang !== "en" && state.lang !== "zh") state.lang = "ko";
+
+  function curReady(code) {
+    if (!code || code === "KRW") return true;
+    return !!(curRates && Number.isFinite(curRates.KRW) && curRates.KRW > 0 && Number.isFinite(curRates[code]) && curRates[code] > 0);
+  }
+  function activeCur() { return (state.cur !== "KRW" && curReady(state.cur)) ? state.cur : "KRW"; }
+  function convKrw(krw, code) {
+    const n = Number(krw) || 0;
+    if (code === "KRW") return n;
+    return n / curRates.KRW * curRates[code];
+  }
+  function fmtCurAmount(krw, code) {
+    const cur = code || activeCur();
+    const n = Number(krw) || 0;
+    if (cur === "KRW") {
+      const s = String(Math.round(n));
+      let out = "";
+      for (let i = 0; i < s.length; i++) {
+        if (i > 0 && (s.length - i) % 3 === 0) out += ",";
+        out += s.charAt(i);
+      }
+      return "₩" + out;
+    }
+    const dec = CUR_DEC[cur] == null ? 0 : CUR_DEC[cur];
+    return CUR_SYMBOL[cur] + convKrw(n, cur).toLocaleString(state.lang === "ko" ? "ko-KR" : "en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function fmtRate(code) {   /* 1 외화 = ? 원 */
+    const r = curRates.KRW / curRates[code];
+    if (!Number.isFinite(r)) return "";
+    return r.toLocaleString("ko-KR", { minimumFractionDigits: 0, maximumFractionDigits: r >= 100 ? 1 : 2 });
+  }
+  function fmtRateDate(ms) {
+    const d = new Date(ms);
+    if (isNaN(d.getTime())) return "";
+    const p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  /* 문장 안에 박힌 원화 금액(₩15,500 · 25,000원)도 고른 통화로 바꾼다 */
+  function moneyText(s) {
+    if (s == null) return s;
+    if (activeCur() === "KRW") return s;
+    const conv = n => fmtCurAmount(Number(String(n).replace(/,/g, "")));
+    return String(s)
+      .replace(/₩\s?([\d,]+)/g, (m, n) => conv(n))
+      .replace(/(\d[\d,]*)\s*원/g, (m, n) => conv(n))
+      .replace(/(\d[\d,]*)\s*won\b/g, (m, n) => conv(n));
+  }
+  function curApplyRates(r, source, at) {
+    if (!r) return;
+    if (Number.isFinite(r.KRW) && r.KRW > 0) curRates.KRW = r.KRW;
+    CURRENCIES.forEach(c => { if (c !== "KRW" && Number.isFinite(r[c]) && r[c] > 0) curRates[c] = r[c]; });
+    curRateSource = source;
+    curRateAt = at || null;
+  }
+  function curLoadCachedRates() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(RATES_STORE) || "null");
+      if (cached && cached.rates && Number.isFinite(cached.rates.KRW) && cached.rates.KRW > 0) {
+        curApplyRates(cached.rates, "cached", cached.at || null);
+        return true;
+      }
+    } catch (e) { /* 무시 */ }
+    return false;
+  }
+  function curFetchRates() {
+    if (curFetching || typeof fetch !== "function") return;
+    curFetching = true;
+    fetch("https://open.er-api.com/v6/latest/USD")
+      .then(res => res.json())
+      .then(data => {
+        curFetching = false;
+        if (!data || data.result !== "success" || !data.rates) return;
+        curApplyRates(data.rates, "live", Date.now());
+        try { localStorage.setItem(RATES_STORE, JSON.stringify({ rates: data.rates, at: curRateAt })); } catch (e) { /* 무시 */ }
+        /* 환율이 도착하면 환산 중인 화면을 다시 그린다 (원화 표시 중이면 바뀌는 금액 없음) */
+        if (activeCur() !== "KRW") applyLanguage();
+        else paintCurrencyStatic();
+      })
+      .catch(() => { curFetching = false; /* 오프라인 · 실패 → 저장된 환율 또는 안전 폴백 유지 */ });
+  }
+  /* 환율 안내 · 원화 기준 문구를 현재 통화/언어에 맞춤 */
+  function paintCurrencyStatic() {
+    const active = activeCur();
+    const hint = document.getElementById("contactCurRate");
+    if (hint) {
+      if (active === "KRW") { hint.hidden = true; hint.textContent = ""; }
+      else {
+        const basis = curRateSource === "live" ? t("rateLive") : (curRateSource === "cached" ? t("rateCached") : t("rateFallback"));
+        const dateTxt = curRateAt ? " (" + fmtRateDate(curRateAt) + ")" : "";
+        hint.hidden = false;
+        hint.textContent = basis + dateTxt + " · 1 " + active + " = " + fmtRate(active) + (state.lang === "ko" ? "원" : " KRW") + " · " + t("rateNote")(active);
+      }
+    }
+    const fn = document.querySelector('[data-i18n="footnote"]');
+    if (fn) fn.textContent = active === "KRW" ? t("footnote") : t("footnoteCur")(active);
+    const rb = document.querySelector('[data-i18n="regBody"]');
+    if (rb) rb.textContent = active === "KRW" ? t("regBody") : t("regBodyCur")(active);
+    const cf = document.querySelector('[data-i18n="colorFoot"]');
+    if (cf) cf.textContent = active === "KRW" ? t("colorFoot") : t("colorFootCur")(active);
+    const sel = document.getElementById("contactCurSelect");
+    if (sel && sel.value !== active) sel.value = active;
+  }
+  function initCurrency() {
+    const sel = document.getElementById("contactCurSelect");
+    if (!sel) return;
+    sel.value = state.cur;
+    sel.addEventListener("change", () => {
+      const next = CURRENCIES.indexOf(sel.value) >= 0 ? sel.value : "KRW";
+      state.cur = next;
+      try { localStorage.setItem(CUR_STORE, next); } catch (e) { /* 무시 */ }
+      applyLanguage();
+      if (next !== "KRW") showToast(CUR_FLAG[next] + " " + t("toastCur")(next, fmtRate(next)), 2400);
+      else showToast(t("toastCurKrw"), 2000);
+    });
+  }
 
   const PH_SVG = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M15 29c4-9 14-12 20-8"/><circle cx="24" cy="24" r="6" opacity=".45"/></svg>';
   function phInner() {
@@ -3090,13 +3319,7 @@
 
   function fmtKrw(n) {
     if (n == null || !isFinite(n)) return t("priceAsk");
-    const s = String(Math.round(n));
-    let out = "";
-    for (let i = 0; i < s.length; i++) {
-      if (i > 0 && (s.length - i) % 3 === 0) out += ",";
-      out += s.charAt(i);
-    }
-    return "₩" + out;
+    return fmtCurAmount(n, activeCur());
   }
 
   function vertexCorrect(f, vdMm) {
@@ -3343,6 +3566,11 @@
     if (state.lang === "zh") return l.spec.noteZh || l.spec.noteEn || "";
     return l.spec.noteEn || "";
   }
+  function specBc(spec) {
+    if (!spec || !spec.bc) return "";
+    if (state.lang === "ko") return spec.bc;
+    return String(spec.bc).replace(/국내 유통/g, state.lang === "zh" ? "韩国流通" : "KR retail");
+  }
   function cfItemName(it) {
     if (state.lang === "ko") return it.ko;
     if (state.lang === "zh") return it.zh || it.ko;
@@ -3355,8 +3583,10 @@
   }
   function cfMktNote(it) {
     if (!it || !it.mktNote) return "";
-    if (state.lang === "zh") return MKT_NOTE_ZH[it.mktNote] || it.mktNote;
-    return it.mktNote;
+    let s = it.mktNote;
+    if (state.lang === "zh") s = MKT_NOTE_ZH[s] || s;
+    else if (state.lang === "en") s = MKT_NOTE_EN[s] || s;
+    return moneyText(s);
   }
 
   function lineName(line) {
@@ -3792,7 +4022,7 @@
 
     addRow(t("compareRowCycle"), lines.map(l => escHtml(cycLabel(l.cyc) || t("compareNone"))), lines.map(l => l.cyc || "—"));
     addRow(t("compareRowType"), lines.map(l => escHtml(catLabel(l.cat))), lines.map(l => l.cat));
-    addRow(t("compareRowBc"), lines.map(l => hasSpec(l) ? escHtml(l.spec.bc + " / " + l.spec.dia) : none), lines.map(l => hasSpec(l) ? l.spec.bc + "|" + l.spec.dia : "—"));
+    addRow(t("compareRowBc"), lines.map(l => hasSpec(l) ? escHtml(specBc(l.spec) + " / " + l.spec.dia) : none), lines.map(l => hasSpec(l) ? specBc(l.spec) + "|" + l.spec.dia : "—"));
     addRow(t("compareRowSph"), lines.map(l => hasSpec(l) ? escHtml(fmtD(l.spec.minSph) + " ~ " + fmtD(l.spec.maxSph)) : none), lines.map(l => hasSpec(l) ? fmtD(l.spec.minSph) + "~" + fmtD(l.spec.maxSph) : "—"));
     addRow(t("compareRowCyl"), lines.map(l => (l.spec && l.spec.cyls) ? escHtml(l.spec.cyls.map(fmtD).join(" / ")) : none), lines.map(l => (l.spec && l.spec.cyls) ? l.spec.cyls.join(",") : "—"));
 
@@ -3961,7 +4191,7 @@
       const fitTxt = fit === "ok" ? t("fit_ok") : (fit === "warn" ? t("fit_warn") : t("fit_unknown"));
 
       const specLine = spec && spec.minSph != null
-        ? `SPH ${fmtD(spec.minSph)}~${fmtD(spec.maxSph)} · BC ${spec.bc} · DIA ${spec.dia}`
+        ? `SPH ${fmtD(spec.minSph)}~${fmtD(spec.maxSph)} · BC ${specBc(spec)} · DIA ${spec.dia}`
         : t("specUnknown");
       const cylLine = spec && spec.cyls ? `<div class="prod-spec" translate="no">CYL ${spec.cyls.map(fmtD).join(" / ")}</div>` : "";
       const note = specNote(l);
@@ -4059,7 +4289,7 @@
     addCell(t("detailCycle"), cycLabel(l.cyc) || "—");
     if (spec && spec.minSph != null) {
       addCell(t("detailSph"), fmtD(spec.minSph) + " ~ " + fmtD(spec.maxSph));
-      addCell(t("detailBc"), spec.bc || "—");
+      addCell(t("detailBc"), specBc(spec) || "—");
       addCell(t("detailDia"), spec.dia || "—");
       addCell(t("detailCyl"), spec.cyls ? spec.cyls.map(fmtD).join(" / ") : "—");
     }
@@ -4540,7 +4770,7 @@
     lines.push(t("copyPrefixRx") + " " + formatSummaryLine());
     if (state.mode === "multifocal") {
       const domTxt = state.dominant === "OD" ? t("eyeOD") : (state.dominant === "OS" ? t("eyeOS") : t("domUnknown"));
-      lines.push(t("copyPrefixMf") + " " + fmtD(state.rx.add) + " · " + r.mfAddLabel + " · " + t("dominantLabel") + " " + domTxt);
+      lines.push(t("copyPrefixMf") + " " + fmtD(state.rx.add) + " · " + r.mfAddLabel + " · " + t("dominantLabel") + (state.lang === "ko" ? " " : ": ") + domTxt);
     }
     lines.push(t("copyPrefixProduct") + " " + (state.selected ? selectedText() : t("copyNoSelect")));
     return lines.join("\n");
@@ -4647,6 +4877,9 @@
     document.querySelectorAll("[data-i18n-aria]").forEach(el => {
       el.setAttribute("aria-label", t(el.dataset.i18nAria));
     });
+    document.querySelectorAll("[data-i18n-title]").forEach(el => {
+      el.setAttribute("title", t(el.dataset.i18nTitle));
+    });
     document.querySelectorAll("#langSwitch button").forEach(b => {
       const on = b.dataset.lang === state.lang;
       b.classList.toggle("active", on);
@@ -4672,6 +4905,9 @@
     const cmpOv = document.getElementById("compareOverlay");
     if (cmpOv && !cmpOv.hidden) renderCompareModal();
     renderColorAll();
+    const ccOv = document.getElementById("ccOverlay");
+    if (ccOv && !ccOv.hidden) renderCCModal();
+    paintCurrencyStatic();
     requestAnimationFrame(() => { syncAllPills(); measureCompareBar(); });
   }
 
@@ -4837,13 +5073,29 @@
   "다비치마켓 미취급(옛 뜨레뷰 라인, UV 차단)": "达菲奇商城未售(旧Trevue系列，防UV)",
   "기존 일반 탭에서 이관 · 3DAY 10P ₩18,000 (뮤트 기준) · 다비치마켓 미판매": "由原普通标签页迁移 · 3DAY 10片 ₩18,000 (以MUTE为准) · 达菲奇商城未售",
   "MYFiPN 1MONTH 단종(STOPPED) · 1DAY만 판매 중": "MYFiPN 1MONTH 停产(STOPPED) · 仅售 1DAY",
-  "MYFiPN 1MONTH 세일 15,500원·단종예정 · 매장 보드가는 25,000원": "MYFiPN 1MONTH 特价 15,500韩元·即将停产 · 门店色板价 25,000韩元",
+  "MYFiPN 1MONTH 세일 15,500원·단종예정 · 매장 보드가는 25,000원": "MYFiPN 1MONTH 特价 ₩15,500·即将停产 · 门店色板价 ₩25,000",
   "MYFiPN 단종(STOPPED) 표시 · 매장 보드는 Order 주문제품": "MYFiPN 标注停产(STOPPED) · 门店色板为 Order 订购产品",
   "기존 일반 탭에서 이관 · 벨르 1DAY 20P ₩25,000 (라이크유와 라인 공통) · 다비치마켓 미판매": "由原普通标签页迁移 · 贝尔 1DAY 20片 ₩25,000 (与LIKE U同系列) · 达菲奇商城未售",
   "기존 일반 탭에서 이관 · 원더렌즈 그레이스 1DAY 30P ₩29,000 (디어비와 동일 스펙) · 다비치마켓 미판매": "由原普通标签页迁移 · Wonder Lens 格蕾丝 1DAY 30片 ₩29,000 (与DEAR.B相同规格) · 达菲奇商城未售",
   "기존 일반 탭에서 이관 · 3DAY 10P ₩20,000 (메르시와 라인 공통) · 다비치마켓 미판매": "由原普通标签页迁移 · 3DAY 10片 ₩20,000 (与MERSEE同系列) · 达菲奇商城未售",
   "기존 일반 탭에서 이관 · 3주 컬러 10P ₩20,000 (뉴미라클/러블리 라인) · 다비치마켓 미판매": "由原普通标签页迁移 · 3周彩色 10片 ₩20,000 (NEW MIRACLE/LOVELY系列) · 达菲奇商城未售",
   "기존 일반 탭에서 이관 · 돌체링 1MONTH 2P · 가격은 매장 확인 · 다비치마켓 미판매": "由原普通标签页迁移 · DOLCE RING 1MONTH 2片 · 价格请到店确认 · 达菲奇商城未售"
+};
+  const MKT_NOTE_EN = {
+  "다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준(UV 차단)": "Not listed on Davich Market or MYFiPN · shared line specs (UV blocking)",
+  "다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준": "Not listed on Davich Market or MYFiPN · shared line specs",
+  "다비치마켓 1DAY 30P 미취급 · 1MONTH 2P만 판매(BC 8.7·함수율 45%)": "Davich Market: no 1DAY 30P · only 1MONTH 2P sold (BC 8.7 · 45% water)",
+  "다비치마켓 미취급(클리어만 판매·옛 뜨레뷰 라인, UV 차단)": "Not on Davich Market (clear only · former Trevue line, UV blocking)",
+  "다비치마켓 미취급(옛 뜨레뷰 라인, UV 차단)": "Not on Davich Market (former Trevue line, UV blocking)",
+  "기존 일반 탭에서 이관 · 3DAY 10P ₩18,000 (뮤트 기준) · 다비치마켓 미판매": "Moved from the regular tab · 3DAY 10P ₩18,000 (MUTE reference) · not on Davich Market",
+  "MYFiPN 1MONTH 단종(STOPPED) · 1DAY만 판매 중": "MYFiPN 1MONTH discontinued (STOPPED) · 1DAY only on sale",
+  "MYFiPN 1MONTH 세일 15,500원·단종예정 · 매장 보드가는 25,000원": "MYFiPN 1MONTH sale ₩15,500 · being discontinued · in-store board price ₩25,000",
+  "MYFiPN 단종(STOPPED) 표시 · 매장 보드는 Order 주문제품": "Marked discontinued (STOPPED) on MYFiPN · Order item on the in-store board",
+  "기존 일반 탭에서 이관 · 벨르 1DAY 20P ₩25,000 (라이크유와 라인 공통) · 다비치마켓 미판매": "Moved from the regular tab · BELLE 1DAY 20P ₩25,000 (shared with LIKE U line) · not on Davich Market",
+  "기존 일반 탭에서 이관 · 원더렌즈 그레이스 1DAY 30P ₩29,000 (디어비와 동일 스펙) · 다비치마켓 미판매": "Moved from the regular tab · Wonder Lens GRACE 1DAY 30P ₩29,000 (same specs as DEAR.B) · not on Davich Market",
+  "기존 일반 탭에서 이관 · 3DAY 10P ₩20,000 (메르시와 라인 공통) · 다비치마켓 미판매": "Moved from the regular tab · 3DAY 10P ₩20,000 (shared with MERSEE line) · not on Davich Market",
+  "기존 일반 탭에서 이관 · 3주 컬러 10P ₩20,000 (뉴미라클/러블리 라인) · 다비치마켓 미판매": "Moved from the regular tab · 3-week color 10P ₩20,000 (NEW MIRACLE / LOVELY line) · not on Davich Market",
+  "기존 일반 탭에서 이관 · 돌체링 1MONTH 2P · 가격은 매장 확인 · 다비치마켓 미판매": "Moved from the regular tab · DOLCE RING 1MONTH 2P · price at store · not on Davich Market"
 };
   COLOR_ITEMS.forEach(it => { it.zh = COLOR_NAME_ZH[it.id] || it.ko; it.lineZh = COLOR_LINE_ZH[it.line] || it.lineKo; });
   // 2026-12-20: 퓨어링 제외 미판매(다비치마켓·MYFiPN 미취급) 컬러는 hidden:true로 보관하고 표시 목록·집계에서 제외(복원 시 hidden 제거)
@@ -4967,8 +5219,8 @@
           (it.vis === "toric" ? '<span class="cf-badge cf-toric">' + escHtml(t("cfToricBadge")) + '</span>' : '') + '</div>' +
       '</div>' +
       '<div class="cf-body">' +
-        '<div class="cf-ko">' + escHtml(state.lang === "zh" ? (it.zh || it.ko) : it.ko) + '</div>' +
-        '<div class="cf-en">' + escHtml(it.en) + '</div>' +
+        '<div class="cf-ko">' + escHtml(cfItemName(it)) + '</div>' +
+        (state.lang === "en" ? '' : '<div class="cf-en">' + escHtml(it.en) + '</div>') +
         '<div class="cf-line"><span>' + escHtml(cfItemLine(it)) + '</span><span class="cf-gdia">G.DIA ' + it.gdia.toFixed(1) + 'mm</span></div>' +
         '<div class="cf-rows">' + rowsHtml + '</div>' +
         (specBits.length ? '<div class="cf-spec">' + escHtml(specBits.join(" · ")) + '</div>' : '') +
@@ -5039,8 +5291,8 @@
     const rows = [];
     rows.push([t("cfLine"), function (it) {
       const mainLine = state.lang === "ko" ? it.lineKo : (state.lang === "zh" ? (it.lineZh || it.lineKo) : it.lineEn);
-      const subLine = state.lang === "en" ? it.ko : it.en;
-      return escHtml(mainLine) + "<br><span class='cmp-sub'>" + escHtml(subLine) + "</span>";
+      const subLine = state.lang === "en" ? "" : it.en;
+      return escHtml(mainLine) + (subLine ? "<br><span class='cmp-sub'>" + escHtml(subLine) + "</span>" : "");
     }]);
     rows.push(["No.", function (it) { return it.n != null ? "#" + it.n : escHtml(it.legacy ? t("cfLegacyBadge") : t("cfNewBadge")); }]);
     rows.push(["G.DIA", function (it) { return it.gdia.toFixed(1) + "mm"; }]);
@@ -5076,7 +5328,7 @@
     }]);
     let html = '<div class="cmp-scroll"><table class="cmp-table"><thead><tr><th class="cmp-rowlabel"></th>';
     arr.forEach(function (it) {
-      html += '<th class="cmp-col"><img class="cf-cc-img" src="' + (it.imgPath ? it.imgPath : ('assets/color/' + it.img)) + '" alt=""><div class="cf-cc-num">' + (it.n != null ? "#" + it.n : escHtml(it.legacy ? t("cfLegacyBadge") : t("cfNewBadge"))) + '</div><div class="cmp-col-name">' + escHtml(nm(it)) + '</div><div class="cmp-sub">' + escHtml(it.en) + '</div></th>';
+      html += '<th class="cmp-col"><img class="cf-cc-img" src="' + (it.imgPath ? it.imgPath : ('assets/color/' + it.img)) + '" alt=""><div class="cf-cc-num">' + (it.n != null ? "#" + it.n : escHtml(it.legacy ? t("cfLegacyBadge") : t("cfNewBadge"))) + '</div><div class="cmp-col-name">' + escHtml(nm(it)) + '</div>' + (state.lang === "en" ? '' : '<div class="cmp-sub">' + escHtml(it.en) + '</div>') + '</th>';
     });
     html += '</tr></thead><tbody>';
     rows.forEach(function (pair) {
@@ -5500,7 +5752,10 @@
   }
   renderCompareBar();
 
+  curLoadCachedRates();
+  initCurrency();
   applyLanguage();
+  curFetchRates();
 
 })();
 </script>
