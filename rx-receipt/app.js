@@ -216,17 +216,23 @@
   function won(n) { return '₩' + fmtNum(n); }
   function catKey(c) { return c === 'Contact Lens' ? 'ContactLens' : c; }
 
-  /* ---------- Lens sub-chips (싱글비전 / 누진) + 회사·굴절률 필터 ----------
-     DB category 는 'Lens' 그대로 두고, 조회 필터만 서브분류로 나눈다. */
-  var LENS_CHIP_SUB = { '싱글비전': 'single', '누진': 'progressive', 'Lens (기타)': 'other' };
-  var LENS_SUB_LABEL = { single: '싱글비전', progressive: '누진', other: 'Lens (기타)' };
+  /* ---------- Lens sub-chips (싱글비전 / 누진 / 누진변색) + 회사·굴절률 필터 ----------
+     DB category 는 'Lens' 그대로 두고, 조회 필터만 서브분류로 나눈다.
+     누진 = 일반 누진 44종(BE5/BE7/BE9/BEK/BES, HOYA VD4~XD4, ESS 2FIT~5FIT)
+     누진변색 = 변색 누진 56종(BE*T-, HOYA -SH-/-S2-, ESS -GS- / 이름·메모에 Transition·Sensity·변색) */
+  var LENS_CHIP_SUB = { '싱글비전': 'single', '누진': 'progressive', '누진변색': 'progressive_photo', 'Lens (기타)': 'other' };
+  var LENS_SUB_LABEL = { single: '싱글비전', progressive: '누진', progressive_photo: '누진변색', other: 'Lens (기타)' };
   var PR_CODE_RE = /^(BE[579KS]T?-|HOYA-(?:VD|HD|WD|XD)4(?:-(?:SH|S2))?-|ESS-[2-5]FIT(?:-GS)?-)/;
+  var PR_PHOTO_CODE_RE = /^(BE[579KS]T-|HOYA-(?:VD|HD|WD|XD)4-(?:SH|S2)-|ESS-[2-5]FIT-GS-)/;
   function lensSubOfProd(it) {
     var c = String((it && it.code) || '').trim().toUpperCase();
     if (c.indexOf('SV-') === 0) return 'single';
+    if (PR_PHOTO_CODE_RE.test(c)) return 'progressive_photo';
     if (PR_CODE_RE.test(c)) return 'progressive';
     var txt = String((it && it.name) || '') + ' ' + String((it && it.memo) || '');
-    if (/BLACK\s*EDITION|누진|다초점|progressive|\bPAL\b|MIDAS|VARILUX/i.test(txt)) return 'progressive';
+    if (/BLACK\s*EDITION|누진|다초점|progressive|\bPAL\b|MIDAS|VARILUX/i.test(txt)) {
+      return /transition|gens|sensity|변색/i.test(txt) ? 'progressive_photo' : 'progressive';
+    }
     if (/단초점|싱글비전|비구면|여벌|BLUV|single\s*vision|single\s*focus/i.test(txt)) return 'single';
     return 'other';
   }
@@ -275,7 +281,7 @@
   function refrNum(v) { var f = parseFloat(v); return isNaN(f) ? 9999 : f; }
   function lensChipList(facets) {
     var lt = (facets && facets.lens_totals) || {};
-    var list = ['Frame', '싱글비전', '누진'];
+    var list = ['Frame', '싱글비전', '누진', '누진변색'];
     if ((lt.other || 0) > 0) list.push('Lens (기타)');
     list.push('Contact Lens', 'Accessory', 'Other');
     return list;

@@ -107,19 +107,25 @@
   }
   /* Lens sub-classification (DB category stays 'Lens' — filter-only virtual chips)
    *   싱글비전: code SV-* or 단초점/싱글비전/비구면/여벌/BLUV/Single Vision/Single Focus
-   *   누진: code BE5/BE7/BE9/BEK/BES-* (변색은 T 접미: BE5T-*),
-   *         HOYA-VD4/HD4/WD4/XD4-* (변색 Sensity hybrid: -SH-, Sensity2: -S2-),
-   *         ESS-2FIT~5FIT-* (변색 Transition GenS: -GS-)
-   *         or BLACK EDITION/누진/다초점/Progressive/PAL/MIDAS/VARILUX
+   *   누진: code BE5/BE7/BE9/BEK/BES-* (일반 44종),
+   *         HOYA-VD4/HD4/WD4/XD4-* (일반 12종), ESS-2FIT~5FIT-* (일반 12종)
+   *         or BLACK EDITION/누진/다초점/Progressive/PAL/MIDAS/VARILUX (변색 아님)
+   *   누진변색: 위 누진 중 변색 56종 — code BE*T- (Hanmi Transition),
+   *         HOYA -SH- (Sensity hybrid) / -S2- (Sensity2), ESS -GS- (Transition GenS)
+   *         or 누진 텍스트에 Transition/GenS/Sensity/변색 포함
    *   Lens (기타): anything else still in category 'Lens' (never dropped) */
-  var LENS_CHIP_SUB = { '싱글비전': 'single', '누진': 'progressive', 'Lens (기타)': 'other' };
+  var LENS_CHIP_SUB = { '싱글비전': 'single', '누진': 'progressive', '누진변색': 'progressive_photo', 'Lens (기타)': 'other' };
   var PR_CODE_RE = /^(BE[579KS]T?-|HOYA-(?:VD|HD|WD|XD)4(?:-(?:SH|S2))?-|ESS-[2-5]FIT(?:-GS)?-)/;
+  var PR_PHOTO_CODE_RE = /^(BE[579KS]T-|HOYA-(?:VD|HD|WD|XD)4-(?:SH|S2)-|ESS-[2-5]FIT-GS-)/;
   function lensSubOf(r) {
     var c = s(r.code).toUpperCase();
     if (c.indexOf('SV-') === 0) return 'single';
+    if (PR_PHOTO_CODE_RE.test(c)) return 'progressive_photo';
     if (PR_CODE_RE.test(c)) return 'progressive';
     var txt = s(r.name) + ' ' + s(r.memo);
-    if (/BLACK\s*EDITION|누진|다초점|progressive|\bPAL\b|MIDAS|VARILUX/i.test(txt)) return 'progressive';
+    if (/BLACK\s*EDITION|누진|다초점|progressive|\bPAL\b|MIDAS|VARILUX/i.test(txt)) {
+      return /transition|gens|sensity|변색/i.test(txt) ? 'progressive_photo' : 'progressive';
+    }
     if (/단초점|싱글비전|비구면|여벌|BLUV|single\s*vision|single\s*focus/i.test(txt)) return 'single';
     return 'other';
   }
@@ -320,8 +326,9 @@
       ['Lens', 'BE7-160', 'HANMI', 'BLACK EDITION 7', '1.60', '1.60', 180000, 180000, 1, '', 0, [['2026-01-01', 180000]]],
       ['Lens', 'BE7-167', 'HANMI', 'BLACK EDITION 7', '1.67', '1.67', 230000, 230000, 1, '', 0, [['2026-01-01', 230000]]],
       ['Lens', 'BE7-174', 'HANMI', 'BLACK EDITION 7', '1.74', '1.74', 290000, 290000, 1, 'BLACK EDITION 7 1.74 대표 상품', 1, [['2026-01-01', 250000], ['2026-06-01', 270000], ['2026-12-01', 290000]]],
-      ['Lens', '5611776', 'NIKON', '니콘 1.60 비구면 BLUV 여벌 ECC UV', '1.60', '1.60', 55000, 55000, 1, '판매화면 OCR 테스트 상품 (R)', 1, null],
-      ['Lens', '5611777', 'NIKON', '니콘 1.60 비구면 BLUV 여벌 ECC UV', '1.60', '1.60', 55000, 55000, 1, '판매화면 OCR 테스트 상품 (L)', 0, null],
+      // 5611776 / 5611777 (니콘 1.60 비구면 BLUV 여벌 ECC UV · 1.60 · 55,000)은
+      // SV-nikonbluv160 (NIKON BLUV 1.60 · 1.60 · 55,000)과 같은 상품의 중복이라 시드에서 뺐다.
+      // 기존 브라우저 DB의 중복 시드는 dedupeSvSeedProducts() 가 한 번 정리한다.
       ['Accessory', 'CASE-001', '', 'Case', '', '', 20000, 20000, 1, '안경집', 0, null]
     ];
     var chain = Promise.resolve();
@@ -487,6 +494,36 @@
     await putObj('meta', { key: 'pr_catalog_version', value: cat.version });
     return changed;
   }
+  /* ---------------- 중복 시드 상품 정리 (2026-12-22.2, 1회) ----------------
+     초기 시드 5611776 / 5611777 은 서로 이름·굴절률·가격이 같고,
+     싱글비전 카탈로그 SV-nikonbluv160 (NIKON BLUV 1.60 · 1.60 · 55,000)과도 겹쳤다.
+     · 새 설치: seedSamples() 가 더 이상 만들지 않는다.
+     · 기존 DB: 두 시드 행과 그 가격이력을 지우고, 즐겨찾기는 SV-nikonbluv160 으로 옮긴다.
+     · 영수증은 상품 필드(code/name/brand/price…)를 자체 보관하므로 삭제해도 기존 영수증 표시·엑셀은 그대로다. */
+  async function dedupeSvSeedProducts() {
+    var vk = 'sv_seed_dedupe_version', ver = '2026-12-22.2';
+    var vr = await getOne('meta', vk);
+    if (vr && vr.value === ver) return 0;
+    var dupCodes = ['5611776', '5611777'];
+    var rows = await all('products');
+    var dups = rows.filter(function (r) { return r.category === 'Lens' && dupCodes.indexOf(s(r.code)) >= 0 && lensSubOf(r) === 'single'; });
+    if (dups.length) {
+      var canon = rows.find(function (r) { return s(r.code).toUpperCase() === 'SV-NIKONBLUV160'; }) || null;
+      var fav = dups.some(function (r) { return !!r.favorite; });
+      var hist = await all('price_history');
+      for (var i = 0; i < dups.length; i++) {
+        var id = dups[i].id;
+        for (var h = 0; h < hist.length; h++) { if (hist[h].product_id === id) await delObj('price_history', hist[h].id); }
+        await delObj('products', id);
+      }
+      if (fav && canon && !canon.favorite) {
+        canon.favorite = 1; canon.updated_at = nowISO();
+        await putObj('products', canon);
+      }
+    }
+    await putObj('meta', { key: vk, value: ver });
+    return dups.length;
+  }
   var initPromise = null;
   function ensureInit() {
     if (initPromise) return initPromise;
@@ -499,6 +536,8 @@
       return syncClCatalog();
     }).then(function () {
       return syncPrCatalog();
+    }).then(function () {
+      return dedupeSvSeedProducts();
     }).catch(function (e) { initPromise = null; throw e; });
     return initPromise;
   }
@@ -1223,7 +1262,7 @@
         var cats = {}; CATEGORIES.forEach(function (c) { cats[c] = 0; });
         var bmap = {};
         var tot = 0;
-        var lmap = {}, ltot = { single: 0, progressive: 0, other: 0 };
+        var lmap = {}, ltot = { single: 0, progressive: 0, progressive_photo: 0, other: 0 };
         var cmap = {}, ctot = { clear: 0, color: 0, other: 0 };
         arows.forEach(function (r) {
           if (!r.active) return;
