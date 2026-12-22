@@ -39,10 +39,9 @@
           </div>
           <div class="form-grid">
             <label class="field"><span class="lbl">Date</span><input type="date" id="fDate"></label>
-            <label class="field"><span class="lbl">D.O.B</span><input type="date" id="fDob"></label>
+            <label class="field"><span class="lbl">D.O.B</span><input type="text" id="fDob" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD (예: 19880430)" autocomplete="off"></label>
             <label class="field"><span class="lbl">Name</span><input type="text" id="fName" placeholder="고객 이름" autocomplete="off"></label>
             <label class="field"><span class="lbl">Custom Number</span><input type="text" id="fCustomNo" inputmode="numeric" autocomplete="off"></label>
-            <label class="field"><span class="lbl">Membership NO.</span><input type="text" id="fMembership" autocomplete="off"></label>
           </div>
         </div>
 
@@ -98,6 +97,21 @@
           </div>
         </div>
 
+        <div class="card" id="frameInputCard">
+          <div class="card-head">
+            <h2>프레임 <span class="sub">Frame</span></h2>
+          </div>
+          <div class="frame-input-grid">
+            <label class="field"><span class="lbl">프레임 이름</span>
+              <input type="text" id="fFrameName" placeholder="DARK SPECTER-JUPITERA-C2" autocomplete="off" aria-label="프레임 이름">
+            </label>
+            <label class="field"><span class="lbl">프레임 가격 (₩)</span>
+              <input type="text" id="fFramePrice" inputmode="numeric" placeholder="0" autocomplete="off" aria-label="프레임 가격 (원)">
+            </label>
+          </div>
+          <p class="faint frame-hint">이름이나 가격을 입력하면 구매 상품에 Frame 항목으로 자동 반영됩니다. (둘 다 비우면 제거)</p>
+        </div>
+
         <div class="card">
           <div class="card-head">
             <h2>구매 상품 <span class="sub">Purchase List</span></h2>
@@ -117,11 +131,16 @@
           <div class="card-head">
             <h2>렌즈 정보 <span class="sub">Lens Information</span></h2>
           </div>
-          <label class="field lens-preset-field"><span class="lbl">문구 선택 (매장 견본 6종)</span>
+          <label class="field lens-preset-field"><span class="lbl">문구 선택 (매장 견본 · 내 문구)</span>
             <select id="fLensPreset" aria-label="Lens Information 문구 선택"></select>
           </label>
           <textarea id="fLensNote" rows="5" spellcheck="false" aria-label="Lens Information 문구 (직접 수정 가능)"></textarea>
-          <p class="faint lens-preset-hint">견본을 고르면 아래 문구가 바뀝니다. 직접 고쳐 쓸 수도 있습니다.</p>
+          <div class="lens-tpl-tools">
+            <input type="text" id="fLensTplTitle" placeholder="새 문구 제목 (예: 누진 SEE+UV)" autocomplete="off" aria-label="새 문구 제목">
+            <button type="button" class="btn small" id="btnLensTplAdd">＋ 목록에 추가</button>
+            <button type="button" class="btn small danger" id="btnLensTplDel" hidden>삭제</button>
+          </div>
+          <p class="faint lens-preset-hint">견본을 고르면 아래 문구가 바뀝니다. 직접 고쳐 쓰거나 [＋ 목록에 추가]로 내 문구를 저장할 수 있습니다. (매장 견본 6종은 삭제 불가)</p>
         </div>
       </div>
 
@@ -156,6 +175,10 @@
         <input type="text" id="prodSearch" placeholder="상품명 · 브랜드 · 상품코드 검색" autocomplete="off">
       </div>
       <div class="chip-row" id="prodCats"></div>
+      <div class="sub-filter" id="prodSubFilter" hidden>
+        <div class="subchip-line"><span class="subchip-label">회사</span><div class="chip-row sub-chip-row" id="prodBrandChips" aria-label="회사 필터"></div></div>
+        <div class="subchip-line"><span class="subchip-label">굴절률</span><div class="chip-row sub-chip-row" id="prodRefrChips" aria-label="굴절률 필터"></div></div>
+      </div>
       <div class="row" style="margin-bottom:8px">
         <label class="field" style="flex:1 1 140px"><span class="lbl">정렬</span>
           <select id="prodSort">
@@ -166,7 +189,7 @@
             <option value="code">상품코드순</option>
           </select>
         </label>
-        <label class="field" style="flex:1 1 140px"><span class="lbl">브랜드</span>
+        <label class="field" id="prodBrandField" style="flex:1 1 140px"><span class="lbl">브랜드</span>
           <select id="prodBrand"><option value="">전체 브랜드</option></select>
         </label>
       </div>
