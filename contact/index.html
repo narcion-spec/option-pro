@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="콘택트렌즈">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://open.er-api.com" crossorigin>
 <title>콘택트렌즈 도수 변환기 · 매장 가격표</title>
 <style>
   :root {
@@ -1752,6 +1753,68 @@
     .rx-body-wrap, .rx-chev { transition: none !important; }
   }
 
+  /* ─────────── 📱 좁은 화면 컴팩트 정리 (2026-12-24 · 싱글비전 a51376c 패턴) ─────────── */
+  .to-top .tt-ar { font-size: 14px; line-height: 1; }
+  .to-top .tt-tx { line-height: 1; }
+  /* 가격 숫자 정렬 — 폰트가 흔들리지 않게 고정폭 숫자 */
+  .pack-price, .pack-unit, .pi-price, .pi-unit, .cf-price strong, .cf-price del,
+  .price-result-count, .cur-rate, .res-main, .rx-summary { font-variant-numeric: tabular-nums; }
+  /* 🎨 컬러 카드도 긴 목록 — 스크롤 가까울 때만 페인트 */
+  .cf-card { content-visibility: auto; contain-intrinsic-size: auto 330px; }
+  /* 🎨 컬러 데이터(83KB) 로딩 스켈레톤·오류 안내 */
+  .cf-skel .cf-media { height: 112px; background: var(--surface-2); }
+  .cf-skel .cf-body { gap: 7px; }
+  .cf-skel .sk { display: block; height: 11px; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 37%, var(--surface-2) 63%); background-size: 400% 100%; animation: cf-shimmer 1.2s ease infinite; }
+  .cf-skel .sk.l1 { width: 70%; height: 14px; }
+  .cf-skel .sk.l2 { width: 90%; }
+  .cf-skel .sk.l3 { width: 55%; }
+  .cf-skel .sk.l4 { width: 45%; height: 30px; margin-top: 4px; }
+  @keyframes cf-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+  .cf-load-err { grid-column: 1 / -1; text-align: center; padding: 24px 10px; color: var(--muted); }
+  .cf-load-err p { margin: 0 0 10px; font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { .cf-skel .sk { animation: none; } }
+
+  @media (max-width: 620px) {
+    .wrap { padding-top: 8px; }
+    .site-nav { margin-bottom: 4px; gap: 6px; }
+    .site-nav a { padding: 0 12px; font-size: 12.5px; }
+    header { gap: 6px; margin-bottom: 8px; }
+    .title-box h1 { font-size: 17px; }
+    .title-box p { font-size: 12px; margin-top: 1px; }
+    /* 헤더 버튼(고객 보여주기·언어·통화·초기화)은 한 줄 슬림 가로 스크롤 — 44px 터치 타깃 유지 */
+    .header-btns { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 1px 0; }
+    .header-btns::-webkit-scrollbar { display: none; }
+    .header-btns .mini-btn, .header-btns .lang-switch, .header-btns .cur-switch { flex: 0 0 auto; width: auto; }
+    .header-btns .mini-btn { padding: 0 12px; font-size: 12.5px; white-space: nowrap; }
+    .lang-switch button { min-width: 40px; padding: 0 9px; font-size: 12.5px; white-space: nowrap; }
+    .cur-select { padding: 0 20px 0 8px; font-size: 12px; }
+    .cur-arrow { right: 6px; }
+    /* 상단 구역 탭(구면·난시·멀티포컬·컬러)도 한 줄 가로 스크롤 — 글자 두 줄 꺾임 방지 */
+    .pill-bar { flex-wrap: nowrap; justify-content: flex-start; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 4px; margin-bottom: 8px; }
+    .pill-bar::-webkit-scrollbar { display: none; }
+    .pill-bar button { flex: 0 0 auto; white-space: nowrap; padding: 6px 10px; font-size: 12px; letter-spacing: -0.01em; }
+    /* 카드·목록 여백·위계 */
+    .rec-card { padding: 10px; }
+    .prod-item { padding: 9px; }
+    .prod-photo { aspect-ratio: 16 / 7; padding: 6px 10px; margin-bottom: 6px; }
+    body.simple .prod-photo { aspect-ratio: 16 / 9; padding: 12px; }
+    .prod-name { font-size: 14.5px; }
+    .prod-spec { font-size: 12.5px; }
+    .pack-list { margin-top: 6px; gap: 4px; }
+    .pack-row { padding: 7px 9px; gap: 6px; }
+    .pack-price { font-size: 14px; }
+    .price-item { padding: 9px 10px; gap: 8px; }
+    .pi-price { font-size: 14.5px; }
+    .eye-card { padding: 10px 12px; }
+    .action-card { padding: 10px; }
+  }
+  @media (max-width: 600px) {
+    /* 맨 위로 — 손가락이 카드·표 가격을 가리지 않게 44px 원형 아이콘만 (문구는 aria-label 로) */
+    .to-top { right: max(8px, env(safe-area-inset-right)); bottom: calc(12px + var(--compare-bar-h, 0px) + env(safe-area-inset-bottom)); width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 50%; justify-content: center; gap: 0; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2); }
+    .to-top .tt-tx { display: none; }
+    .to-top .tt-ar { font-size: 17px; }
+  }
+
 </style>
 </head>
 <body>
@@ -1955,7 +2018,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="false"></div>
 
 <!-- 450 맨 위로 버튼 -->
-<button type="button" id="toTopBtn" class="to-top" data-i18n="toTop" data-i18n-aria="toTopAria" aria-hidden="true" tabindex="-1"></button>
+<button type="button" id="toTopBtn" class="to-top" data-i18n-aria="toTopAria" aria-hidden="true" tabindex="-1"><span class="tt-ar" aria-hidden="true">↑</span><span class="tt-tx" aria-hidden="true"></span></button>
 
 <!-- 221 따라붙는 비교 바 -->
 <div class="compare-bar" id="compareBar" role="region" data-i18n-aria="compareBarAria" aria-hidden="true">
@@ -2003,6 +2066,25 @@
 (function () {
   const LS_PREFIX = "cl_conv_";
   const LANG_KEY = "cl_conv_lang";
+
+  /* ───────────── ⚡ 지연 로드 유틸 — 무거운 언어팩(EN·中文)·컬러 데이터는 필요할 때 1회만 ───────────── */
+  const scriptCache = {};
+  function loadScriptOnce(src) {
+    if (scriptCache[src]) return scriptCache[src];
+    scriptCache[src] = new Promise(function (resolve, reject) {
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () {
+        delete scriptCache[src];
+        if (s.parentNode) s.parentNode.removeChild(s);
+        reject(new Error("script load failed: " + src));
+      };
+      (document.head || document.documentElement).appendChild(s);
+    });
+    return scriptCache[src];
+  }
 
   const BRANDS = [
     { id: "acuvue", ko: "아큐브", en: "ACUVUE", zh: "强生安视优", match: "acuvue" },
@@ -2217,149 +2299,8 @@
   const LINE_BY_ID = {};
   LINES.forEach(l => { LINE_BY_ID[l.id] = l; });
   // ==== 中文(简体) 产品名称·备注 ====
-  const LINE_ZH = {
-  "acuvue:1-Day ACUVUE DEFINE New": "新定义 日抛",
-  "acuvue:1-Day ACUVUE DEFINE Young": "年轻定义 日抛",
-  "acuvue:1-Day ACUVUE Moist": "舒日 日抛",
-  "acuvue:ACUVUE Oasys 1-Day": "欧舒适 日抛",
-  "acuvue:ACUVUE Oasys 2-Week": "欧舒适 双周抛",
-  "acuvue:ACUVUE Oasys Max 1-Day": "欧舒适 Max 日抛",
-  "acuvue:ACUVUE Vita Spherical": "维他 球面 月抛",
-  "acuvue:1-Day ACUVUE Moist Toric": "舒日 散光 日抛",
-  "acuvue:ACUVUE Oasys 1-Day Toric": "欧舒适 散光 日抛",
-  "acuvue:ACUVUE Oasys 2-Week Toric": "欧舒适 散光 双周抛",
-  "acuvue:ACUVUE Oasys Max 1-Day Toric": "欧舒适 Max 散光 日抛",
-  "acuvue:ACUVUE Vita Toric": "维他 散光 月抛",
-  "acuvue:1-Day ACUVUE Moist Multifocal": "舒日 多焦点 日抛",
-  "acuvue:ACUVUE Oasys Max 1-Day Multifocal": "欧舒适 Max 多焦点 日抛",
-  "acuvue:ACUVUE Oasys Max Multifocal Toric": "欧舒适 Max 多焦点散光 日抛",
-  "cooper:Biofinity": "佰视明 球面 月抛",
-  "cooper:Biofinity Energys": "佰视明 舒视 月抛",
-  "cooper:Biofinity XR": "佰视明 XR 月抛",
-  "cooper:Clariti 1 day": "珂朗清 日抛",
-  "cooper:MyDay Spherical": "美怡天 球面 日抛",
-  "cooper:Proclear": "Proclear 日抛",
-  "cooper:Biofinity Toric": "佰视明 散光 月抛",
-  "cooper:Clariti 1 day Toric": "珂朗清 散光 日抛",
-  "cooper:MyDay Toric": "美怡天 散光 日抛",
-  "cooper:MyDay Multifocal": "美怡天 多焦点 日抛",
-  "cooper:Proclear Multifocal": "Proclear 多焦点 日抛",
-  "alcon:AIR OPTIX NIGHT & DAY": "日夜 月抛",
-  "alcon:AIR OPTIX plus HydraGlyde": "舒视氧 水润 月抛",
-  "alcon:Dailies Total One": "多水润 Total1 日抛",
-  "alcon:PRECISION7 Spherical": "精准7 球面 周抛",
-  "alcon:Precision 1 Spherical": "精准1 球面 日抛",
-  "alcon:Total 30 Spherical": "Total30 球面 月抛",
-  "alcon:Dailies Total One Toric": "多水润 Total1 散光 日抛",
-  "alcon:PRECISION7 Toric": "精准7 散光 周抛",
-  "alcon:Precision 1 Toric": "精准1 散光 日抛",
-  "alcon:Total 30 Toric": "Total30 散光 月抛",
-  "alcon:AIR OPTIX plus HydraGlyde Multifocal": "舒视氧 水润 多焦点 月抛",
-  "alcon:Dailies Total One Multifocal": "多水润 Total1 多焦点 日抛",
-  "alcon:Total 30 Multifocal": "Total30 多焦点 月抛",
-  "bl:Biotrue ONEday Spherical": "博乐纯 球面 日抛",
-  "bl:LACELLE": "蕾丝 日抛",
-  "bl:LACELLE Monthly": "蕾丝 月抛",
-  "bl:Naturelle": "自然 日抛",
-  "bl:Optima 3-Month": "Optima 3月抛",
-  "bl:SofLens": "清朗 日抛",
-  "bl:ULTRA": "ULTRA 日抛",
-  "bl:ULTRA Monthly Spherical": "ULTRA 球面 月抛",
-  "bl:Biotrue ONEday Toric": "博乐纯 散光 日抛",
-  "bl:SofLens Toric": "清朗 散光 双周抛",
-  "bl:ULTRA Monthly Toric": "ULTRA 散光 月抛",
-  "bl:Biotrue ONEday Multifocal": "博乐纯 多焦点 日抛",
-  "bl:ULTRA 1-Day Multifocal": "ULTRA 多焦点 日抛",
-  "bl:ULTRA Monthly Multifocal": "ULTRA 多焦点 月抛",
-  "interojo:Clalen O2O2": "Clalen O2O2 球面 日抛",
-  "interojo:Jazz Black": "Jazz Black 日抛",
-  "interojo:Rhapsody": "Rhapsody 日抛",
-  "interojo:Soul Brown": "Soul Brown 日抛",
-  "interojo:Suzy Gray": "Suzy Gray 日抛",
-  "interojo:Clalen Alicia Toric": "Clalen Alicia 散光 日抛",
-  "interojo:Clalen Halo Toric": "Clalen Halo 散光 日抛",
-  "interojo:Clalen O2O2 Toric": "Clalen O2O2 散光 日抛",
-  "davich:Air Routine": "Air Routine 日抛",
-  "davich:Aqua": "Aqua 3日抛",
-  "davich:Aqua Spherical": "Aqua 球面 月抛",
-  "davich:Balancy": "Balancy 3日抛",
-  "davich:Cloud": "Cloud 3日抛",
-  "davich:Routine": "Routine 日抛",
-  "davich:Air Routine Toric": "Air Routine 散光 日抛",
-  "davich:Aqua Toric": "Aqua 散光 月抛"
-};
-  const LINE_NOTE_ZH = {
-  "acuvue:1-Day ACUVUE DEFINE New": "1DAY 30P/90P · 强生视力健官方",
-  "acuvue:1-Day ACUVUE DEFINE Young": "1DAY 30P · 无单独官方页面(定义系列) · 参考达菲奇商城",
-  "acuvue:1-Day ACUVUE Moist": "BC 9.0 度数范围可能不同 · 强生官方",
-  "acuvue:ACUVUE Oasys 1-Day": "缓解干涩代表系列 · 防紫外线1类",
-  "acuvue:ACUVUE Oasys 2-Week": "海外标示12/24片 · 韩国6片装 · 强生官方",
-  "acuvue:ACUVUE Oasys Max 1-Day": "OptiBlue(过滤55%蓝光) · 硅水凝胶",
-  "acuvue:ACUVUE Vita Spherical": "1MONTH 6片 · 强生官方",
-  "acuvue:1-Day ACUVUE Moist Toric": "AXIS 10~180(10°步进) · CYL -2.25 轴位有限",
-  "acuvue:ACUVUE Oasys 1-Day Toric": "快速轴位恢复 · CYL -0.75~-2.25",
-  "acuvue:ACUVUE Oasys 2-Week Toric": "AXIS 10~180(10°) · CYL -2.75 仅部分轴位",
-  "acuvue:ACUVUE Oasys Max 1-Day Toric": "OptiBlue + ASD 4区轴稳定性",
-  "acuvue:ACUVUE Vita Toric": "AXIS 10~180 · CYL -2.25 轴位有限",
-  "acuvue:1-Day ACUVUE Moist Multifocal": "ADD LOW +0.75~+1.25 / MID +1.50~+1.75 / HIGH +2.00~+2.50",
-  "acuvue:ACUVUE Oasys Max 1-Day Multifocal": "183种瞳孔定制 · ADD LOW/MID/HIGH",
-  "acuvue:ACUVUE Oasys Max Multifocal Toric": "韩国老花+散光同时矫正日抛 · ADD LOW/MID/HIGH",
-  "cooper:Biofinity": "1MONTH 6片(流通) · CVK官方规格",
-  "cooper:Biofinity Energys": "6片(流通) · CVK官方规格 · 片数按达菲奇商城",
-  "cooper:Biofinity XR": "高度近视·远视 XR(-20.00~+15.00) 适用 · Dk/t 171",
-  "cooper:Clariti 1 day": "硅水凝胶高性价比入门款 (WetLoc)",
-  "cooper:MyDay Spherical": "Dk/t 100 · 含水量54% 柔软佩戴感 (Aquaform)",
-  "cooper:Proclear": "1DAY 90片(韩国流通) · CVK官方规格",
-  "cooper:Biofinity Toric": "月抛 · 散光轴稳定性优秀",
-  "cooper:Clariti 1 day Toric": "1DAY 30片 · AXIS 10~180(10°) · 官方品名 clariti 1 day toric",
-  "cooper:MyDay Toric": "Dk/t 80 · 覆盖高度近视(-10.00)/远视(+8.00)散光",
-  "cooper:MyDay Multifocal": "Dk/t 109 · 远·中·近自然过渡 (新品)",
-  "cooper:Proclear Multifocal": "1DAY 30P/90P(官方确认) · 90P价格请到店确认 · ADD最大+2.50(单一度数曲线) · 近用增强",
-  "alcon:AIR OPTIX NIGHT & DAY": "1MONTH 6片(流通) · 可连续佩戴30天 · 爱尔康官方",
-  "alcon:AIR OPTIX plus HydraGlyde": "1MONTH 6片 · myalcon 6片装官方",
-  "alcon:Dailies Total One": "表面含水量80%+ 水梯度高端款",
-  "alcon:PRECISION7 Spherical": "WEEKLY 12P/27P官方 · 2026-05 韩国上市",
-  "alcon:Precision 1 Spherical": "SmartSurface 保湿层 · 推荐初次佩戴",
-  "alcon:Total 30 Spherical": "1MONTH 6片 · 水梯度 · 爱尔康官方",
-  "alcon:Dailies Total One Toric": "水润镜片 8点位棱镜加重设计",
-  "alcon:PRECISION7 Toric": "WEEKLY 12P/27P官方 · AXIS 10~180(10°)",
-  "alcon:Precision 1 Toric": "近视+散光(0.00~-8.00)专用 · 舒适佩戴感",
-  "alcon:Total 30 Toric": "1MONTH 6片 · AXIS 10~180(10°) · 水梯度",
-  "alcon:AIR OPTIX plus HydraGlyde Multifocal": "月抛 · ADD LOW/MED/HIGH",
-  "alcon:Dailies Total One Multifocal": "水润镜片 · ADD LOW/MID/HIGH",
-  "alcon:Total 30 Multifocal": "1MONTH 6片 · ADD LO / MED / HI · 水梯度",
-  "bl:Biotrue ONEday Spherical": "1DAY 30P/90P · 30p -0.50~-12.00 / 90p -1.00~-12.00 · 官方",
-  "bl:LACELLE": "1DAY 30片 · G.DIA 12.7~13.0 · 官方页面无规格表(参考商城)",
-  "bl:LACELLE Monthly": "1MONTH 6片 · 参考商城",
-  "bl:Naturelle": "1DAY 30P/90P(官方确认) · G.DIA 12.6/12.8 · 90P 有 Chic Brown·Pure Black",
-  "bl:Optima 3-Month": "3MONTH 4片 · 获批度数 +4.00~-9.00 · 官方无规格页(参考商城)",
-  "bl:SofLens": "1DAY 30P/90P · 参考商城",
-  "bl:ULTRA": "1DAY 30P/90P · 30p -0.50~-12.00 / 90p -1.00~-12.00 · 官方(ULTRA 日抛)",
-  "bl:ULTRA Monthly Spherical": "1MONTH 6片(官方确认) · 官方 FitBetter +6.00~-12.00 · BC官方 8.5·8.7 / 韩国流通 8.6 (审批确认前并列标注)",
-  "bl:Biotrue ONEday Toric": "1DAY 30片 · AXIS 10~180 (按CYL轴位限制)",
-  "bl:SofLens Toric": "2WEEK 6片 · 以SofLens66 Toric为准(与日抛不同) · AXIS 10~180",
-  "bl:ULTRA Monthly Toric": "1MONTH 6片 · AXIS 10~180(10°) · ULTRA for Astigmatism",
-  "bl:Biotrue ONEday Multifocal": "1DAY 30片 · ADD Low +0.75~+1.50 / High +1.75~+2.50",
-  "bl:ULTRA 1-Day Multifocal": "1DAY 30片 · ADD Low +0.75~+1.50 / High +1.75~+2.50 · 参考商城(2026-02上市)",
-  "bl:ULTRA Monthly Multifocal": "1MONTH 6片 · ADD Low +0.75~+1.50 / High +1.75~+2.50 · ULTRA for Presbyopia",
-  "interojo:Clalen O2O2": "1DAY 30片 · G.DIA 12.9~13.0 · 需确认透明/彩色产品区分",
-  "interojo:Jazz Black": "1DAY 30片(销售平台)·40片官方 · G.DIA 12.9",
-  "interojo:Rhapsody": "1DAY 30P/90P · G.DIA 12.7",
-  "interojo:Soul Brown": "1DAY 30P/90P · G.DIA 12.9",
-  "interojo:Suzy Gray": "1DAY 30P/90P · G.DIA 12.9",
-  "interojo:Clalen Alicia Toric": "1DAY 30片 · G.DIA 12.9 · CYL -0.75~-1.75 · AXIS 180",
-  "interojo:Clalen Halo Toric": "1DAY 30片 · G.DIA 棕 12.7 / 灰 12.8 · CYL -0.75~-1.75 · AXIS 180",
-  "interojo:Clalen O2O2 Toric": "1DAY 30片 · G.DIA 12.9 · CYL -0.75~-1.75 · AXIS 180",
-  "davich:Air Routine": "1DAY 30片 · MPC+HEMA 含水量60%",
-  "davich:Aqua": "3DAY 30片 · 硅水凝胶 含水量45%",
-  "davich:Aqua Spherical": "1MONTH 2片 · 硅水凝胶 含水量40%",
-  "davich:Balancy": "3DAY 10P/30P · MPC+硅水凝胶 含水量53%",
-  "davich:Cloud": "3DAY 20片 · 硅水凝胶 含水量45%",
-  "davich:Routine": "1DAY 30P/90P · MPC+硅水凝胶 含水量53%",
-  "davich:Air Routine Toric": "1DAY 30片 · MPC+HEMA 含水量60%",
-  "davich:Aqua Toric": "3DAY 30片(BC 8.7·DIA 14.2) / 1MONTH 2片(BC 8.6·DIA 14.0) · 含水量45% / 40%"
-};
-  LINES.forEach(l => { l.zh = LINE_ZH[l.id] || l.en; if (l.spec) l.spec.noteZh = LINE_NOTE_ZH[l.id] || l.spec.noteEn; });
+  /* 中文 라인명·스펙 메모(LINE_ZH·LINE_NOTE_ZH)와 多焦点 가이드 中文(MF_ZH)는 data/i18n-zh.js 로 분리.
+     中文 선택·?lang=zh 진입 시 로드해서 아래 applyZhExtra() 로 LINES·MF_GUIDE 에 적용한다. */
 
   const STR = {
     ko: {
@@ -2546,428 +2487,62 @@
       toTop: "↑ 맨 위로",
       toTopAria: "페이지 맨 위로 이동"
     },
-    en: {
-      title: "👁️ Contact Lens Power Converter",
-      subtitle: "Vertex distance (VD) correction · auto-converted to retail lens specs",
-      navSV: "👓 Single Vision Lenses",
-      langBtn: "🌐 한",
-      reset: "Reset",
-      mode_sphere: "Sphere (single vision)",
-      mode_toric: "Toric (astigmatism)",
-      mode_multifocal: "Multifocal (presbyopia)",
-      vdLabel: "Vertex distance (VD)",
-      highStep: "Use 0.50D steps above -6.00D",
-      rxEye: "Prescription (single entry)",
-      rxCollapse: "Collapse",
-      rxExpand: "Expand",
-      rxToggleAriaCollapse: "Collapse prescription power inputs",
-      rxToggleAriaExpand: "Expand prescription power inputs",
-      rxSumAx: "AXIS",
-      rxSumAdd: "ADD",
-      f_sph: "SPH (sphere)",
-      f_cyl: "CYL (cyl)",
-      f_axis: "AXIS",
-      f_add: "ADD",
-      rxInvalidNumber: function (label, min, max) { return "Enter a number for " + label + " (" + min + " to " + max + ")."; },
-      rxInvalidRange: function (label, min, max, fixed) { return label + " must be between " + min + " and " + max + ". Adjusted to " + fixed + "."; },
-      rxRoundedStep: function (label, fixed) { return label + " uses 0.25D steps. Adjusted to " + fixed + "."; },
-      priceAsk: "Price on request",
-      resSphereLabel: "Recommended sphere power (Spherical Equivalent)",
-      resToricLabel: "Recommended toric spec",
-      resMfLabel: "Recommended multifocal (SE + ADD)",
-      exactWord: "Exact",
-      sphereWord: "sphere",
-      tipToric: function (cyl) { return "Vertex-corrected cyl " + cyl + " — toric lens recommended"; },
-      tipVdOn: "VD correction applied",
-      tipVdOff: "Under ±4.00D (small VD effect)",
-      tipCylSmall: "Cyl under -0.625D → sphere (SE) is fine",
-      tipAxis: "Retail axis in 10° steps · cyl in 0.50D steps",
-      tipMf: "If distance is blurry, try +0.25D on the dominant eye",
-      mfSub: function (se, add) { return "Distance SE " + se + " · Spectacle ADD " + add; },
-      mf_none: "No ADD",
-      sumSphere: "Sphere",
-      sumToric: "Toric",
-      sumMf: "Multifocal",
-      memoPh: "Customer note (e.g., John — ACUVUE Oasys)",
-      memoAria: "Customer note",
-      ariaVdDec: "Decrease vertex distance",
-      ariaVdInc: "Increase vertex distance",
-      ariaStepDown: function (label) { return "Decrease " + label; },
-      ariaStepUp: function (label) { return "Increase " + label; },
-      ariaDeleteRecord: "Delete record",
-      ariaUndo: "Undo",
-      ariaPillTabs: "Prescription mode",
-      ariaViewTabs: "View",
-      ariaPriceSearch: "Search products",
-      ariaMainSearch: "Search products",
-      mainSearchLabel: "Find by product name",
-      mainSearchPh: "Find by name (e.g., Oasys, Night & Day, Acuvue)",
-      ariaMainSearchClear: "Clear search",
-      toastDeleted: "Record deleted",
-      saveBtn: "Save record",
-      toastSaved: function (text) { return "Saved: " + text; },
-      toastMemo: function (name) { return '"' + name + '" added to the note — tap Save to keep it'; },
-      tabRecommend: "Recommended · Rx match",
-      tabPriceList: "Full price list",
-      recTitle: "Recommended · Rx match",
-      priceTitle: "Full price list (store prices)",
-      brandAll: "All",
-      cat_all: "All types",
-      cat_sphere: "Sphere",
-      cat_toric: "Toric",
-      cat_multifocal: "Multifocal",
-      searchPh: "Search products (e.g., Oasys, toric)",
-      priceCount: function (n, total) { return n + " of " + total + " items"; },
-      footnote: "Store prices in KRW · confirm stock and prescription with staff · items without a listed pack qty need staff confirmation · product photos are from brand or retailer public sources (for reference) and may differ from actual packaging",
-      fit_ok: "✓ In range",
-      fit_warn: "⚠ Check power range",
-      fit_unknown: "Specs · ask staff",
-      specUnknown: "SPH range · BC · DIA: ask staff",
-      cyc: { "1DAY": "1-DAY", "3DAY": "3-DAY", "3WEEK": "3-WEEK", "2WEEK": "2-WEEK", "WEEKLY": "WEEKLY", "1MONTH": "MONTHLY", "3MONTH": "3-MONTH" },
-      perLens: "per lens",
-      bestTag: "Lowest / lens",
-      qtyNA: "pack qty not listed",
-      pack1: "1 pack",
-      pack2: "2 packs",
-      savingNote: function (best, worst, diff) { return best + " is " + diff + " cheaper per lens than " + worst; },
-      emptyRec: "No products for this brand and type.",
-      emptyPrice: "No matches.",
-      searchReset: "Clear search",
-      searchApplyFilters: "Apply type/cycle filter",
-      searchRelaxed: "Searching all types/cycles",
-      emptySearch: function (q) { return "No results for \"" + q + "\"."; },
-      emptySearchFiltered: function (q) { return "No results for \"" + q + "\" in the current filter."; },
-      emptySearchHint: "Part of a product or brand name is enough — spaces are optional.",
-      searchAllBrands: function (n) { return "Search all brands (" + n + ")"; },
-      searchAllTypes: function (n) { return "Search all types/cycles (" + n + ")"; },
-      searchAllAny: function (n) { return "Search everything (" + n + ")"; },
-      simpleOn: "🖥️ Customer view",
-      simpleOff: "✕ Exit view",
-      quickFilter: "Quick filters",
-      qf_all: "All",
-      qf_1DAY: "1-day",
-      qf_SHORT: "2-week / weekly",
-      qf_1MONTH: "Monthly",
-      photoPending: "No photo",
-      selectedLabel: "Selected",
-      selectedNone: "Tap a product card to show the selected product, price and per-lens price here.",
-      copySummaryBtn: "Copy summary",
-      toastCopied: "Summary copied",
-      toastCopyFail: "Copy failed — press and hold the summary to copy manually",
-      copyPrefixRx: "[Rx]",
-      copyPrefixMf: "[ADD]",
-      copyPrefixProduct: "[Product]",
-      copyNoSelect: "No product selected",
-      mfGuideTitle: "Multifocal fitting recommendation · manufacturer guides",
-      mfGuideSub: "Based on spherical equivalent (SE) + ADD · for reference",
-      dominantLabel: "Dominant eye",
-      domOD: "Right (OD)",
-      domOS: "Left (OS)",
-      domUnknown: "Unknown",
-      eyeOD: "Right (OD)",
-      eyeOS: "Left (OS)",
-      mfDomLbl: "Dominant",
-      mfNonDomLbl: "Non-dominant",
-      mfSumLine: function (se, add) { return "Distance SE " + se + " D · ADD " + add; },
-      mfDomChosen: function (name) { return "Dominant eye: " + name; },
-      mfDomTip: "Dominant eye not set — pick it to split dominant/non-dominant powers. Use the +1.00D blur test to check first.",
-      mfInitialPower: "Initial distance power",
-      mfSePlus: "SE +0.25D",
-      mfAddNone: "No ADD — confirm the presbyopic ADD first.",
-      mfAddOver: "Above the manufacturer ADD limit (+2.50D) — recheck the prescription.",
-      mfNearLbl: "If near is blurry",
-      mfFarLbl: "If distance is blurry",
-      mfNote: "A reference summary of initial selection steps from public manufacturer fitting guides. Actual prescribing and fitting follow the exam and the latest manufacturer guide.",
-      mfConsult: "Final prescription and fitting are confirmed through in-store consultation — this recommendation is for initial selection only.",
-      mfSrcLabel: "Source",
-      regTitle: "In-store consultation notice",
-      regBody: "This page is a reference for in-store consultation and product/price guidance only. Contact lenses are medical devices fitted after an eye exam/prescription and purchased in store — this page is not for online sales. Prices are in KRW (store price); confirm stock and prescription at the store.",
-      copiedBtn: "Copied",
-      detailOpen: "Show details",
-      detailClose: "Hide details",
-      detailSpec: "Specs",
-      detailType: "Type",
-      detailCycle: "Replacement",
-      detailSph: "SPH range",
-      detailBc: "BC",
-      detailDia: "DIA",
-      detailCyl: "CYL",
-      detailPacks: "Packs · Price",
-      detailNote: "Product note",
-      detailSrc: "Source",
-      detailChecked: function (d) { return "checked " + d; },
-      cmpAdd: "＋ Compare",
-      cmpAdded: "✓ Added",
-      cmpAriaRemove: function (n) { return "Remove " + n + " from comparison"; },
-      compareBarTitle: "Compare",
-      compareBarAria: "Product comparison tray",
-      compareClear: "Clear",
-      compareOpen: "Compare",
-      compareTitle: "Product comparison",
-      compareClose: "Close comparison",
-      compareRemove: "Remove",
-      compareNeedTwo: function () { return "Add at least 2 items to compare"; },
-      compareMaxToast: "You can compare up to 3 items",
-      compareRowCycle: "Replacement cycle",
-      compareRowType: "Type",
-      compareRowBc: "BC / DIA",
-      compareRowSph: "SPH range",
-      compareRowCyl: "CYL",
-      compareRowPrice: "Lowest per lens",
-      compareRowPacks: "Packs · Price",
-      compareRowFit: "Fits current Rx",
-      compareRowNote: "Note",
-      compareBest: "Lowest",
-      compareDiff: "Diff",
-      compareNone: "—",
-      emptyTitle: "No products match these filters",
-      emptyFiltersLabel: "Active filters",
-      emptyFilterSearch: function (q) { return "Search: \"" + q + "\""; },
-      emptyFilterBrand: function (b) { return "Brand: " + b; },
-      emptyFilterCycle: function (c) { return "Cycle: " + c; },
-      emptyFilterType: function (c) { return "Type: " + c; },
-      emptyResetAll: "Reset all filters & search",
-      toTop: "↑ Top",
-      toTopAria: "Back to top"
-    },
-    zh: {
-      title: "👁️ 隐形眼镜度数换算器",
-      subtitle: "按主子午线角膜顶点距离(VD)换算 · 自动换算市售规格",
-      navSV: "👓 眼镜镜片",
-      langBtn: "🌐 中文",
-      reset: "重置",
-      mode_sphere: "球面 (单光)",
-      mode_toric: "散光(Toric)",
-      mode_multifocal: "多焦点(老花)",
-      vdLabel: "顶点距离(VD)",
-      highStep: "-6.00D以上按0.50D步进",
-      rxEye: "处方度数 (单次输入)",
-      rxCollapse: "收起",
-      rxExpand: "展开",
-      rxToggleAriaCollapse: "收起处方度数输入栏",
-      rxToggleAriaExpand: "展开处方度数输入栏",
-      rxSumAx: "轴位",
-      rxSumAdd: "下加",
-      f_sph: "SPH (球镜)",
-      f_cyl: "CYL (散光)",
-      f_axis: "AXIS (轴位)",
-      f_add: "ADD (下加光)",
-      rxInvalidNumber: function (label, min, max) { return label + "请输入数字 (" + min + " ~ " + max + ")。"; },
-      rxInvalidRange: function (label, min, max, fixed) { return label + "范围为 " + min + " ~ " + max + "。已调整为 " + fixed + "。"; },
-      rxRoundedStep: function (label, fixed) { return label + "以0.25D为单位。已调整为 " + fixed + "。"; },
-      priceAsk: "价格咨询",
-      resSphereLabel: "推荐球面度数 (等效球镜 SE)",
-      resToricLabel: "推荐散光(Toric)规格",
-      resMfLabel: "推荐多焦点 (按SE + ADD)",
-      exactWord: "精确换算",
-      sphereWord: "球面",
-      tipToric: function (cyl) { return "换算后散光 " + cyl + " — 建议使用散光镜片"; },
-      tipVdOn: "已应用VD换算",
-      tipVdOff: "±4.00D以下 (VD影响较小)",
-      tipCylSmall: "散光低于 -0.625D → 可佩戴球面(SE)",
-      tipAxis: "市售轴位10° · 散光0.50D步进匹配",
-      tipMf: "看远不适时，主导眼 +0.25D 调整提示",
-      mfSub: function (se, add) { return "远用 SE " + se + " · 眼镜 ADD " + add; },
-      mf_none: "无下加光",
-      sumSphere: "球面",
-      sumToric: "散光",
-      sumMf: "多焦点",
-      memoPh: "顾客备注 (例：张先生 欧舒适)",
-      memoAria: "顾客备注",
-      ariaVdDec: "减小顶点距离",
-      ariaVdInc: "增大顶点距离",
-      ariaStepDown: function (label) { return label + " 减少"; },
-      ariaStepUp: function (label) { return label + " 增加"; },
-      ariaDeleteRecord: "删除记录",
-      ariaUndo: "撤销",
-      ariaPillTabs: "处方模式",
-      ariaViewTabs: "选择视图",
-      ariaPriceSearch: "商品名称搜索",
-      ariaMainSearch: "主商品搜索",
-      mainSearchLabel: "按产品名称查找",
-      mainSearchPh: "直接按名称查找 (例：欧舒适、日夜、安视优、Oasys)",
-      ariaMainSearchClear: "清除搜索词",
-      toastDeleted: "已删除记录",
-      saveBtn: "保存记录",
-      toastSaved: function (text) { return "记录已保存: " + text; },
-      toastMemo: function (name) { return '备注栏已填入 "' + name + '" — 点击保存即可记录'; },
-      tabRecommend: "推荐商品 · 规格匹配",
-      tabPriceList: "完整价格表",
-      recTitle: "推荐商品 · 规格匹配",
-      priceTitle: "完整价格表 (门店售价)",
-      brandAll: "全部",
-      cat_all: "全部类型",
-      cat_sphere: "球面",
-      cat_toric: "散光",
-      cat_multifocal: "多焦点",
-      searchPh: "搜索商品名称 (例：欧舒适、散光)",
-      priceCount: function (n, total) { return n + "项 / 共 " + total + "项"; },
-      footnote: "以门店售价为准(KRW) · 库存·度数请到店确认 · 未标注度数·包装单位的产品请到店确认 · 产品图片来自品牌官方及销售平台公开资料(仅供参考)，可能与实际包装不同",
-      fit_ok: "✓ 在度数范围内",
-      fit_warn: "⚠ 请确认度数范围",
-      fit_unknown: "规格 · 请到店确认",
-      specUnknown: "SPH范围 · BC · DIA 请到店确认",
-      cyc: { "1DAY": "日抛", "3DAY": "3日抛", "3WEEK": "3周抛", "2WEEK": "2周抛", "WEEKLY": "周抛", "1MONTH": "月抛", "3MONTH": "3月抛" },
-      perLens: "单片",
-      bestTag: "单片最低",
-      qtyNA: "未标注包装数量",
-      pack1: "1盒",
-      pack2: "2盒",
-      savingNote: function (best, worst, diff) { return best + "比" + worst + "单片便宜 " + diff; },
-      emptyRec: "该品牌暂无此类型商品。",
-      emptyPrice: "没有搜索结果。",
-      searchReset: "清除搜索",
-      searchApplyFilters: "应用类型·周期筛选",
-      searchRelaxed: "正在全部类型·周期中搜索",
-      emptySearch: function (q) { return "'" + q + "' 没有搜索结果。"; },
-      emptySearchFiltered: function (q) { return "当前筛选下没有 '" + q + "' 的结果。"; },
-      emptySearchHint: "输入产品名或品牌名的一部分即可查找，无需空格。",
-      searchAllBrands: function (n) { return "在全部品牌中搜索 (" + n + "项)"; },
-      searchAllTypes: function (n) { return "在全部类型·周期中搜索 (" + n + "项)"; },
-      searchAllAny: function (n) { return "在全部范围中搜索 (" + n + "项)"; },
-      simpleOn: "🖥️ 顾客展示",
-      simpleOff: "✕ 咨询画面",
-      quickFilter: "快速筛选",
-      qf_all: "全部",
-      qf_1DAY: "日抛",
-      qf_SHORT: "2周·周抛",
-      qf_1MONTH: "月抛",
-      photoPending: "暂无图片",
-      selectedLabel: "已选产品",
-      selectedNone: "点击产品卡片后，所选产品·价格·单片价格将显示在这里。",
-      copySummaryBtn: "复制摘要",
-      toastCopied: "已复制摘要",
-      toastCopyFail: "复制失败 — 请长按摘要手动复制",
-      copyPrefixRx: "[度数]",
-      copyPrefixMf: "[下加光]",
-      copyPrefixProduct: "[产品]",
-      copyNoSelect: "未选择产品",
-      mfGuideTitle: "多焦点处方量推荐 · 各厂商官方验配指南",
-      mfGuideSub: "按等效球镜(SE) + 下加光(ADD) · 仅供参考",
-      dominantLabel: "主导眼 (Dominant Eye)",
-      domOD: "右眼 (OD)",
-      domOS: "左眼 (OS)",
-      domUnknown: "不确定",
-      eyeOD: "右眼(OD)",
-      eyeOS: "左眼(OS)",
-      mfDomLbl: "主导眼",
-      mfNonDomLbl: "非主导眼",
-      mfSumLine: function (se, add) { return "远用等效球镜(SE) " + se + " D · 下加光(ADD) " + add; },
-      mfDomChosen: function (name) { return "主导眼: " + name; },
-      mfDomTip: "未指定主导眼 — 指定主导眼后可分别推荐左右眼度数。请先用 +1.00D 模糊测试确认。",
-      mfInitialPower: "初始远用度数",
-      mfSePlus: "SE +0.25D",
-      mfAddNone: "无下加光(ADD) — 请先确认老花处方(ADD)。",
-      mfAddOver: "超过厂商推荐ADD上限(+2.50D) — 请重新确认处方。",
-      mfNearLbl: "看近模糊",
-      mfFarLbl: "看远模糊",
-      mfNote: "以上为各厂商公开验配指南初始选择标准的参考摘要。实际处方·验配请遵循眼科·验光师检查及厂商最新指南。",
-      mfConsult: "最终处方·验配需到店咨询确认 — 本推荐仅供初始选择参考。",
-      mfSrcLabel: "来源",
-      regTitle: "门店咨询·说明用提示",
-      regBody: "本页面仅供门店咨询及产品·价格说明参考。隐形眼镜属于需经眼部检查(处方)后在门店咨询·购买的医疗器械，本页面不用于线上销售。所示价格为门店售价(KRW)，库存·度数请到门店确认。",
-      copiedBtn: "已复制",
-      detailOpen: "展开详细信息",
-      detailClose: "收起详细信息",
-      detailSpec: "详细规格",
-      detailType: "类型",
-      detailCycle: "周期",
-      detailSph: "SPH范围",
-      detailBc: "BC",
-      detailDia: "DIA",
-      detailCyl: "CYL",
-      detailPacks: "包装 · 价格",
-      detailNote: "产品备注",
-      detailSrc: "来源",
-      detailChecked: function (d) { return "确认 " + d; },
-      cmpAdd: "＋ 对比",
-      cmpAdded: "✓ 对比中",
-      cmpAriaRemove: function (n) { return "从对比中移除 " + n; },
-      compareBarTitle: "对比栏",
-      compareBarAria: "商品对比栏",
-      compareClear: "清空",
-      compareOpen: "对比",
-      compareTitle: "商品对比",
-      compareClose: "关闭对比",
-      compareRemove: "移除",
-      compareNeedTwo: function () { return "添加2件以上即可对比"; },
-      compareMaxToast: "最多可对比3件",
-      compareRowCycle: "佩戴周期",
-      compareRowType: "类型",
-      compareRowBc: "BC / DIA",
-      compareRowSph: "SPH范围",
-      compareRowCyl: "CYL",
-      compareRowPrice: "单片最低价",
-      compareRowPacks: "包装 · 价格",
-      compareRowFit: "当前度数适配",
-      compareRowNote: "备注",
-      compareBest: "最低",
-      compareDiff: "差异",
-      compareNone: "—",
-      emptyTitle: "没有符合条件的商品",
-      emptyFiltersLabel: "已应用筛选",
-      emptyFilterSearch: function (q) { return "搜索词 \"" + q + "\""; },
-      emptyFilterBrand: function (b) { return "品牌 " + b; },
-      emptyFilterCycle: function (c) { return "周期 " + c; },
-      emptyFilterType: function (c) { return "类型 " + c; },
-      emptyResetAll: "重置所有筛选·搜索",
-      toTop: "↑ 回到顶部",
-      toTopAria: "返回页面顶部"
-    }
+    /* en / zh 언어팩은 data/i18n-en.js · data/i18n-zh.js — 선택·?lang 진입 시 1회 동적 로드 */
+    en: null,
+    zh: null
   };
   Object.assign(STR.ko, {"mode_color": "🎨 컬러", "colorTitle": "컬러렌즈 라인업", "colorSub": "매장 컬러 보드 83컬러 · 도수·G.DIA·가격·Order를 한눈에 비교", "colorMixNote": "금액이 같은 제품들은 색상과 도수 교차 가능 (Products with the same price can be mixed in colors and prescriptions)", "colorSearchAria": "컬러렌즈 검색", "colorSearchPh": "이름·영문명·번호(#37)·라인 검색", "colorSearchClearAria": "검색어 지우기", "cfCycle": "주기", "cfCycleAll": "전체", "cfCycleFixing": "픽싱·신상", "cfVis": "시력 유형", "cfVisAll": "전체", "cfVisMyopia": "근시", "cfVisToric": "근시&난시 OK", "cfGdia": "G.DIA 직경", "cfGdiaAll": "전체", "cfColor": "색상 계열", "cfColorAll": "전체", "cfColorBrown": "브라운", "cfColorGray": "그레이", "cfColorDark": "초코·블랙", "cfColorOlive": "올리브·카키", "cfColorOther": "기타(블루·핑크·베이지)", "cfOrderEx": "주문제품(Order) 제외", "cfReset": "필터 초기화", "colorCountPrefix": "표시 컬러", "colorEmptyTitle": "조건에 맞는 컬러가 없어요", "colorEmptySub": "필터를 줄이거나 검색어를 바꿔 보세요.", "colorFoot": "가격·팩·Order 표시는 매장 컬러 보드(2026-12-20 촬영) 기준이며, BC·DIA·함수율·재질·도수 범위는 다비치마켓·MYFiPN 공식 표기를 교차 대조한 참고값입니다. 실제 재고·주문 가능 여부는 매장에서 확인하세요.", "cfOrderBadge": "Order 주문제품", "cfToricBadge": "근시&난시 OK", "cfNewBadge": "신상", "cfVisMyopiaRow": "근시용", "cfVisToricRow": "난시용", "cfAltSuffix": "착용 컬러 컷", "cfCmpAdd": "비교 담기", "cfCmpAdded": "담김 ✓", "cfCmpFull": "비교함은 최대 4개까지 담을 수 있어요", "cfCmpBarTitle": "컬러 비교함", "cfCmpBarAria": "컬러 비교함", "cfCmpClear": "비우기", "cfCmpOpen": "비교하기", "cfCmpTitle": "컬러 비교", "cfCmpClose": "비교 닫기", "cfCmpNeed": "2개 이상 담으면 나란히 비교할 수 있어요", "cfCmpCleared": "컬러 비교함을 비웠어요", "cfLine": "라인", "cfPrice": "주기·가격", "cfOrder": "Order", "cfW": "함수율", "cfMat": "재질", "cfModel": "모델명", "cfLinks": "구매처", "cfLinkDV": "다비치마켓", "cfLinkMY": "MYFiPN", "cfNoMarket": "미판매"});
-  Object.assign(STR.en, {"mode_color": "🎨 Color", "colorTitle": "Color Lens Lineup", "colorSub": "83 colors from in-store boards — compare G.DIA, price and Order at a glance", "colorMixNote": "Products with the same price can be mixed in colors and prescriptions", "colorSearchAria": "Search color lenses", "colorSearchPh": "Search name, English name, #number, line", "colorSearchClearAria": "Clear search", "cfCycle": "Cycle", "cfCycleAll": "All", "cfCycleFixing": "Fixing · New", "cfVis": "Vision", "cfVisAll": "All", "cfVisMyopia": "Myopia", "cfVisToric": "Myopia & Astig. OK", "cfGdia": "G.DIA", "cfGdiaAll": "All", "cfColor": "Color family", "cfColorAll": "All", "cfColorBrown": "Brown", "cfColorGray": "Gray", "cfColorDark": "Choco · Black", "cfColorOlive": "Olive · Khaki", "cfColorOther": "Other (Blue·Pink·Beige)", "cfOrderEx": "Hide Order items", "cfReset": "Reset filters", "colorCountPrefix": "Showing", "colorEmptyTitle": "No colors match these filters", "colorEmptySub": "Try fewer filters or a different keyword.", "colorFoot": "Prices, packs and Order marks follow the in-store color board (photos taken 2026-12-20). BC, DIA, water, material and power ranges are reference spec values cross-checked with Davich Market and MYFiPN official pages. Please confirm stock and order availability at the store.", "cfOrderBadge": "Order", "cfToricBadge": "Toric OK", "cfNewBadge": "NEW", "cfVisMyopiaRow": "Myopia", "cfVisToricRow": "Astigmatism", "cfAltSuffix": "lens on eye", "cfCmpAdd": "Add to compare", "cfCmpAdded": "Added ✓", "cfCmpFull": "You can compare up to 4 colors", "cfCmpBarTitle": "Color compare", "cfCmpBarAria": "Color compare tray", "cfCmpClear": "Clear", "cfCmpOpen": "Compare", "cfCmpTitle": "Color comparison", "cfCmpClose": "Close comparison", "cfCmpNeed": "Add 2 or more to compare side by side", "cfCmpCleared": "Color compare tray cleared", "cfLine": "Line", "cfPrice": "Cycle · Price", "cfOrder": "Order", "cfW": "Water", "cfMat": "Material", "cfModel": "Model", "cfLinks": "Store link", "cfLinkDV": "Davich Market", "cfLinkMY": "MYFiPN", "cfNoMarket": "Not listed"});
   STR.ko.cfCmpRemoveAria = function (n) { return n + " 비교에서 빼기"; };
-  STR.en.cfCmpRemoveAria = function (n) { return "Remove " + n + " from compare"; };
-  STR.ko.cfLegacyBadge = "기존"; STR.en.cfLegacyBadge = "Line";
-  Object.assign(STR.zh, {"mode_color": "🎨 彩片", "colorTitle": "彩色隐形眼镜系列", "colorSub": "门店彩片色板 83色 · 一眼对比度数·G.DIA·价格·Order", "colorMixNote": "同价位产品可自由混搭颜色及度数", "colorSearchAria": "搜索彩色隐形眼镜", "colorSearchPh": "搜索名称·英文名·编号(#37)·系列", "colorSearchClearAria": "清除搜索词", "cfCycle": "周期", "cfCycleAll": "全部", "cfCycleFixing": "Fixing·新品", "cfVis": "视力类型", "cfVisAll": "全部", "cfVisMyopia": "近视", "cfVisToric": "近视&散光 OK", "cfGdia": "G.DIA 直径", "cfGdiaAll": "全部", "cfColor": "色系", "cfColorAll": "全部", "cfColorBrown": "棕色", "cfColorGray": "灰色", "cfColorDark": "巧色·黑色", "cfColorOlive": "橄榄·卡其", "cfColorOther": "其他(蓝·粉·米)", "cfOrderEx": "排除订购产品(Order)", "cfReset": "重置筛选", "colorCountPrefix": "显示颜色", "colorEmptyTitle": "没有符合条件的颜色", "colorEmptySub": "请减少筛选或更换搜索词。", "colorFoot": "价格·包装·Order标示以门店色板(2026-12-20拍摄)为准，BC·DIA·含水量·材质·度数范围为与达菲奇商城·MYFiPN官方标示交叉核对的参考值。实际库存·可订购情况请到店确认。", "cfOrderBadge": "订购(Order)", "cfToricBadge": "近视&散光 OK", "cfNewBadge": "新品", "cfVisMyopiaRow": "近视用", "cfVisToricRow": "散光用", "cfAltSuffix": "佩戴效果图", "cfCmpAdd": "加入对比", "cfCmpAdded": "已加入 ✓", "cfCmpFull": "对比栏最多可放4件", "cfCmpBarTitle": "彩片对比栏", "cfCmpBarAria": "彩片对比栏", "cfCmpClear": "清空", "cfCmpOpen": "对比", "cfCmpTitle": "彩片对比", "cfCmpClose": "关闭对比", "cfCmpNeed": "添加2件以上即可并排对比", "cfCmpCleared": "已清空彩片对比栏", "cfLine": "系列", "cfPrice": "周期·价格", "cfOrder": "Order", "cfW": "含水量", "cfMat": "材质", "cfModel": "型号", "cfLinks": "购买渠道", "cfLinkDV": "达菲奇商城", "cfLinkMY": "MYFiPN", "cfNoMarket": "未售"});
-  STR.zh.cfCmpRemoveAria = function (n) { return "从对比中移除 " + n; };
-  STR.zh.cfLegacyBadge = "原有";
+  STR.ko.cfLegacyBadge = "기존";
   STR.ko.docTitle = "콘택트렌즈 도수 변환기 · 매장 가격표";
-  STR.en.docTitle = "Contact Lens Power Converter · Store Price List";
-  STR.zh.docTitle = "隐形眼镜度数换算器 · 门店价格表";
   STR.ko.navSVAria = "안경 렌즈";
-  STR.en.navSVAria = "Eyeglass lenses";
-  STR.zh.navSVAria = "眼镜镜片";
   STR.ko.ariaLangSwitch = "언어 선택";
-  STR.en.ariaLangSwitch = "Language";
-  STR.zh.ariaLangSwitch = "选择语言";
   STR.ko.photoWord = " 제품 사진";
-  STR.en.photoWord = " product photo";
-  STR.zh.photoWord = " 产品图片";
-  STR.ko.cfOrderRow = "Order"; STR.en.cfOrderRow = "Order"; STR.zh.cfOrderRow = "订购";
-
-  /* 💱 통화 선택·환율 안내 문구 */
+  STR.ko.cfOrderRow = "Order";
   STR.ko.ariaCurSelect = "통화 선택";
-  STR.en.ariaCurSelect = "Currency";
-  STR.zh.ariaCurSelect = "选择货币";
   STR.ko.rateLive = "실시간 환율 기준";
-  STR.en.rateLive = "Live rate";
-  STR.zh.rateLive = "实时汇率";
   STR.ko.rateCached = "저장된 환율 기준";
-  STR.en.rateCached = "Saved rate";
-  STR.zh.rateCached = "已保存汇率";
   STR.ko.rateFallback = "기본 환율 기준 (참고용)";
-  STR.en.rateFallback = "Reference rate (for reference)";
-  STR.zh.rateFallback = "参考汇率 (仅供参考)";
   STR.ko.rateNote = function (cur) { return "원화 가격을 현재 환율로 환산한 " + cur + " 참고 금액입니다."; };
-  STR.en.rateNote = function (cur) { return "KRW prices converted to " + cur + " at this rate for reference."; };
-  STR.zh.rateNote = function (cur) { return "将韩元价格按当前汇率换算为 " + cur + "，仅供参考。"; };
   STR.ko.toastCur = function (code, rate) { return code + "로 환산했어요 · 1 " + code + " = " + rate + "원"; };
-  STR.en.toastCur = function (code, rate) { return "Showing " + code + " · 1 " + code + " = " + rate + " KRW"; };
-  STR.zh.toastCur = function (code, rate) { return "已换算为 " + code + " · 1 " + code + " = " + rate + "韩元"; };
   STR.ko.toastCurKrw = "원화(₩)로 표시합니다";
-  STR.en.toastCurKrw = "Showing prices in Korean won (₩)";
-  STR.zh.toastCurKrw = "以韩元(₩)显示";
   STR.ko.footnoteCur = function (cur) { return "매장 판매가(KRW)를 현재 환율로 환산한 " + cur + " 참고 가격 · 재고·도수는 매장에서 확인 · 도수·포장 단위가 표기되지 않은 품목은 매장 확인 필요 · 제품 사진은 브랜드 공식·판매처 공개 자료(참고용)로 실제 포장과 다를 수 있음"; };
-  STR.en.footnoteCur = function (cur) { return "Store prices (KRW) converted to " + cur + " at the current rate for reference · confirm stock and prescription with staff · items without a listed pack qty need staff confirmation · product photos are from brand or retailer public sources (for reference) and may differ from actual packaging"; };
-  STR.zh.footnoteCur = function (cur) { return "门店售价(KRW)按当前汇率换算为 " + cur + " 的参考价格 · 库存·度数请到店确认 · 未标注度数·包装单位的产品请到店确认 · 产品图片来自品牌官方及销售平台公开资料(仅供参考)，可能与实际包装不同"; };
   STR.ko.regBodyCur = function (cur) { return "이 페이지는 매장 상담과 제품·가격 안내를 위한 참고 자료입니다. 콘택트렌즈는 눈 검사(처방) 후 매장에서 상담·구매하는 의료기기이며, 이 페이지는 온라인 판매를 위한 것이 아닙니다. 표시 가격은 매장 판매가(KRW)를 현재 환율로 환산한 " + cur + " 참고 금액이고 재고·도수는 매장에서 확인해 주세요."; };
-  STR.en.regBodyCur = function (cur) { return "This page is a reference for in-store consultation and product/price guidance only. Contact lenses are medical devices fitted after an eye exam/prescription and purchased in store — this page is not for online sales. Prices are store prices in KRW converted to " + cur + " at the current rate for reference; confirm stock and prescription at the store."; };
-  STR.zh.regBodyCur = function (cur) { return "本页面仅供门店咨询及产品·价格说明参考。隐形眼镜属于需经眼部检查(处方)后在门店咨询·购买的医疗器械，本页面不用于线上销售。所示价格为门店售价(KRW)按当前汇率换算为 " + cur + " 的参考金额，库存·度数请到门店确认。"; };
   STR.ko.colorFootCur = function (cur) { return "가격·팩·Order 표시는 매장 컬러 보드(2026-12-20 촬영) 기준이며 현재 환율로 " + cur + " 환산한 참고 금액입니다. BC·DIA·함수율·재질·도수 범위는 다비치마켓·MYFiPN 공식 표기를 교차 대조한 참고값입니다. 실제 재고·주문 가능 여부는 매장에서 확인하세요."; };
-  STR.en.colorFootCur = function (cur) { return "Prices, packs and Order marks follow the in-store color board (photos taken 2026-12-20) and are converted to " + cur + " at the current rate for reference. BC, DIA, water, material and power ranges are reference spec values cross-checked with Davich Market and MYFiPN official pages. Please confirm stock and order availability at the store."; };
-  STR.zh.colorFootCur = function (cur) { return "价格·包装·Order标示以门店色板(2026-12-20拍摄)为准，按当前汇率换算为 " + cur + " 仅供参考。BC·DIA·含水量·材质·度数范围为与达菲奇商城·MYFiPN官方标示交叉核对的参考值。实际库存·可订购情况请到店确认。"; };
+  /* 지연 로드 안내 문구 (ko) — en/zh 팩에도 같은 키가 들어 있다 */
+  Object.assign(STR.ko, {"colorLoading": "컬러 데이터 불러오는 중…", "colorLoadFail": "컬러 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.", "colorRetry": "다시 시도", "langLoadFail": "언어 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."});
+
+  /* ───────────── 🌐 언어팩 지연 로드 (EN · 中文) ───────────── */
+  const I18N_URL = { en: "data/i18n-en.js?v=20261224", zh: "data/i18n-zh.js?v=20261224" };
+  const i18nPromises = {};
+  function clearSearchHayCache() { for (const k in LINE_SEARCH_HAY) delete LINE_SEARCH_HAY[k]; }
+  function applyZhExtra(extra) {
+    extra = extra || {};
+    const lz = extra.LINE_ZH || {}, lnz = extra.LINE_NOTE_ZH || {}, mfz = extra.MF_ZH || {};
+    LINES.forEach(function (l) { l.zh = lz[l.id] || l.en; if (l.spec) l.spec.noteZh = lnz[l.id] || l.spec.noteEn; });
+    Object.keys(mfz).forEach(function (k) {
+      const g = MF_GUIDE[k], z = mfz[k];
+      if (!g || !z) return;
+      g.products.zh = z.products; g.rule.zh = z.rule; g.near.zh = z.near; g.far.zh = z.far;
+      g.tips.zh = z.tips; g.source.label.zh = z.srcLabel;
+    });
+  }
+  function ensureI18nPack(lang) {
+    if (lang === "ko") return Promise.resolve(true);
+    if (lang !== "en" && lang !== "zh") return Promise.reject(new Error("bad lang: " + lang));
+    if (STR[lang]) return Promise.resolve(true);
+    if (i18nPromises[lang]) return i18nPromises[lang];
+    i18nPromises[lang] = loadScriptOnce(I18N_URL[lang]).then(function () {
+      const bank = window.__CL_I18N || {};
+      const pack = bank[lang];
+      if (!pack) throw new Error("i18n pack missing: " + lang);
+      if (lang === "zh") applyZhExtra(bank.zhExtra);
+      STR[lang] = pack;
+      clearSearchHayCache();
+      return true;
+    }).catch(function (err) { delete i18nPromises[lang]; throw err; });
+    return i18nPromises[lang];
+  }
 
   /* ───────────── 💱 실시간 환율 · 통화 선택 (single-vision 과 같은 방식) ─────────────
      가격 데이터는 원화(KRW) 기준 그대로 두고, 화면에 그릴 때만 고른 통화로 환산한다.
@@ -2991,7 +2566,14 @@
     highStep: localStorage.getItem(LS_PREFIX + "highStep") !== "false",
     rx: JSON.parse(localStorage.getItem(LS_PREFIX + "rx") || localStorage.getItem(LS_PREFIX + "R") || '{"sph":-4.50,"cyl":-1.00,"axis":180,"add":0}'),
     history: JSON.parse(localStorage.getItem(LS_PREFIX + "history") || "[]"),
-    lang: sessionStorage.getItem(LANG_KEY) || "ko",
+    lang: (function () {
+      /* ?lang=ko/en/zh 직접 진입 우선 → 없으면 세션에 저장된 언어 */
+      try {
+        const q = new URLSearchParams(location.search).get("lang");
+        if (q === "ko" || q === "en" || q === "zh") { sessionStorage.setItem(LANG_KEY, q); return q; }
+      } catch (e) { /* ignore */ }
+      return sessionStorage.getItem(LANG_KEY) || "ko";
+    })(),
     cur: (function () { try { const c = localStorage.getItem(CUR_STORE); return CURRENCIES.indexOf(c) >= 0 ? c : "KRW"; } catch (e) { return "KRW"; } })(),
     rxCollapsed: sessionStorage.getItem(LS_PREFIX + "rxCollapsed") === "1",
     view: "recommend",
@@ -3008,6 +2590,9 @@
     color: false
   };
   if (state.lang !== "en" && state.lang !== "zh") state.lang = "ko";
+  /* EN/中文 언어팩은 지연 로드 — 해석 전까지는 ko로 동작하고, 팩이 오면 bootLang 으로 바로 전환한다 */
+  const bootLang = state.lang;
+  if (bootLang !== "ko") state.lang = "ko";
 
   function curReady(code) {
     if (!code || code === "KRW") return true;
@@ -3177,47 +2762,9 @@
     }
   };
 
-  const MF_ZH = {
-    acuvue: {
-      srcLabel: "J&J Vision — 1-DAY ACUVUE® MOIST Multifocal 验配指南",
-      products: "1-Day Moist 多焦点 · Oasys Max 1-Day 多焦点 (含散光)",
-      rule: "ADD +0.75~+1.25 → 双眼 LOW · +1.50~+1.75 → 双眼 MID · +2.00~+2.50 → 主导眼 MID / 非主导眼 HIGH",
-      tips: ["用 +1.00D 模糊测试确定主导眼", "佩戴10分钟以上后评估双眼远·近视力", "散光 ≥ -1.00D 时考虑散光多焦点镜片(0.75~1.75D)"],
-      near: "非主导眼球镜度数 +0.25D",
-      far: "LOW/LOW → 主导眼换球面单光 · MID/MID → 主导眼换 LOW · MID/HIGH → 非主导眼 MID + 远用度数 +0.25D"
-    },
-    alcon: {
-      srcLabel: "Alcon Professional — 多焦点验配指南 (PRECISION PROFILE)",
-      products: "Dailies Total1 多焦点 · Total 30 多焦点 · AIR OPTIX plus HydraGlyde 多焦点",
-      rule: "ADD ≤ +1.25 → 双眼 LO · +1.50~+2.00 → 双眼 MED · +2.25~+2.50 → 双眼 HI (Precision Profile)",
-      tips: ["初始度数 = 最近眼镜处方中正度数最高侧的SE + 每眼 +0.25D", "适应5~10分钟后进行双眼远用追加验光(每次+0.25D)", "追加验光后保持ADD不变，仅调整远用度数"],
-      near: "相同ADD下非主导眼再加 +0.50D → 仍不适则双眼ADD提高一档",
-      far: "主导眼ADD降低一档 (例：MED→LO, HI→MED)"
-    },
-    cooper: {
-      srcLabel: "CooperVision — MyDay / Proclear 1 Day Multifocal 验配指南",
-      products: "MyDay 多焦点 (双眼渐进) · Proclear 多焦点 (1-Day Near Boost)",
-      rule: "MyDay：+0.75~1.25 LOW/LOW · +1.50~1.75 LOW/MED · +2.00~2.50 LOW/HIGH (主导眼/非主导眼) · Proclear 1-Day：+1.25 以上非主导眼 +0.75~1.00D Near Boost",
-      tips: ["远用处方取最大正度数(避免过矫)", "主导眼以 ±0.25D 调整远用度数，非主导眼以 ±0.25D 调整近用度数(不可更改ADD)", "用 +1.00D 模糊测试确定主导眼"],
-      near: "非主导眼球镜度数 ±0.25D 调整 (不可更改ADD)",
-      far: "主导眼球镜度数 ±0.25D 调整 (不可更改ADD)"
-    },
-    bl: {
-      srcLabel: "Bausch + Lomb — 多焦点两步验配指南",
-      products: "Biotrue ONEday 多焦点 · ULTRA 1-Day 多焦点 · ULTRA Monthly 多焦点",
-      rule: "ADD +0.75~+1.50 → 双眼 LOW · +1.75~+2.50 → 双眼 HIGH (2-ADD 3-Zone Progressive)",
-      tips: ["用 +1.50D 模糊测试确定主导眼", "适应10分钟以上后评估双眼视力", "高ADD区间以 +0.25D 为单位微调"],
-      near: "LOW/LOW → 非主导眼换 HIGH · HIGH/HIGH → 非主导眼 +0.25D",
-      far: "LOW/LOW → 主导眼换单光 · HIGH/HIGH → 主导眼换 LOW · 主导眼以 -0.25D 为单位调整"
-    }
-  };
-  Object.keys(MF_ZH).forEach(function (k) {
-    const g = MF_GUIDE[k], z = MF_ZH[k];
-    g.products.zh = z.products; g.rule.zh = z.rule; g.near.zh = z.near; g.far.zh = z.far;
-    g.tips.zh = z.tips; g.source.label.zh = z.srcLabel;
-  });
+  /* 中文 多焦点 가이드 문구(MF_ZH)는 data/i18n-zh.js 로 분리 — 中文 로드 시 applyZhExtra() 가 MF_GUIDE 에 적용 */
 
-  function t(key) { return STR[state.lang][key]; }
+  function t(key) { const s = STR[state.lang] || STR.ko; return s[key]; }
 
   // ---- 🔽 처방 도수 칸 접기·펼치기 ----
   function syncRxToggleUI(r) {
@@ -3584,8 +3131,9 @@
   function cfMktNote(it) {
     if (!it || !it.mktNote) return "";
     let s = it.mktNote;
-    if (state.lang === "zh") s = MKT_NOTE_ZH[s] || s;
-    else if (state.lang === "en") s = MKT_NOTE_EN[s] || s;
+    const cm = window.__CL_COLOR || {};
+    if (state.lang === "zh") s = (cm.mktZh && cm.mktZh[s]) || s;
+    else if (state.lang === "en") s = (cm.mktEn && cm.mktEn[s]) || s;
     return moneyText(s);
   }
 
@@ -3640,11 +3188,12 @@
     if (LINE_SEARCH_HAY[line.id]) return LINE_SEARCH_HAY[line.id];
     const b = brandById(line.b);
     const koCyc = (STR.ko.cyc && STR.ko.cyc[line.cyc]) || "";
-    const enCyc = (STR.en.cyc && STR.en.cyc[line.cyc]) || "";
-    const zhCyc = (STR.zh.cyc && STR.zh.cyc[line.cyc]) || "";
+    /* EN/中文 팩은 지연 로드라 아직 없을 수 있음 — 없으면 빈 문자열(한국어·영문 라인명은 항상 검색됨) */
+    const enCyc = (STR.en && STR.en.cyc && STR.en.cyc[line.cyc]) || "";
+    const zhCyc = (STR.zh && STR.zh.cyc && STR.zh.cyc[line.cyc]) || "";
     const koCat = STR.ko["cat_" + line.cat] || "";
-    const enCat = STR.en["cat_" + line.cat] || "";
-    const zhCat = STR.zh["cat_" + line.cat] || "";
+    const enCat = (STR.en && STR.en["cat_" + line.cat]) || "";
+    const zhCat = (STR.zh && STR.zh["cat_" + line.cat]) || "";
     const hay = normalizeSearch([
       line.ko, line.en, line.zh, b.ko, b.en, b.zh, b.match || b.id,
       LINE_ALIAS[line.id] || "",
@@ -4885,6 +4434,9 @@
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    /* 맨 위로 버튼 — 모바일에서는 ↑ 아이콘만(44px 원형), 문구는 기존 toTop 에서 화살표만 뺀다 */
+    const ttTx = document.querySelector("#toTopBtn .tt-tx");
+    if (ttTx) ttTx.textContent = String(t("toTop") || "").replace(/^\s*[↑⬆]\s*/, "");
   }
 
   function applyLanguage() {
@@ -4904,203 +4456,99 @@
     renderCompareBar();
     const cmpOv = document.getElementById("compareOverlay");
     if (cmpOv && !cmpOv.hidden) renderCompareModal();
-    renderColorAll();
+    if (COLOR_READY) renderColorAll(); else if (state.color) renderColorSkeleton();
     const ccOv = document.getElementById("ccOverlay");
     if (ccOv && !ccOv.hidden) renderCCModal();
     paintCurrencyStatic();
     requestAnimationFrame(() => { syncAllPills(); measureCompareBar(); });
   }
 
+  /* 언어 전환 — EN/中文 팩은 처음 쓸 때만 내려받고(캐시 1회), 이미 있으면 바로 적용한다 */
+  let langReqSeq = 0;
+  function switchLang(next) {
+    if (next !== "ko" && next !== "en" && next !== "zh") return;
+    if (state.lang === next) return;
+    if (next === "ko" || STR[next]) {
+      state.lang = next;
+      sessionStorage.setItem(LANG_KEY, next);
+      applyLanguage();
+      return;
+    }
+    const seq = ++langReqSeq;
+    ensureI18nPack(next).then(function () {
+      if (seq !== langReqSeq) return;
+      state.lang = next;
+      sessionStorage.setItem(LANG_KEY, next);
+      applyLanguage();
+    }).catch(function () {
+      if (seq === langReqSeq) showToast(t("langLoadFail"), 2600);
+    });
+  }
+
   // ===== 🎨 컬러 탭 — 매장 컬러렌즈 보드(95컬러) 비교·조회 =====
   // 데이터: 2026-12-20 매장 다비치컬러 보드 4장 정밀 판독 + 다비치마켓·MYFiPN 교차 대조
   // 가격·팩·Order 는 매장 보드 기준, 스펙(BC·DIA·함수율·재질·SPH·모델명)은 다비치마켓/MYFiPN 공식 표기.
-  const COLOR_ITEMS = [{"id":"c01","n":1,"img":"c01.webp","ko":"포레아 픽싱 카멜","en":"FORAEA FIXING CAMEL","line":"foraea","gdia":13.2,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":25000,"vis":null,"order":false,"dv":"G2601161336_12634","my":"P26012300RE_00446"}],"lineKo":"포레아 픽싱","lineEn":"FORAEA FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA FIXING CAMEL 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2601161336_12634"],"myUrls":["https://myfipn.com/products/P26012300RE_00446"],"mkt":"both","colorKo":"브라운"},{"id":"c02","n":2,"img":"c02.webp","ko":"포레아 픽싱 애쉬","en":"FORAEA FIXING ASH","line":"foraea","gdia":13.2,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":25000,"vis":null,"order":false,"dv":"G2601161331_12633","my":"P26012300RF_00447"}],"lineKo":"포레아 픽싱","lineEn":"FORAEA FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA FIXING ASH 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2601161331_12633"],"myUrls":["https://myfipn.com/products/P26012300RF_00447"],"mkt":"both","colorKo":"그레이"},{"id":"c03","n":3,"img":"c03.webp","ko":"포레아 픽싱 올리브","en":"FORAEA FIXING OLIVE","line":"foraea","gdia":13.2,"color":"olive","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":25000,"vis":null,"order":false,"dv":"G2601161338_12635","my":"P26012300RD_00445"}],"lineKo":"포레아 픽싱","lineEn":"FORAEA FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA FIXING OLIVE 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2601161338_12635"],"myUrls":["https://myfipn.com/products/P26012300RD_00445"],"mkt":"both","colorKo":"올리브·카키"},{"id":"c04","n":4,"img":"c04.webp","ko":"포레아 그란데 픽싱 카멜","en":"FORAEA GRANDE FIXING CAMEL","line":"foraea-g","gdia":13.5,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":25000,"vis":null,"order":false,"dv":"G2605271047_12854","my":"P26052800SG_00474"}],"lineKo":"포레아 그란데 픽싱","lineEn":"FORAEA GRANDE FIXING","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"MPC+Silicone Hydrogel","model":"FORAEA GRANDE FIXING CAMEL 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2605271047_12854"],"myUrls":["https://myfipn.com/products/P26052800SG_00474"],"mkt":"both","colorKo":"브라운"},{"id":"c05","n":5,"img":"c05.webp","ko":"포레아 그란데 픽싱 애쉬","en":"FORAEA GRANDE FIXING ASH","line":"foraea-g","gdia":13.5,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":25000,"vis":null,"order":false,"dv":"G2605271040_12852","my":"P26052800SE_00472"}],"lineKo":"포레아 그란데 픽싱","lineEn":"FORAEA GRANDE FIXING","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"MPC+Silicone Hydrogel","model":"FORAEA GRANDE FIXING ASH 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2605271040_12852"],"myUrls":["https://myfipn.com/products/P26052800SE_00472"],"mkt":"both","colorKo":"그레이"},{"id":"c06","n":6,"img":"c06.webp","ko":"포레아 그란데 픽싱 올리브","en":"FORAEA GRANDE FIXING OLIVE","line":"foraea-g","gdia":13.5,"color":"olive","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":25000,"vis":null,"order":false,"dv":"G2605271044_12853","my":"P26052800SF_00473"}],"lineKo":"포레아 그란데 픽싱","lineEn":"FORAEA GRANDE FIXING","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"MPC+Silicone Hydrogel","model":"FORAEA GRANDE FIXING OLIVE 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2605271044_12853"],"myUrls":["https://myfipn.com/products/P26052800SF_00473"],"mkt":"both","colorKo":"올리브·카키"},{"id":"c07","n":7,"img":"c07.webp","ko":"디어비 베어 브라운","en":"DEAR.B BARE BROWN","line":"dearb","gdia":13.0,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":"G2310311504_10584","my":null}],"lineKo":"디어비","lineEn":"DEAR.B","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"Dear.B BARE BROWN 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2310311504_10584"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c08","n":8,"img":"c08.webp","ko":"디어비 퓨어 그레이","en":"DEAR.B PURE GRAY","line":"dearb","gdia":13.0,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":"G2310311422_10582","my":null}],"lineKo":"디어비","lineEn":"DEAR.B","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"Dear.B PURE GRAY 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2310311422_10582"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c09","n":9,"img":"c09.webp","ko":"퓨어링 브라운","en":"PURERING BROWN","line":"purering","gdia":13.0,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"퓨어링","lineEn":"PURERING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel"},"dvUrls":["https://www.davichmarket.com/products/G2212131010_9685"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c10","n":10,"img":"c10.webp","ko":"퓨어링 초코","en":"PURERING CHOCO","line":"purering","gdia":13.0,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"퓨어링","lineEn":"PURERING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel"},"dvUrls":["https://www.davichmarket.com/products/G2604211026_12808"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c11","n":11,"img":"c11.webp","ko":"오브제 초코","en":"OBJET CHOCO","line":"objet","gdia":13.2,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":"G2501241623_11002","my":null}],"lineKo":"오브제","lineEn":"OBJET","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"OBJET CHOCO 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2501241623_11002"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c12","n":12,"img":"c12.webp","ko":"오브제 그레이","en":"OBJET GRAY","line":"objet","gdia":13.2,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":"G2501241632_11003","my":null}],"lineKo":"오브제","lineEn":"OBJET","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"OBJET GRAY 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2501241632_11003"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c13","n":13,"img":"c13.webp","ko":"우쥬 브라운","en":"WOULD YOU BROWN","line":"wouldyou","gdia":13.3,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":"G2510241627_12211","my":null}],"lineKo":"우쥬","lineEn":"WOULD YOU","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"WOULD YOU BROWN 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2510241627_12211"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c14","n":14,"img":"c14.webp","ko":"우쥬 그레이","en":"WOULD YOU GRAY","line":"wouldyou","gdia":13.3,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":"G2510241635_12212","my":null}],"lineKo":"우쥬","lineEn":"WOULD YOU","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"WOULD YOU GRAY 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2510241635_12212"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c15","n":15,"img":"c15.webp","ko":"문링 브라운","en":"MOONRING BROWN","line":"moonring","gdia":13.1,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":"G2604271830_12814","my":null}],"lineKo":"문링","lineEn":"MOONRING","spec":{"bc":8.7,"dia":14.2,"water":"60 %","mat":"MPC+HEMA","model":"MOONRING BROWN 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2604271830_12814"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c16","n":16,"img":"c16.webp","ko":"문링 그레이","en":"MOONRING GRAY","line":"moonring","gdia":13.1,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":"G2604271830_12815","my":null}],"lineKo":"문링","lineEn":"MOONRING","spec":{"bc":8.7,"dia":14.2,"water":"60 %","mat":"MPC+HEMA","model":"MOONRING GRAY 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2604271830_12815"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c17","n":17,"img":"c17.webp","ko":"스웰링 애쉬브라운","en":"SWELLRING ASH BROWN","line":"swellring","gdia":13.6,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":"G2606241158_12873","my":null}],"lineKo":"스웰링","lineEn":"SWELLRING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"SWELLRING ASH BROWN 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2606241158_12873"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c18","n":18,"img":"c18.webp","ko":"스웰링 애쉬그레이","en":"SWELLRING ASH GRAY","line":"swellring","gdia":13.6,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":29000,"vis":null,"order":false,"dv":"G2606241158_12872","my":null}],"lineKo":"스웰링","lineEn":"SWELLRING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"SWELLRING ASH GRAY 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2606241158_12872"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c19","n":19,"img":"c19.webp","ko":"다이크 초코","en":"DAIK CHOCO","line":"daik","gdia":13.4,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":25000,"vis":null,"order":false,"dv":"G2610271700_13103","my":null}],"lineKo":"다이크","lineEn":"DAIK","spec":{"bc":8.7,"dia":14.2,"water":"60 %","mat":"MPC+HEMA","model":"DAIK CHOCO 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2610271700_13103"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c20","n":20,"img":"c20.webp","ko":"다이크 블랙","en":"DAIK BLACK","line":"daik","gdia":13.4,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":49000,"price":25000,"vis":null,"order":false,"dv":"G2610271649_13102","my":null}],"lineKo":"다이크","lineEn":"DAIK","spec":{"bc":8.7,"dia":14.2,"water":"60 %","mat":"MPC+HEMA","model":"DAIK BLACK 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2610271649_13102"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c21","n":21,"img":"c21.webp","ko":"라이크유 토프 브라운","en":"LIKE U TAUPE BROWN","line":"likeu","gdia":13.2,"color":"brown","vis":"toric","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·20PCS","base":39000,"price":25000,"vis":"myopia","order":false,"dv":"G2412231053_10996","my":null},{"cyc":"1DAY","pack":"1PACK·20PCS","base":49000,"price":32000,"vis":"toric","order":false,"dv":"G2412201833_10992","my":null}],"lineKo":"라이크유","lineEn":"LIKE U","spec":{"bc":8.7,"dia":14.2,"water":"60 %","mat":"MPC+HEMA","model":"LIKE U BROWN 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2412231053_10996","https://www.davichmarket.com/products/G2412201833_10992"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c22","n":22,"img":"c22.webp","ko":"라이크유 토프 그레이","en":"LIKE U TAUPE GRAY","line":"likeu","gdia":13.2,"color":"gray","vis":"toric","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·20PCS","base":39000,"price":25000,"vis":"myopia","order":false,"dv":"G2412231036_10995","my":null},{"cyc":"1DAY","pack":"1PACK·20PCS","base":49000,"price":32000,"vis":"toric","order":false,"dv":"G2412201840_10993","my":null}],"lineKo":"라이크유","lineEn":"LIKE U","spec":{"bc":8.7,"dia":14.2,"water":"60 %","mat":"MPC+HEMA","model":"LIKE U TAUPE GRAY 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2412231036_10995","https://www.davichmarket.com/products/G2412201840_10993"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c23","n":23,"img":"c23.webp","ko":"듀우이 베이지","en":"DEWOOY BEIGE","line":"dewooy","gdia":12.7,"color":"other","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":20000,"price":15000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"듀우이","lineEn":"DEWOOY","spec":{"bc":8.7,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"기타","mktNote":"다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준(UV 차단)","hidden":true},{"id":"c24","n":24,"img":"c24.webp","ko":"듀우이 블루그레이","en":"DEWOOY BLUE GRAY","line":"dewooy","gdia":12.7,"color":"other","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":20000,"price":15000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"듀우이","lineEn":"DEWOOY","spec":{"bc":8.7,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"기타","mktNote":"다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준(UV 차단)","hidden":true},{"id":"c25","n":25,"img":"c25.webp","ko":"디어데이 브라운","en":"DEARDAY BROWN","line":"dearday","gdia":13.3,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":20000,"price":15000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"디어데이","lineEn":"DEARDAY","spec":{"bc":8.7,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"브라운","mktNote":"다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준","hidden":true},{"id":"c26","n":26,"img":"c26.webp","ko":"디어데이 그레이","en":"DEARDAY GRAY","line":"dearday","gdia":13.3,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":20000,"price":15000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"디어데이","lineEn":"DEARDAY","spec":{"bc":8.7,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"그레이","mktNote":"다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준","hidden":true},{"id":"c27","n":27,"img":"c27.webp","ko":"레브 브라운","en":"REVE BROWN","line":"reve","gdia":13.0,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":20000,"price":15000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"레브","lineEn":"REVE","spec":{"bc":8.7,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"브라운","mktNote":"다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준(UV 차단)","hidden":true},{"id":"c28","n":28,"img":"c28.webp","ko":"레브 그레이","en":"REVE GRAY","line":"reve","gdia":13.0,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":20000,"price":15000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"레브","lineEn":"REVE","spec":{"bc":8.7,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"그레이","mktNote":"다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준(UV 차단)","hidden":true},{"id":"c29","n":29,"img":"c29.webp","ko":"로시디 브라운","en":"ROSSI.D BROWN","line":"rossid","gdia":13.2,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":20000,"price":15000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"로시디","lineEn":"ROSSI.D","spec":{"bc":8.7,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"브라운","mktNote":"다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준","hidden":true},{"id":"c30","n":30,"img":"c30.webp","ko":"로시디 초코","en":"ROSSI.D CHOCO","line":"rossid","gdia":13.2,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":20000,"price":15000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"로시디","lineEn":"ROSSI.D","spec":{"bc":8.7,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"초코·블랙","mktNote":"다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준","hidden":true},{"id":"c31","n":31,"img":"c31.webp","ko":"러블리믹스 브라운","en":"LOVELY MIX BROWN","line":"lovelymix","gdia":12.9,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":26000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"러블리믹스","lineEn":"LOVELY MIX","spec":{"bc":8.6,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"브라운","mktNote":"다비치마켓 미취급(클리어만 판매·옛 뜨레뷰 라인, UV 차단)","hidden":true},{"id":"c32","n":32,"img":"c32.webp","ko":"러블리믹스 그레이","en":"LOVELY MIX GRAY","line":"lovelymix","gdia":12.9,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":26000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"러블리믹스","lineEn":"LOVELY MIX","spec":{"bc":8.6,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"그레이","mktNote":"다비치마켓 미취급(클리어만 판매·옛 뜨레뷰 라인, UV 차단)","hidden":true},{"id":"c33","n":33,"img":"c33.webp","ko":"팔레트 브라운","en":"PALETTE BROWN","line":"palette","gdia":13.2,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":26000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"팔레트","lineEn":"PALETTE","spec":{"bc":8.6,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"브라운","mktNote":"다비치마켓 미취급(옛 뜨레뷰 라인, UV 차단)","hidden":true},{"id":"c34","n":34,"img":"c34.webp","ko":"팔레트 그레이","en":"PALETTE GRAY","line":"palette","gdia":13.2,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":26000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"팔레트","lineEn":"PALETTE","spec":{"bc":8.6,"dia":14.2,"mat":"Silicone Hydrogel"},"dvUrls":[],"myUrls":[],"mkt":"none","colorKo":"그레이","mktNote":"다비치마켓 미취급(옛 뜨레뷰 라인, UV 차단)","hidden":true},{"id":"c35","n":35,"img":"c35.webp","ko":"헤이비 그레이","en":"HEYB GRAY","line":"heyb","gdia":13.5,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2609291047_13065","my":null}],"lineKo":"헤이비","lineEn":"HEYB","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"MPC+Silicone Hydrogel","model":"HEYB GRAY 3DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2609291047_13065"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c36","n":36,"img":"c36.webp","ko":"헤이비 초코","en":"HEYB CHOCO","line":"heyb","gdia":13.5,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2609291126_13067","my":null}],"lineKo":"헤이비","lineEn":"HEYB","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"MPC+Silicone Hydrogel","model":"HEYB CHOCO 3DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2609291126_13067"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c37","n":37,"img":"c37.webp","ko":"뉴미라클 브라운","en":"NEW MIRACLE BROWN","line":"newmiracle","gdia":13.3,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2205301208_8964","my":null},{"cyc":"3DAY","pack":"1PACK·120PCS","base":216000,"price":130000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"뉴미라클","lineEn":"NEW MIRACLE","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"NEW MIRACLE BROWN","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2205301208_8964"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c38","n":38,"img":"c38.webp","ko":"뉴미라클 초코","en":"NEW MIRACLE CHOCO","line":"newmiracle","gdia":13.2,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2205301706_8973","my":null},{"cyc":"3DAY","pack":"1PACK·120PCS","base":216000,"price":130000,"vis":null,"order":false,"dv":null,"my":null}],"lineKo":"뉴미라클","lineEn":"NEW MIRACLE","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"NEW MIRACLE CHOCO","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2205301706_8973"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c39","n":39,"img":"c39.webp","ko":"오로라 브라운","en":"AURORA BROWN","line":"aurora","gdia":13.2,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2306261745_10207","my":null}],"lineKo":"오로라","lineEn":"AURORA","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"AURORA BROWN","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2306261745_10207"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c40","n":40,"img":"c40.webp","ko":"오로라 그레이","en":"AURORA GRAY","line":"aurora","gdia":13.2,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2306271313_10211","my":null}],"lineKo":"오로라","lineEn":"AURORA","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"AURORA GRAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2306271313_10211"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c41","n":41,"img":"c41.webp","ko":"뉴스타리 데이 브라운","en":"NEW STARRY DAY BROWN","line":"newstarry","gdia":13.1,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2305221444_10113","my":null}],"lineKo":"뉴스타리","lineEn":"NEW STARRY","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"NEW STARRY DAY BROWN","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2305221444_10113"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c42","n":42,"img":"c42.webp","ko":"뉴스타리 나이트 블랙","en":"NEW STARRY NIGHT BLACK","line":"newstarry","gdia":13.1,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2305221421_10108","my":null}],"lineKo":"뉴스타리","lineEn":"NEW STARRY","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"NEW STARRY NIGHT BLACK","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2305221421_10108"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c43","n":43,"img":"c43.webp","ko":"셀레네 루나 브라운","en":"SELENE LUNA BROWN","line":"selene","gdia":13.8,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2604271810_12812","my":null}],"lineKo":"셀레네 루나","lineEn":"SELENE LUNA","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"MPC+Silicone Hydrogel","model":"SELENE LUNA BROWN 3DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2604271810_12812"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c44","n":44,"img":"c44.webp","ko":"셀레네 루나 초코","en":"SELENE LUNA CHOCO","line":"selene","gdia":13.8,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2604271808_12811","my":null}],"lineKo":"셀레네 루나","lineEn":"SELENE LUNA","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"MPC+Silicone Hydrogel","model":"SELENE LUNA CHOCO 3DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2604271808_12811"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c45","n":45,"img":"c45.webp","ko":"셀레네 루나 블랙","en":"SELENE LUNA BLACK","line":"selene","gdia":13.8,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2604271814_12813","my":null}],"lineKo":"셀레네 루나","lineEn":"SELENE LUNA","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"MPC+Silicone Hydrogel","model":"SELENE LUNA BLACK 3DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2604271814_12813"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c46","n":46,"img":"c46.webp","ko":"데이어리 초코","en":"DAY-ARY CHOCO","line":"dayary","gdia":13.3,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2601161344_12639","my":null}],"lineKo":"데이어리","lineEn":"DAY-ARY","spec":{"bc":8.6,"dia":14.2,"water":"42 %","mat":"Silicone Hydrogel","model":"DAY-ARY CHOCO 3DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2601161344_12639"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c47","n":47,"img":"c47.webp","ko":"데이어리 그레이","en":"DAY-ARY GRAY","line":"dayary","gdia":13.3,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·20PCS","base":38000,"price":28000,"vis":null,"order":false,"dv":"G2601161341_12638","my":null}],"lineKo":"데이어리","lineEn":"DAY-ARY","spec":{"bc":8.6,"dia":14.2,"water":"42 %","mat":"Silicone Hydrogel","model":"DAY-ARY GRAY 3DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2601161341_12638"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c48","n":48,"img":"c48.webp","ko":"메르시 브라운","en":"MERSEE BROWN","line":"mercee","gdia":13.1,"color":"brown","vis":"myopia","orderCard":true,"rows":[{"cyc":"3DAY","pack":"1PACK·10PCS","base":25000,"price":20000,"vis":null,"order":false,"dv":"G2205171715_8939","my":null}],"lineKo":"메르시","lineEn":"MERSEE","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"Clalen O2O2 Color 3","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2205171715_8939"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c49","n":49,"img":"c49.webp","ko":"헤이미쉬 올리브","en":"HEIMISH OLIVE","line":"heimish","gdia":13.2,"color":"olive","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":null,"order":false,"dv":"G2301170906_9733","my":null}],"lineKo":"헤이미쉬","lineEn":"HEIMISH","spec":{"bc":8.6,"dia":14.0,"water":"42 %","mat":"Silicone Hydrogel","model":"O2O-UV COSMETIC","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2301170906_9733"],"myUrls":[],"mkt":"davich","colorKo":"올리브·카키"},{"id":"c50","n":50,"img":"c50.webp","ko":"헤이미쉬 블랙","en":"HEIMISH BLACK","line":"heimish","gdia":13.2,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":null,"order":false,"dv":"G2603032306_12702","my":null}],"lineKo":"헤이미쉬","lineEn":"HEIMISH","spec":{"bc":8.6,"dia":14.0,"water":"42 %","mat":"Silicone Hydrogel","model":"O2O-UV COSMETIC","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2603032306_12702"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c51","n":51,"img":"c51.webp","ko":"유리블 브라운","en":"URIBLE BROWN","line":"urible","gdia":13.0,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":40000,"price":20000,"vis":null,"order":false,"dv":"G2501311852_11005","my":null}],"lineKo":"유리블","lineEn":"URIBLE","spec":{"bc":8.6,"dia":14.2,"water":"40 %","mat":"MPC+Silicone Hydrogel","model":"URIBLE BROWN","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2501311852_11005"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c52","n":52,"img":"c52.webp","ko":"유리블 그레이","en":"URIBLE GRAY","line":"urible","gdia":13.0,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":40000,"price":20000,"vis":null,"order":false,"dv":"G2501311856_11006","my":null}],"lineKo":"유리블","lineEn":"URIBLE","spec":{"bc":8.6,"dia":14.2,"water":"40 %","mat":"MPC+Silicone Hydrogel","model":"URIBLE GRAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2501311856_11006"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c53","n":53,"img":"c53.webp","ko":"유리블 블랙","en":"URIBLE BLACK","line":"urible","gdia":13.0,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":40000,"price":20000,"vis":null,"order":false,"dv":"G2501311844_11004","my":null}],"lineKo":"유리블","lineEn":"URIBLE","spec":{"bc":8.6,"dia":14.2,"water":"40 %","mat":"MPC+Silicone Hydrogel","model":"URIBLE BLACK","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2501311844_11004"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c54","n":54,"img":"c54.webp","ko":"뉴미라클 브라운","en":"NEW MIRACLE BROWN","line":"newmiracle","gdia":13.3,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":null,"order":false,"dv":"G2401260908_10676","my":null}],"lineKo":"뉴미라클","lineEn":"NEW MIRACLE","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"NEW MIRACLE BROWN","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2401260908_10676"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c55","n":55,"img":"c55.webp","ko":"뉴미라클 초코","en":"NEW MIRACLE CHOCO","line":"newmiracle","gdia":13.2,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":null,"order":false,"dv":"G2401260939_10677","my":null}],"lineKo":"뉴미라클","lineEn":"NEW MIRACLE","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"NEW MIRACLE CHOCO","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2401260939_10677"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c56","n":56,"img":"c56.webp","ko":"포레아 픽싱 카멜","en":"FORAEA FIXING CAMEL","line":"foraea","gdia":13.2,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"1PACK·2PCS","base":25000,"price":19800,"vis":null,"order":false,"dv":"G2504281014_11296","my":"P25042800PJ_00399"}],"lineKo":"포레아 픽싱","lineEn":"FORAEA FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA FIXING CAMEL","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2504281014_11296"],"myUrls":["https://myfipn.com/products/P25042800PJ_00399"],"mkt":"both","colorKo":"브라운"},{"id":"c57","n":57,"img":"c57.webp","ko":"포레아 픽싱 애쉬","en":"FORAEA FIXING ASH","line":"foraea","gdia":13.2,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"1PACK·2PCS","base":25000,"price":19800,"vis":null,"order":false,"dv":"G2509151827_12121","my":"P25091200QP_00431"}],"lineKo":"포레아 픽싱","lineEn":"FORAEA FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA FIXING ASH","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2509151827_12121"],"myUrls":["https://myfipn.com/products/P25091200QP_00431"],"mkt":"both","colorKo":"그레이"},{"id":"c58","n":58,"img":"c58.webp","ko":"포레아 픽싱 올리브","en":"FORAEA FIXING OLIVE","line":"foraea","gdia":13.2,"color":"olive","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"1PACK·2PCS","base":25000,"price":19800,"vis":null,"order":false,"dv":"G2504281005_11295","my":"P25042800PI_00398"}],"lineKo":"포레아 픽싱","lineEn":"FORAEA FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA FIXING OLIVE","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2504281005_11295"],"myUrls":["https://myfipn.com/products/P25042800PI_00398"],"mkt":"both","colorKo":"올리브·카키"},{"id":"c59","n":59,"img":"c59.webp","ko":"메이빅 소프트 초코","en":"MAYBIG SOFT CHOCO","line":"maybig","gdia":14.0,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":null,"order":false,"dv":"G2608251712_12950","my":null}],"lineKo":"메이빅","lineEn":"MAYBIG","spec":{"bc":8.8,"dia":15.0,"water":"45 %","mat":"MPC+Silicone Hydrogel","model":"MAYBIG SOFT CHOCO","sph":"SPH -0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"-0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2608251712_12950"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c60","n":60,"img":"c60.webp","ko":"메이빅 딥 초코","en":"MAYBIG DEEP CHOCO","line":"maybig","gdia":14.0,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":null,"order":false,"dv":"G2608251710_12949","my":null}],"lineKo":"메이빅","lineEn":"MAYBIG","spec":{"bc":8.8,"dia":15.0,"water":"45 %","mat":"MPC+Silicone Hydrogel","model":"MAYBIG DEEP CHOCO","sph":"SPH -0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"-0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2608251710_12949"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c61","n":61,"img":"c61.webp","ko":"포레아 그란데 픽싱 카멜","en":"FORAEA GRANDE FIXING CAMEL","line":"foraea-g","gdia":13.5,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·2PCS","base":25000,"price":19800,"vis":null,"order":false,"dv":"G2604271846_12816","my":"P26033000RQ_00458"}],"lineKo":"포레아 그란데 픽싱","lineEn":"FORAEA GRANDE FIXING","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA GRANDE FIXING CAMEL","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2604271846_12816"],"myUrls":["https://myfipn.com/products/P26033000RQ_00458"],"mkt":"both","colorKo":"브라운"},{"id":"c62","n":62,"img":"c62.webp","ko":"포레아 그란데 픽싱 애쉬","en":"FORAEA GRANDE FIXING ASH","line":"foraea-g","gdia":13.5,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·2PCS","base":25000,"price":19800,"vis":null,"order":false,"dv":"G2604271847_12818","my":"P26032500RN_00455"}],"lineKo":"포레아 그란데 픽싱","lineEn":"FORAEA GRANDE FIXING","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA GRANDE FIXING ASH","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2604271847_12818"],"myUrls":["https://myfipn.com/products/P26032500RN_00455"],"mkt":"both","colorKo":"그레이"},{"id":"c63","n":63,"img":"c63.webp","ko":"포레아 그란데 픽싱 올리브","en":"FORAEA GRANDE FIXING OLIVE","line":"foraea-g","gdia":13.5,"color":"olive","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·2PCS","base":25000,"price":19800,"vis":null,"order":false,"dv":"G2604271846_12817","my":"P26032500RM_00454"}],"lineKo":"포레아 그란데 픽싱","lineEn":"FORAEA GRANDE FIXING","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA GRANDE FIXING OLIVE","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2604271846_12817"],"myUrls":["https://myfipn.com/products/P26032500RM_00454"],"mkt":"both","colorKo":"올리브·카키"},{"id":"c64","n":64,"img":"c64.webp","ko":"퓨어링 초코","en":"PURERING CHOCO","line":"purering","gdia":13.0,"color":"dark","vis":"toric","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":"myopia","order":false,"dv":"G2604211026_12808","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":50000,"price":25000,"vis":"toric","order":false,"dv":"G2306262045_10209","my":null}],"lineKo":"퓨어링","lineEn":"PURERING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"PURERING CHOCO","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2604211026_12808","https://www.davichmarket.com/products/G2306262045_10209"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c65","n":65,"img":"c65.webp","ko":"퓨어링 브라운","en":"PURERING BROWN","line":"purering","gdia":13.0,"color":"brown","vis":"toric","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":"myopia","order":false,"dv":"G2212131010_9685","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":50000,"price":25000,"vis":"toric","order":false,"dv":"G2306262112_10210","my":null}],"lineKo":"퓨어링","lineEn":"PURERING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"PURERING BROWN","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2212131010_9685","https://www.davichmarket.com/products/G2306262112_10210"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c66","n":66,"img":"c66.webp","ko":"핫세 초코","en":"HUSSEY CHOCO","line":"hussey","gdia":12.5,"color":"dark","vis":"toric","orderCard":true,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":40000,"price":20000,"vis":"myopia","order":false,"dv":"G2307251955_10339","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":60000,"price":30000,"vis":"toric","order":false,"dv":"G2311011002_10587","my":null}],"lineKo":"핫세","lineEn":"HUSSEY","spec":{"bc":8.6,"dia":14.2,"water":"40 %","mat":"MPC+Silicone Hydrogel","model":"I PURE COLOR","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2307251955_10339","https://www.davichmarket.com/products/G2311011002_10587"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c67","n":67,"img":"c67.webp","ko":"핫세 브라운","en":"HUSSEY BROWN","line":"hussey","gdia":12.5,"color":"brown","vis":"toric","orderCard":true,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":40000,"price":20000,"vis":"myopia","order":false,"dv":"G2307251955_10338","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":60000,"price":30000,"vis":"toric","order":false,"dv":"G2311011023_10588","my":null}],"lineKo":"핫세","lineEn":"HUSSEY","spec":{"bc":8.6,"dia":14.2,"water":"40 %","mat":"MPC+Silicone Hydrogel","model":"I PURE COLOR","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2307251955_10338","https://www.davichmarket.com/products/G2311011023_10588"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c68","n":68,"img":"c68.webp","ko":"핫세 그레이","en":"HUSSEY GRAY","line":"hussey","gdia":12.5,"color":"gray","vis":"toric","orderCard":true,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":40000,"price":20000,"vis":"myopia","order":false,"dv":"G2307251838_10337","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":60000,"price":30000,"vis":"toric","order":false,"dv":"G2311011028_10589","my":null}],"lineKo":"핫세","lineEn":"HUSSEY","spec":{"bc":8.6,"dia":14.2,"water":"40 %","mat":"MPC+Silicone Hydrogel","model":"I PURE COLOR","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2307251838_10337","https://www.davichmarket.com/products/G2311011028_10589"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c69","n":69,"img":"c69.webp","ko":"디어비 베어 브라운","en":"DEAR.B BARE BROWN","line":"dearb","gdia":13.0,"color":"brown","vis":"toric","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":"myopia","order":false,"dv":"G2211081655_9571","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":50000,"price":25000,"vis":"toric","order":false,"dv":"G2302281517_9826","my":null}],"lineKo":"디어비","lineEn":"DEAR.B","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"Dear.B BARE BROWN","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2211081655_9571","https://www.davichmarket.com/products/G2302281517_9826"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c70","n":70,"img":"c70.webp","ko":"디어비 퓨어 그레이","en":"DEAR.B PURE GRAY","line":"dearb","gdia":13.0,"color":"gray","vis":"toric","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":"myopia","order":false,"dv":"G2601161556_12641","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":50000,"price":25000,"vis":"toric","order":false,"dv":"G2401261057_10680","my":null}],"lineKo":"디어비","lineEn":"DEAR.B","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"Dear.B BARE GRAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2601161556_12641","https://www.davichmarket.com/products/G2401261057_10680"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c71","n":71,"img":"c71.webp","ko":"핫세그란데 초코","en":"HUSSEY GRANDE CHOCO","line":"hussey-g","gdia":13.6,"color":"dark","vis":"toric","orderCard":true,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":40000,"price":20000,"vis":"myopia","order":false,"dv":"G2307252043_10342","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":60000,"price":30000,"vis":"toric","order":false,"dv":"G2311011032_10590","my":null}],"lineKo":"핫세그란데","lineEn":"HUSSEY GRANDE","spec":{"bc":8.6,"dia":14.7,"water":"40 %","mat":"MPC+Silicone Hydrogel","model":"I PURE COLOR","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2307252043_10342","https://www.davichmarket.com/products/G2311011032_10590"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c72","n":72,"img":"c72.webp","ko":"핫세그란데 브라운","en":"HUSSEY GRANDE BROWN","line":"hussey-g","gdia":13.6,"color":"brown","vis":"toric","orderCard":true,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":40000,"price":20000,"vis":"myopia","order":false,"dv":"G2307252032_10341","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":60000,"price":30000,"vis":"toric","order":false,"dv":"G2311011039_10591","my":null}],"lineKo":"핫세그란데","lineEn":"HUSSEY GRANDE","spec":{"bc":8.6,"dia":14.7,"water":"40 %","mat":"MPC+Silicone Hydrogel","model":"I PURE COLOR","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2307252032_10341","https://www.davichmarket.com/products/G2311011039_10591"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c73","n":73,"img":"c73.webp","ko":"핫세그란데 그레이","en":"HUSSEY GRANDE GRAY","line":"hussey-g","gdia":13.6,"color":"gray","vis":"toric","orderCard":true,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":40000,"price":20000,"vis":"myopia","order":false,"dv":"G2307252014_10340","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":60000,"price":30000,"vis":"toric","order":false,"dv":"G2311011046_10592","my":null}],"lineKo":"핫세그란데","lineEn":"HUSSEY GRANDE","spec":{"bc":8.6,"dia":14.7,"water":"40 %","mat":"MPC+Silicone Hydrogel","model":"I PURE COLOR","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2307252014_10340","https://www.davichmarket.com/products/G2311011046_10592"],"myUrls":[],"mkt":"davich","colorKo":"그레이"},{"id":"c74","n":74,"img":"c74.webp","ko":"뉴스타리 데이 브라운","en":"NEW STARRY DAY BROWN","line":"newstarry","gdia":13.1,"color":"brown","vis":"toric","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":"myopia","order":false,"dv":"G2401261046_10679","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":50000,"price":25000,"vis":"toric","order":false,"dv":"G2507151207_11629","my":null}],"lineKo":"뉴스타리","lineEn":"NEW STARRY","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"NEW STARRY DAY BROWN","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2401261046_10679","https://www.davichmarket.com/products/G2507151207_11629"],"myUrls":[],"mkt":"davich","colorKo":"브라운"},{"id":"c75","n":75,"img":"c75.webp","ko":"뉴스타리 나이트 블랙","en":"NEW STARRY NIGHT BLACK","line":"newstarry","gdia":13.1,"color":"dark","vis":"toric","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":30000,"price":15000,"vis":"myopia","order":false,"dv":"G2401260951_10678","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":50000,"price":25000,"vis":"toric","order":false,"dv":"G2507151216_11630","my":null}],"lineKo":"뉴스타리","lineEn":"NEW STARRY","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"NEW STARRY NIGHT BLACK","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2401260951_10678","https://www.davichmarket.com/products/G2507151216_11630"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"c76","n":76,"img":"c76.webp","ko":"베일링 베이지","en":"VEILING BEIGE","line":"veiling","gdia":12.8,"color":"other","vis":"toric","orderCard":true,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":40000,"price":20000,"vis":"myopia","order":false,"dv":"G2306091511_10165","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":60000,"price":30000,"vis":"toric","order":false,"dv":"G2308241757_10402","my":null}],"lineKo":"베일링","lineEn":"VEILING","spec":{"bc":8.6,"dia":14.2,"water":"40 %","mat":"MPC+Silicone Hydrogel","model":"PURISM 50 COLOR","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2306091511_10165","https://www.davichmarket.com/products/G2308241757_10402"],"myUrls":[],"mkt":"davich","colorKo":"기타"},{"id":"c77","n":77,"img":"c77.webp","ko":"베일링 카키","en":"VEILING KHAKI","line":"veiling","gdia":12.8,"color":"olive","vis":"toric","orderCard":true,"rows":[{"cyc":"1MONTH","pack":"2PACK·4PCS","base":40000,"price":20000,"vis":"myopia","order":false,"dv":"G2306091635_10167","my":null},{"cyc":"1MONTH","pack":"2PACK·4PCS","base":60000,"price":30000,"vis":"toric","order":false,"dv":"G2308241804_10403","my":null}],"lineKo":"베일링","lineEn":"VEILING","spec":{"bc":8.6,"dia":14.2,"water":"40 %","mat":"MPC+Silicone Hydrogel","model":"PURISM 50 COLOR","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2306091635_10167","https://www.davichmarket.com/products/G2308241804_10403"],"myUrls":[],"mkt":"davich","colorKo":"올리브·카키"},{"id":"c78","n":78,"img":"c78.webp","ko":"라이트 오브제 난시 초코","en":"LIGHT OBJET TORIC CHOCO","line":"lightobjet","gdia":13.2,"color":"dark","vis":"toric","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"2PACK·2PCS","base":16000,"price":8000,"vis":"toric","order":false,"dv":"G2610271450_13099","my":null}],"lineKo":"라이트 오브제","lineEn":"LIGHT OBJET","spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"MPC+Silicone Hydrogel","model":"LIGHT OBJET TORIC CHOCO","sph":"SPH 1.00~-5.00(-0.25step) -5.50~-8.00 CYL 0.75 1.25 1.75 Axis 180","sphShort":"1.00~1.75"},"dvUrls":["https://www.davichmarket.com/products/G2610271450_13099"],"myUrls":[],"mkt":"davich","colorKo":"초코·블랙"},{"id":"cb-roun-beige","n":null,"img":"cb-roun-beige.webp","ko":"라운 그란데 픽싱 베이지","en":"ROUN GRANDE FIXING BEIGE","line":"roun-g","gdia":13.5,"color":"other","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":30000,"vis":null,"order":false,"dv":"G2506171743_11556","my":"P25060500PS_00408"},{"cyc":"1MONTH","pack":"2PACK·2PCS","base":30000,"price":30000,"vis":null,"order":true,"dv":"G2412040931_10982","my":"P24072600LY_00310"}],"lineKo":"라운 그란데 픽싱","lineEn":"ROUN GRANDE FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"ROUN FIXING V152-BG 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2506171743_11556","https://www.davichmarket.com/products/G2412040931_10982"],"myUrls":["https://myfipn.com/products/P25060500PS_00408","https://myfipn.com/products/P24072600LY_00310"],"mkt":"both","colorKo":"기타"},{"id":"cb-roun-pink","n":null,"img":"cb-roun-pink.webp","ko":"라운 그란데 픽싱 핑크","en":"ROUN GRANDE FIXING PINK","line":"roun-g","gdia":13.5,"color":"other","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":30000,"vis":null,"order":false,"dv":"G2506181447_11563","my":"P25060500PT_00409"},{"cyc":"1MONTH","pack":"2PACK·2PCS","base":30000,"price":30000,"vis":null,"order":true,"dv":null,"my":null}],"lineKo":"라운 그란데 픽싱","lineEn":"ROUN GRANDE FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"ROUN FIXING V155-PK 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2506181447_11563"],"myUrls":["https://myfipn.com/products/P25060500PT_00409"],"mkt":"both","colorKo":"기타"},{"id":"cb-roun-ash","n":null,"img":"cb-roun-ash.webp","ko":"라운 그란데 픽싱 애쉬","en":"ROUN GRANDE FIXING ASH","line":"roun-g","gdia":13.5,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":30000,"vis":null,"order":false,"dv":"G2506181450_11564","my":"P25060500PQ_00406"},{"cyc":"1MONTH","pack":"2PACK·2PCS","base":30000,"price":30000,"vis":null,"order":true,"dv":"G2412040918_10981","my":"P24030500IW_00230"}],"lineKo":"라운 그란데 픽싱","lineEn":"ROUN GRANDE FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"ROUN FIXING V161-AS 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2506181450_11564","https://www.davichmarket.com/products/G2412040918_10981"],"myUrls":["https://myfipn.com/products/P25060500PQ_00406","https://myfipn.com/products/P24030500IW_00230"],"mkt":"both","colorKo":"그레이"},{"id":"cb-roun-camel","n":null,"img":"cb-roun-camel.webp","ko":"라운 그란데 픽싱 카멜","en":"ROUN GRANDE FIXING CAMEL","line":"roun-g","gdia":13.5,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":30000,"vis":null,"order":false,"dv":"G2506181439_11561","my":"P25060500PR_00407"},{"cyc":"1MONTH","pack":"2PACK·2PCS","base":30000,"price":30000,"vis":null,"order":true,"dv":"G2412040656_10979","my":"P24092300MF_00317"}],"lineKo":"라운 그란데 픽싱","lineEn":"ROUN GRANDE FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"ROUN FIXING V154-CM 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2506181439_11561","https://www.davichmarket.com/products/G2412040656_10979"],"myUrls":["https://myfipn.com/products/P25060500PR_00407","https://myfipn.com/products/P24092300MF_00317"],"mkt":"both","colorKo":"브라운"},{"id":"cb-roun-olive","n":null,"img":"cb-roun-olive.webp","ko":"라운 그란데 픽싱 올리브","en":"ROUN GRANDE FIXING OLIVE","line":"roun-g","gdia":13.5,"color":"olive","vis":"myopia","orderCard":true,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":30000,"vis":null,"order":false,"dv":null,"my":null},{"cyc":"1MONTH","pack":"2PACK·2PCS","base":30000,"price":30000,"vis":null,"order":true,"dv":"G2510141046_12183","my":"P25080500QM_00428"}],"lineKo":"라운 그란데 픽싱","lineEn":"ROUN GRANDE FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"ROUN FIXING V155-OV 1MONTH","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2510141046_12183"],"myUrls":["https://myfipn.com/products/P25080500QM_00428"],"mkt":"both","colorKo":"올리브·카키"},{"id":"cb-roun-cobalt","n":null,"img":"cb-roun-cobalt.webp","ko":"라운 그란데 픽싱 코발트","en":"ROUN GRANDE FIXING COBALT","line":"roun-g","gdia":13.5,"color":"other","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":30000,"vis":null,"order":false,"dv":"G2506181502_11566","my":"P25060500PP_00405"},{"cyc":"1MONTH","pack":"2PACK·2PCS","base":30000,"price":30000,"vis":null,"order":true,"dv":"G2504071948_11185","my":"P24072600LX_00309"}],"lineKo":"라운 그란데 픽싱","lineEn":"ROUN GRANDE FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"ROUN FIXING V153-CB 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2506181502_11566","https://www.davichmarket.com/products/G2504071948_11185"],"myUrls":["https://myfipn.com/products/P25060500PP_00405","https://myfipn.com/products/P24072600LX_00309"],"mkt":"both","colorKo":"기타","mktNote":"MYFiPN 1MONTH 단종(STOPPED) · 1DAY만 판매 중"},{"id":"cb-foraea-camel","n":null,"img":"cb-foraea-camel.webp","ko":"포레아 픽싱 카멜","en":"FORAEA FIXING CAMEL","line":"foraea","gdia":13.2,"color":"brown","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":25000,"vis":null,"order":false,"dv":"G2601161336_12634","my":"P26012300RE_00446"},{"cyc":"1MONTH","pack":"1PACK·2PCS","base":25000,"price":19800,"vis":null,"order":false,"dv":"G2504281014_11296","my":"P25042800PJ_00399"}],"lineKo":"포레아 픽싱","lineEn":"FORAEA FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA FIXING CAMEL 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2601161336_12634","https://www.davichmarket.com/products/G2504281014_11296"],"myUrls":["https://myfipn.com/products/P26012300RE_00446","https://myfipn.com/products/P25042800PJ_00399"],"mkt":"both","colorKo":"브라운"},{"id":"cb-foraea-olive","n":null,"img":"cb-foraea-olive.webp","ko":"포레아 픽싱 올리브","en":"FORAEA FIXING OLIVE","line":"foraea","gdia":13.2,"color":"olive","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":25000,"vis":null,"order":false,"dv":"G2601161338_12635","my":"P26012300RD_00445"},{"cyc":"1MONTH","pack":"1PACK·2PCS","base":25000,"price":19800,"vis":null,"order":false,"dv":"G2504281005_11295","my":"P25042800PI_00398"}],"lineKo":"포레아 픽싱","lineEn":"FORAEA FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA FIXING OLIVE 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2601161338_12635","https://www.davichmarket.com/products/G2504281005_11295"],"myUrls":["https://myfipn.com/products/P26012300RD_00445","https://myfipn.com/products/P25042800PI_00398"],"mkt":"both","colorKo":"올리브·카키"},{"id":"cb-foraea-ash","n":null,"img":"cb-foraea-ash.webp","ko":"포레아 픽싱 애쉬","en":"FORAEA FIXING ASH","line":"foraea","gdia":13.2,"color":"gray","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":30000,"price":25000,"vis":null,"order":false,"dv":"G2601161331_12633","my":"P26012300RF_00447"},{"cyc":"1MONTH","pack":"1PACK·2PCS","base":25000,"price":19800,"vis":null,"order":false,"dv":"G2509151827_12121","my":"P25091200QP_00431"}],"lineKo":"포레아 픽싱","lineEn":"FORAEA FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"FORAEA FIXING ASH 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2601161331_12633","https://www.davichmarket.com/products/G2509151827_12121"],"myUrls":["https://myfipn.com/products/P26012300RF_00447","https://myfipn.com/products/P25091200QP_00431"],"mkt":"both","colorKo":"그레이"},{"id":"cb-biv-oatmeal","n":null,"img":"cb-biv-oatmeal.webp","ko":"비브 벤티 픽싱 오트밀","en":"BIV VENTI FIXING OATMEAL","line":"biv","gdia":13.8,"color":"other","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":25000,"price":25000,"vis":null,"order":true,"dv":"G2507221405_11729","my":"P25062400PV_00411"},{"cyc":"1MONTH","pack":"1PACK·2PCS","base":25000,"price":25000,"vis":null,"order":false,"dv":"G2505231054_11524","my":"P25031900PF_00395"}],"lineKo":"비브 벤티 픽싱","lineEn":"BIV VENTI FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"BIV VENTI FIXING F461-OT 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2507221405_11729","https://www.davichmarket.com/products/G2505231054_11524"],"myUrls":["https://myfipn.com/products/P25062400PV_00411","https://myfipn.com/products/P25031900PF_00395"],"mkt":"both","colorKo":"기타"},{"id":"cb-biv-charcoal","n":null,"img":"cb-biv-charcoal.webp","ko":"비브 벤티 픽싱 차콜","en":"BIV VENTI FIXING CHARCOAL","line":"biv","gdia":13.8,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":25000,"price":25000,"vis":null,"order":true,"dv":"G2507221419_11736","my":"P25062400PW_00412"},{"cyc":"1MONTH","pack":"1PACK·2PCS","base":25000,"price":25000,"vis":null,"order":false,"dv":"G2505231055_11525","my":"P25031900PE_00394"}],"lineKo":"비브 벤티 픽싱","lineEn":"BIV VENTI FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"BIV VENTI FIXING F462-CC 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2507221419_11736","https://www.davichmarket.com/products/G2505231055_11525"],"myUrls":["https://myfipn.com/products/P25062400PW_00412","https://myfipn.com/products/P25031900PE_00394"],"mkt":"both","colorKo":"초코·블랙"},{"id":"cb-biv-denim","n":null,"img":"cb-biv-denim.webp","ko":"비브 벤티 픽싱 데님","en":"BIV VENTI FIXING DENIM","line":"biv","gdia":13.8,"color":"other","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":25000,"price":25000,"vis":null,"order":true,"dv":"G2602191400_12697","my":"P26012300RH_00449"},{"cyc":"1MONTH","pack":"1PACK·2PCS","base":25000,"price":25000,"vis":null,"order":false,"dv":"G2505231057_11526","my":"P25031900PG_00396"}],"lineKo":"비브 벤티 픽싱","lineEn":"BIV VENTI FIXING","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"BIV VENTI FIXING F463-DN 1DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2602191400_12697","https://www.davichmarket.com/products/G2505231057_11526"],"myUrls":["https://myfipn.com/products/P26012300RH_00449","https://myfipn.com/products/P25031900PG_00396"],"mkt":"both","colorKo":"기타"},{"id":"cb-diq-black","n":null,"img":"cb-diq-black.webp","ko":"디크 벤티 디크 블랙","en":"DiQ BLACK","line":"diq","gdia":13.2,"color":"dark","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":18000,"price":18000,"vis":null,"order":false,"dv":"G2509151048_12098","my":"P25080500QJ_00425"},{"cyc":"1MONTH","pack":"1PACK·2PCS","base":20000,"price":20000,"vis":null,"order":true,"dv":"G2507011205_11597","my":"P25050800PL_00401"}],"lineKo":"디크 벤티","lineEn":"DiQ Venti","spec":{"bc":8.6,"dia":14.2,"water":"40 %","mat":"MPC","model":"VCM401-DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2509151048_12098","https://www.davichmarket.com/products/G2507011205_11597"],"myUrls":["https://myfipn.com/products/P25080500QJ_00425","https://myfipn.com/products/P25050800PL_00401"],"mkt":"both","colorKo":"초코·블랙"},{"id":"cb-diq-grande","n":null,"img":"cb-diq-grande.webp","ko":"디크 벤티 디크 그란데 블랙","en":"DiQ GRANDE BLACK","line":"diq","gdia":13.5,"color":"dark","vis":"myopia","orderCard":true,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":18000,"price":18000,"vis":null,"order":false,"dv":"G2509151113_12105","my":"P25072400QD_00419"},{"cyc":"1MONTH","pack":"1PACK·2PCS","base":20000,"price":20000,"vis":null,"order":true,"dv":"G2509151121_12108","my":"P25070700PZ_00415"}],"lineKo":"디크 벤티","lineEn":"DiQ Venti","spec":{"bc":8.6,"dia":14.5,"water":"40 %","mat":"MPC","model":"VCM401-DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2509151113_12105","https://www.davichmarket.com/products/G2509151121_12108"],"myUrls":["https://myfipn.com/products/P25072400QD_00419","https://myfipn.com/products/P25070700PZ_00415"],"mkt":"both","colorKo":"초코·블랙"},{"id":"cb-diq-venti","n":null,"img":"cb-diq-venti.webp","ko":"디크 벤티 디크 벤티 블랙","en":"DiQ VENTI BLACK","line":"diq","gdia":13.8,"color":"dark","vis":"myopia","orderCard":true,"rows":[{"cyc":"1DAY","pack":"1PACK·10PCS","base":18000,"price":18000,"vis":null,"order":false,"dv":"G2509151133_12111","my":"P25072400QH_00423"},{"cyc":"1MONTH","pack":"1PACK·2PCS","base":20000,"price":20000,"vis":null,"order":true,"dv":"G2509151138_12112","my":"P25072400QG_00422"}],"lineKo":"디크 벤티","lineEn":"DiQ Venti","spec":{"bc":8.6,"dia":14.5,"water":"40 %","mat":"MPC","model":"VCM401-DAY","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2509151133_12111","https://www.davichmarket.com/products/G2509151138_12112"],"myUrls":["https://myfipn.com/products/P25072400QH_00423","https://myfipn.com/products/P25072400QG_00422"],"mkt":"both","colorKo":"초코·블랙"},{"id":"cb-hartz-ashpink","n":null,"img":"cb-hartz-ashpink.webp","ko":"하츠 애쉬핑크","en":"HARTZ ASHPINK","line":"hartz","gdia":13.4,"color":"other","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"1PACK·2PCS","base":25000,"price":25000,"vis":null,"order":false,"dv":"G2504071653_11158","my":"P24082600LZ_00311"}],"lineKo":"하츠","lineEn":"HARTZ","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"HARTZ FIXING F431-AP 1MONTH","sph":"SPH 0.00~-1.00 -1.25~-5.00 -5.50~-8.00","sphShort":"0.00~-8.00"},"dvUrls":["https://www.davichmarket.com/products/G2504071653_11158"],"myUrls":["https://myfipn.com/products/P24082600LZ_00311"],"mkt":"both","colorKo":"기타","mktNote":"MYFiPN 1MONTH 세일 15,500원·단종예정 · 매장 보드가는 25,000원"},{"id":"cb-cetina-orb","n":null,"img":"cb-cetina-orb.webp","ko":"세티나 오브","en":"CETINA ORB","line":"cetina","gdia":13.0,"color":"gray","vis":"myopia","orderCard":true,"rows":[{"cyc":"1MONTH","pack":"2PACK·2PCS","base":25000,"price":25000,"vis":null,"order":false,"dv":null,"my":"P23030800FV_00151"}],"lineKo":"세티나 오브","lineEn":"CETINA ORB","spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","model":"CETINA V111-OB 1MONTH"},"dvUrls":[],"myUrls":["https://myfipn.com/products/P23030800FV_00151"],"mkt":"myfipn","colorKo":"그레이","mktNote":"MYFiPN 단종(STOPPED) 표시 · 매장 보드는 Order 주문제품"},{"id":"lg-belle","n":null,"img":"","imgPath":"assets/davich-belle-likeyou.webp","legacy":true,"ko":"벨르","en":"BELLE","line":"lg-belle","lineKo":"벨르","lineEn":"BELLE","gdia":13.2,"color":"brown","colorKo":"브라운","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·20PCS","base":25000,"price":25000,"vis":null,"order":false,"dv":null,"my":null}],"spec":{"bc":8.6,"dia":14.2,"water":"50 %","mat":"MPC+Silicone Hydrogel","sph":"SPH 0.00~-8.00"},"dvUrls":[],"myUrls":[],"mkt":"none","mktNote":"기존 일반 탭에서 이관 · 벨르 1DAY 20P ₩25,000 (라이크유와 라인 공통) · 다비치마켓 미판매","hidden":true},{"id":"lg-grace","n":null,"img":"","imgPath":"assets/davich-dearb.webp","legacy":true,"ko":"그레이스","en":"GRACE","line":"lg-grace","lineKo":"그레이스","lineEn":"GRACE","gdia":13.0,"color":"gray","colorKo":"그레이","vis":"myopia","orderCard":false,"rows":[{"cyc":"1DAY","pack":"1PACK·30PCS","base":29000,"price":29000,"vis":null,"order":false,"dv":null,"my":null}],"spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","sph":"SPH 0.00~-8.00"},"dvUrls":[],"myUrls":[],"mkt":"none","mktNote":"기존 일반 탭에서 이관 · 원더렌즈 그레이스 1DAY 30P ₩29,000 (디어비와 동일 스펙) · 다비치마켓 미판매","hidden":true},{"id":"lg-scotch","n":null,"img":"","imgPath":"assets/davich-merci-scotch.webp","legacy":true,"ko":"스카치","en":"SCOTCH","line":"lg-scotch","lineKo":"스카치","lineEn":"SCOTCH","gdia":13.0,"color":"brown","colorKo":"브라운","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·10PCS","base":20000,"price":20000,"vis":null,"order":false,"dv":null,"my":null}],"spec":{"bc":8.6,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","sph":"SPH 0.00~-8.00"},"dvUrls":[],"myUrls":[],"mkt":"none","mktNote":"기존 일반 탭에서 이관 · 3DAY 10P ₩20,000 (메르시와 라인 공통) · 다비치마켓 미판매","hidden":true},{"id":"lg-lovely","n":null,"img":"","imgPath":"assets/davich-new-miracle.webp","legacy":true,"ko":"러블리","en":"LOVELY","line":"lg-lovely","lineKo":"러블리","lineEn":"LOVELY","gdia":13.2,"color":"brown","colorKo":"브라운","vis":"myopia","orderCard":false,"rows":[{"cyc":"3WEEK","pack":"1PACK·10PCS","base":20000,"price":20000,"vis":null,"order":false,"dv":null,"my":null}],"spec":{"bc":8.7,"dia":14.2,"water":"45 %","mat":"Silicone Hydrogel","sph":"SPH 0.00~-8.00"},"dvUrls":[],"myUrls":[],"mkt":"none","mktNote":"기존 일반 탭에서 이관 · 3주 컬러 10P ₩20,000 (뉴미라클/러블리 라인) · 다비치마켓 미판매","hidden":true},{"id":"lg-mute","n":null,"img":"","imgPath":"assets/davich-mute-newrich.webp","legacy":true,"ko":"뮤트","en":"MUTE","line":"lg-mute","lineKo":"뮤트","lineEn":"MUTE","gdia":13.3,"color":"brown","colorKo":"브라운","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·10PCS","base":18000,"price":18000,"vis":null,"order":false,"dv":null,"my":null}],"spec":{"bc":8.6,"dia":14.0,"water":"42 %","mat":"Silicone Hydrogel","sph":"SPH 0.00~-8.00"},"dvUrls":[],"myUrls":[],"mkt":"none","mktNote":"기존 일반 탭에서 이관 · 3DAY 10P ₩18,000 (뮤트 기준) · 다비치마켓 미판매","hidden":true},{"id":"lg-newrich","n":null,"img":"","imgPath":"assets/davich-mute-newrich.webp","legacy":true,"ko":"뉴리시","en":"NEW RICH","line":"lg-newrich","lineKo":"뉴리시","lineEn":"NEW RICH","gdia":13.3,"color":"brown","colorKo":"브라운","vis":"myopia","orderCard":false,"rows":[{"cyc":"3DAY","pack":"1PACK·10PCS","base":18000,"price":18000,"vis":null,"order":false,"dv":null,"my":null}],"spec":{"bc":8.6,"dia":14.0,"water":"42 %","mat":"Silicone Hydrogel","sph":"SPH 0.00~-8.00"},"dvUrls":[],"myUrls":[],"mkt":"none","mktNote":"기존 일반 탭에서 이관 · 3DAY 10P ₩18,000 (뮤트 기준) · 다비치마켓 미판매","hidden":true},{"id":"lg-dolce","n":null,"img":"","imgPath":"assets/davich-new-miracle.webp","legacy":true,"ko":"돌체링","en":"DOLCE RING","line":"lg-dolce","lineKo":"돌체링","lineEn":"DOLCE RING","gdia":13.2,"color":"brown","colorKo":"브라운","vis":"myopia","orderCard":false,"rows":[{"cyc":"1MONTH","pack":"1PACK·2PCS","base":null,"price":null,"vis":null,"order":false,"dv":null,"my":null}],"spec":{"bc":8.7,"dia":14.2,"mat":"Silicone Hydrogel","sph":"SPH 0.00~-8.00"},"dvUrls":[],"myUrls":[],"mkt":"none","mktNote":"기존 일반 탭에서 이관 · 돌체링 1MONTH 2P · 가격은 매장 확인 · 다비치마켓 미판매","hidden":true}];
-  const CC_MAX = 4;
-  // ==== 中文(简体) 彩片名称·备注 ====
-  const COLOR_LINE_ZH = {
-  "foraea": "福蕾雅 固色",
-  "foraea-g": "福蕾雅 大号固色",
-  "dearb": "亲密",
-  "purering": "纯环",
-  "objet": "欧布杰",
-  "wouldyou": "优珠",
-  "moonring": "月环",
-  "swellring": "斯韦林",
-  "daik": "戴克",
-  "likeu": "莱克优",
-  "dewooy": "杜威",
-  "dearday": "迪尔迪",
-  "reve": "瑞芙",
-  "rossid": "罗西迪",
-  "lovelymix": "拉芙莉混合",
-  "palette": "调色板",
-  "heyb": "赫比",
-  "newmiracle": "新奇迹",
-  "aurora": "极光",
-  "newstarry": "新星",
-  "selene": "塞勒涅",
-  "dayary": "戴雅莉",
-  "mercee": "梅西",
-  "heimish": "海米什",
-  "urible": "尤里布",
-  "maybig": "梅比格",
-  "hussey": "哈西",
-  "hussey-g": "哈西大号",
-  "veiling": "贝灵",
-  "lightobjet": "轻欧布杰",
-  "roun-g": "罗恩大号固色",
-  "biv": "比芙大号固色",
-  "diq": "迪克",
-  "hartz": "哈茨",
-  "cetina": "塞蒂娜 欧布",
-  "lg-belle": "贝尔",
-  "lg-grace": "格蕾丝",
-  "lg-scotch": "司卡奇",
-  "lg-lovely": "拉芙莉",
-  "lg-mute": "缪特",
-  "lg-newrich": "新瑞奇",
-  "lg-dolce": "多尔切环"
-};
-  const COLOR_NAME_ZH = {
-  "c01": "福蕾雅 固色 驼棕",
-  "c02": "福蕾雅 固色 灰",
-  "c03": "福蕾雅 固色 橄榄",
-  "c04": "福蕾雅 大号固色 驼棕",
-  "c05": "福蕾雅 大号固色 灰",
-  "c06": "福蕾雅 大号固色 橄榄",
-  "c07": "亲密 裸棕",
-  "c08": "亲密 纯灰",
-  "c09": "纯环 棕",
-  "c10": "纯环 巧色",
-  "c11": "欧布杰 巧色",
-  "c12": "欧布杰 灰",
-  "c13": "优珠 棕",
-  "c14": "优珠 灰",
-  "c15": "月环 棕",
-  "c16": "月环 灰",
-  "c17": "斯韦林 灰棕",
-  "c18": "斯韦林 烟灰",
-  "c19": "戴克 巧色",
-  "c20": "戴克 黑",
-  "c21": "莱克优 褐棕",
-  "c22": "莱克优 褐灰",
-  "c23": "杜威 米色",
-  "c24": "杜威 蓝灰",
-  "c25": "迪尔迪 棕",
-  "c26": "迪尔迪 灰",
-  "c27": "瑞芙 棕",
-  "c28": "瑞芙 灰",
-  "c29": "罗西迪 棕",
-  "c30": "罗西迪 巧色",
-  "c31": "拉芙莉混合 棕",
-  "c32": "拉芙莉混合 灰",
-  "c33": "调色板 棕",
-  "c34": "调色板 灰",
-  "c35": "赫比 灰",
-  "c36": "赫比 巧色",
-  "c37": "新奇迹 棕",
-  "c38": "新奇迹 巧色",
-  "c39": "极光 棕",
-  "c40": "极光 灰",
-  "c41": "新星 日棕",
-  "c42": "新星 夜黑",
-  "c43": "塞勒涅 月棕",
-  "c44": "塞勒涅 月巧",
-  "c45": "塞勒涅 月黑",
-  "c46": "戴雅莉 巧色",
-  "c47": "戴雅莉 灰",
-  "c48": "梅西 棕",
-  "c49": "海米什 橄榄",
-  "c50": "海米什 黑",
-  "c51": "尤里布 棕",
-  "c52": "尤里布 灰",
-  "c53": "尤里布 黑",
-  "c54": "新奇迹 棕",
-  "c55": "新奇迹 巧色",
-  "c56": "福蕾雅 固色 驼棕",
-  "c57": "福蕾雅 固色 灰",
-  "c58": "福蕾雅 固色 橄榄",
-  "c59": "梅比格 柔巧",
-  "c60": "梅比格 深巧",
-  "c61": "福蕾雅 大号固色 驼棕",
-  "c62": "福蕾雅 大号固色 灰",
-  "c63": "福蕾雅 大号固色 橄榄",
-  "c64": "纯环 巧色",
-  "c65": "纯环 棕",
-  "c66": "哈西 巧色",
-  "c67": "哈西 棕",
-  "c68": "哈西 灰",
-  "c69": "亲密 裸棕",
-  "c70": "亲密 纯灰",
-  "c71": "哈西大号 巧色",
-  "c72": "哈西大号 棕",
-  "c73": "哈西大号 灰",
-  "c74": "新星 日棕",
-  "c75": "新星 夜黑",
-  "c76": "贝灵 米色",
-  "c77": "贝灵 卡其",
-  "c78": "轻欧布杰 散光巧色",
-  "cb-roun-beige": "罗恩大号固色 米色",
-  "cb-roun-pink": "罗恩大号固色 粉",
-  "cb-roun-ash": "罗恩大号固色 灰",
-  "cb-roun-camel": "罗恩大号固色 驼棕",
-  "cb-roun-olive": "罗恩大号固色 橄榄",
-  "cb-roun-cobalt": "罗恩大号固色 钴蓝",
-  "cb-foraea-camel": "福蕾雅 固色 驼棕",
-  "cb-foraea-olive": "福蕾雅 固色 橄榄",
-  "cb-foraea-ash": "福蕾雅 固色 灰",
-  "cb-biv-oatmeal": "比芙大号固色 燕麦",
-  "cb-biv-charcoal": "比芙大号固色 炭黑",
-  "cb-biv-denim": "比芙大号固色 丹宁蓝",
-  "cb-diq-black": "迪克 黑",
-  "cb-diq-grande": "迪克 大号黑",
-  "cb-diq-venti": "迪克 超大号黑",
-  "cb-hartz-ashpink": "哈茨 灰粉",
-  "cb-cetina-orb": "塞蒂娜 欧布 灰",
-  "lg-belle": "贝尔 棕",
-  "lg-grace": "格蕾丝 灰",
-  "lg-scotch": "司卡奇 棕",
-  "lg-lovely": "拉芙莉 棕",
-  "lg-mute": "缪特 棕",
-  "lg-newrich": "新瑞奇 棕",
-  "lg-dolce": "多尔切环 棕"
-};
-  const MKT_NOTE_ZH = {
-  "다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준(UV 차단)": "达菲奇商城·MYFiPN 未售 · 按系列通用规格(防UV)",
-  "다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준": "达菲奇商城·MYFiPN 未售 · 按系列通用规格",
-  "다비치마켓 1DAY 30P 미취급 · 1MONTH 2P만 판매(BC 8.7·함수율 45%)": "达菲奇商城未售 1DAY 30P · 仅售 1MONTH 2片(BC 8.7·含水量45%)",
-  "다비치마켓 미취급(클리어만 판매·옛 뜨레뷰 라인, UV 차단)": "达菲奇商城未售(仅售透明片·旧Trevue系列，防UV)",
-  "다비치마켓 미취급(옛 뜨레뷰 라인, UV 차단)": "达菲奇商城未售(旧Trevue系列，防UV)",
-  "기존 일반 탭에서 이관 · 3DAY 10P ₩18,000 (뮤트 기준) · 다비치마켓 미판매": "由原普通标签页迁移 · 3DAY 10片 ₩18,000 (以MUTE为准) · 达菲奇商城未售",
-  "MYFiPN 1MONTH 단종(STOPPED) · 1DAY만 판매 중": "MYFiPN 1MONTH 停产(STOPPED) · 仅售 1DAY",
-  "MYFiPN 1MONTH 세일 15,500원·단종예정 · 매장 보드가는 25,000원": "MYFiPN 1MONTH 特价 ₩15,500·即将停产 · 门店色板价 ₩25,000",
-  "MYFiPN 단종(STOPPED) 표시 · 매장 보드는 Order 주문제품": "MYFiPN 标注停产(STOPPED) · 门店色板为 Order 订购产品",
-  "기존 일반 탭에서 이관 · 벨르 1DAY 20P ₩25,000 (라이크유와 라인 공통) · 다비치마켓 미판매": "由原普通标签页迁移 · 贝尔 1DAY 20片 ₩25,000 (与LIKE U同系列) · 达菲奇商城未售",
-  "기존 일반 탭에서 이관 · 원더렌즈 그레이스 1DAY 30P ₩29,000 (디어비와 동일 스펙) · 다비치마켓 미판매": "由原普通标签页迁移 · Wonder Lens 格蕾丝 1DAY 30片 ₩29,000 (与DEAR.B相同规格) · 达菲奇商城未售",
-  "기존 일반 탭에서 이관 · 3DAY 10P ₩20,000 (메르시와 라인 공통) · 다비치마켓 미판매": "由原普通标签页迁移 · 3DAY 10片 ₩20,000 (与MERSEE同系列) · 达菲奇商城未售",
-  "기존 일반 탭에서 이관 · 3주 컬러 10P ₩20,000 (뉴미라클/러블리 라인) · 다비치마켓 미판매": "由原普通标签页迁移 · 3周彩色 10片 ₩20,000 (NEW MIRACLE/LOVELY系列) · 达菲奇商城未售",
-  "기존 일반 탭에서 이관 · 돌체링 1MONTH 2P · 가격은 매장 확인 · 다비치마켓 미판매": "由原普通标签页迁移 · DOLCE RING 1MONTH 2片 · 价格请到店确认 · 达菲奇商城未售"
-};
-  const MKT_NOTE_EN = {
-  "다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준(UV 차단)": "Not listed on Davich Market or MYFiPN · shared line specs (UV blocking)",
-  "다비치마켓·MYFiPN 미판매 · 라인 공통 스펙 기준": "Not listed on Davich Market or MYFiPN · shared line specs",
-  "다비치마켓 1DAY 30P 미취급 · 1MONTH 2P만 판매(BC 8.7·함수율 45%)": "Davich Market: no 1DAY 30P · only 1MONTH 2P sold (BC 8.7 · 45% water)",
-  "다비치마켓 미취급(클리어만 판매·옛 뜨레뷰 라인, UV 차단)": "Not on Davich Market (clear only · former Trevue line, UV blocking)",
-  "다비치마켓 미취급(옛 뜨레뷰 라인, UV 차단)": "Not on Davich Market (former Trevue line, UV blocking)",
-  "기존 일반 탭에서 이관 · 3DAY 10P ₩18,000 (뮤트 기준) · 다비치마켓 미판매": "Moved from the regular tab · 3DAY 10P ₩18,000 (MUTE reference) · not on Davich Market",
-  "MYFiPN 1MONTH 단종(STOPPED) · 1DAY만 판매 중": "MYFiPN 1MONTH discontinued (STOPPED) · 1DAY only on sale",
-  "MYFiPN 1MONTH 세일 15,500원·단종예정 · 매장 보드가는 25,000원": "MYFiPN 1MONTH sale ₩15,500 · being discontinued · in-store board price ₩25,000",
-  "MYFiPN 단종(STOPPED) 표시 · 매장 보드는 Order 주문제품": "Marked discontinued (STOPPED) on MYFiPN · Order item on the in-store board",
-  "기존 일반 탭에서 이관 · 벨르 1DAY 20P ₩25,000 (라이크유와 라인 공통) · 다비치마켓 미판매": "Moved from the regular tab · BELLE 1DAY 20P ₩25,000 (shared with LIKE U line) · not on Davich Market",
-  "기존 일반 탭에서 이관 · 원더렌즈 그레이스 1DAY 30P ₩29,000 (디어비와 동일 스펙) · 다비치마켓 미판매": "Moved from the regular tab · Wonder Lens GRACE 1DAY 30P ₩29,000 (same specs as DEAR.B) · not on Davich Market",
-  "기존 일반 탭에서 이관 · 3DAY 10P ₩20,000 (메르시와 라인 공통) · 다비치마켓 미판매": "Moved from the regular tab · 3DAY 10P ₩20,000 (shared with MERSEE line) · not on Davich Market",
-  "기존 일반 탭에서 이관 · 3주 컬러 10P ₩20,000 (뉴미라클/러블리 라인) · 다비치마켓 미판매": "Moved from the regular tab · 3-week color 10P ₩20,000 (NEW MIRACLE / LOVELY line) · not on Davich Market",
-  "기존 일반 탭에서 이관 · 돌체링 1MONTH 2P · 가격은 매장 확인 · 다비치마켓 미판매": "Moved from the regular tab · DOLCE RING 1MONTH 2P · price at store · not on Davich Market"
-};
-  COLOR_ITEMS.forEach(it => { it.zh = COLOR_NAME_ZH[it.id] || it.ko; it.lineZh = COLOR_LINE_ZH[it.line] || it.lineKo; });
-  // 2026-12-20: 퓨어링 제외 미판매(다비치마켓·MYFiPN 미취급) 컬러는 hidden:true로 보관하고 표시 목록·집계에서 제외(복원 시 hidden 제거)
-  const COLOR_VISIBLE = COLOR_ITEMS.filter(function (it) { return !it.hidden; });
+  /* 데이터(COLOR_ITEMS 102종 + 中文명 + 마켓 메모)는 data/color-data.js 로 분리 — 컬러 탭 진입·컬러 검색 시 필요할 때 1회 동적 로드 */
+  let COLOR_ITEMS = null;
+  let COLOR_VISIBLE = null;
+  let COLOR_READY = false;
+  const COLOR_DATA_URL = "data/color-data.js?v=20261224";
+  let colorDataPromise = null;
+  function applyColorData(d) {
+    COLOR_ITEMS = d.items;
+    COLOR_VISIBLE = COLOR_ITEMS.filter(function (it) { return !it.hidden; });
+    COLOR_READY = true;
+  }
+  function ensureColorData() {
+    if (COLOR_READY) return Promise.resolve(true);
+    if (colorDataPromise) return colorDataPromise;
+    colorDataPromise = loadScriptOnce(COLOR_DATA_URL).then(function () {
+      const d = window.__CL_COLOR;
+      if (!d || !d.items) throw new Error("color data missing");
+      applyColorData(d);
+      return true;
+    }).catch(function (err) { colorDataPromise = null; throw err; });
+    return colorDataPromise;
+  }
+  function renderColorSkeleton() {
+    renderColorFilters();
+    const grid = document.getElementById("colorGrid");
+    if (grid) {
+      grid.hidden = false;
+      grid.classList.add("cf-loading");
+      grid.setAttribute("aria-busy", "true");
+      let h = "";
+      for (let i = 0; i < 6; i++) h += '<div class="cf-card cf-skel" aria-hidden="true"><div class="cf-media"></div><div class="cf-body"><span class="sk l1"></span><span class="sk l2"></span><span class="sk l3"></span><span class="sk l4"></span></div></div>';
+      grid.innerHTML = h;
+    }
+    const cnt = document.getElementById("colorCount");
+    if (cnt) cnt.textContent = String(t("colorLoading") || "");
+    const empty = document.getElementById("colorEmpty");
+    if (empty) empty.hidden = true;
+  }
+  function renderColorError() {
+    const grid = document.getElementById("colorGrid");
+    if (!grid) return;
+    grid.classList.remove("cf-loading");
+    grid.removeAttribute("aria-busy");
+    grid.hidden = false;
+    grid.innerHTML = '<div class="cf-load-err" role="alert"><p>' + escHtml(t("colorLoadFail")) + '</p><button type="button" class="empty-btn primary" id="cfRetryBtn">' + escHtml(t("colorRetry")) + '</button></div>';
+    const cnt = document.getElementById("colorCount");
+    if (cnt) cnt.textContent = "";
+    const rb = document.getElementById("cfRetryBtn");
+    if (rb) rb.addEventListener("click", retryColorLoad);
+  }
+  function retryColorLoad() {
+    colorDataPromise = null;
+    renderColorSkeleton();
+    ensureColorData().then(function () {
+      if (!state.color) return;
+      renderColorAll();
+      requestAnimationFrame(function () { syncColorPills(true); measureCCBar(); });
+    }).catch(function () { if (state.color) renderColorError(); });
+  }
   const cState = { cycle: "all", vis: "all", gdia: "all", color: "all", orderEx: false, q: "", compare: [] };
+  const CC_MAX = 4;
   const CF_DEFS = {
     cycle: [["all", "cfCycleAll"], ["1DAY", "1DAY"], ["3DAY", "3DAY"], ["1MONTH", "1MONTH"], ["fixing", "cfCycleFixing"]],
     vis: [["all", "cfVisAll"], ["myopia", "cfVisMyopia"], ["toric", "cfVisToric"]],
@@ -5109,7 +4557,7 @@
   };
   function cfLabel(k) { return /^cf/.test(k) ? t(k) : k; }
   function cfNorm(s) { return String(s == null ? "" : s).toLowerCase().replace(/[\s._\-·#]/g, ""); }
-  function cfItem(id) { for (let i = 0; i < COLOR_VISIBLE.length; i++) if (COLOR_VISIBLE[i].id === id) return COLOR_VISIBLE[i]; return null; }
+  function cfItem(id) { if (!COLOR_VISIBLE) return null; for (let i = 0; i < COLOR_VISIBLE.length; i++) if (COLOR_VISIBLE[i].id === id) return COLOR_VISIBLE[i]; return null; }
   function cfHasOrder(it) { return !!it.orderCard || it.rows.every(function (r) { return r.order; }); }
   function cfColorName(c) {
     const m = { brown: "cfColorBrown", gray: "cfColorGray", dark: "cfColorDark", olive: "cfColorOlive", other: "cfColorOther" };
@@ -5117,6 +4565,7 @@
   }
   function cfRowVis(r) { return r.vis === "myopia" ? t("cfVisMyopiaRow") : (r.vis === "toric" ? t("cfVisToricRow") : ""); }
   function cfByFilter() {
+    if (!COLOR_READY || !COLOR_VISIBLE) return [];
     const q = cfNorm(cState.q);
     return COLOR_VISIBLE.filter(function (it) {
       if (cState.cycle !== "all") {
@@ -5232,6 +4681,9 @@
   function renderColorGrid() {
     const grid = document.getElementById("colorGrid");
     if (!grid) return;
+    if (!COLOR_READY) return;
+    grid.classList.remove("cf-loading");
+    grid.removeAttribute("aria-busy");
     const list = cfByFilter();
     grid.innerHTML = list.map(cfCardHtml).join("");
     const cnt = document.getElementById("colorCount");
@@ -5253,7 +4705,7 @@
     const cnt = document.getElementById("ccCount");
     const openBtn = document.getElementById("ccOpen");
     if (!bar || !itemsEl) return;
-    const arr = cState.compare.map(cfItem).filter(Boolean);
+    const arr = COLOR_READY ? cState.compare.map(cfItem).filter(Boolean) : [];
     if (cnt) cnt.textContent = arr.length + "/" + CC_MAX;
     itemsEl.innerHTML = "";
     arr.forEach(function (it) {
@@ -5328,7 +4780,7 @@
     }]);
     let html = '<div class="cmp-scroll"><table class="cmp-table"><thead><tr><th class="cmp-rowlabel"></th>';
     arr.forEach(function (it) {
-      html += '<th class="cmp-col"><img class="cf-cc-img" src="' + (it.imgPath ? it.imgPath : ('assets/color/' + it.img)) + '" alt=""><div class="cf-cc-num">' + (it.n != null ? "#" + it.n : escHtml(it.legacy ? t("cfLegacyBadge") : t("cfNewBadge"))) + '</div><div class="cmp-col-name">' + escHtml(nm(it)) + '</div>' + (state.lang === "en" ? '' : '<div class="cmp-sub">' + escHtml(it.en) + '</div>') + '</th>';
+      html += '<th class="cmp-col"><img class="cf-cc-img" loading="lazy" decoding="async" src="' + (it.imgPath ? it.imgPath : ('assets/color/' + it.img)) + '" alt=""><div class="cf-cc-num">' + (it.n != null ? "#" + it.n : escHtml(it.legacy ? t("cfLegacyBadge") : t("cfNewBadge"))) + '</div><div class="cmp-col-name">' + escHtml(nm(it)) + '</div>' + (state.lang === "en" ? '' : '<div class="cmp-sub">' + escHtml(it.en) + '</div>') + '</th>';
     });
     html += '</tr></thead><tbody>';
     rows.forEach(function (pair) {
@@ -5388,6 +4840,7 @@
     }
   }
   function renderColorAll() {
+    if (!COLOR_READY) return;
     renderColorFilters();
     const inp = document.getElementById("colorSearch");
     if (inp && inp.value !== cState.q) inp.value = cState.q;
@@ -5409,7 +4862,19 @@
     const sec = document.getElementById("colorSection");
     if (sec) sec.hidden = !state.color;
     if (state.color) {
-      renderColorAll();
+      if (COLOR_READY) {
+        renderColorAll();
+      } else {
+        /* 컬러 데이터(83KB)는 컬러 탭에 들어올 때만 1회 내려받는다 — 그동안 스켈레톤 */
+        renderColorSkeleton();
+        ensureColorData().then(function () {
+          if (!state.color) return;
+          renderColorAll();
+          requestAnimationFrame(function () { syncColorPills(true); measureCCBar(); });
+        }).catch(function () {
+          if (state.color) renderColorError();
+        });
+      }
       try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (e) { window.scrollTo(0, 0); }
     }
     syncTabs();
@@ -5488,8 +4953,8 @@
       }
     });
     window.addEventListener("resize", function () { syncColorPills(true); measureCCBar(); });
-    renderColorFilters();
-    renderColorGrid();
+    /* 컬러 데이터는 지연 로드 — 탭에 처음 들어갈 때 setColorMode 가 불러와 그린다 */
+    if (COLOR_READY) { renderColorFilters(); renderColorGrid(); }
     renderCCBar();
   })();
 
@@ -5550,14 +5015,7 @@
   });
 
   document.querySelectorAll("#langSwitch button").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const next = btn.dataset.lang;
-      if (next !== "ko" && next !== "en" && next !== "zh") return;
-      if (state.lang === next) return;
-      state.lang = next;
-      sessionStorage.setItem(LANG_KEY, state.lang);
-      applyLanguage();
-    });
+    btn.addEventListener("click", () => switchLang(btn.dataset.lang));
   });
 
   document.querySelectorAll(".pill-bar button").forEach(btn => {
@@ -5754,7 +5212,19 @@
 
   curLoadCachedRates();
   initCurrency();
-  applyLanguage();
+  if (bootLang !== "ko") {
+    /* ?lang=en/zh · 세션 복원: 언어팩(약 14KB)을 먼저 받은 뒤 그 언어로 한 번에 그린다 (한국어 깜빡임 방지) */
+    ensureI18nPack(bootLang).then(function () {
+      state.lang = bootLang;
+      applyLanguage();
+    }).catch(function () {
+      sessionStorage.setItem(LANG_KEY, "ko");
+      applyLanguage();
+      showToast(t("langLoadFail"), 2600);
+    });
+  } else {
+    applyLanguage();
+  }
   curFetchRates();
 
 })();
