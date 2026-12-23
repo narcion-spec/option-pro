@@ -2349,6 +2349,7 @@
     var body = m.q('#ocrBody'), foot = m.q('#ocrFoot');
     var ocrState = null;
     var ocrBusy = false;
+    var cropState = null;   /* OCR v9: 영역 지정(자르기) 상태 — { mode, rect:{x,y,w,h}(0..1), zoomIdx, origW, origH } */
 
     /* ---------- 화면 캡처 / 카메라 촬영 도우미 ---------- */
     function screenCaptureSupported() {
@@ -2511,6 +2512,7 @@
     function releaseOcrState() {
       if (ocrState && ocrState.previewUrl) { try { URL.revokeObjectURL(ocrState.previewUrl); } catch (e) {} }
       ocrState = null;
+      cropState = null;
     }
     function canRecapture() { return screenCaptureSupported(); }
     function recaptureBtnHTML() {
@@ -2562,6 +2564,7 @@
         '<input type="file" id="ocrCameraInput" accept="image/*" capture="environment" hidden>' +
         '<div id="ocrPickMsg" class="ocr-msg" role="status" aria-live="polite"></div>' +
         '<div class="faint" style="margin-top:8px">드래그앤드롭 · 클립보드 붙여넣기(Ctrl+V)도 됩니다.</div>' +
+        '<div class="faint" style="margin-top:4px">인식 뒤 검수 화면에서 <b>✂️ 영역 지정(자르기)</b>으로 처방표·상품 목록만 다시 인식할 수 있습니다.</div>' +
         '<div class="review-block" style="margin-top:10px">' +
         '<p class="faint">인식 항목: 고객/검사/판매 담당 · 날짜 · R/L 처방(SPH·CYL·AXIS·원용PD·ADD·근용PD·교반) · 나안/교정 VA · 상품코드/상품명/수량/판매가/비고</p></div>' +
         '<div class="faint">Tip: 화면 전체가 선명하게 보이는 캡처일수록 정확도가 높습니다. 결과는 반드시 검수 후 적용됩니다.</div>';
@@ -2618,7 +2621,8 @@
         }
         ocrState = {
           file: file, previewUrl: previewUrl, parsed: parsed, ocr: ocr, elapsed: Math.round((performance.now() - t0) / 100) / 10,
-          review: buildOcrReview(parsed, matchRes.results || []), page: 0, source: source || ''
+          review: buildOcrReview(parsed, matchRes.results || []), page: 0, source: source || '',
+          warnings: (parsed.warnings || []).slice(), note: ''
         };
         ocrBusy = false;
         renderReview();
@@ -2698,11 +2702,14 @@
     }
 
     function renderReview() {
-      var rv = ocrState.review, meta = ocrState.parsed.meta, totals = ocrState.parsed.totals, warns = ocrState.parsed.warnings;
+      var rv = ocrState.review, meta = ocrState.parsed.meta, totals = ocrState.parsed.totals;
+      var warns = (ocrState.warnings != null ? ocrState.warnings : ocrState.parsed.warnings) || [];
       var h = '<img class="ocr-img" src="' + ocrState.previewUrl + '" alt="">';
-      h += '<div class="row" style="margin-bottom:8px"><span class="tag green">OCR 완료 ' + ocrState.elapsed + '초</span>' +
+      h += '<div class="row ocr-top-row" style="margin-bottom:8px"><span class="tag green">OCR 완료 ' + ocrState.elapsed + '초</span>' +
         '<span class="chip-static">품목 ' + rv.items.length + '개</span>' +
-        (totals.amount != null ? '<span class="chip-static">화면 판매금액 ' + esc(won(totals.amount)) + '</span>' : '') + '</div>';
+        (totals.amount != null ? '<span class="chip-static">화면 판매금액 ' + esc(won(totals.amount)) + '</span>' : '') +
+        '<button type="button" class="btn small ocr-crop-open" id="ocrCropBtn" title="원본 스크린샷에서 영역을 직접 골라 다시 인식">✂️ 영역 지정(자르기)</button></div>';
+      if (ocrState.note) h += '<div class="ocr-note" id="ocrPartNote" role="status">' + esc(ocrState.note) + '</div>';
       if (warns.length) {
         h += '<div class="review-block" style="background:var(--amber-soft)"><h4 style="color:var(--amber)">검수 필요</h4>' +
           warns.map(function (w) { return '<div style="font-size:12.5px;color:var(--amber)">· ' + esc(w) + '</div>'; }).join('') + '</div>';
@@ -2757,7 +2764,471 @@
       bindRecapture(foot.querySelector('#ocrRecapture'));
       foot.querySelector('#ocrAgain').addEventListener('click', function () { releaseOcrState(); renderPick(); });
       foot.querySelector('#ocrApply').addEventListener('click', applyReview);
+      body.querySelectorAll('.ocr-crop-open').forEach(function (b) { b.addEventListener('click', openCropStage); });
 
+    }
+
+    /* ================================================================
+     * OCR v9 — 영역 지정(자르기)
+     * 원본 스크린샷 위에서 직사각형을 드래그해 일부 영역만 다시 인식한다.
+     *  - 전체 영역 다시 인식 : 선택 영역을 판매화면처럼 parseSalesScreen 으로 전체 재해석
+     *  - 처방표만 인식       : 선택 영역의 O.D / O.S 처방표만 덮어쓰기 (상품·판매일·고객 유지)
+     *  - 상품 목록만 인식     : 선택 영역의 상품 목록만 덮어쓰기 (처방표·판매일·고객 유지)
+     * ================================================================ */
+    var CROP_MODES = {
+      all: { label: '전체 영역 다시 인식', desc: '선택한 영역을 판매화면 전체처럼 다시 읽어 날짜·고객·처방·상품을 모두 새로 채웁니다.' },
+      rx: { label: '처방표만 인식', desc: '선택한 영역에서 O.D / O.S 처방표만 읽어 덮어씁니다. 상품·판매일·고객 정보는 그대로 둡니다.' },
+      items: { label: '상품 목록만 인식', desc: '선택한 영역에서 구매 상품 목록만 읽어 덮어씁니다. 처방표·판매일·고객 정보는 그대로 둡니다.' }
+    };
+    var CROP_ZOOMS = [1, 1.5, 2, 2.5, 3];
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function getImageDims(url) {
+      return new Promise(function (resolve, reject) {
+        var im = new Image();
+        im.onload = function () { resolve({ w: im.naturalWidth || im.width, h: im.naturalHeight || im.height }); };
+        im.onerror = function () { reject(new Error('이미지를 열 수 없습니다.')); };
+        im.src = url;
+      });
+    }
+    async function openCropStage() {
+      if (!ocrState || ocrBusy) return;
+      var url = ocrState.previewUrl;
+      var dims;
+      try { dims = await getImageDims(url); }
+      catch (e) { toast('이미지를 열 수 없어 영역을 지정할 수 없습니다.', true); return; }
+      if (!ocrState || !document.body.contains(m.el) || ocrState.previewUrl !== url) return;
+      if (!cropState || cropState.origW !== dims.w || cropState.origH !== dims.h) {
+        cropState = { mode: cropState ? cropState.mode : 'all', rect: { x: 0, y: 0, w: 1, h: 1 }, zoomIdx: 0, origW: dims.w, origH: dims.h };
+      }
+      renderCropStage();
+    }
+
+    function showCropMsg(text) {
+      var el = document.getElementById('cropMsg');
+      if (el) { el.textContent = text; el.hidden = false; }
+    }
+    function hideCropMsg() {
+      var el = document.getElementById('cropMsg');
+      if (el) el.hidden = true;
+    }
+
+    function renderCropStage() {
+      if (!ocrState || !cropState) return;
+      body.classList.remove('ocr-drop-on');
+      var c = cropState;
+      body.innerHTML =
+        '<div class="crop-modes" role="group" aria-label="영역 인식 방식">' +
+          ['all', 'rx', 'items'].map(function (k) {
+            return '<button type="button" class="crop-mode' + (c.mode === k ? ' on' : '') + '" data-cropmode="' + k + '" aria-pressed="' + (c.mode === k ? 'true' : 'false') + '">' + esc(CROP_MODES[k].label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<p class="crop-desc" id="cropDesc">' + esc(CROP_MODES[c.mode].desc) + '</p>' +
+        '<div class="crop-zoombar">' +
+          '<span class="crop-zoom-label">보기</span>' +
+          '<button type="button" class="btn small crop-zoom-btn" id="cropZoomOut" aria-label="축소">−</button>' +
+          '<span class="crop-zoom-val" id="cropZoomVal">100%</span>' +
+          '<button type="button" class="btn small crop-zoom-btn" id="cropZoomIn" aria-label="확대">＋</button>' +
+          '<button type="button" class="btn small" id="cropZoomFit">전체 보기</button>' +
+          '<span class="crop-sel-size" id="cropSelSize"></span>' +
+        '</div>' +
+        '<div class="crop-scroll" id="cropScroll"><div class="crop-pad"><div class="crop-stage" id="cropStage">' +
+          '<img class="crop-img" id="cropImg" src="' + ocrState.previewUrl + '" alt="업로드한 판매화면 스크린샷" draggable="false">' +
+          '<div class="crop-box" id="cropBox">' +
+            ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map(function (hd) { return '<span class="crop-handle ch-' + hd + '" data-h="' + hd + '"></span>'; }).join('') +
+          '</div>' +
+        '</div></div></div>' +
+        '<p class="crop-hint">사진 위를 드래그해 인식할 영역을 고르세요. 상자 안을 끌면 이동, 모서리·변 핸들로 크기를 조정할 수 있습니다.</p>' +
+        '<div class="crop-msg" id="cropMsg" role="alert" hidden></div>';
+
+      foot.innerHTML = '<button type="button" class="btn" id="cropCancel">취소</button>' +
+        '<button type="button" class="btn" id="cropReset">초기화</button>' +
+        '<button type="button" class="btn key" id="cropRun">이 영역으로 인식</button>';
+
+      foot.querySelector('#cropCancel').addEventListener('click', function () { renderReview(); });
+      foot.querySelector('#cropReset').addEventListener('click', function () {
+        if (!cropState) return;
+        cropState.rect = { x: 0, y: 0, w: 1, h: 1 };
+        cropState.zoomIdx = 0;
+        hideCropMsg();
+        var z = document.getElementById('cropZoomVal'); if (z) z.textContent = '100%';
+        applyCropLayout(false);
+      });
+      foot.querySelector('#cropRun').addEventListener('click', runCropStage);
+
+      body.querySelectorAll('.crop-mode').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!cropState) return;
+          cropState.mode = b.dataset.cropmode;
+          body.querySelectorAll('.crop-mode').forEach(function (x) {
+            var on = x.dataset.cropmode === cropState.mode;
+            x.classList.toggle('on', on);
+            x.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          var d = document.getElementById('cropDesc');
+          if (d) d.textContent = CROP_MODES[cropState.mode].desc;
+          hideCropMsg();
+        });
+      });
+      document.getElementById('cropZoomIn').addEventListener('click', function () { setCropZoom(cropState.zoomIdx + 1); });
+      document.getElementById('cropZoomOut').addEventListener('click', function () { setCropZoom(cropState.zoomIdx - 1); });
+      document.getElementById('cropZoomFit').addEventListener('click', function () { setCropZoom(0); });
+
+      bindCropPointer();
+      applyCropLayout(false);
+    }
+
+    function setCropZoom(idx) {
+      if (!cropState) return;
+      idx = Math.max(0, Math.min(CROP_ZOOMS.length - 1, idx));
+      if (idx === cropState.zoomIdx) return;
+      cropState.zoomIdx = idx;
+      var z = document.getElementById('cropZoomVal');
+      if (z) z.textContent = Math.round(CROP_ZOOMS[idx] * 100) + '%';
+      applyCropLayout(true);
+    }
+
+    function applyCropLayout(centerOnSel) {
+      var sc = document.getElementById('cropScroll'), st = document.getElementById('cropStage');
+      if (!sc || !st || !cropState) return;
+      var base = Math.max(160, sc.clientWidth - 24);
+      var zoom = CROP_ZOOMS[cropState.zoomIdx] || 1;
+      var w = Math.round(base * zoom);
+      var hh = Math.max(1, Math.round(w * cropState.origH / Math.max(1, cropState.origW)));
+      st.style.width = w + 'px';
+      st.style.height = hh + 'px';
+      drawCropBox();
+      updateCropSelSize();
+      if (centerOnSel) {
+        var r = cropState.rect;
+        var cx = (r.x + r.w / 2) * w + 12;
+        var cy = (r.y + r.h / 2) * hh + 12;
+        sc.scrollLeft = Math.max(0, Math.round(cx - sc.clientWidth / 2));
+        sc.scrollTop = Math.max(0, Math.round(cy - sc.clientHeight / 2));
+      }
+    }
+
+    function drawCropBox() {
+      var box = document.getElementById('cropBox'), st = document.getElementById('cropStage');
+      if (!box || !st || !cropState) return;
+      var r = cropState.rect;
+      var W = st.clientWidth, H = st.clientHeight;
+      box.style.left = Math.round(r.x * W) + 'px';
+      box.style.top = Math.round(r.y * H) + 'px';
+      var bw = Math.max(6, Math.round(r.w * W));
+      var bh = Math.max(6, Math.round(r.h * H));
+      box.style.width = bw + 'px';
+      box.style.height = bh + 'px';
+      /* 작은 상자에서는 변 중간 핸들이 상자 안을 덮어 '이동' 드래그를 막으므로 숨긴다(모서리 핸들만) */
+      box.classList.toggle('tiny', bw < 46 || bh < 46);
+    }
+
+    function updateCropSelSize() {
+      var el = document.getElementById('cropSelSize');
+      if (!el || !cropState) return;
+      var r = cropState.rect;
+      var pw = Math.max(1, Math.round(r.w * cropState.origW));
+      var ph = Math.max(1, Math.round(r.h * cropState.origH));
+      el.textContent = '선택 ' + pw + ' × ' + ph + ' px';
+    }
+
+    function bindCropPointer() {
+      var st = document.getElementById('cropStage'), box = document.getElementById('cropBox');
+      if (!st || !box) return;
+      var drag = null;
+      function pt(e) {
+        var rc = st.getBoundingClientRect();
+        return { x: clamp01((e.clientX - rc.left) / Math.max(1, rc.width)), y: clamp01((e.clientY - rc.top) / Math.max(1, rc.height)) };
+      }
+      function mins() {
+        var rc = st.getBoundingClientRect();
+        return { w: Math.max(0.02, 28 / Math.max(1, rc.width)), h: Math.max(0.02, 28 / Math.max(1, rc.height)) };
+      }
+      function onDown(e) {
+        if (ocrBusy || !cropState) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        var handle = e.target && e.target.closest ? e.target.closest('.crop-handle') : null;
+        var r = cropState.rect;
+        var full = r.w >= 0.999 && r.h >= 0.999;
+        var inBox = !!handle || e.target === box || (box.contains && box.contains(e.target));
+        var p = pt(e);
+        var kind = handle ? 'resize' : (inBox && !full ? 'move' : 'new');
+        drag = { id: e.pointerId, kind: kind, dir: handle ? handle.getAttribute('data-h') : '', start: p, orig: { x: r.x, y: r.y, w: r.w, h: r.h }, newRect: null };
+        if (kind === 'new') drag.newRect = { x: p.x, y: p.y, w: 0, h: 0 };
+        try { st.setPointerCapture(e.pointerId); } catch (e0) {}
+        hideCropMsg();
+      }
+      function onMove(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        e.preventDefault();
+        var p = pt(e);
+        var mn = mins();
+        var o = drag.orig;
+        var dx = p.x - drag.start.x, dy = p.y - drag.start.y;
+        if (drag.kind === 'move') {
+          cropState.rect = {
+            x: Math.max(0, Math.min(1 - o.w, o.x + dx)),
+            y: Math.max(0, Math.min(1 - o.h, o.y + dy)),
+            w: o.w, h: o.h
+          };
+        } else if (drag.kind === 'resize') {
+          var x0 = o.x, y0 = o.y, x1 = o.x + o.w, y1 = o.y + o.h, d = drag.dir;
+          if (d.indexOf('w') >= 0) x0 = Math.max(0, Math.min(x1 - mn.w, o.x + dx));
+          if (d.indexOf('e') >= 0) x1 = Math.min(1, Math.max(x0 + mn.w, o.x + o.w + dx));
+          if (d.indexOf('n') >= 0) y0 = Math.max(0, Math.min(y1 - mn.h, o.y + dy));
+          if (d.indexOf('s') >= 0) y1 = Math.min(1, Math.max(y0 + mn.h, o.y + o.h + dy));
+          cropState.rect = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+        } else {
+          var nx = clamp01(p.x), ny = clamp01(p.y);
+          var rx0 = Math.min(drag.start.x, nx), ry0 = Math.min(drag.start.y, ny);
+          var rw = Math.abs(nx - drag.start.x), rh = Math.abs(ny - drag.start.y);
+          drag.newRect = { x: rx0, y: ry0, w: rw, h: rh };
+          if (rw >= mn.w && rh >= mn.h) cropState.rect = { x: rx0, y: ry0, w: rw, h: rh };
+        }
+        drawCropBox();
+        updateCropSelSize();
+      }
+      function onUp(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        try { st.releasePointerCapture(e.pointerId); } catch (e0) {}
+        var d = drag; drag = null;
+        if (d.kind === 'new') {
+          var mn = mins();
+          var nr = d.newRect;
+          if (!nr || nr.w < mn.w || nr.h < mn.h) cropState.rect = d.orig;
+          drawCropBox();
+          updateCropSelSize();
+        }
+      }
+      st.addEventListener('pointerdown', onDown);
+      st.addEventListener('pointermove', onMove);
+      st.addEventListener('pointerup', onUp);
+      st.addEventListener('pointercancel', onUp);
+      st.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    }
+
+    function applyOcrProgress(p) {
+      var pct = Math.round((p.progress || 0) * 100);
+      var stgEl = document.getElementById('ocrStage');
+      if (p.stage === 'recognize') {
+        var el = document.getElementById('ocrPct'), bar = document.getElementById('ocrBar');
+        if (el) el.textContent = pct + '%';
+        if (bar) bar.style.width = pct + '%';
+        if (stgEl) stgEl.textContent = '선택 영역 텍스트 인식 중…';
+      } else if (p.stage === 'engine') {
+        if (stgEl) stgEl.textContent = p.label || 'OCR 엔진 준비 중…';
+      } else if (stgEl) {
+        stgEl.textContent = p.label || p.stage || 'OCR 엔진 준비 중…';
+      }
+    }
+
+    function makeCropPreview(url, px) {
+      return new Promise(function (resolve, reject) {
+        var im = new Image();
+        im.onload = function () {
+          try {
+            var s = Math.min(1, 720 / Math.max(px.w, px.h));
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(px.w * s));
+            c.height = Math.max(1, Math.round(px.h * s));
+            var cx = c.getContext('2d');
+            cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, c.width, c.height);
+            cx.drawImage(im, px.x, px.y, px.w, px.h, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.86));
+          } catch (e) { reject(e); }
+        };
+        im.onerror = function () { reject(new Error('이미지를 열 수 없습니다.')); };
+        im.src = url;
+      });
+    }
+
+    function scoreRxDict(rx) {
+      var keys = ['sph', 'cyl', 'axis', 'far_pd', 'add', 'near_pd', 'prism', 'bc', 'dia', 'va', 'va_uncorrected'];
+      var n = 0;
+      ['r', 'l'].forEach(function (e) {
+        if (!rx || !rx[e]) return;
+        keys.forEach(function (k) {
+          var v = rx[e][k];
+          if (v) { n += 1; if (/^[+-]/.test(String(v))) n += 0.25; }
+        });
+      });
+      return n;
+    }
+    function scoreItemsList(items) {
+      var n = 0;
+      (items || []).forEach(function (it) {
+        ['code', 'name', 'price', 'amount', 'qty', 'sph', 'cyl', 'axis', 'remark', 'eye', 'service', 'discount'].forEach(function (k) {
+          var v = it[k];
+          if (v === '' || v == null) return;
+          n += 1;
+          if ((k === 'sph' || k === 'cyl') && /^[+-]/.test(String(v))) n += 0.25;
+        });
+      });
+      return n;
+    }
+    function scoreAllParsed(p) {
+      var n = scoreRxDict(p.prescription) + scoreItemsList(p.items);
+      if (p.meta && p.meta.date) n += 1;
+      if (p.customer && (p.customer.name || p.customer.custom_number)) n += 1;
+      return n;
+    }
+
+    /* 영역을 두 배율(2000px / 2200px)로 읽어, 모드별 완성도 점수가 높은 결과를 고른다. */
+    async function recognizeBestForMode(mode, px) {
+      var widths = [2000, 2200];
+      var best = null;
+      for (var wi = 0; wi < widths.length; wi++) {
+        var ocr;
+        try {
+          ocr = await RxOCR.recognizeRegion(ocrState.file, px, function (p) {
+            if (p.stage === 'recognize') {
+              applyOcrProgress({ stage: 'recognize', progress: Math.min(1, (wi + (p.progress || 0)) / widths.length) });
+            } else {
+              applyOcrProgress(p);
+            }
+          }, { targetWidth: widths[wi] });
+        } catch (e) {
+          if (wi === 0) throw e;
+          break;
+        }
+        var parsed, score;
+        if (mode === 'rx') {
+          parsed = RxOCR.parseRxRegion(ocr);
+          score = parsed.found ? scoreRxDict(parsed.prescription) : 0;
+        } else if (mode === 'items') {
+          parsed = RxOCR.parseItemsRegion(ocr);
+          score = scoreItemsList(parsed.items);
+        } else {
+          parsed = RxOCR.parseSalesScreen(ocr);
+          score = scoreAllParsed(parsed);
+        }
+        if (!best || score > best.score) best = { score: score, ocr: ocr, parsed: parsed };
+      }
+      return best;
+    }
+
+    function itemWarningsOf(items) {
+      var out = [];
+      var anyCode = items.some(function (it) { return !!it.code; });
+      items.forEach(function (it) {
+        if (anyCode && !it.code) out.push('No.' + it.no + ' 상품코드를 인식하지 못했습니다.');
+        if (!it.name) out.push('No.' + it.no + ' 상품명을 인식하지 못했습니다.');
+        if (it.price == null) out.push('No.' + it.no + ' 판매가를 인식하지 못했습니다.');
+      });
+      return out;
+    }
+
+    async function runCropStage() {
+      if (ocrBusy || !ocrState || !cropState) return;
+      var r = cropState.rect;
+      var ow = cropState.origW, oh = cropState.origH;
+      var px = { x: Math.max(0, Math.round(r.x * ow)), y: Math.max(0, Math.round(r.y * oh)), w: Math.round(r.w * ow), h: Math.round(r.h * oh) };
+      px.w = Math.min(px.w, ow - px.x);
+      px.h = Math.min(px.h, oh - px.y);
+      if (px.w < 24 || px.h < 16) { showCropMsg('선택한 영역이 너무 작습니다. 조금 더 크게 지정해 주세요.'); return; }
+      var mode = cropState.mode;
+      ocrBusy = true;
+      var previewUrl = '';
+      try { previewUrl = await makeCropPreview(ocrState.previewUrl, px); } catch (e0) { previewUrl = ''; }
+      if (!document.body.contains(m.el)) { ocrBusy = false; return; }
+      if (!previewUrl) previewUrl = ocrState.previewUrl;
+      body.innerHTML = '<img class="ocr-img ocr-crop-preview" src="' + previewUrl + '" alt="선택 영역 미리보기">' +
+        '<div class="ocr-progress"><div class="pct" id="ocrPct">0%</div><div class="bar"><i id="ocrBar"></i></div><div class="muted" id="ocrStage">선택 영역 인식 준비 중…</div></div>';
+      foot.innerHTML = '<button type="button" class="btn" disabled>선택 영역 인식 중…</button>';
+      try {
+        var t0 = performance.now();
+        var best = await recognizeBestForMode(mode, px);
+        var ocr = best.ocr, parsed = best.parsed;
+        var elapsed = Math.round((performance.now() - t0) / 100) / 10;
+        if (!document.body.contains(m.el)) { ocrBusy = false; return; }
+        var areaTxt = px.w + '×' + px.h;
+        if (mode === 'all') {
+          var matchRes = { results: [] };
+          if (parsed.items && parsed.items.length) {
+            matchRes = await api('api/products/match', { method: 'POST', body: {
+              items: parsed.items.map(function (it, idx) { return { index: idx, code: it.code, name: it.name, brand: '', price: it.price || 0 }; })
+            } });
+          }
+          /* 선택 영역 밖의 정보(예: 왼쪽 고객 사이드바)는 새로 읽을 수 없으므로,
+           * 영역에서 찾지 못한 항목은 기존 검수 값을 그대로 둔다. */
+          var prevTotals = ocrState.parsed ? ocrState.parsed.totals : null;
+          if ((!parsed.totals || parsed.totals.amount == null) && prevTotals) parsed.totals = prevTotals;
+          var newRev = buildOcrReview(parsed, matchRes.results || []);
+          var oldRev = ocrState.review;
+          var anyNewRx = ['r', 'l'].some(function (e) {
+            return ['sph', 'cyl', 'axis', 'far_pd', 'add', 'near_pd', 'prism', 'bc', 'dia', 'va'].some(function (k) { return !!newRev.rx[e][k]; });
+          });
+          var gotItems = !!(newRev.items && newRev.items.length);
+          ocrState.review = {
+            date: (parsed.meta && parsed.meta.date) ? newRev.date : oldRev.date,
+            dob: newRev.dob || oldRev.dob,
+            name: newRev.name || oldRev.name,
+            customNo: newRev.customNo || oldRev.customNo,
+            gender: newRev.gender || oldRev.gender,
+            rx: anyNewRx ? newRev.rx : oldRev.rx,
+            vaUncorrected: anyNewRx ? newRev.vaUncorrected : oldRev.vaUncorrected,
+            items: gotItems ? newRev.items : oldRev.items
+          };
+          ocrState.ocr = ocr;
+          ocrState.parsed = parsed;
+          ocrState.warnings = gotItems ? (parsed.warnings || []).slice() : (parsed.warnings || []).filter(function (w) { return !/상품 목록|No\./.test(w); });
+          ocrState.note = '✂️ 선택 영역(' + areaTxt + ')을 다시 인식했습니다 — 날짜·고객·처방·상품을 새로 채웠습니다 · ' + elapsed + '초';
+          ocrBusy = false;
+          renderReview();
+          return;
+        }
+        if (mode === 'rx') {
+          if (!parsed.found) {
+            ocrBusy = false; renderCropStage();
+            showCropMsg('선택한 영역에서 처방표(O.D / O.S)를 찾지 못했습니다. 처방표가 포함되도록 다시 지정해 주세요.');
+            return;
+          }
+          var rv = ocrState.review;
+          ['r', 'l'].forEach(function (eye) {
+            var src = (parsed.prescription && parsed.prescription[eye]) || {};
+            rv.rx[eye] = {
+              sph: src.sph || '', cyl: src.cyl || '', axis: src.axis || '', far_pd: src.far_pd || '',
+              add: src.add || '', near_pd: src.near_pd || '', prism: src.prism || '',
+              va: src.va || '', bc: src.bc || '', dia: src.dia || ''
+            };
+          });
+          rv.vaUncorrected = {
+            r: (parsed.prescription && parsed.prescription.r && parsed.prescription.r.va_uncorrected) || '',
+            l: (parsed.prescription && parsed.prescription.l && parsed.prescription.l.va_uncorrected) || ''
+          };
+          ocrState.warnings = [];
+          ocrState.note = '✂️ 처방표 영역(' + areaTxt + ')만 다시 인식해 O.D / O.S 처방표를 덮어썼습니다 — 상품 ' + rv.items.length + '건 · 판매일 · 고객 정보는 유지 · ' + elapsed + '초';
+          ocrBusy = false;
+          renderReview();
+          return;
+        }
+        /* items */
+        if (!parsed.items.length) {
+          ocrBusy = false; renderCropStage();
+          showCropMsg('선택한 영역에서 상품 목록을 찾지 못했습니다. 상품 행이 포함되도록 다시 지정해 주세요.');
+          return;
+        }
+        var matchRes2 = await api('api/products/match', { method: 'POST', body: {
+          items: parsed.items.map(function (it, idx) { return { index: idx, code: it.code, name: it.name, brand: '', price: it.price || 0 }; })
+        } });
+        var tmpRev = buildOcrReview({ meta: {}, customer: {}, prescription: { r: {}, l: {} }, items: parsed.items }, matchRes2.results || []);
+        ocrState.review.items = tmpRev.items;
+        ocrState.warnings = itemWarningsOf(parsed.items);
+        ocrState.note = '✂️ 상품 목록 영역(' + areaTxt + ')만 다시 인식해 상품 ' + parsed.items.length + '건을 덮어썼습니다 — 처방표 · 판매일 · 고객 정보는 유지 · ' + elapsed + '초';
+        ocrBusy = false;
+        renderReview();
+      } catch (err) {
+        ocrBusy = false;
+        if (!document.body.contains(m.el)) return;
+        body.innerHTML = renderOcrError(err);
+        foot.innerHTML = '<button type="button" class="btn" data-close>닫기</button><button type="button" class="btn" id="ocrCropRetry">✂️ 영역 다시 지정</button>';
+        foot.querySelector('[data-close]').addEventListener('click', function () { m.close(); });
+        var rb = foot.querySelector('#ocrCropRetry');
+        if (rb) rb.addEventListener('click', function () { renderCropStage(); });
+        var rb2 = body.querySelector('#ocrRetry');
+        if (rb2) rb2.addEventListener('click', function () { renderCropStage(); });
+      }
     }
 
     function onReviewInput(e) {

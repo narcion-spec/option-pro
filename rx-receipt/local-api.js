@@ -1122,7 +1122,21 @@
     sheet = xpatchRichCell(sheet, 'A33', lensRuns(receipt.lens_note || ''));
 
     // C22 mailto hyperlink : The person in charge 제거로 항상 삭제
-    sheet = sheet.replace(/<hyperlink\b[^>]*\bref="C22"[^>]*\/>/, '');
+    //  주의: Excel 은 자식이 없는 <hyperlinks></hyperlinks> 요소를 스키마 위반으로 보고
+    //  "파일이 손상되었습니다 / 복구" 경고를 띄운다. 마지막 hyperlink 를 지워 래퍼가 비면
+    //  <hyperlinks> 요소 자체를 제거하고, 더 이상 쓰이지 않는 관계(rId)도 정리한다.
+    var c22Hyper = /<hyperlink\b[^>]*\bref="C22"[^>]*\/>/.exec(sheet);
+    var c22Rid = c22Hyper ? (/\br:id="([^"]+)"/.exec(c22Hyper[0]) || [])[1] : null;
+    if (c22Hyper) sheet = sheet.replace(c22Hyper[0], '');
+    var hlBlock = /<hyperlinks>([\s\S]*?)<\/hyperlinks>/.exec(sheet);
+    if (hlBlock && hlBlock[1].replace(/<hyperlink\b[^>]*\/>/g, '').trim() === '') {
+      sheet = sheet.replace(hlBlock[0], '');
+    }
+    if (c22Rid && sheet.indexOf('r:id="' + c22Rid + '"') < 0) {
+      rels2 = rels2.replace(/<Relationship\b[^>]*\/>/g, function (tag) {
+        return tag.indexOf('Id="' + c22Rid + '"') >= 0 ? '' : tag;
+      });
+    }
 
     // Purchase List
     var total = 0, n = items.length, i;
