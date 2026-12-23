@@ -1355,6 +1355,44 @@
     return String(s || '고객').replace(/[\\/:*?"<>|]/g, '').trim().slice(0, 30) || '고객';
   }
 
+  /* ---- 경량화: PDF·OCR 도구는 클릭할 때만 동적으로 불러온다 ---- */
+  var pdfLibPromise = null, ocrLibPromise = null, ocrOpening = false;
+  function lazyVer() { return window.RXAssetVer || '20261224a'; }
+  function ensurePdfLibs() {
+    if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
+    if (!pdfLibPromise) {
+      pdfLibPromise = window.RXLoadScript('vendor/pdf/html2canvas.min.js?v=' + lazyVer())
+        .then(function () { return window.RXLoadScript('vendor/pdf/jspdf.umd.min.js?v=' + lazyVer()); })
+        .catch(function (e) { pdfLibPromise = null; throw e; });
+    }
+    return pdfLibPromise;
+  }
+  function ensureOcrLibs() {
+    if (window.RxOCR && window.Tesseract) return Promise.resolve();
+    if (!ocrLibPromise) {
+      ocrLibPromise = window.RXLoadScript('vendor/tesseract/tesseract.min.js?v=' + lazyVer())
+        .then(function () { return window.RXLoadScript('ocr.js?v=' + lazyVer()); })
+        .catch(function (e) { ocrLibPromise = null; throw e; });
+    }
+    return ocrLibPromise.then(function () {
+      var be = $('appBuild');
+      if (be && window.RxOCR) be.textContent = RxOCR.build || RxOCR.version || 'OCR v9';
+    });
+  }
+  function imageToDataURL(src) {
+    return fetch(src).then(function (res) {
+      if (!res.ok) throw new Error('이미지를 불러오지 못했습니다: ' + src);
+      return res.blob();
+    }).then(function (blob) {
+      return new Promise(function (resolve, reject) {
+        var fr = new FileReader();
+        fr.onload = function () { resolve(String(fr.result || '')); };
+        fr.onerror = function () { reject(fr.error || new Error('이미지를 읽지 못했습니다.')); };
+        fr.readAsDataURL(blob);
+      });
+    });
+  }
+
   /* Client-side PDF: renders the receipt preview at high resolution with html2canvas
    * and lays it out on A4 pages with jsPDF (works fully offline in the mini-app). */
   async function buildPdfBlob(r) {
@@ -1373,9 +1411,15 @@
     document.body.appendChild(host);
     try {
       var imgs = Array.prototype.slice.call(node.querySelectorAll('img'));
-      await Promise.all(imgs.map(function (img) {
-        if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-        return new Promise(function (res) { img.onload = res; img.onerror = res; setTimeout(res, 2500); });
+      await Promise.all(imgs.map(async function (img) {
+        /* 로고·직인은 assets/*.jpeg|png 에서 직접 읽는다. html2canvas 캔버스가 tainted 되지 않도록
+         * PDF 직전에 원본 픽셀을 fetch→dataURL 로 바꿔 넣는다. */
+        var src = img.getAttribute('src') || '';
+        if (src && src.indexOf('data:') !== 0) {
+          try { img.src = await imageToDataURL(src); } catch (e0) {}
+        }
+        if (img.complete && img.naturalWidth > 0) return;
+        await new Promise(function (res) { img.onload = res; img.onerror = res; setTimeout(res, 2500); });
       }));
       await new Promise(function (res) { setTimeout(res, 30); });
       var canvas = await html2canvas(node, { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: false });
@@ -1424,11 +1468,31 @@
     offerDownload(blob, fname, 'pdf');
   }
 
+  var dlBusy = { excel: false, pdf: false };
   async function downloadReceipt(kind) {
     var err = rxErrorText();
     if (err) { toast(err, true); return; }
+    if (dlBusy[kind]) return;
+    var btn = kind === 'pdf' ? $('btnPdf') : (kind === 'excel' ? $('btnExcel') : null);
+    var oldLabel = btn ? btn.textContent : '';
+    dlBusy[kind] = true;
+    if (btn) btn.disabled = true;
     try {
+      if (kind === 'excel') {
+        if (!window.JSZip || !window.__RX_TEMPLATE_B64) {
+          if (btn) btn.textContent = '⏳ Excel 도구 준비 중…';
+          toast('Excel 도구를 불러오는 중…', false, 1400);
+          if (window.RXLocal && window.RXLocal.ensureExcelTools) await window.RXLocal.ensureExcelTools();
+        }
+        if (btn) btn.textContent = '⏳ Excel 생성 중…';
+      }
       if (kind === 'pdf') {
+        if (!(window.html2canvas && window.jspdf && window.jspdf.jsPDF)) {
+          if (btn) btn.textContent = '⏳ PDF 도구 준비 중…';
+          toast('PDF 도구를 불러오는 중…', false, 1400);
+          await ensurePdfLibs();
+        }
+        if (btn) btn.textContent = '⏳ PDF 생성 중…';
         try { await downloadClientPdf(receiptPayload()); return; }
         catch (clientErr) {
           // html2canvas 가 문서 복제 iframe 에 접근할 수 없는 격리 환경(origin 'null' sandbox 등)에서는
@@ -1443,6 +1507,10 @@
       var out = await fetchGenerated(kind, receiptPayload());
       offerDownload(out.blob, out.fname, kind);
     } catch (e) { toast(e.message, true); }
+    finally {
+      dlBusy[kind] = false;
+      if (btn) { btn.disabled = false; btn.textContent = oldLabel; }
+    }
   }
 
   /* ================================================================
@@ -2539,9 +2607,25 @@
   /* ================================================================
    * OCR flow
    * ================================================================ */
-  function openOcrFlow() {
+  async function openOcrFlow() {
+    if (ocrOpening) return;
+    if (!(window.RxOCR && window.Tesseract)) {
+      ocrOpening = true;
+      var ob = $('btnOcr'), ol = ob ? ob.textContent : '';
+      if (ob) { ob.disabled = true; ob.textContent = '⏳ OCR 엔진 준비 중…'; }
+      toast('OCR 엔진을 불러오는 중… (처음 한 번만)', false, 1800);
+      try { await ensureOcrLibs(); }
+      catch (e0) {
+        toast(e0.message || 'OCR 엔진을 불러오지 못했습니다.', true);
+        if (ob) { ob.disabled = false; ob.textContent = ol; }
+        ocrOpening = false;
+        return;
+      }
+      if (ob) { ob.disabled = false; ob.textContent = ol; }
+      ocrOpening = false;
+    }
     var m = openModal('<div class="modal tall" style="max-width:760px">' +
-      '<div class="modal-head"><h3>📷 판매화면 이미지 불러오기 (OCR) <span class="build-badge" id="ocrBuildBadge">' + esc((window.RxOCR && (RxOCR.build || RxOCR.version)) || 'OCR v4') + '</span></h3><button type="button" class="btn small" data-close>닫기</button></div>' +
+      '<div class="modal-head"><h3>📷 판매화면 이미지 불러오기 (OCR) <span class="build-badge" id="ocrBuildBadge">' + esc((window.RxOCR && (RxOCR.build || RxOCR.version)) || 'OCR v9') + '</span></h3><button type="button" class="btn small" data-close>닫기</button></div>' +
       '<div class="modal-body" id="ocrBody"></div>' +
       '<div class="modal-foot" id="ocrFoot"></div></div>');
     var body = m.q('#ocrBody'), foot = m.q('#ocrFoot');
@@ -2837,7 +2921,7 @@
 
     /* OCR 실패 시: 어느 단계에서 어떤 오류(err.message / stack)가 났는지 구체적으로 표시한다. */
     function renderOcrError(err) {
-      var build = (window.RxOCR && (RxOCR.build || RxOCR.version)) || 'OCR v4';
+      var build = (window.RxOCR && (RxOCR.build || RxOCR.version)) || 'OCR v9';
       var msg = (err && err.message) ? String(err.message) : String(err);
       var stageLabel = (err && (err.ocrStageLabel || err.ocrStage)) ? String(err.ocrStageLabel || err.ocrStage) : '';
       var diag = (err && err.ocrDiag) || (window.RxOCR && RxOCR.lastDiag ? RxOCR.lastDiag() : null);
@@ -2862,15 +2946,19 @@
       var items = parsed.items.map(function (it, idx) {
         var mr = matches.find(function (x) { return x.index === idx; }) || { candidates: [] };
         var cands = mr.candidates || [];
-        var selected = null;
-        // 상품코드가 정확히 일치(tier 4)할 때만 자동 선택한다.
-        // 상품명 유사(tier 2·3)는 후보로만 보여 주고, OCR 가 읽은 코드·판매가를 그대로 둔다.
+        var selected = null, autoKo = false;
+        // 상품코드가 정확히 일치(tier 4)하거나, 한글→영문 자동 매칭이 확실한 1위(koAuto)일 때만 자동 선택한다.
+        // 그 밖의 유사·모호 후보는 자동 선택하지 않고 후보 버튼으로 보여 준다.
         if (cands.length && cands[0].tier === 4) selected = cands[0].id;
+        else if (cands.length && cands[0].koAuto) { selected = cands[0].id; autoKo = true; }
+        var koCand = cands.find(function (x) { return x.koEn; }) || null;
+        var koOriginal = (koCand && koCand.koOriginal) || it.name || '';
         return {
           no: it.no, code: it.code, name: it.name, sph: it.sph, cyl: it.cyl, axis: it.axis,
           qty: it.qty || 1, price: (cands.length && selected != null) ? (cands[0].sale_price != null ? cands[0].sale_price : cands[0].price) : (it.price != null ? it.price : 0),
           ocrPrice: it.price, amount: it.amount, remark: it.remark || '', eye: it.eye || '',
-          candidates: cands, selected: selected, none: selected == null
+          candidates: cands, selected: selected, none: selected == null,
+          koEn: !!koCand, koAuto: autoKo, koOriginal: koOriginal, koReverted: false
         };
       });
       var cust = parsed.customer || {};
@@ -2897,6 +2985,46 @@
         '<span class="cand-sub">' + esc([c.category, c.brand, c.code ? '코드 ' + c.code : '', c.option].filter(Boolean).join(' · ')) + ' · ' + esc(c.reason || '') +
         (c.reason === '상품명 유사' || c.reason === '가격 일치' ? ' (' + Math.round((c.sim || 0) * 100) + '%)' : '') + '</span></span>' +
         '<span class="cand-price">' + esc(won(c.sale_price != null ? c.sale_price : c.price)) + '</span></label>';
+    }
+
+    /* 한글→영문 자동 매칭 UI: 자동 확정 배지 + 원본 한글 툴팁 + 원클릭 원복 + 후보 선택 */
+    function koenBadgeHTML(it, idx) {
+      var koCands = it.candidates.filter(function (c) { return c.koEn; });
+      var sel = (it.selected != null) ? it.candidates.find(function (c) { return c.id === it.selected; }) : null;
+      var isAuto = !!(it.koAuto && !it.koReverted && !it.none && sel);
+      var h = '';
+      h += '<div class="koen-box' + (isAuto ? ' auto' : ' ambig') + '" data-kobox="' + idx + '">';
+      if (isAuto) {
+        h += '<span class="koen-badge" title="OCR 한글 원본: ' + esc(it.koOriginal) + '">한글→영문 자동</span>';
+      } else {
+        h += '<span class="koen-badge ambig" title="OCR 한글 원본: ' + esc(it.koOriginal) + '">한글→영문 후보 ' + koCands.length + '개</span>';
+      }
+      h += '<span class="koen-orig" title="' + esc(it.koOriginal) + '">원본: ' + esc(it.koOriginal) + '</span>';
+      if (isAuto && sel) {
+        h += '<span class="koen-name">→ ' + esc(sel.desc || descOf(sel)) + '</span>';
+        h += '<button type="button" class="btn small ghost" data-ko-revert="' + idx + '" title="OCR 한글 원본 그대로 영수증에 적용">↩ 원본으로 되돌리기</button>';
+      }
+      if (koCands.length) {
+        h += '<label class="koen-sel"><span class="lbl">' + (isAuto ? '다른 후보로 바꾸기' : '후보 선택') + '</span><select data-ko-select="' + idx + '">';
+        if (it.selected == null) h += '<option value="" selected disabled>— 후보를 선택해 주세요 —</option>';
+        koCands.forEach(function (c) {
+          h += '<option value="' + c.id + '"' + ((it.selected === c.id && !it.none) ? ' selected' : '') + '>' +
+            esc((c.desc || descOf(c)) + ' · ' + won(c.sale_price != null ? c.sale_price : c.price)) + '</option>';
+        });
+        h += '<option value="none"' + (it.none ? ' selected' : '') + '>일치 상품 없음 — OCR 원본 그대로</option>';
+        h += '</select></label>';
+      }
+      h += '</div>';
+      if (!isAuto && koCands.length) {
+        h += '<div class="ko-cand-row">' + koCands.map(function (c) {
+          return '<button type="button" class="ko-cand-btn' + ((it.selected === c.id && !it.none) ? ' on' : '') + '" data-ko-pick="' + idx + ':' + c.id + '">' +
+            '<b>' + esc(c.desc || descOf(c)) + '</b>' +
+            '<span>' + esc(won(c.sale_price != null ? c.sale_price : c.price)) + '</span>' +
+            '<small>' + esc([c.brand, c.code, c.option].filter(Boolean).join(' · ')) + ' · 일치도 ' + Math.round((c.koScore || 0) * 100) + '%</small></button>';
+        }).join('') +
+        '<button type="button" class="ko-cand-btn none' + (it.none ? ' on' : '') + '" data-ko-pick="' + idx + ':none"><b>일치 상품 없음</b><small>OCR 원본 그대로 영수증에 적용</small></button></div>';
+      }
+      return h;
     }
 
     function renderReview() {
@@ -2947,13 +3075,15 @@
           '<label class="field"><span class="lbl">O.D / O.S</span><select data-ifield="eye"><option value=""' + (!it.eye ? ' selected' : '') + '>없음</option><option value="R"' + (it.eye === 'R' ? ' selected' : '') + '>O.D (우안)</option><option value="L"' + (it.eye === 'L' ? ' selected' : '') + '>O.S (좌안)</option></select></label>' +
           '<label class="field"><span class="lbl">비고</span><input type="text" data-ifield="remark" value="' + esc(it.remark) + '"></label>' +
           '</div>' +
-          '<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:var(--quiet)">상품 DB 매칭 결과 — ' + (it.candidates.length ? '선택해 주세요' : '후보 없음') + '</div>' +
-          '<div class="cand-list">' +
-          it.candidates.map(function (c) { return candHTML(it, c, idx); }).join('') +
-          '<label class="cand none"><input type="radio" name="cand-' + idx + '" data-cand="' + idx + '" data-pid="none"' + (it.none ? ' checked' : '') + '>' +
-          '<span class="cand-main"><span class="cand-name">일치 상품 없음 — OCR 값 그대로 영수증에 적용</span>' +
-          '<span class="cand-sub">카테고리는 R/L이면 Lens, 아니면 Other로 추가됩니다. 필요하면 상품관리에서 나중에 등록하세요.</span></span></label>' +
-          '</div></div>';
+          (it.koEn
+            ? (koenBadgeHTML(it, idx) + '</div>')
+            : ('<div style="margin-top:8px;font-size:12.5px;font-weight:800;color:var(--quiet)">상품 DB 매칭 결과 — ' + (it.candidates.length ? '선택해 주세요' : '후보 없음') + '</div>' +
+              '<div class="cand-list">' +
+              it.candidates.map(function (c) { return candHTML(it, c, idx); }).join('') +
+              '<label class="cand none"><input type="radio" name="cand-' + idx + '" data-cand="' + idx + '" data-pid="none"' + (it.none ? ' checked' : '') + '>' +
+              '<span class="cand-main"><span class="cand-name">일치 상품 없음 — OCR 값 그대로 영수증에 적용</span>' +
+              '<span class="cand-sub">카테고리는 R/L이면 Lens, 아니면 Other로 추가됩니다. 필요하면 상품관리에서 나중에 등록하세요.</span></span></label>' +
+              '</div></div>'));
       });
       h += '<p class="faint">OCR이 잘못 읽은 값은 위에서 직접 고친 뒤 [적용]을 눌러 주세요. OCR은 자동 확정하지 않습니다.</p>';
       body.innerHTML = h;
@@ -2963,6 +3093,15 @@
       foot.querySelector('#ocrAgain').addEventListener('click', function () { releaseOcrState(); renderPick(); });
       foot.querySelector('#ocrApply').addEventListener('click', applyReview);
       body.querySelectorAll('.ocr-crop-open').forEach(function (b) { b.addEventListener('click', openCropStage); });
+      body.querySelectorAll('[data-ko-pick]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var p = String(b.dataset.koPick || '').split(':');
+          pickKo(Number(p[0]), p[1]);
+        });
+      });
+      body.querySelectorAll('[data-ko-revert]').forEach(function (b) {
+        b.addEventListener('click', function () { revertKo(Number(b.dataset.koRevert)); });
+      });
 
     }
 
@@ -3429,10 +3568,34 @@
       }
     }
 
+    function pickKo(idx, pid) {
+      if (!ocrState) return;
+      var it = ocrState.review.items[idx];
+      if (!it) return;
+      if (pid === 'none' || pid === '' || pid == null) {
+        it.none = true; it.selected = null; it.koReverted = true;
+        it.price = it.ocrPrice != null ? it.ocrPrice : 0;
+      } else {
+        it.none = false; it.selected = Number(pid); it.koReverted = false;
+        var c = it.candidates.find(function (x) { return x.id === it.selected; });
+        if (c) it.price = (c.sale_price != null ? c.sale_price : c.price);
+      }
+      renderReview();
+    }
+    function revertKo(idx) {
+      if (!ocrState) return;
+      var it = ocrState.review.items[idx];
+      if (!it) return;
+      it.none = true; it.selected = null; it.koReverted = true;
+      it.price = it.ocrPrice != null ? it.ocrPrice : 0;
+      renderReview();
+    }
+
     function onReviewInput(e) {
       if (!ocrState) return;
       var rv = ocrState.review;
       var t = e.target;
+      if (t.dataset && t.dataset.koSelect != null) { pickKo(Number(t.dataset.koSelect), t.value); return; }
       if (t.id === 'orvDate') { rv.date = t.value; return; }
       if (t.id === 'orvDob') { rv.dob = applyDobMask(t); return; }
       if (t.id === 'orvName') { rv.name = t.value.trim(); return; }

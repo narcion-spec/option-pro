@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>RX 영수증</title>
-<link rel="stylesheet" href="styles.css?v=20261223d">
+<link rel="stylesheet" href="styles.css?v=20261224a">
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-row">
-    <div class="brand">🧾 RX 영수증 <span id="appBuild" class="build-badge" title="OCR 엔진 빌드">OCR v4</span></div>
+    <div class="brand">🧾 RX 영수증 <span id="appBuild" class="build-badge" title="OCR 엔진 빌드">OCR v9</span></div>
     <span id="saveState" class="chip-static">새 영수증</span>
   </div>
   <nav class="tabs" id="mainTabs" aria-label="메인 메뉴">
@@ -263,17 +263,14 @@
 <div id="downloadResult" class="download-result" hidden></div>
 <div id="printArea" class="receipt"></div>
 
-<script src="assets/receipt-images.js?v=20261223d"></script>
-<script src="assets/template-data.js?v=20261223d"></script>
-<script src="vendor/jszip.min.js?v=20261223d"></script>
-<script src="vendor/pdf/html2canvas.min.js?v=20261223d"></script>
-<script src="vendor/pdf/jspdf.umd.min.js?v=20261223d"></script>
-<script src="single-vision-catalog.js?v=20261223d"></script>
-<script src="contact-lens-catalog.js?v=20261223d"></script>
-<script src="progressive-catalog.js?v=20261223d"></script>
-<script src="local-api.js?v=20261223d"></script>
-<script src="vendor/tesseract/tesseract.min.js?v=20261223d"></script>
-<script src="ocr.js?v=20261223d"></script>
-<script src="app.js?v=20261223d"></script>
+<!-- 경량화(2026-12-24a): 초기 화면에는 핵심 JS 6개만 동기 로드한다.
+     PDF(html2canvas·jspdf) · Excel(template-data·jszip) · OCR(tesseract·ocr.js)는
+     해당 버튼을 눌렀을 때 동적으로 불러온다. (로고·직인은 assets/logo.jpeg · assets/company-info.png 직접 사용) -->
+<script src="single-vision-catalog.js?v=20261224a"></script>
+<script src="contact-lens-catalog.js?v=20261224a"></script>
+<script src="progressive-catalog.js?v=20261224a"></script>
+<script src="ko-en-aliases.js?v=20261224a"></script>
+<script src="local-api.js?v=20261224a"></script>
+<script src="app.js?v=20261224a"></script>
 </body>
 </html>
