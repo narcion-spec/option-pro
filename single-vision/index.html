@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a1220" media="(prefers-color-scheme: dark)">
 <title>일반 단초점 렌즈</title>
+<link rel="preconnect" href="https://open.er-api.com" crossorigin>
 <style>
 /* ─────────────── 토큰 ─────────────── */
 :root{
@@ -154,30 +155,18 @@ html[lang="en"] .ev-lbl text{font-size:8px}
   .brand{flex:0 1 auto}
   .topbar-actions{margin-left:auto}
 }
-/* 좁은 화면 — 1줄: 브랜드 + 언어 / 2줄: 텍스프리·QR·까비계산기·콘택트렌즈·RX 영수증 */
+/* 좁은 화면 — 1줄: 브랜드 + 통화·언어 / 2줄: 숏컷 한 줄 가로 스크롤(44px 터치 타깃) */
 @media (max-width:620px){
-  .topbar .wrap{flex-wrap:wrap;gap:6px 8px;padding-top:8px;padding-bottom:8px}
-  .topbar-actions{flex:1 1 100%;justify-content:space-between;gap:8px;min-width:0}
-  .topbar .btn-tf{gap:6px;padding:0 10px;min-height:38px}
-  .tf-tools{flex:1 1 auto;justify-content:space-between;gap:6px}
-  #tfLink{flex:0 1 auto;min-width:0}
-  #qrBtn{flex:0 0 auto}
-  #kcShortcut{flex:0 0 auto}
-  #contactShortcut{flex:0 0 auto}
-  #rxShortcut{flex:0 0 auto}
-}
-/* 좁은 화면 — 도구 다섯 개가 한 줄에 다 안 들어가면 도구 줄이 아랫줄 전체 */
-@media (max-width:560px){
-  .tf-tools{flex:1 1 100%}
-}
-/* 더 좁은 화면 — 도구 다섯 개는 2열(다섯 번째 RX 영수증은 한 줄 전체) */
-@media (max-width:470px){
-  .tf-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .topbar .btn-tf{min-height:36px;padding:0 9px}
-  #rxShortcut{grid-column:1 / -1}
+  .topbar .wrap{flex-wrap:wrap;gap:4px 8px;padding-top:6px;padding-bottom:6px}
+  .topbar-actions{flex:1 1 100%;min-width:0;gap:0}
+  .topbar .btn-tf{flex:0 0 auto;gap:5px;padding:0 11px;min-height:44px;font-size:12.5px}
+  .tf-tools{flex:1 1 100%;flex-wrap:nowrap;justify-content:flex-start;gap:6px;min-width:0;
+    overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:1px 0}
+  .tf-tools::-webkit-scrollbar{display:none}
+  #tfLink,#qrBtn,#kcShortcut,#contactShortcut,#rxShortcut{flex:0 0 auto}
 }
 @media (max-width:360px){
-  .topbar .btn-tf{gap:5px;padding:0 7px;font-size:11.5px}
+  .topbar .btn-tf{gap:4px;padding:0 9px;font-size:11.5px}
   .btn-tf .em{font-size:12.5px}
 }
 
@@ -205,18 +194,19 @@ html[lang="en"] .ev-lbl text{font-size:8px}
 .jump{position:sticky;top:var(--topbar-h,60px);z-index:44;background:var(--bg);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-2)}
 @supports not (backdrop-filter:blur(2px)){.jump{background:var(--bg)}}
-/* 탭 바는 가로로 흐르지 않고 한눈에 들어오게 고정 — 누를 때 화면이 밀리지 않습니다 */
-.jump-scroll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 16px;min-width:0;overflow:visible}
+/* 구역 이동 — 모바일은 한 줄 가로 스크롤, 데스크톱은 가운데 정렬 한 줄 (44px 터치 타깃) */
+.jump-scroll{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:6px;padding:6px 16px;min-width:0;
+  overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.jump-scroll::-webkit-scrollbar{display:none}
 .jchip{
-  min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 6px;border-radius:999px;
-  border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:10.5px;font-weight:700;white-space:nowrap;
-  letter-spacing:-.03em;text-decoration:none;overflow:hidden;text-overflow:ellipsis;
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;
+  letter-spacing:-.01em;text-decoration:none;
 }
-@media (max-width:430px){.jchip b{display:none}.jchip{gap:0}}
-@media (max-width:360px){.jchip{font-size:9.5px;padding:0 3px}}
+@media (max-width:360px){.jchip{font-size:11.5px;padding:0 11px}}
 @media (min-width:720px){
-  .jump-scroll{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px}
-  .jchip{flex:0 0 auto;padding:0 13px;min-height:36px;font-size:12.5px;letter-spacing:0}
+  .jump-scroll{justify-content:center;gap:8px;padding:8px 16px;overflow-x:visible}
+  .jchip{padding:0 13px;min-height:36px;font-size:12.5px;letter-spacing:0}
   .jchip b{font-size:13px}
 }
 .jchip b{font-family:var(--cond);font-weight:700;font-size:13px;color:var(--faint)}
@@ -1444,6 +1434,13 @@ table.price-table.idx-only thead th[data-pcol]:not(.is-idx) .ph-s{white-space:no
 .choose-now b{font-family:var(--cond);font-size:12px;letter-spacing:.04em}
 .choose-grid{display:grid;grid-template-columns:1fr;gap:9px;align-items:stretch}
 @media (min-width:820px){.choose-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media (min-width:820px){
+  /* 데스크톱 첫 화면에 등급 카드의 가격 · 버튼까지 들어오도록 여백만 살짝 조정 */
+  .hero{padding-top:22px}
+  .choose{padding-top:16px}
+  .ch-card{padding:15px 14px 13px;gap:8px}
+  .ch-headline{min-height:2.6em}
+}
 .ch-card{position:relative;display:flex;flex-direction:column;gap:9px;width:100%;min-width:0;text-align:left;
   padding:16px 14px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);
   transition:border-color .16s ease,background .18s ease,box-shadow .18s ease,transform .12s ease}
@@ -1470,7 +1467,8 @@ table.price-table.idx-only thead th[data-pcol]:not(.is-idx) .ph-s{white-space:no
 .ch-card.on .ch-feats span{background:var(--card);border-color:var(--accent-line)}
 .ch-for{font-size:11px;color:var(--muted);line-height:1.45}
 .ch-price{margin-top:auto;padding-top:9px;border-top:1px solid var(--line-2)}
-.ch-price b{font-family:var(--cond);font-size:16.5px;font-weight:700;letter-spacing:0;color:var(--ink)}
+.ch-price b{font-family:var(--cond);font-size:18px;font-weight:700;letter-spacing:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.ch-card.on .ch-price b{color:var(--accent-ink)}
 .ch-price small{display:block;font-size:9.5px;font-weight:700;color:var(--faint);margin-top:2px;letter-spacing:0}
 .ch-btn{width:100%;min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card-2);
   font-size:12.5px;font-weight:800;color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s,color .15s}
@@ -1896,6 +1894,56 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
 .to-top.show{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .22s ease,visibility 0s,bottom .2s ease}
 .to-top .tt-ar{font-size:14px;line-height:1}
 
+/* ─────────── 📱 좁은 화면 컴팩트 · 가독성 정리 (2026-12-23) ─────────── */
+@media (max-width:620px){
+  .hero{padding:14px 0 2px}
+  .hero-eb{margin-bottom:4px;font-size:10.5px}
+  .hero p{margin-top:6px;font-size:13px;line-height:1.55}
+  .hero-tags{margin-top:8px;gap:5px}
+  .tagpill{padding:4px 9px;font-size:11px}
+  .ruler{margin-top:10px;height:9px}
+  .sec{padding:22px 0 6px}
+  .sec-head{gap:10px;margin-bottom:11px}
+  .sec-num{width:30px;height:30px;border-radius:9px;font-size:13.5px}
+  .sec-title{font-size:17.5px}
+  .choose{padding:13px 0 2px}
+  .choose-head{margin-bottom:9px;gap:4px 8px}
+  .choose-title{font-size:21px}
+  .choose-sub{font-size:12px;margin-top:3px}
+  .choose-now{padding:4px 9px}
+  .choose-grid{gap:8px}
+  .ch-card{padding:14px 13px 12px;gap:7px}
+  .ch-headline{min-height:0;font-size:12.5px}
+  .ch-body{gap:7px}
+  .ch-price{padding-top:7px}
+  .ch-price b{font-size:18px}
+  .price-pick{padding:8px 10px;gap:4px 7px;margin-bottom:8px}
+  .price-pick .pp-act .pbtn{min-height:40px;font-size:12px}
+  .price-tabs{margin-bottom:8px}
+}
+/* 가격표 설명(sec-sub)과 겹치는 안내 문구는 숨김 */
+.trx-hint-only{display:none}
+@media (max-width:430px){
+  /* 선택 배너 — 선택 제품·가격을 한 줄에 두고 버튼은 아랫줄 전체 */
+  .price-pick .pp-m{order:0;width:auto;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .price-pick .pp-act{margin-left:0;order:5;width:100%}
+}
+@media (max-width:600px){
+  /* 맨 위로 — 손가락이 표 가격을 가리지 않도록 44px 원형 아이콘으로만 */
+  .to-top{right:max(5px,env(safe-area-inset-right));bottom:calc(10px + var(--cmp-bar-h,0px) + env(safe-area-inset-bottom));
+    width:44px;min-width:44px;height:44px;padding:0;border-radius:50%;box-shadow:0 4px 14px rgba(15,23,42,.2)}
+  .to-top .tt-tx{display:none}
+  .to-top .tt-ar{font-size:16px}
+  /* 비교 시트 — 제목 아래 보기 방식 탭을 전체 폭으로 정렬, 헤더 문구 중복은 숨김 */
+  #cmpSheet .sheet-head .s{display:none}
+  .cmp-sheet-head{gap:8px}
+  .cmp-sheet-head .seg{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .cmp-sheet-head .seg .seg-btn{padding:0 6px}
+  #cmpSheet .sheet-body{padding:14px 14px calc(110px + env(safe-area-inset-bottom))}
+}
+
+/* ⚡ 첫 화면 아래 무거운 섹션(격자·안구·실사 SVG)은 화면에 가까울 때 레이아웃·페인트 */
+#tiers, #design, #coating, #stage { content-visibility: auto; contain-intrinsic-size: auto 1000px; }
 @media (prefers-reduced-motion:reduce){
   .seg-pill,.seg.pill-ready .seg-btn,.split-knob,.range-bubble,.to-top,.toast,.prod-detail,
   .price-all>summary::before,.expert-fold>summary::before,.faq summary .ar{transition:none!important}
@@ -2043,7 +2091,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
       </div>
     </div>
 
-    <div class="trx-tools">
+    <div class="trx-tools trx-hint-only">
       <span class="trx-hint"><span class="ha-ko">표의 렌즈를 누르면 아래 상세 카드가 열립니다</span><span class="ha-en">Tap a lens in the table to open its detail card below</span></span>
     </div>
 
@@ -2498,7 +2546,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         <span class="s" id="evMeta">—</span>
       </div>
       <div class="ev-stage" id="evStage" aria-label="안경테를 끌거나 눌러서 옮겨 보는 시야 비교 사진">
-        <img class="ev-bg" id="evBg" src="assets/scene-street.webp" alt="햇살 드는 상가 거리 — 안경 밖(맨눈)은 흐리게, 렌즈 안은 선명하게 보입니다">
+        <img class="ev-bg" id="evBg" data-sv-src="assets/scene-street.webp" loading="lazy" decoding="async" alt="햇살 드는 상가 거리 — 안경 밖(맨눈)은 흐리게, 렌즈 안은 선명하게 보입니다">
         <div class="ev-shade" aria-hidden="true"></div>
         <div class="ev-frame" id="evFrame" tabindex="0" role="application" aria-label="안경테 — 사진을 끌거나 방향키로 옮겨 보세요">
           <span class="ev-win" id="evWinL" aria-hidden="true"></span>
@@ -2557,7 +2605,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
       </div>
       <div class="cd-body">
       <div class="cd-stage" id="cdStage" aria-label="책상 위 렌즈에 비치는 창문 반사 — 코팅 단계별 비교">
-        <img class="cd-photo" src="assets/coating-desk.webp" alt="책상 위에 놓인 렌즈에 창문 빛이 반사되는 실제 사진 — 예시 이미지">
+        <img class="cd-photo" data-sv-src="assets/coating-desk.webp" loading="lazy" decoding="async" alt="책상 위에 놓인 렌즈에 창문 빛이 반사되는 실제 사진 — 예시 이미지">
         <div class="cd-lens" aria-hidden="true">
           <svg class="cd-glare" viewBox="0 0 1152 864" preserveAspectRatio="none" aria-hidden="true">
             <defs>
@@ -3086,7 +3134,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
     <div class="qr-k"><span aria-hidden="true">🧾</span> <span data-en-html="Tax Free">텍스프리</span></div>
     <h2 class="qr-title" id="qrTitle" data-en-html="Tax refund guide">텍스프리 · 세금 환급 안내</h2>
     <div class="qr-frame">
-      <img src="assets/tax-refund-qr.png" width="760" height="760" alt="텍스프리 안내 페이지로 연결되는 QR 코드">
+      <img src="assets/tax-refund-qr.png" width="760" height="760" loading="lazy" decoding="async" alt="텍스프리 안내 페이지로 연결되는 QR 코드">
     </div>
     <p class="qr-lead" id="qrLead" data-en-html="Scan the code with a camera to open the tax refund guide in four languages (한국어 · English · 中文 · 日本語).">카메라로 스캔하면 4개 국어(한국어·English·中文·日本語) 세금 환급 안내 페이지가 열립니다</p>
     <a class="btn btn-primary qr-open" href="../tax-refund/" target="_blank" rel="noopener">
@@ -3874,6 +3922,7 @@ const SV_EN = {
 "눈 크기 · 주변부 왜곡": "Eye size · peripheral distortion",
 "근시 렌즈는 눈을 작게, 원시 렌즈는 크게 보이게 하는 배율 효과가 있습니다. 설계에 따라 주변부에서 눈이 일그러지는 정도가 달라집니다. (비교용 시뮬레이션)": "Minus lenses make the eye look smaller and plus lenses larger. How much the eye stretches at the edge depends on the design. (simulation for comparison)",
 "👀 실제로 보면?": "👀 What you actually see",
+"🔍 👀 실제로 보면?": "🔍 👀 What you actually see",
 "야외 풍경": "Outdoors",
 "실내": "Indoors",
 "컴퓨터": "Computer",
@@ -5499,6 +5548,7 @@ const SV_ZH = {
 "🏙️ 야외 풍경": "🏙️ 户外风景",
 "🏠 실내": "🏠 室内",
 "👀 실제로 보면?": "👀 实际看起来？",
+"🔍 👀 실제로 보면?": "🔍 👀 实际看起来？",
 "👁 안구 단면 — 초점이 맺히는 곳": "👁 眼球剖面 — 焦点汇聚之处",
 "👆 지문·오염": "👆 指纹·污渍",
 "👓 렌즈 선택 가이드": "👓 镜片选择指南",
@@ -6046,7 +6096,13 @@ const SV_I18N = (function () {
     const raw = n.nodeValue;
     if (!raw) return;
     let rec = memo.get(n);
-    if (rec && raw !== rec.ko && raw !== rec.en && raw !== rec.zh) { memo.delete(n); rec = null; }
+    if (rec) {
+      /* 앞뒤 공백(lead·tail)까지 붙인 실제 값과 비교 — 공백이 있는 노드가 매번 새로 번역되며 원문을 잃던 문제 수정 */
+      const vk = rec.lead + rec.ko + rec.tail;
+      const ve = rec.en != null ? rec.lead + rec.en + rec.tail : null;
+      const vz = rec.zh != null ? rec.lead + rec.zh + rec.tail : null;
+      if (raw !== vk && raw !== ve && raw !== vz) { memo.delete(n); rec = null; }
+    }
     if (!rec) {
       if (!/[가-힣]/.test(raw)) return;
       const lead = (raw.match(/^\s*/) || [''])[0];
@@ -6141,15 +6197,19 @@ const SV_I18N = (function () {
     }
   }
 
+  /* 전체 번역 — data-en-html 처리 → 텍스트 한 번 순회 → 속성 한 번 순회 (중복 순회 제거) */
   function applyAll() {
-    apply(document.body);
-    document.querySelectorAll('[aria-label],[alt],[title],[placeholder]').forEach(attrs);
     special(document.body);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = walker.nextNode())) node(n);
+    document.querySelectorAll('[aria-label],[alt],[title],[placeholder]').forEach(attrs);
   }
 
+  let moRef = null;
   function observe() {
     if (!('MutationObserver' in window)) return;
-    const mo = new MutationObserver(list => {
+    moRef = new MutationObserver(list => {
       if (busy) return;
       busy = true;
       try {
@@ -6163,11 +6223,13 @@ const SV_I18N = (function () {
         });
       } finally { busy = false; }
     });
-    mo.observe(document.body, {
+    moRef.observe(document.body, {
       childList: true, subtree: true, characterData: true,
       attributes: true, attributeFilter: ['aria-label', 'alt', 'title', 'placeholder']
     });
   }
+  /* setLang 직후 — 우리가 방금 만든 DOM 변경은 이미 번역했으므로 대기 중인 변경 기록을 버린다 */
+  function flush() { if (moRef) moRef.takeRecords(); }
 
   function setLang(next) {
     lang = (next === 'en' || next === 'zh') ? next : 'ko';
@@ -6176,7 +6238,7 @@ const SV_I18N = (function () {
     applyAll();
   }
 
-  return { get lang() { return lang; }, set lang(v) { lang = v; }, tr: tr, trZh: trZh, apply: apply, applyAll: applyAll, observe: observe, setLang: setLang };
+  return { get lang() { return lang; }, set lang(v) { lang = v; }, tr: tr, trZh: trZh, apply: apply, applyAll: applyAll, observe: observe, flush: flush, setLang: setLang };
 })();
 
 </script>
@@ -8348,7 +8410,7 @@ const SV_I18N = (function () {
           '<feDisplacementMap in="SourceGraphic" in2="dm" scale="' + (amp * 2).toFixed(2) + '" xChannelSelector="R" yChannelSelector="G"/></filter>';
     });
     defs += '</defs>';
-    const scaled = s => '<g transform="translate(' + s.cx + ' ' + EYE_G.cy + ') scale(' + z + ') translate(-' + s.cx + ' -' + EYE_G.cy + ')"><image href="' + file + '" ' + IMG + '/></g>';
+    const scaled = s => '<g transform="translate(' + s.cx + ' ' + EYE_G.cy + ') scale(' + z + ') translate(-' + s.cx + ' -' + EYE_G.cy + ')"><image data-sv-src="' + file + '" ' + IMG + '/></g>';
     const lensBody = s => '<g clip-path="url(#' + u + s.id + 'c)">' +
         '<g filter="url(#' + u + s.id + 'd)">' + scaled(s) + '</g>' +
         '<g clip-path="url(#' + u + s.id + 'ra)"><g filter="url(#' + u + 'b)"><g filter="url(#' + u + s.id + 'd)">' + scaled(s) + '</g></g></g>' +
@@ -8360,7 +8422,7 @@ const SV_I18N = (function () {
       '</g>';
     return '<svg viewBox="0 0 200 150" role="img" aria-label="' + d.ko + ' 렌즈로 본 눈 — 실제 인물 사진 비교">' + defs +
       '<rect width="200" height="150" fill="#c9b9ab"/>' +
-      '<image href="' + file + '" ' + IMG + '/>' +
+      '<image data-sv-src="' + file + '" ' + IMG + '/>' +
       '<rect width="200" height="150" fill="#1b2532" opacity=".05"/>' +
       lensBody(sides[0]) + lensBody(sides[1]) +
       /* 안경테 — 얇은 림 · 브리지 · 코받침 · 다리 */
@@ -8388,6 +8450,7 @@ const SV_I18N = (function () {
         '<div class="lb">' + d.ko + '<small>' + eyeVerdict(d.id) + ' · ' + size + '</small></div>' +
       '</div>'
     ).join('');
+    svLazyActivate($('#eyeRow'));
   }
 
   /* ═════════════ 장면 SVG — 실감 렌즈 ═════════════ */
@@ -8459,7 +8522,7 @@ const SV_I18N = (function () {
     const map = amp > .4 ? dispMap(160, 100, 150, amp, 320, 200) : '';
     const c0 = d.id === 'spheric' ? .74 : d.id === 'aspheric' ? .86 : .94;
     const cMid = (c0 + 1) / 2;
-    const img = '<image href="' + sc.file + '" x="0" y="0" width="320" height="200" preserveAspectRatio="xMidYMid slice"/>';
+    const img = '<image data-sv-src="' + sc.file + '" x="0" y="0" width="320" height="200" preserveAspectRatio="xMidYMid slice"/>';
     const zf = 'transform="translate(160 100) scale(' + z.toFixed(4) + ') translate(-160 -100)"';
     let defs = '<defs>' +
       '<clipPath id="' + u + 'c"><path d="' + SC_LENS + '"/></clipPath>' +
@@ -8535,6 +8598,7 @@ const SV_I18N = (function () {
     $$('#sceneThumbs .thumb').forEach(b => b.addEventListener('click', () => {
       state.design = b.dataset.thumb; saveState(); renderAll();
     }));
+    svLazyActivate($('#sceneMain')); svLazyActivate($('#sceneThumbs'));
   }
   function scheduleScene() {
     if (sceneRaf) return;
@@ -8722,6 +8786,7 @@ const SV_I18N = (function () {
       html += '<p class="svv-note">' + SV_L(VIEWER_NOTE[kind][0], VIEWER_NOTE[kind][1]) + '</p>';
     }
     $('#svvBody').innerHTML = html;
+    svLazyActivate($('#svvBody'));
     if (kind === 'stage') stgMount($('#svvStageMount'));
   }
   function openViewer(kind, opts) {
@@ -8780,8 +8845,30 @@ const SV_I18N = (function () {
   function coatPhoto(sceneId, tierId, opts) {
     const t = coatTier(tierId), sc = SV.coatingScenes[sceneId] || SV.coatingScenes.night, o = opts || {};
     const alt = sc.ko + ' · ' + t.name + ' 코팅 — ' + (t.scene[sceneId] || '');
-    return '<img class="cp-photo" src="' + coatPhotoSrc(sceneId, tierId) + '" width="1344" height="756" alt="' + alt +
+    /* 아래쪽 섹션 사진은 화면에 가까워질 때만 불러오도록 data-sv-src 로 둠 (전체화면 viewers는 즉시) */
+    return '<img class="cp-photo" ' + (o.eager ? 'src' : 'data-sv-src') + '="' + coatPhotoSrc(sceneId, tierId) + '" width="1344" height="756" alt="' + alt +
       '" loading="' + (o.eager ? 'eager' : 'lazy') + '" decoding="async">';
+  }
+
+  /* ⚡ 아래쪽 섹션 이미지 — 첫 화면을 막지 않도록 가까워질 때만 불러오기 (data-sv-src → src) */
+  const svLazyIO = ('IntersectionObserver' in window) ? new IntersectionObserver(list => {
+    list.forEach(e => { if (e.isIntersecting) svLazyLoad(e.target); });
+  }, { rootMargin: '800px 0px' }) : null;
+  function svLazyLoad(im) {
+    if (!im || !im.getAttribute) return;
+    const s = im.getAttribute('data-sv-src');
+    if (!s) return;
+    im.removeAttribute('data-sv-src');
+    /* <img> 는 src, SVG <image> 는 href */
+    if (im.tagName && im.tagName.toLowerCase() === 'image') im.setAttribute('href', s);
+    else im.setAttribute('src', s);
+    if (svLazyIO) svLazyIO.unobserve(im);
+  }
+  function svLazyActivate(root) {
+    (root || document).querySelectorAll('img[data-sv-src], image[data-sv-src]').forEach(im => {
+      if (!svLazyIO) { svLazyLoad(im); return; }
+      svLazyIO.observe(im);
+    });
   }
 
   function renderCoatPanels() {
@@ -8797,6 +8884,7 @@ const SV_I18N = (function () {
         '<div class="lb">' + t.name + '</div>' +
       '</div>'
     ).join('');
+    svLazyActivate($('#coatPanels'));
     const sc = SV.coatingScenes[scene];
     $('#coatSceneTitle').textContent = { night: '🌙 야간 시야', scratch: '✨ 스크래치', smudge: '👆 지문·오염', water: '💧 물방울' }[scene];
     $('#coatDesc').textContent = sc.desc;
@@ -9153,10 +9241,10 @@ const SV_I18N = (function () {
     return '<div class="rim' + (on ? ' on' : '') + '" data-lens="' + side + '" role="button" tabindex="0" aria-pressed="' + on + '" aria-label="' + sideKo + ' 렌즈 · ' + label + '">' +
         '<span class="lens-tag">' + label + '</span>' +
         '<div class="lens" data-blur="' + df.blur + '" data-ghost="' + df.ghost + '" style="--sheen-a:' + tone.sheen + ';--sho:' + o.sho.toFixed(2) + ';--hz:' + o.haze.toFixed(3) + ';--ctr:' + o.ctr.toFixed(3) + ';--bri:' + o.bri.toFixed(3) + ';--sat:' + o.sat.toFixed(3) + ';--eg:' + o.eg.toFixed(2) + ';--egw:' + (o.edge * 150).toFixed(2) + 'px">' +
-          '<img class="l-copy l-img" src="' + sc.file + '" alt="' + sc.alt + ' — ' + sideKo + ' ' + label + ' 렌즈로 본 모습 (체감 비교용)">' +
-          '<img class="l-copy l-blur" src="' + sc.file + '" alt="" aria-hidden="true">' +
-          '<img class="l-copy l-ghost" src="' + sc.file + '" alt="" aria-hidden="true">' +
-          '<img class="l-copy l-haze" src="' + sc.file + '" alt="" aria-hidden="true">' +
+          '<img class="l-copy l-img" loading="lazy" decoding="async" src="' + sc.file + '" alt="' + sc.alt + ' — ' + sideKo + ' ' + label + ' 렌즈로 본 모습 (체감 비교용)">' +
+          '<img class="l-copy l-blur" loading="lazy" decoding="async" src="' + sc.file + '" alt="" aria-hidden="true">' +
+          '<img class="l-copy l-ghost" loading="lazy" decoding="async" src="' + sc.file + '" alt="" aria-hidden="true">' +
+          '<img class="l-copy l-haze" loading="lazy" decoding="async" src="' + sc.file + '" alt="" aria-hidden="true">' +
           '<div class="l-tint" aria-hidden="true" style="--tint:' + o.tintCol + ';--ta:' + o.tintA + '"></div>' +
           '<div class="l-cast" aria-hidden="true" style="--cast:' + o.cast + ';--cast-a:' + o.castA + '"></div>' +
           '<div class="l-shade" aria-hidden="true" style="--shade:' + o.shade + ';--shade-a:' + o.shadeA + '"></div>' +
@@ -9197,7 +9285,7 @@ const SV_I18N = (function () {
     const sc = stgScene();
     return '<div class="sv-stage" data-stage="1">' +
       '<div class="stage-wrap" role="group" aria-label="실사 비교 무대 — ' + sc.ko + '">' +
-        '<img class="stage-photo" src="' + sc.file + '" alt="' + sc.alt + '">' +
+        '<img class="stage-photo" loading="lazy" decoding="async" src="' + sc.file + '" alt="' + sc.alt + '">' +
         '<div class="stage-veil" aria-hidden="true"></div>' +
         '<div class="stage-tag">' + sc.ko + ' · 체감 비교용 시뮬레이션</div>' +
         '<button class="stage-zoom" type="button" data-zoom="stage">⤢ 크게 보기</button>' +
@@ -9570,6 +9658,7 @@ const SV_I18N = (function () {
       '</div>' +
       '<p class="g-disclaim">※ 이 화면은 렌즈 선택을 돕기 위한 비교용 자료입니다. 두께·왜곡·코팅 장면은 시뮬레이션이며 실제와 다를 수 있습니다. 처방과 피팅은 검안 후 안경사가 확인합니다.</p>' +
       '<p class="g-change">화면의 선택은 안경사 화면과 함께 바뀝니다.</p>';
+    svLazyActivate(body);
 
     const sheetStageEl = $('#sheetStage');
     if (sheetStageEl) stgMount(sheetStageEl);
@@ -9764,6 +9853,7 @@ const SV_I18N = (function () {
     const nmL = coatTier(L).name, nmR = coatTier(R).name;
     $$('.split-stage').forEach(stage => {
       const key = stage.getAttribute('data-split-stage');
+      if (key === 'inline' && !SPLIT.on) return;   /* 반반 비교를 끈 동안은 사진을 받지 않는다 */
       if (key !== 'inline' && !(key === 'fs' && SPLIT.fsOn)) return;
       const view = stage.querySelector('.split-view');
       const base = stage.querySelector('.split-img.base'), over = stage.querySelector('.split-img.over');
@@ -10059,7 +10149,7 @@ const SV_I18N = (function () {
     const show = (window.scrollY || window.pageYOffset || 0) > 420;
     const btn = $('#toTopBtn');
     if (btn) {
-      btn.classList.toggle('show', show);
+      if (btn.classList.contains('show') !== show) btn.classList.toggle('show', show);
       btn.setAttribute('aria-hidden', show ? 'false' : 'true');
       btn.tabIndex = show ? 0 : -1;
     }
@@ -10073,6 +10163,16 @@ const SV_I18N = (function () {
   let evCorrected = true;
   let evPos = null;
   let evDragging = false;
+  let evPhotoReady = false;   /* 아래쪽 섹션에 가까워질 때 사진 배경을 켠다 */
+  function evArmPhoto() {
+    if (evPhotoReady) return;
+    const card = $('#evCard');
+    if (!card || !('IntersectionObserver' in window)) { evPhotoReady = true; evPlace(); return; }
+    const io = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting)) { io.disconnect(); evPhotoReady = true; evPlace(); }
+    }, { rootMargin: '800px 0px' });
+    io.observe(card);
+  }
 
   function evDistLabel(en) {
     if (evDist >= 1) return en ? 'Distance 5m' : '원거리 5m';
@@ -10118,8 +10218,8 @@ const SV_I18N = (function () {
     [winL, winR].forEach(function (w) {
       w.style.width = g.d + 'px';
       w.style.height = g.d + 'px';
-      w.style.backgroundImage = 'url("' + EV_PHOTO + '")';
       w.style.backgroundSize = g.W + 'px ' + g.H + 'px';
+      if (evPhotoReady) w.style.backgroundImage = 'url("' + EV_PHOTO + '")';
     });
     winL.style.left = '0px';
     winR.style.left = (g.d + g.gap) + 'px';
@@ -10266,7 +10366,7 @@ const SV_I18N = (function () {
     return '<svg class="ev-svg" viewBox="0 0 980 620" preserveAspectRatio="xMidYMid meet" role="img"' +
       ' aria-label="' + SV_T('안구 단면 실사 — 각막 · 수정체 · 망막 · 시신경과 빛이 맺히는 초점', 'Anatomical eye section — cornea, lens, retina, optic nerve and the focal point') + '">' +
       evDefs() +
-      '<image href="assets/eye-section.webp" x="0" y="0" width="980" height="620"/>' +
+      '<image data-sv-src="assets/eye-section.webp" x="0" y="0" width="980" height="620"/>' +
       inner + evGlass(sph, corrected) + evLabels() +
       '</svg>';
   }
@@ -10321,6 +10421,7 @@ const SV_I18N = (function () {
       const el = document.getElementById(id);
       if (el) el.innerHTML = html;
     });
+    svLazyActivate($('#evEye')); svLazyActivate($('#fsEye'));
 
     let main, sub;
     if (sharp) {
@@ -10427,6 +10528,7 @@ const SV_I18N = (function () {
       if (partial) inner += '<circle cx="' + b.stopX + '" cy="75" r="16" fill="' + col + '" opacity=".10"/>';
     }
     box.innerHTML = evEyeAnatomy(inner);
+    svLazyActivate(box);
   }
   function renderBlue() {
     const spec = $('#blSpec');
@@ -10528,6 +10630,7 @@ const SV_I18N = (function () {
     paintCopy();                           /* 데이터 기반 안내 문구 */
     renderAll();                           /* 동적 문구를 해당 언어 기준으로 다시 그린다 */
     SV_I18N.setLang(target);               /* 정적 문구 번역/복원 + html lang + 제목 */
+    SV_I18N.flush();                       /* 방금 다시 그린 DOM 변경 기록은 버린다 (중복 번역 방지) */
     svPaintStatic();                       /* 고정 가격 문구도 고른 통화 · 언어에 맞춘다 */
     syncAllPills(true);
     paintSplit();
@@ -11048,14 +11151,18 @@ const SV_I18N = (function () {
   }
 
   /* 구역 표시 */
+  let jumpChips = null, jumpCur;
   function paintJump() {
+    if (!jumpChips) jumpChips = $$('.jump .jchip');
     const secs = ['price', 'tiers', 'design', 'coating', 'stage', 'lens3d'];
     let cur = null;
     const y = window.scrollY + stickOffset() + 24;
-    secs.forEach(id => { const el = document.getElementById(id); if (el && el.offsetTop <= y) cur = id; });
+    for (let i = 0; i < secs.length; i++) { const el = document.getElementById(secs[i]); if (el && el.offsetTop <= y) cur = secs[i]; }
     /* 페이지 끝까지 내려면 마지막 구역을 켜 둔다 (마지막 구역은 위쪽 여백이 없어 기준선을 못 넘음) */
     if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) cur = secs[secs.length - 1];
-    $$('.jump .jchip').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
+    if (cur === jumpCur) return;
+    jumpCur = cur;
+    for (let i = 0; i < jumpChips.length; i++) jumpChips[i].classList.toggle('on', jumpChips[i].getAttribute('href') === '#' + cur);
   }
   /* 탭 바 높이가 바뀌면 구역 여백만 갱신 (위치는 그대로) */
   function syncStick() {
@@ -11128,9 +11235,11 @@ const SV_I18N = (function () {
     if (window.ResizeObserver && $('.topbar')) new ResizeObserver(() => syncStick()).observe($('.topbar'));
     initReveal();
     SV_I18N.observe();
-    SV_I18N.applyAll();
     SV_I18N.setLang(SV_I18N.lang);
+    SV_I18N.flush();
     svPaintStatic();
+    svLazyActivate();
+    evArmPhoto();
     svFetchRates();        /* 실시간 환율 — 실패하면 저장된 환율 · 안전 폴백 유지 */
     updateLangBtns();
     refreshPills(document);
@@ -11140,7 +11249,6 @@ const SV_I18N = (function () {
     paintToTop();
     window.addEventListener('scroll', () => {
       if (!paintJump.raf) paintJump.raf = requestAnimationFrame(() => { paintJump.raf = 0; paintJump(); paintToTop(); });
-      if (!toTopTick) { toTopTick = true; requestAnimationFrame(paintToTop); }
     }, { passive: true });
     window.addEventListener('resize', () => { syncStick(); paintJump(); evPlace(); equalizeChooseCards(); measureCmpBar(); syncAllPills(true); }, { passive: true });
     /* <details> 펼침 등으로 숨겨져 있던 .seg 가 보이면 알약 위치를 다시 잡는다 */
@@ -12442,7 +12550,16 @@ paintRange(pdEl); paintRange(faEl);
 syncCards();
 setViewActive('iso');
 paintBadges();
-boot();
+/* ⚡ 3D(Three.js)는 첫 화면을 막지 않도록 07 섹션에 가까워질 때만 불러옵니다 */
+function lazyBoot() {
+  const sec = $('#lens3d');
+  if (!sec || !('IntersectionObserver' in window)) { boot(); return; }
+  const io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { io.disconnect(); boot(); }
+  }, { rootMargin: '700px 0px 700px 0px' });
+  io.observe(sec);
+}
+lazyBoot();
 </script>
 </body>
 </html>
