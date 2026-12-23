@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>RX 영수증</title>
-<link rel="stylesheet" href="styles.css?v=20261223b">
+<link rel="stylesheet" href="styles.css?v=20261223c">
 </head>
 <body>
 
@@ -18,6 +18,7 @@
     <button type="button" data-tab="sale" class="on">🧾 새 영수증</button>
     <button type="button" data-tab="products">📦 상품</button>
     <button type="button" data-tab="admin">⚙️ 상품관리</button>
+    <button type="button" data-tab="lensnotes">📋 영문 멘트</button>
   </nav>
 </header>
 
@@ -140,7 +141,7 @@
             <button type="button" class="btn small" id="btnLensTplAdd">＋ 목록에 추가</button>
             <button type="button" class="btn small danger" id="btnLensTplDel" hidden>삭제</button>
           </div>
-          <p class="faint lens-preset-hint">견본을 고르면 아래 문구가 바뀝니다. 직접 고쳐 쓰거나 [＋ 목록에 추가]로 내 문구를 저장할 수 있습니다. (매장 견본 6종은 삭제 불가)</p>
+          <p class="faint lens-preset-hint">견본을 고르면 아래 문구가 바뀝니다. 직접 고쳐 쓰거나 [＋ 목록에 추가]로 내 문구를 저장할 수 있습니다. (매장 견본은 삭제 불가)</p>
         </div>
       </div>
 
@@ -243,6 +244,18 @@
   </section>
 
 
+  <!-- ==================== 📋 영문 멘트 ==================== -->
+  <section id="tab-lensnotes" class="tab">
+    <div class="card">
+      <div class="card-head">
+        <h2>📋 영문 멘트 <span class="sub">복사·붙여넣기 전용</span></h2>
+      </div>
+      <div class="chip-row" id="lmnChips" aria-label="영문 멘트 분류"></div>
+      <div class="lmn-list" id="lmnList"></div>
+    </div>
+  </section>
+
+
 </main>
 
 <div id="modalRoot"></div>
@@ -250,17 +263,17 @@
 <div id="downloadResult" class="download-result" hidden></div>
 <div id="printArea" class="receipt"></div>
 
-<script src="assets/receipt-images.js?v=20261223b"></script>
-<script src="assets/template-data.js?v=20261223b"></script>
-<script src="vendor/jszip.min.js?v=20261223b"></script>
-<script src="vendor/pdf/html2canvas.min.js?v=20261223b"></script>
-<script src="vendor/pdf/jspdf.umd.min.js?v=20261223b"></script>
-<script src="single-vision-catalog.js?v=20261223b"></script>
-<script src="contact-lens-catalog.js?v=20261223b"></script>
-<script src="progressive-catalog.js?v=20261223b"></script>
-<script src="local-api.js?v=20261223b"></script>
-<script src="vendor/tesseract/tesseract.min.js?v=20261223b"></script>
-<script src="ocr.js?v=20261223b"></script>
-<script src="app.js?v=20261223b"></script>
+<script src="assets/receipt-images.js?v=20261223c"></script>
+<script src="assets/template-data.js?v=20261223c"></script>
+<script src="vendor/jszip.min.js?v=20261223c"></script>
+<script src="vendor/pdf/html2canvas.min.js?v=20261223c"></script>
+<script src="vendor/pdf/jspdf.umd.min.js?v=20261223c"></script>
+<script src="single-vision-catalog.js?v=20261223c"></script>
+<script src="contact-lens-catalog.js?v=20261223c"></script>
+<script src="progressive-catalog.js?v=20261223c"></script>
+<script src="local-api.js?v=20261223c"></script>
+<script src="vendor/tesseract/tesseract.min.js?v=20261223c"></script>
+<script src="ocr.js?v=20261223c"></script>
+<script src="app.js?v=20261223c"></script>
 </body>
 </html>
