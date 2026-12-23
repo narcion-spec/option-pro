@@ -302,7 +302,7 @@ table.rx-input input { min-height: 42px; padding: 6px 6px; text-align: center; f
 }
 .receipt * { box-sizing: border-box; }
 .rt-head { position: relative; height: calc(var(--u) * 379.5); }
-.rt-logo { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--u) * 2); height: calc(var(--u) * 122); width: auto; max-width: 80%; object-fit: contain; }
+.rt-logo { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--u) * 53); width: 86%; height: auto; max-height: calc(var(--u) * 110); object-fit: contain; }
 .rt-stamp { position: absolute; left: 63%; top: calc(var(--u) * 134); width: 35.5%; height: calc(var(--u) * 147); object-fit: contain; }
 .rt-store { position: absolute; left: 0; width: 61.6%; top: calc(var(--u) * 136); height: calc(var(--u) * 28); display: flex; align-items: center; justify-content: center; font-size: calc(var(--u) * 20); font-weight: 800; }
 .rt-tel, .rt-fax { position: absolute; left: 0; width: 61.6%; height: calc(var(--u) * 26.25); display: flex; align-items: center; font-size: calc(var(--u) * 16); font-weight: 800; }
