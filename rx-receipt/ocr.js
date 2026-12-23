@@ -14,7 +14,7 @@
 (function (global) {
   'use strict';
 
-  var OCR_BUILD = 'OCR v8';
+  var OCR_BUILD = 'OCR v9';
   var VENDOR = 'vendor/tesseract/';
   var LANGS = 'kor+eng';
   var WORKER_ID = 1;
@@ -622,10 +622,8 @@
     return Object.assign({}, t, { blocks: blocks, paragraphs: paragraphs, lines: lines, words: words, symbols: symbols });
   }
 
-  async function recognize(file, onProgress) {
-    var loaded = await loadImageCanvas(file);
-    var bytes = await canvasToPngBytes(loaded.canvas);
-    var progressFn = function (m) {
+  function progressMapper(onProgress) {
+    return function (m) {
       if (!onProgress || !m) return;
       if (m.status === 'recognizing text') {
         onProgress({ stage: 'recognize', progress: m.progress || 0, status: m.status });
@@ -640,6 +638,12 @@
       else if (/initializing api|initialized api/i.test(st)) label = 'OCR 엔진 초기화 중…';
       onProgress({ stage: 'engine', label: label, status: st, progress: m.progress || 0 });
     };
+  }
+
+  async function recognize(file, onProgress) {
+    var loaded = await loadImageCanvas(file);
+    var bytes = await canvasToPngBytes(loaded.canvas);
+    var progressFn = progressMapper(onProgress);
     if (onProgress) onProgress({ stage: 'engine', progress: 0 });
     var engine = await getEngine(progressFn);
     var res = await runOnEngine(engine, loaded, bytes);
@@ -667,6 +671,151 @@
       }
     } catch (e2) { /* 정밀 패스 실패 시 전체 패스 결과만 사용 */ }
     return res;
+  }
+
+  /* 지정 영역(원본 이미지 픽셀 좌표 rect={x,y,w,h})만 잘라 확대 OCR 한다. (OCR v9)
+   * - 사용자가 스크린샷에서 직접 고른 영역만 읽는다: 여백 자동 크롭(detectContentCrop)과
+   *   2차 표 영역 정밀 패스는 쓰지 않고, 선택 영역을 작은 글씨도 선명하도록 약 2000~2800px 폭으로 확대한다.
+   * - 인식된 줄·단어 좌표는 원본 이미지 좌표계로 되돌려, 기존 파서(parseSalesScreen·parseRxBlocks·
+   *   parseItemsFromLines)가 전체 화면 때와 같은 기준(원본 폭·높이)으로 동작하게 한다. */
+  async function recognizeRegion(file, rect, onProgress, opts) {
+    var url = await readFileAsDataUrl(file);
+    var img = await new Promise(function (resolve, reject) {
+      var im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { reject(new Error('이미지를 열 수 없습니다.')); };
+      im.src = url;
+    });
+    var ow = img.naturalWidth || img.width;
+    var oh = img.naturalHeight || img.height;
+    var x0 = rect ? Math.max(0, Math.floor(rect.x)) : 0;
+    var y0 = rect ? Math.max(0, Math.floor(rect.y)) : 0;
+    var x1 = rect ? Math.min(ow, Math.ceil(rect.x + rect.w)) : ow;
+    var y1 = rect ? Math.min(oh, Math.ceil(rect.y + rect.h)) : oh;
+    if (x1 - x0 < 8 || y1 - y0 < 8) throw new Error('선택한 영역이 너무 작습니다. 조금 더 크게 지정해 주세요.');
+    var cw = x1 - x0, ch = y1 - y0;
+    /* 영역 폭을 목표 픽셀 폭(기본 2000px)으로 확대 — 호출측이 서로 다른 두 배율(2000/2200)로
+     * 읽어 더 온전한 결과를 고를 수 있게 opts.targetWidth 로 조절한다. */
+    var targetW = (opts && opts.targetWidth) || 2000;
+    var scale = Math.max(2, targetW / cw);
+    if (scale > 6) scale = 6;
+    if (cw * scale > 2800) scale = 2800 / cw;
+    if (ch * scale > 4200) scale = 4200 / ch;
+    if (scale < 1) scale = 1;
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(cw * scale));
+    c.height = Math.max(1, Math.round(ch * scale));
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, x0, y0, cw, ch, 0, 0, c.width, c.height);
+    var data = ctx.getImageData(0, 0, c.width, c.height);
+    var a = data.data;
+    for (var i = 0; i < a.length; i += 4) {
+      var g = Math.round(0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]);
+      a[i] = a[i + 1] = a[i + 2] = g;
+    }
+    invertDarkBackdrop(a, c.width, c.height);
+    ctx.putImageData(data, 0, 0);
+    var loaded = { canvas: c, width: c.width, height: c.height, scale: scale, crop: { x: x0, y: y0, w: cw, h: ch }, origW: ow, origH: oh };
+    var bytes = await canvasToPngBytes(c);
+    if (onProgress) onProgress({ stage: 'engine', progress: 0, label: '선택 영역 OCR 준비 중…' });
+    var engine = await getEngine(progressMapper(onProgress));
+    var res = await runOnEngine(engine, loaded, bytes);
+    /* 확대 캔버스 좌표 → 원본 이미지 좌표 */
+    var inv = 1 / scale;
+    var lines = (res.lines || []).map(function (l) {
+      var ws = (l.words || []).map(function (w) {
+        return Object.assign({}, w, {
+          x0: x0 + w.x0 * inv, x1: x0 + w.x1 * inv, y0: y0 + w.y0 * inv, y1: y0 + w.y1 * inv,
+          xc: x0 + (w.xc != null ? w.xc : (w.x0 + w.x1) / 2) * inv, yc: y0 + (w.yc != null ? w.yc : (w.y0 + w.y1) / 2) * inv,
+        });
+      });
+      return Object.assign({}, l, {
+        x0: x0 + l.x0 * inv, x1: x0 + l.x1 * inv, y0: y0 + l.y0 * inv, y1: y0 + l.y1 * inv, yc: y0 + l.yc * inv, words: ws,
+      });
+    }).filter(function (l) { return l.text !== '' || (l.words && l.words.length); });
+    lines.sort(byYc);
+    var regionRect = { x: x0, y: y0, w: cw, h: ch };
+    return {
+      text: res.text || '', lines: lines, width: ow, height: oh, scale: 1,
+      /* main 을 채워 두면 parseSalesScreen 이 정밀 패스 결과처럼 원본 줄 텍스트(한글 띄어쓰기 보존)를 그대로 쓴다 */
+      main: { lines: lines, text: res.text || '', width: ow, height: oh, rect: regionRect },
+      crop: regionRect, region: true, regionRect: regionRect, regionScale: scale,
+    };
+  }
+
+  /* 지정 영역을 "작은 판매화면"처럼 기존 전체 파이프라인(1차 전체 인식 → 2차 표 영역 정밀 패스)으로 읽는다.
+   * '전체 영역 다시 인식' 모드용. 결과의 모든 좌표(전체 패스·정밀 패스)를 원본 이미지 좌표계로 되돌려
+   * parseSalesScreen 이 원본 화면과 같은 기준으로 해석하게 한다. */
+  async function recognizeRegionFull(file, rect, onProgress) {
+    var url = await readFileAsDataUrl(file);
+    var img = await new Promise(function (resolve, reject) {
+      var im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { reject(new Error('이미지를 열 수 없습니다.')); };
+      im.src = url;
+    });
+    var ow = img.naturalWidth || img.width;
+    var oh = img.naturalHeight || img.height;
+    var x0 = rect ? Math.max(0, Math.floor(rect.x)) : 0;
+    var y0 = rect ? Math.max(0, Math.floor(rect.y)) : 0;
+    var x1 = rect ? Math.min(ow, Math.ceil(rect.x + rect.w)) : ow;
+    var y1 = rect ? Math.min(oh, Math.ceil(rect.y + rect.h)) : oh;
+    if (x1 - x0 < 8 || y1 - y0 < 8) throw new Error('선택한 영역이 너무 작습니다. 조금 더 크게 지정해 주세요.');
+    var cw = x1 - x0, ch = y1 - y0;
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, x0, y0, cw, ch, 0, 0, cw, ch);
+    var blob = await new Promise(function (resolve) { try { c.toBlob(resolve, 'image/png'); } catch (e) { resolve(null); } });
+    if (!blob) throw new Error('선택한 영역을 이미지로 변환하지 못했습니다.');
+    var tmpFile;
+    try { tmpFile = new File([blob], 'region.png', { type: 'image/png' }); }
+    catch (e) { tmpFile = blob; }
+    var res = await recognize(tmpFile, onProgress);
+    var acrop = res.crop || null;
+    var baseW = acrop ? acrop.w : cw, baseH = acrop ? acrop.h : ch;
+    var ox = acrop ? acrop.x : 0, oy = acrop ? acrop.y : 0;
+    var kx = (res.width || baseW) / baseW, ky = (res.height || baseH) / baseH;
+    function mx(x) { return x0 + ox + x / kx; }
+    function my(y) { return y0 + oy + y / ky; }
+    function mapLines(lines, fx, fy, bx, by) {
+      return (lines || []).map(function (l) {
+        var ws = (l.words || []).map(function (w) {
+          var wxc = w.xc != null ? w.xc : (w.x0 + w.x1) / 2, wyc = w.yc != null ? w.yc : (w.y0 + w.y1) / 2;
+          return Object.assign({}, w, {
+            x0: mx(bx + w.x0 * fx), x1: mx(bx + w.x1 * fx), y0: my(by + w.y0 * fy), y1: my(by + w.y1 * fy),
+            xc: mx(bx + wxc * fx), yc: my(by + wyc * fy),
+          });
+        });
+        return Object.assign({}, l, {
+          x0: mx(bx + l.x0 * fx), x1: mx(bx + l.x1 * fx), y0: my(by + l.y0 * fy), y1: my(by + l.y1 * fy),
+          yc: my(by + l.yc * fy), words: ws,
+        });
+      }).filter(function (l) { return l.text !== '' || (l.words && l.words.length); });
+    }
+    var fullLines = mapLines(res.lines, 1, 1, 0, 0);
+    fullLines.sort(byYc);
+    var regionRect = { x: x0, y: y0, w: cw, h: ch };
+    var out = {
+      text: res.text || '', lines: fullLines, width: ow, height: oh, scale: 1,
+      crop: regionRect, region: true, regionRect: regionRect, regionScale: kx,
+    };
+    if (res.main && res.main.lines && res.main.lines.length) {
+      var mr = res.main.rect || { x0: 0, y0: 0, x1: res.width, y1: res.height };
+      var fx = (mr.x1 - mr.x0) / (res.main.width || 1), fy = (mr.y1 - mr.y0) / (res.main.height || 1);
+      var mainLines = mapLines(res.main.lines, fx, fy, mr.x0, mr.y0);
+      mainLines.sort(byYc);
+      out.main = {
+        lines: mainLines, text: res.main.text || '', width: ow, height: oh,
+        rect: { x0: mx(mr.x0), y0: my(mr.y0), x1: mx(mr.x1), y1: my(mr.y1) },
+      };
+    }
+    return out;
   }
 
   /* ------------------------------------------------------------------ */
@@ -1271,7 +1420,7 @@
     // 블랙에디션 표기: '블랙메디션'→'블랙에디션', 모델 숫자(3/5)는 그대로 두고 S는 S 모델만
     // '블랙에 디션 5' 처럼 글자가 갈라 읽힌 경우에는 끝의 5 가 S 를 잘못 읽은 것으로 본다
     s = s.replace(/블랙에\s+디션\s*([5S])?/g, function (m, d) { return (d === '5' || d === 'S') ? '블랙에디션S' : '블랙에디션'; });
-    s = s.replace(/[블를][랙색]에디션\s*/g, '블랙에디션');
+    s = s.replace(/[블를][랙색][에메]디션\s*/g, '블랙에디션');
     s = s.replace(/블랙에디션\s+([S345])(?=$|[\s(]|1\.)/g, '블랙에디션$1');
     s = s.replace(/블랙에디션S\s?([345])(?!\d)/g, '블랙에디션$1');
     s = s.replace(/(블랙에디션(?:S|\d))(?=1\.\d\d)/g, '$1 ');
@@ -1285,7 +1434,7 @@
       var mn = /^(?:니콘|니콜)\s*(1\.\d\d)/.exec(s);
       return mn ? ('니콘 ' + mn[1] + ' 비구면 BLUV 여벌 ECC UV') : '니콘 비구면 BLUV 여벌 ECC UV';
     }
-    return s.replace(/\s+/g, ' ').trim();
+    return s.replace(/\s+/g, ' ').replace(/[\s\-=~_+|<>]+$/, '').trim();
   }
 
   /* 상품 표 헤더(No/SPH/CYL/AXIS/수량/판매가/판매금액/서비스/할인사유/비고) 열 위치.
@@ -1972,10 +2121,45 @@
     return out;
   }
 
+  /* 지정 영역 OCR 결과에서 처방표(O.D / O.S)만 해석한다. (상품·판매일·고객 정보는 건드리지 않는다) */
+  function parseRxRegion(ocr) {
+    var lines = (ocr.lines || []).slice().sort(byYc);
+    var W = ocr.width || 1000, H = ocr.height || 1000;
+    var rx = parseRxBlocks(lines, W, H);
+    var r = rx.r || emptyRx(), l = rx.l || emptyRx();
+    var any = false;
+    ['sph', 'cyl', 'axis', 'far_pd', 'add', 'near_pd', 'prism', 'bc', 'dia', 'va', 'va_uncorrected'].forEach(function (k) {
+      if ((r[k] || l[k]) && !any) any = true;
+    });
+    return { found: any, prescription: { r: r, l: l }, rxDate: rx.date || '', anchors: rx.anchors || null };
+  }
+
+  /* 지정 영역 OCR 결과에서 상품 목록만 해석한다. (처방표·판매일·고객 정보는 건드리지 않는다) */
+  function parseItemsRegion(ocr) {
+    var lines = (ocr.lines || []).slice().sort(byYc);
+    var W = ocr.width || 1000, H = ocr.height || 1000;
+    var items = parseItemsFromLines(lines, W, H);
+    /* 상품명 끝에 붙는 우측 Image 열 아이콘 잔글자('-', '=', '|' 등) 제거 */
+    items.forEach(function (it) {
+      if (it.name) it.name = String(it.name).replace(/\s*[-=~_+|<>]+\s*$/, '').trim();
+    });
+    var rxCost = { count: 0, qty: 0, amount: 0 };
+    items = items.filter(function (it) {
+      if (!isRxCostItem(it)) return true;
+      rxCost.count++; rxCost.qty += (it.qty || 0); rxCost.amount += (it.amount != null ? it.amount : ((it.price || 0) * (it.qty || 1)));
+      return false;
+    });
+    return { items: items, rxCost: rxCost };
+  }
+
   global.RxOCR = {
     build: OCR_BUILD,
     version: OCR_BUILD,
     recognize: recognize,
+    recognizeRegion: recognizeRegion,
+    recognizeRegionFull: recognizeRegionFull,
+    parseRxRegion: parseRxRegion,
+    parseItemsRegion: parseItemsRegion,
     parseSalesScreen: parseSalesScreen,
     normalizeDiopter: normalizeDiopter,
     normalizeNum: normalizeNum,
