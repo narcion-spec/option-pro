@@ -560,3 +560,26 @@ table.rx-input input { min-height: 42px; padding: 6px 6px; text-align: center; f
 .crop-hint { margin: 8px 2px 0; font-size: 12px; color: var(--quiet); line-height: 1.45; }
 .crop-msg { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--red-soft); color: var(--red); font-size: 12.5px; font-weight: 700; line-height: 1.4; }
 .crop-box.tiny .crop-handle.ch-n, .crop-box.tiny .crop-handle.ch-s, .crop-box.tiny .crop-handle.ch-e, .crop-box.tiny .crop-handle.ch-w { display: none; }
+
+/* ---------- 📋 영문 멘트 탭 (복사·붙여넣기 전용) ---------- */
+.lmn-list { display: flex; flex-direction: column; gap: 10px; }
+.lmn-card { background: var(--fill); border-radius: var(--radius-s); padding: 12px 14px; min-width: 0; }
+.lmn-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.lmn-title { font-size: 14px; font-weight: 800; line-height: 1.3; word-break: break-word; min-width: 0; }
+.lmn-text {
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; word-break: break-word;
+  user-select: text; -webkit-user-select: text; white-space: normal;
+}
+.lmn-email-text { margin: 0; white-space: pre-wrap; font-family: inherit; }
+.lmn-line-title { font-size: 15px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.lmn-line-coating { color: var(--green); font-weight: 700; }
+.lmn-line-warning { color: var(--red); font-weight: 700; }
+.lmn-line-cont { padding-left: 5.4em; }
+.lmn-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.lmn-copy-btn.done { background: var(--green); color: #fff; }
+@media (max-width: 480px) {
+  .tabs button { padding: 0 10px; font-size: 12.5px; }
+  .lmn-line-cont { padding-left: 3.2em; }
+}
+.lmn-apply-btn { background: var(--card); border: 1px solid var(--line); }

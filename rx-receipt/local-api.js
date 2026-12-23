@@ -50,7 +50,25 @@
       runs: [{t:"Progressive Lens",sz:26,b:1,u:1}, {t:"\n",sz:11,b:1}, {t:"Coating : VG Coating",sz:14,b:1,c:"FF00B050"}, {t:" ",sz:11,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-BlueRay )",sz:11,b:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
     { id: "sf-personal-seeuv", label: "Single Focus Personalization · SEE+UV",
       text: "Single Focus Personalization Lens\nCoating : SEE+UV Coating  ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
-      runs: [{t:"Single Focus Personalization Lens",sz:24,b:1,u:1}, {t:"\n",sz:10,b:1}, {t:"Coating : SEE+UV Coating",sz:14,b:1,c:"FF00B050"}, {t:"  ",sz:10,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:10.5,b:1}, {t:"\n",sz:10,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] }
+      runs: [{t:"Single Focus Personalization Lens",sz:24,b:1,u:1}, {t:"\n",sz:10,b:1}, {t:"Coating : SEE+UV Coating",sz:14,b:1,c:"FF00B050"}, {t:"  ",sz:10,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:10.5,b:1}, {t:"\n",sz:10,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "myopia-dp", label: "Reduce Progression of Myopia · DP Coating",
+      text: "Reduce Progression of Myopia Lens\nCoating : DP Coating ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Reduce Progression of Myopia Lens",sz:26,b:1,u:1}, {t:"\n",sz:11,b:1}, {t:"Coating : DP Coating",sz:14,b:1,c:"FF00B050"}, {t:" ",sz:11,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:11,b:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "anti-fatigue-vgb", label: "Anti-Fatigue · VGB Coating",
+      text: "Anti-Fatigue Lens\nCoating : VGB Coating ( Anti-UV coating, Anti-Reflective, Anti-Scratch, EP coating, Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Anti-Fatigue Lens",sz:26,b:1,u:1}, {t:"\n",sz:11,b:1}, {t:"Coating : VGB Coating",sz:14,b:1,c:"FF00B050"}, {t:" ",sz:11,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-Reflective, Anti-Scratch, EP coating, Anti-Blue Ray )",sz:11,b:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-sunglasses-ultrav", label: "Single Focus Customized Sunglasses · Ultra V",
+      text: "Single Focus Customized Sunglasses Lens\nCoating : Ultra V ( Anti-Bacterial, Anti-Viral, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nWarning : Don’t place infront of an electric heater, Do not use chemical things",
+      runs: [{t:"Single Focus Customized Sunglasses Lens",sz:26,b:1,u:1}, {t:"\n",sz:11,b:1}, {t:"Coating : Ultra V",sz:14,b:1,c:"FF00B050"}, {t:" ",sz:11,b:1,c:"FF00B050"}, {t:"( Anti-Bacterial, Anti-Viral, Anti-UV, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:10.5,b:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place infront of an electric heater, Do not use chemical things",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "cl-rgp", label: "RGP Hard Contact Lens",
+      text: "RGP Hard Contact Lens\nWarning : Always wash your contact lenses every day.\nDon't go to sleep wearing contact lenses.",
+      runs: [{t:"RGP Hard Contact Lens",sz:26,b:1,u:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Always wash your contact lenses every day.",sz:14,b:1,c:"FFFF0000"}, {t:"\n",sz:14,b:1,c:"FFFF0000"}, {t:"              Don't go to sleep wearing contact lenses.",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "cl-silicone-multifocal", label: "Silicon hydrogel Multifocal Contact Lens",
+      text: "Silicon hydrogel Multifocal Contact Lens\nWarning : Always wash your contact lenses every day.\nDon't go to sleep wearing contact lenses.",
+      runs: [{t:"Silicon hydrogel Multifocal Contact Lens",sz:26,b:1,u:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Always wash your contact lenses every day.",sz:14,b:1,c:"FFFF0000"}, {t:"\n",sz:14,b:1,c:"FFFF0000"}, {t:"              Don't go to sleep wearing contact lenses.",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "cl-silicone-toric", label: "Silicon hydrogel Toric Contact Lens",
+      text: "Silicon hydrogel Toric Contact Lens\nWarning : Always wash your contact lenses every day.\nDon't go to sleep wearing contact lenses.",
+      runs: [{t:"Silicon hydrogel Toric Contact Lens",sz:26,b:1,u:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Always wash your contact lenses every day.",sz:14,b:1,c:"FFFF0000"}, {t:"\n",sz:14,b:1,c:"FFFF0000"}, {t:"              Don't go to sleep wearing contact lenses.",sz:14,b:1,c:"FFFF0000"}] }
   ];
   var DEFAULT_LENS_NOTE = LENS_PRESETS[0].text;
   function normNote(v) { return String(v == null ? '' : v).replace(/\r\n?/g, '\n').trim(); }
@@ -60,19 +78,21 @@
     return null;
   }
   function lensFallbackRuns(note) {
-    var lines = normNote(note).split('\n'), runs = [];
+    var lines = normNote(note).split('\n'), runs = [], warnCont = false;
     lines.forEach(function (ln, li) {
       if (li > 0) runs.push({ t: '\n', sz: 11, b: 1 });
       if (li === 0) { runs.push({ t: ln, sz: 24, b: 1, u: 1 }); return; }
       var m = /^(Warning)(\s*:[\s\S]*)$/.exec(ln);
-      if (m) { runs.push({ t: m[1], sz: 14, b: 1, u: 1, c: 'FFFF0000' }); runs.push({ t: m[2], sz: 14, b: 1, c: 'FFFF0000' }); return; }
+      if (m) { runs.push({ t: m[1], sz: 14, b: 1, u: 1, c: 'FFFF0000' }); runs.push({ t: m[2], sz: 14, b: 1, c: 'FFFF0000' }); warnCont = true; return; }
       m = /^(Coating[^()]*?)(\s*)(\([\s\S]*\))?$/.exec(ln);
       if (m) {
+        warnCont = false;
         runs.push({ t: m[1], sz: 14, b: 1, c: 'FF00B050' });
         if (m[2]) runs.push({ t: m[2], sz: 10, b: 1, c: 'FF00B050' });
         if (m[3]) runs.push({ t: m[3], sz: 10.5, b: 1 });
         return;
       }
+      if (warnCont && ln) { runs.push({ t: '              ' + ln, sz: 14, b: 1, c: 'FFFF0000' }); return; }
       runs.push({ t: ln, sz: 11, b: 1 });
     });
     return runs;
