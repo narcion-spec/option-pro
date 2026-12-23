@@ -6,7 +6,7 @@
    * constants & tiny helpers
    * ================================================================ */
   var CATS = ['Frame', 'Lens', 'Contact Lens', 'Accessory', 'Other'];
-  var RX_FIELDS = ['sph', 'cyl', 'axis', 'far_pd', 'add', 'near_pd', 'prism', 'va'];
+  var RX_FIELDS = ['sph', 'cyl', 'axis', 'far_pd', 'add', 'near_pd', 'prism', 'va', 'bc', 'dia'];
   /* Lens Information 견본 — 실제 매장 영수증 엑셀 6종의 A33 리치텍스트를 그대로 옮긴 목록.
      (임의 문구 없음 · 이 목록에 있는 멘트만 선택 가능) */
   var LENS_PRESETS = [
@@ -461,7 +461,7 @@
   /* ================================================================
    * client state — current receipt
    * ================================================================ */
-  function emptyRx() { return { sph: '', cyl: '', axis: '', far_pd: '', add: '', near_pd: '', prism: '', va: '' }; }
+  function emptyRx() { return { sph: '', cyl: '', axis: '', far_pd: '', add: '', near_pd: '', prism: '', va: '', bc: '', dia: '' }; }
   function emptyCustomer() {
     return { customer_id: null, name: '', dob: '', custom_number: '', membership_no: '', address: '', person_in_charge: '', phone: '', email: '' };
   }
@@ -2679,8 +2679,8 @@
         customNo: cust.custom_number || '',
         gender: cust.gender || '',
         rx: {
-          r: { sph: r.sph || '', cyl: r.cyl || '', axis: r.axis || '', far_pd: r.far_pd || '', add: r.add || '', near_pd: r.near_pd || '', prism: r.prism || '', va: r.va || '' },
-          l: { sph: l.sph || '', cyl: l.cyl || '', axis: l.axis || '', far_pd: l.far_pd || '', add: l.add || '', near_pd: l.near_pd || '', prism: l.prism || '', va: l.va || '' }
+          r: { sph: r.sph || '', cyl: r.cyl || '', axis: r.axis || '', far_pd: r.far_pd || '', add: r.add || '', near_pd: r.near_pd || '', prism: r.prism || '', va: r.va || '', bc: r.bc || '', dia: r.dia || '' },
+          l: { sph: l.sph || '', cyl: l.cyl || '', axis: l.axis || '', far_pd: l.far_pd || '', add: l.add || '', near_pd: l.near_pd || '', prism: l.prism || '', va: l.va || '', bc: l.bc || '', dia: l.dia || '' }
         },
         vaUncorrected: { r: r.va_uncorrected || '', l: l.va_uncorrected || '' },
         items: items
@@ -2716,6 +2716,8 @@
 
       // prescription review
       var rxLabels = [['sph', 'SPH'], ['cyl', 'CYL'], ['axis', 'AXIS (0-180)'], ['far_pd', 'FAR PD'], ['add', 'ADD'], ['near_pd', 'NEAR PD'], ['prism', 'Prism'], ['va', 'VA(교정)']];
+      // RGP(하드렌즈) 처방표처럼 BC/DIA 를 읽어냈으면 그 두 칸도 보여 준다
+      if (rv.rx.r.bc || rv.rx.l.bc || rv.rx.r.dia || rv.rx.l.dia) rxLabels = rxLabels.concat([['bc', 'BC'], ['dia', 'DIA']]);
       h += '<div class="review-block"><h4>처방 정보 (O.D · O.S)</h4><div style="overflow-x:auto"><table class="review-rx"><thead><tr><th></th>' +
         rxLabels.map(function (x) { return '<th>' + x[1] + '</th>'; }).join('') + '</tr></thead><tbody>';
       ['r', 'l'].forEach(function (eye) {
