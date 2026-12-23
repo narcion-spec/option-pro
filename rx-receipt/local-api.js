@@ -11,6 +11,37 @@
 (function (global) {
   'use strict';
 
+  /* ---- 경량화: 무거운 도구(PDF·Excel·OCR)는 필요할 때만 동적으로 불러온다 ---- */
+  var ASSET_VER = '20261224a';
+  var scriptPromises = {};
+  function loadScriptOnce(src) {
+    if (scriptPromises[src]) return scriptPromises[src];
+    if (!global.document) return Promise.reject(new Error('스크립트를 불러올 수 없습니다: ' + src));
+    scriptPromises[src] = new Promise(function (resolve, reject) {
+      var el = global.document.createElement('script');
+      el.src = src;
+      el.async = true;
+      el.onload = function () { resolve(src); };
+      el.onerror = function () { delete scriptPromises[src]; reject(new Error('스크립트를 불러오지 못했습니다: ' + src)); };
+      (global.document.head || global.document.body || global.document.documentElement).appendChild(el);
+    });
+    return scriptPromises[src];
+  }
+  global.RXLoadScript = loadScriptOnce;
+  global.RXAssetVer = ASSET_VER;
+  async function ensureJSZip() {
+    if (!global.JSZip) await loadScriptOnce('vendor/jszip.min.js?v=' + ASSET_VER);
+    if (!global.JSZip) throw new Error('JSZip을 불러오지 못했습니다.');
+  }
+  async function ensureTemplateData() {
+    if (!global.__RX_TEMPLATE_B64) await loadScriptOnce('assets/template-data.js?v=' + ASSET_VER);
+    if (!global.__RX_TEMPLATE_B64) throw new Error('영수증 템플릿을 찾지 못했습니다.');
+  }
+  async function ensureExcelTools() {
+    await ensureTemplateData();
+    await ensureJSZip();
+  }
+
   var DB_NAME = 'rx_receipt_web';
   var DB_VER = 2;
   var CATEGORIES = ['Frame', 'Lens', 'Contact Lens', 'Accessory', 'Other'];
@@ -730,7 +761,7 @@
     return idx - 1;
   }
   async function readXlsxTable(bytes) {
-    if (!global.JSZip) throw new Error('JSZip을 불러오지 못했습니다.');
+    await ensureJSZip();
     var zip = await global.JSZip.loadAsync(bytes);
     var wbFile = zip.file('xl/workbook.xml'); if (!wbFile) throw new Error('워크북을 읽을 수 없습니다.');
     var wbDoc = parseXmlDoc(await wbFile.async('string'));
@@ -875,7 +906,7 @@
     return t;
   }
   async function buildProductsXlsx(headers, dataRows) {
-    if (!global.JSZip) throw new Error('JSZip을 불러오지 못했습니다.');
+    await ensureJSZip();
     var zip = new global.JSZip();
     var cols = [16, 13, 14, 38, 10, 9, 12, 12, 9, 24, 10, 12];
     var colXml = '<cols>' + cols.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join('') + '</cols>';
@@ -1088,8 +1119,7 @@
   function fmtDate(v) { v = s(v); return v ? v.slice(0, 10) : null; }
 
   async function buildReceiptXlsxBlob(payload) {
-    if (!global.JSZip) throw new Error('JSZip을 불러오지 못했습니다.');
-    if (!global.__RX_TEMPLATE_B64) throw new Error('영수증 템플릿을 찾지 못했습니다.');
+    await ensureExcelTools();
     var receipt = normalizeReceipt(payload);
     var c = receipt.customer, rx = receipt.prescription, items = receipt.items;
     var zip = await global.JSZip.loadAsync(global.__RX_TEMPLATE_B64, { base64: true });
@@ -1336,15 +1366,18 @@
         ocrItems.slice(0, 12).forEach(function (it, ii) {
           var code = s(it.code).replace(/\D/g, ''), name = s(it.name), brand = s(it.brand), price = toInt(it.price, 0);
           var nn = normMatch(name), cands = {};
+          var hasKo = /[가-힣]/.test(name);
+          var koRes = (hasKo && global.RxKoEn) ? global.RxKoEn.rank(name, prods) : null;
           function add(p, tier, reason, sim) {
             var cur = cands[p.id], rec = Object.assign({}, p);
-            delete rec._n; delete rec._b;
+            delete rec._n; delete rec._b; delete rec.__koDesc;
             rec.tier = tier; rec.reason = reason; rec.sim = Math.round((sim || 0) * 1000) / 1000;
             if (!cur || rec.tier > cur.tier || (rec.tier === cur.tier && rec.sim > cur.sim)) cands[p.id] = rec;
           }
           prods.forEach(function (p) {
             var pcode = s(p.code).replace(/\D/g, '');
             if (code && pcode && code === pcode) { add(p, 4, '상품코드 일치', 1); return; }
+            if (hasKo) return; /* 한글 상품명은 아래 RxKoEn(한글→영문) 점수만 사용한다. */
             var sim = (nn && p._n) ? similarity(nn, p._n) : 0;
             var brandMatch = false;
             if (brand && p._b) {
@@ -1363,7 +1396,21 @@
             else if (nameSim >= 0.55) add(p, 2, '상품명 유사', nameSim);
             else if (price && (price === p.sale_price || price === p.price)) add(p, 1, '가격 일치', nameSim);
           });
-          var ranked = Object.keys(cands).map(function (k) { return cands[k]; }).sort(function (a, b) { return (b.tier - a.tier) || (b.sim - a.sim) || (a.id - b.id); }).slice(0, 6);
+          /* 한글→영문 자동 매칭 후보 병합: 확실한 1위는 tier 3(자동 선택), 모호한 후보는 tier 2 */
+          if (koRes && koRes.ko) {
+            (koRes.candidates || []).forEach(function (kp) {
+              var tier = kp.koAuto ? 3 : 2;
+              var cur = cands[kp.id];
+              var rec = Object.assign({}, kp);
+              rec.tier = tier;
+              rec.reason = kp.koAuto ? '한글→영문 자동 일치' : '한글→영문 후보';
+              rec.sim = Math.round((kp.koScore || 0) * 1000) / 1000;
+              rec.koEn = true; rec.koAuto = !!kp.koAuto; rec.koOriginal = kp.koOriginal; rec.koQuery = kp.koQuery; rec.koScore = kp.koScore;
+              if (!cur || rec.tier > cur.tier || (rec.tier === cur.tier && rec.sim > cur.sim)) cands[kp.id] = rec;
+            });
+          }
+          var maxN = hasKo ? (koRes && koRes.auto ? 4 : 3) : 6;
+          var ranked = Object.keys(cands).map(function (k) { return cands[k]; }).sort(function (a, b) { return (b.tier - a.tier) || (b.sim - a.sim) || (a.id - b.id); }).slice(0, maxN);
           results.push({ index: it.index === undefined ? ii : it.index, candidates: ranked });
         });
         return { ok: true, results: results };
@@ -1787,6 +1834,8 @@
   global.RXLocal = {
     handle: handle,
     fetchApi: fetchApi,
+    loadScriptOnce: loadScriptOnce,
+    ensureExcelTools: ensureExcelTools,
     buildReceiptXlsx: buildReceiptXlsxBlob,
     exportProducts: exportProductsResponse,
     normalizeReceipt: normalizeReceipt,

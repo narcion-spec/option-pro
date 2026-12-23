@@ -583,3 +583,25 @@ table.rx-input input { min-height: 42px; padding: 6px 6px; text-align: center; f
   .lmn-line-cont { padding-left: 3.2em; }
 }
 .lmn-apply-btn { background: var(--card); border: 1px solid var(--line); }
+
+/* ---- 한글→영문 OCR 자동 매칭 (2026-12-24a) ---- */
+.koen-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--green-soft); border: 1px solid var(--green); }
+.koen-box.ambig { background: var(--amber-soft); border-color: var(--amber); }
+.koen-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--green-soft); color: var(--green); border: 1px solid var(--green); font-size: 11px; font-weight: 800; white-space: nowrap; }
+.koen-badge.ambig { background: var(--amber-soft); color: var(--amber); border-color: var(--amber); }
+.koen-orig { font-size: 11.5px; color: var(--quiet); overflow-wrap: anywhere; }
+.koen-name { font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
+.koen-sel { display: flex; align-items: center; gap: 6px; flex: 1 1 220px; min-width: 0; margin-left: auto; }
+.koen-sel .lbl { font-size: 11px; color: var(--quiet); white-space: nowrap; }
+.koen-sel select { min-height: 34px; font-size: 12.5px; padding: 4px 8px; flex: 1 1 auto; min-width: 0; }
+.ko-cand-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ko-cand-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; flex: 1 1 200px; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); cursor: pointer; font: inherit; }
+.ko-cand-btn b { font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
+.ko-cand-btn span { font-size: 12.5px; font-weight: 800; color: var(--key); }
+.ko-cand-btn small { font-size: 11px; color: var(--quiet); overflow-wrap: anywhere; }
+.ko-cand-btn.on { border-color: var(--key); box-shadow: 0 0 0 1px var(--key) inset; }
+.ko-cand-btn.none b { color: var(--quiet); font-weight: 700; }
+@media (max-width: 480px) {
+  .koen-sel { margin-left: 0; flex-basis: 100%; }
+  .ko-cand-btn { flex-basis: 100%; }
+}
