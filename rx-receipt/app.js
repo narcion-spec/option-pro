@@ -263,7 +263,7 @@
   // 인쇄/PDF용 영수증 이미지는 data URL 로 둔다. origin 'null'(pickle-artifact://)에서 상대 경로
   // 이미지를 canvas 에 그리면 taint 되어 PDF(canvas.toDataURL) 생성이 실패하기 때문이다.
   var RX_IMG = (typeof self !== 'undefined' && self.__RX_RECEIPT_IMAGES) || {};
-  var RECEIPT_LOGO_SRC = RX_IMG.logo || 'assets/logo.jpeg';
+  var RECEIPT_LOGO_SRC = RX_IMG.logo || 'assets/logo.png';
   var RECEIPT_STAMP_SRC = RX_IMG.stamp || 'assets/company-info.png';
 
   function $(id) { return document.getElementById(id); }
@@ -1357,7 +1357,7 @@
 
   /* ---- 경량화: PDF·OCR 도구는 클릭할 때만 동적으로 불러온다 ---- */
   var pdfLibPromise = null, ocrLibPromise = null, ocrOpening = false;
-  function lazyVer() { return window.RXAssetVer || '20261224a'; }
+  function lazyVer() { return window.RXAssetVer || '20261224b'; }
   function ensurePdfLibs() {
     if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
     if (!pdfLibPromise) {

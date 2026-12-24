@@ -12,7 +12,7 @@
   'use strict';
 
   /* ---- 경량화: 무거운 도구(PDF·Excel·OCR)는 필요할 때만 동적으로 불러온다 ---- */
-  var ASSET_VER = '20261224a';
+  var ASSET_VER = '20261224b';
   var scriptPromises = {};
   function loadScriptOnce(src) {
     if (scriptPromises[src]) return scriptPromises[src];
