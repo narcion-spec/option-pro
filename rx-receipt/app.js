@@ -127,7 +127,40 @@
         {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
         {t:" : Always wash your contact lenses every day.",sz:14,b:1,c:"FFFF0000"},
         {t:"\n",sz:14,b:1,c:"FFFF0000"},
-        {t:"              Don't go to sleep wearing contact lenses.",sz:14,b:1,c:"FFFF0000"}] }
+        {t:"              Don't go to sleep wearing contact lenses.",sz:14,b:1,c:"FFFF0000"}] },
+    /* ---- 2026-12-26 추가: 사용자 제공 렌즈 안내 이미지 3종 (ECC Coating / Perfect UV + Office Distance) ---- */
+    { id: "sf-ecc", label: "Single Focus · ECC Coating",
+      text: "Single Focus Lens\nCoating : ECC Coating ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Anti-Blue Ray )\nWarning : Don’t place in front of an electric heater, Do not use chemicals",
+      runs: [{t:"Single Focus Lens",sz:26,b:1,u:1},
+        {t:"\n",sz:11,b:1},
+        {t:"Coating : ECC Coating",sz:14,b:1,c:"FF00B050"},
+        {t:" ",sz:11,b:1,c:"FF00B050"},
+        {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Anti-Blue Ray )",sz:11,b:1},
+        {t:"\n",sz:14,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Don’t place in front of an electric heater, Do not use chemicals",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "office-progressive-perfectuv", label: "Office Progressive · Perfect UV",
+      text: "Office Progressive Lens\nCoating : Perfect UV ( Anti-UV coating, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nDistance : 40 cm ~ 80 cm\nWarning : Don’t place in front of an electric heater, Do not use chemicals",
+      runs: [{t:"Office Progressive Lens",sz:26,b:1,u:1},
+        {t:"\n",sz:11,b:1},
+        {t:"Coating : Perfect UV",sz:14,b:1,c:"FF00B050"},
+        {t:" ",sz:11,b:1,c:"FF00B050"},
+        {t:"( Anti-UV coating, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:11,b:1},
+        {t:"\n",sz:14,b:1},
+        {t:"Distance : 40 cm ~ 80 cm",sz:14,b:1,c:"FF00B0F0"},
+        {t:"\n",sz:14,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Don’t place in front of an electric heater, Do not use chemicals",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-reading-ecc", label: "Single Focus Reading · ECC Coating",
+      text: "Single Focus Reading Lens\nCoating : ECC Coating ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Anti-Blue Ray )\nWarning : Don’t place in front of an electric heater, Do not use chemicals",
+      runs: [{t:"Single Focus Reading Lens",sz:26,b:1,u:1},
+        {t:"\n",sz:11,b:1},
+        {t:"Coating : ECC Coating",sz:14,b:1,c:"FF00B050"},
+        {t:" ",sz:11,b:1,c:"FF00B050"},
+        {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Anti-Blue Ray )",sz:11,b:1},
+        {t:"\n",sz:14,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Don’t place in front of an electric heater, Do not use chemicals",sz:14,b:1,c:"FFFF0000"}] }
   ];
   var DEFAULT_LENS_NOTE = LENS_PRESETS[0].text;
   /* 이메일·메시지 발송용 영문 멘트 (줄바꿈·빈 줄 그대로) */
@@ -230,6 +263,7 @@
         if (m[3]) runs.push({ t: m[3], sz: 10.5, b: 1 });
         return;
       }
+      if (/^Distance\b/.test(ln)) { warnCont = false; runs.push({ t: ln, sz: 14, b: 1, c: 'FF00B0F0' }); return; }
       // Warning 다음 줄(콘택트렌즈 "Don't go to sleep ...")은 같은 빨강·살짝 들여쓰기
       if (warnCont && ln) { runs.push({ t: '              ' + ln, sz: 14, b: 1, c: 'FFFF0000' }); return; }
       runs.push({ t: ln, sz: 11, b: 1 });
@@ -885,6 +919,7 @@
       var cls = 'lmn-line', html = esc(ln);
       if (i === 0) { cls += ' lmn-line-title'; warnCont = false; }
       else if (/^Coating\b/.test(ln)) { cls += ' lmn-line-coating'; warnCont = false; }
+      else if (/^Distance\b/.test(ln)) { cls += ' lmn-line-distance'; warnCont = false; }
       else if (/^Warning\b/.test(ln)) { cls += ' lmn-line-warning'; warnCont = true; }
       else if (warnCont && ln) { cls += ' lmn-line-warning lmn-line-cont'; }
       else warnCont = false;
@@ -1357,7 +1392,7 @@
 
   /* ---- 경량화: PDF·OCR 도구는 클릭할 때만 동적으로 불러온다 ---- */
   var pdfLibPromise = null, ocrLibPromise = null, ocrOpening = false;
-  function lazyVer() { return window.RXAssetVer || '20261224b'; }
+  function lazyVer() { return window.RXAssetVer || '20261226a'; }
   function ensurePdfLibs() {
     if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
     if (!pdfLibPromise) {

@@ -12,7 +12,7 @@
   'use strict';
 
   /* ---- 경량화: 무거운 도구(PDF·Excel·OCR)는 필요할 때만 동적으로 불러온다 ---- */
-  var ASSET_VER = '20261224b';
+  var ASSET_VER = '20261226a';
   var scriptPromises = {};
   function loadScriptOnce(src) {
     if (scriptPromises[src]) return scriptPromises[src];
@@ -99,7 +99,16 @@
       runs: [{t:"Silicon hydrogel Multifocal Contact Lens",sz:26,b:1,u:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Always wash your contact lenses every day.",sz:14,b:1,c:"FFFF0000"}, {t:"\n",sz:14,b:1,c:"FFFF0000"}, {t:"              Don't go to sleep wearing contact lenses.",sz:14,b:1,c:"FFFF0000"}] },
     { id: "cl-silicone-toric", label: "Silicon hydrogel Toric Contact Lens",
       text: "Silicon hydrogel Toric Contact Lens\nWarning : Always wash your contact lenses every day.\nDon't go to sleep wearing contact lenses.",
-      runs: [{t:"Silicon hydrogel Toric Contact Lens",sz:26,b:1,u:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Always wash your contact lenses every day.",sz:14,b:1,c:"FFFF0000"}, {t:"\n",sz:14,b:1,c:"FFFF0000"}, {t:"              Don't go to sleep wearing contact lenses.",sz:14,b:1,c:"FFFF0000"}] }
+      runs: [{t:"Silicon hydrogel Toric Contact Lens",sz:26,b:1,u:1}, {t:"\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Always wash your contact lenses every day.",sz:14,b:1,c:"FFFF0000"}, {t:"\n",sz:14,b:1,c:"FFFF0000"}, {t:"              Don't go to sleep wearing contact lenses.",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-ecc", label: "Single Focus · ECC Coating",
+      text: "Single Focus Lens\nCoating : ECC Coating ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Anti-Blue Ray )\nWarning : Don’t place in front of an electric heater, Do not use chemicals",
+      runs: [{t:"Single Focus Lens",sz:26,b:1,u:1}, {t:"\\n",sz:11,b:1}, {t:"Coating : ECC Coating",sz:14,b:1,c:"FF00B050"}, {t:" ",sz:11,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Anti-Blue Ray )",sz:11,b:1}, {t:"\\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place in front of an electric heater, Do not use chemicals",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "office-progressive-perfectuv", label: "Office Progressive · Perfect UV",
+      text: "Office Progressive Lens\nCoating : Perfect UV ( Anti-UV coating, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )\nDistance : 40 cm ~ 80 cm\nWarning : Don’t place in front of an electric heater, Do not use chemicals",
+      runs: [{t:"Office Progressive Lens",sz:26,b:1,u:1}, {t:"\\n",sz:11,b:1}, {t:"Coating : Perfect UV",sz:14,b:1,c:"FF00B050"}, {t:" ",sz:11,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue Ray )",sz:11,b:1}, {t:"\\n",sz:14,b:1}, {t:"Distance : 40 cm ~ 80 cm",sz:14,b:1,c:"FF00B0F0"}, {t:"\\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place in front of an electric heater, Do not use chemicals",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-reading-ecc", label: "Single Focus Reading · ECC Coating",
+      text: "Single Focus Reading Lens\nCoating : ECC Coating ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Anti-Blue Ray )\nWarning : Don’t place in front of an electric heater, Do not use chemicals",
+      runs: [{t:"Single Focus Reading Lens",sz:26,b:1,u:1}, {t:"\\n",sz:11,b:1}, {t:"Coating : ECC Coating",sz:14,b:1,c:"FF00B050"}, {t:" ",sz:11,b:1,c:"FF00B050"}, {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Anti-Blue Ray )",sz:11,b:1}, {t:"\\n",sz:14,b:1}, {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"}, {t:" : Don’t place in front of an electric heater, Do not use chemicals",sz:14,b:1,c:"FFFF0000"}] }
   ];
   var DEFAULT_LENS_NOTE = LENS_PRESETS[0].text;
   function normNote(v) { return String(v == null ? '' : v).replace(/\r\n?/g, '\n').trim(); }
@@ -123,6 +132,7 @@
         if (m[3]) runs.push({ t: m[3], sz: 10.5, b: 1 });
         return;
       }
+      if (/^Distance\b/.test(ln)) { warnCont = false; runs.push({ t: ln, sz: 14, b: 1, c: 'FF00B0F0' }); return; }
       if (warnCont && ln) { runs.push({ t: '              ' + ln, sz: 14, b: 1, c: 'FFFF0000' }); return; }
       runs.push({ t: ln, sz: 11, b: 1 });
     });

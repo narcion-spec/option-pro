@@ -575,6 +575,7 @@ table.rx-input input { min-height: 42px; padding: 6px 6px; text-align: center; f
 .lmn-line-title { font-size: 15px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .lmn-line-coating { color: var(--green); font-weight: 700; }
 .lmn-line-warning { color: var(--red); font-weight: 700; }
+.lmn-line-distance { color: #00B0F0; font-weight: 700; }
 .lmn-line-cont { padding-left: 5.4em; }
 .lmn-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .lmn-copy-btn.done { background: var(--green); color: #fff; }
