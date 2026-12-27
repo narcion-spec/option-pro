@@ -160,7 +160,46 @@
         {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Anti-Blue Ray )",sz:11,b:1},
         {t:"\n",sz:14,b:1},
         {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
-        {t:" : Don’t place in front of an electric heater, Do not use chemicals",sz:14,b:1,c:"FFFF0000"}] }
+        {t:" : Don’t place in front of an electric heater, Do not use chemicals",sz:14,b:1,c:"FFFF0000"}] },
+    /* ---- 2026-12-27 추가: 사용자 제공 렌즈 안내 이미지 4종 (콘택트 2종 · NOBA 9 · SENSITY 2 GRAY) ---- */
+    { id: "cl-silicone-function", label: "Silicon hydrogel Function Contact Lens",
+      text: "Silicon hydrogel Function Contact Lens\nWarning : Always wash your contact lenses every day.\nDon't go to sleep wearing contact lenses.",
+      runs: [{t:"Silicon hydrogel Function Contact Lens",sz:26,b:1,u:1},
+        {t:"\n",sz:14,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Always wash your contact lenses every day.",sz:14,b:1,c:"FFFF0000"},
+        {t:"\n",sz:14,b:1,c:"FFFF0000"},
+        {t:"              Don't go to sleep wearing contact lenses.",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-noba9", label: "Single Focus · NOBA 9 Coating",
+      text: "Single Focus Lens\nCoating : NOBA 9 Coating ( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue-Ray )\nWarning : Don’t place in front of an electric heater, Do not use chemicals.",
+      runs: [{t:"Single Focus Lens",sz:26,b:1,u:1},
+        {t:"\n",sz:11,b:1},
+        {t:"Coating : NOBA 9 Coating",sz:14,b:1,c:"FF00B050"},
+        {t:" ",sz:11,b:1,c:"FF00B050"},
+        {t:"( Anti-UV coating, Anti-Reflective coating, Anti-Scratch, EP coating, Low Anti-Blue-Ray )",sz:11,b:1},
+        {t:"\n",sz:14,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Don’t place in front of an electric heater, Do not use chemicals.",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "cl-silicone-hydrogel", label: "Silicon hydrogel Contact Lens",
+      text: "Silicon hydrogel Contact Lens\nWarning : Always wash your contact lenses every day.\nDon't go to sleep wearing contact lenses.",
+      runs: [{t:"Silicon hydrogel Contact Lens",sz:26,b:1,u:1},
+        {t:"\n",sz:14,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Always wash your contact lenses every day.",sz:14,b:1,c:"FFFF0000"},
+        {t:"\n",sz:14,b:1,c:"FFFF0000"},
+        {t:"              Don't go to sleep wearing contact lenses.",sz:14,b:1,c:"FFFF0000"}] },
+    { id: "sf-transitions-sensity2", label: "Single Focus Transitions · SENSITY 2 GRAY",
+      text: "Single Focus Transitions Lens\nSENSITY 2 GRAY\nCoating : VG Coating ( Anti-UV coating, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue-Ray )\nWarning : Don’t place in front of an electric heater, Do not use chemicals.",
+      runs: [{t:"Single Focus Transitions Lens",sz:26,b:1,u:1},
+        {t:"\n",sz:11,b:1},
+        {t:"SENSITY 2 GRAY",sz:14,b:1,c:"FF00B0F0"},
+        {t:"\n",sz:11,b:1},
+        {t:"Coating : VG Coating",sz:14,b:1,c:"FF00B050"},
+        {t:" ",sz:11,b:1,c:"FF00B050"},
+        {t:"( Anti-UV coating, Anti-Reflective, Anti-Scratch, EP coating, Low Anti-Blue-Ray )",sz:11,b:1},
+        {t:"\n",sz:14,b:1},
+        {t:"Warning",sz:14,b:1,u:1,c:"FFFF0000"},
+        {t:" : Don’t place in front of an electric heater, Do not use chemicals.",sz:14,b:1,c:"FFFF0000"}] }
   ];
   var DEFAULT_LENS_NOTE = LENS_PRESETS[0].text;
   /* 이메일·메시지 발송용 영문 멘트 (줄바꿈·빈 줄 그대로) */
@@ -264,6 +303,7 @@
         return;
       }
       if (/^Distance\b/.test(ln)) { warnCont = false; runs.push({ t: ln, sz: 14, b: 1, c: 'FF00B0F0' }); return; }
+      if (/^(SENSITY\b|Transitions Color)/i.test(ln)) { warnCont = false; runs.push({ t: ln, sz: 14, b: 1, c: 'FF00B0F0' }); return; }
       // Warning 다음 줄(콘택트렌즈 "Don't go to sleep ...")은 같은 빨강·살짝 들여쓰기
       if (warnCont && ln) { runs.push({ t: '              ' + ln, sz: 14, b: 1, c: 'FFFF0000' }); return; }
       runs.push({ t: ln, sz: 11, b: 1 });
@@ -271,10 +311,20 @@
     return runs;
   }
   function lensRuns(note) { var p = lensPresetOf(note); return p ? p.runs : lensFallbackRuns(note); }
-  function lensPresetKind(p) {
-    var title = String((p && p.text) || '').split('\n')[0] || '';
-    return /contact\s*lens/i.test(title) ? 'contact' : 'glasses';
+  var LENS_CAT_FILTERS = [
+    { key: 'all', label: '전체' },
+    { key: 'contact', label: '콘택트' },
+    { key: 'single', label: '싱글비전' },
+    { key: 'progressive', label: '다초점' }
+  ];
+  var lensPresetFilter = 'all';   // 새 영수증 > 렌즈 정보 문구 선택 분류 칩
+  function lensCatOfText(text) {
+    var title = String(text || '').split('\n')[0] || '';
+    if (/contact\s*lens/i.test(title)) return 'contact';
+    if (/progressive|다초점/i.test(title)) return 'progressive';
+    return 'single';
   }
+  function lensPresetKind(p) { return lensCatOfText(p && p.text); }
   function lensColorCss(c) { return (c && LENS_COLORS[c]) ? LENS_COLORS[c] : '#000000'; }
   function lensNoteHTML(note) {
     var runs = lensRuns(note);
@@ -868,11 +918,35 @@
     if (amt) amt.textContent = won((parseInt(it.price, 10) || 0) * (parseInt(it.qty, 10) || 1));
   }
 
+  function lensPresetMatchesFilter(cat) {
+    return lensPresetFilter === 'all' || cat === lensPresetFilter;
+  }
+  function visibleLensPresets() {
+    return LENS_PRESETS.filter(function (p) { return lensPresetMatchesFilter(lensPresetKind(p)); });
+  }
+  function visibleCustomTemplates() {
+    return customLensTemplates.filter(function (t) { return lensPresetMatchesFilter(lensCatOfText(t.body)); });
+  }
+  function renderLensCatChips() {
+    var el = $('lensCatChips'); if (!el) return;
+    var counts = { all: 0, contact: 0, single: 0, progressive: 0 };
+    LENS_PRESETS.forEach(function (p) { var c = lensPresetKind(p); counts[c] = (counts[c] || 0) + 1; counts.all++; });
+    customLensTemplates.forEach(function (t) { var c = lensCatOfText(t.body); counts[c] = (counts[c] || 0) + 1; counts.all++; });
+    el.innerHTML = LENS_CAT_FILTERS.map(function (f) {
+      return '<button type="button" class="chip' + (lensPresetFilter === f.key ? ' on' : '') + '" data-lens-cat="' + f.key + '">' + esc(f.label) + ' <span class="faint">' + counts[f.key] + '</span></button>';
+    }).join('');
+  }
   function renderLensPresetOptions() {
     var sel = $('fLensPreset'); if (!sel) return;
-    var opts = '<optgroup label="매장 견본 ' + LENS_PRESETS.length + '종">' + LENS_PRESETS.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.label) + '</option>'; }).join('') + '</optgroup>';
-    if (customLensTemplates.length) {
-      opts += '<optgroup label="내 문구">' + customLensTemplates.map(function (t) {
+    renderLensCatChips();
+    var presets = visibleLensPresets();
+    var opts = '';
+    if (presets.length) {
+      opts += '<optgroup label="매장 견본 ' + presets.length + '종">' + presets.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.label) + '</option>'; }).join('') + '</optgroup>';
+    }
+    var customs = visibleCustomTemplates();
+    if (customs.length) {
+      opts += '<optgroup label="내 문구">' + customs.map(function (t) {
         return '<option value="tpl:' + t.id + '">' + esc(t.title) + '</option>';
       }).join('') + '</optgroup>';
     }
@@ -890,21 +964,34 @@
     var sel = $('fLensPreset'); if (!sel) return;
     renderLensPresetOptions();
     var p = lensPresetOf(S.receipt.lens_note);
-    sel.value = p ? p.id : '__custom';
+    if (p) {
+      var cat = p.custom ? lensCatOfText(p.text) : lensPresetKind(p);
+      sel.value = lensPresetMatchesFilter(cat) ? p.id : '';
+    } else {
+      sel.value = '__custom';
+    }
+    if (sel.value === '') sel.selectedIndex = -1;
     syncLensTplDeleteBtn();
   }
 
   /* ---------- 📋 영문 멘트 탭 (복사·붙여넣기 전용) ---------- */
   var LENS_NOTE_FILTERS = [
     { key: 'all', label: '전체' },
-    { key: 'glasses', label: '안경렌즈' },
-    { key: 'contact', label: '콘택트렌즈' },
+    { key: 'contact', label: '콘택트' },
+    { key: 'single', label: '싱글비전' },
+    { key: 'progressive', label: '다초점' },
     { key: 'custom', label: '내 문구' },
     { key: 'email', label: '이메일멘트' }
   ];
   function lensNoteCards() {
+    var titleCount = {};
+    LENS_PRESETS.forEach(function (p) {
+      var first = normNote(p.text).split('\n')[0] || p.label;
+      titleCount[first] = (titleCount[first] || 0) + 1;
+    });
     var arr = LENS_PRESETS.map(function (p) {
-      return { key: p.id, title: (normNote(p.text).split('\n')[0] || p.label), kind: lensPresetKind(p), text: p.text, apply: p.id };
+      var first = normNote(p.text).split('\n')[0] || p.label;
+      return { key: p.id, title: titleCount[first] > 1 ? p.label : first, kind: lensPresetKind(p), text: p.text, apply: p.id };
     });
     customLensTemplates.forEach(function (t) {
       arr.push({ key: 'tpl:' + t.id, title: t.title || '내 문구', kind: 'custom', text: t.body || '', apply: 'tpl:' + t.id });
@@ -920,6 +1007,7 @@
       if (i === 0) { cls += ' lmn-line-title'; warnCont = false; }
       else if (/^Coating\b/.test(ln)) { cls += ' lmn-line-coating'; warnCont = false; }
       else if (/^Distance\b/.test(ln)) { cls += ' lmn-line-distance'; warnCont = false; }
+      else if (/^(SENSITY\b|Transitions Color)/i.test(ln)) { cls += ' lmn-line-subtitle'; warnCont = false; }
       else if (/^Warning\b/.test(ln)) { cls += ' lmn-line-warning'; warnCont = true; }
       else if (warnCont && ln) { cls += ' lmn-line-warning lmn-line-cont'; }
       else warnCont = false;
@@ -942,9 +1030,10 @@
       return;
     }
     listEl.innerHTML = list.map(function (c) {
-      var tag = c.kind === 'glasses' ? '<span class="tag blue">안경렌즈</span>'
-        : c.kind === 'contact' ? '<span class="tag green">콘택트렌즈</span>'
-        : c.kind === 'custom' ? '<span class="tag amber">내 문구</span>'
+      var tag = c.kind === 'single' ? '<span class="tag blue">싱글비전</span>'
+        : c.kind === 'contact' ? '<span class="tag green">콘택트</span>'
+        : c.kind === 'progressive' ? '<span class="tag amber">다초점</span>'
+        : c.kind === 'custom' ? '<span class="tag gray">내 문구</span>'
         : '<span class="tag gray">발송용</span>';
       var body = c.kind === 'email'
         ? '<pre class="lmn-text lmn-email-text">' + esc(c.text) + '</pre>'
@@ -986,6 +1075,7 @@
     }
     if (!found) { toast('문구를 찾을 수 없습니다.', true); return; }
     S.receipt.lens_note = text;
+    lensPresetFilter = 'all';
     setVal('fLensNote', text);
     syncLensPresetSelect();
     markDirty();
@@ -1091,6 +1181,7 @@
         renderLensNotesTab();
         if (titleEl) titleEl.value = '';
         S.receipt.lens_note = body;
+        lensPresetFilter = 'all';
         syncLensPresetSelect();
         var selEl = $('fLensPreset'); if (selEl) selEl.value = 'tpl:' + res.item.id;
         syncLensTplDeleteBtn();
@@ -1180,6 +1271,12 @@
       S.receipt.prescription = { r: emptyRx(), l: emptyRx() };
       ['r', 'l'].forEach(function (eye) { RX_FIELDS.forEach(function (f) { setVal('rx-' + eye + '-' + f, ''); }); });
       renderRxErrors(); markDirty(); updatePreview();
+    });
+    var lensCatChips = $('lensCatChips');
+    if (lensCatChips) lensCatChips.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lens-cat]'); if (!b) return;
+      lensPresetFilter = b.dataset.lensCat || 'all';
+      syncLensPresetSelect();
     });
     var lensSel = $('fLensPreset');
     if (lensSel) lensSel.addEventListener('change', function () {
@@ -1392,7 +1489,7 @@
 
   /* ---- 경량화: PDF·OCR 도구는 클릭할 때만 동적으로 불러온다 ---- */
   var pdfLibPromise = null, ocrLibPromise = null, ocrOpening = false;
-  function lazyVer() { return window.RXAssetVer || '20261226a'; }
+  function lazyVer() { return window.RXAssetVer || '20261227a'; }
   function ensurePdfLibs() {
     if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
     if (!pdfLibPromise) {

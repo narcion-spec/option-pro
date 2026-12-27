@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>RX 영수증</title>
-<link rel="stylesheet" href="styles.css?v=20261226a">
+<link rel="stylesheet" href="styles.css?v=20261227a">
 </head>
 <body>
 
@@ -132,9 +132,11 @@
           <div class="card-head">
             <h2>렌즈 정보 <span class="sub">Lens Information</span></h2>
           </div>
-          <label class="field lens-preset-field"><span class="lbl">문구 선택 (매장 견본 · 내 문구)</span>
+          <div class="field lens-preset-field">
+            <span class="lbl">문구 선택 (매장 견본 · 내 문구)</span>
+            <div class="chip-row lens-cat-chips" id="lensCatChips" role="group" aria-label="렌즈 문구 분류"></div>
             <select id="fLensPreset" aria-label="Lens Information 문구 선택"></select>
-          </label>
+          </div>
           <textarea id="fLensNote" rows="5" spellcheck="false" aria-label="Lens Information 문구 (직접 수정 가능)"></textarea>
           <div class="lens-tpl-tools">
             <input type="text" id="fLensTplTitle" placeholder="새 문구 제목 (예: 누진 SEE+UV)" autocomplete="off" aria-label="새 문구 제목">
@@ -266,11 +268,11 @@
 <!-- 경량화(2026-12-24a): 초기 화면에는 핵심 JS 6개만 동기 로드한다.
      PDF(html2canvas·jspdf) · Excel(template-data·jszip) · OCR(tesseract·ocr.js)는
      해당 버튼을 눌렀을 때 동적으로 불러온다. (로고·직인은 assets/logo.png · assets/company-info.png 직접 사용) -->
-<script src="single-vision-catalog.js?v=20261226a"></script>
-<script src="contact-lens-catalog.js?v=20261226a"></script>
-<script src="progressive-catalog.js?v=20261226a"></script>
-<script src="ko-en-aliases.js?v=20261226a"></script>
-<script src="local-api.js?v=20261226a"></script>
-<script src="app.js?v=20261226a"></script>
+<script src="single-vision-catalog.js?v=20261227a"></script>
+<script src="contact-lens-catalog.js?v=20261227a"></script>
+<script src="progressive-catalog.js?v=20261227a"></script>
+<script src="ko-en-aliases.js?v=20261227a"></script>
+<script src="local-api.js?v=20261227a"></script>
+<script src="app.js?v=20261227a"></script>
 </body>
 </html>
