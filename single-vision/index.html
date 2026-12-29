@@ -7329,7 +7329,6 @@ const SV_I18N = (function () {
     const colName = colHi === '편광' ? SV_T('편광', 'Polarized') : colHi;
     return '<button class="mx-p sun-mp' + (on ? ' on' : '') + '" type="button" data-sunid="' + it.id + '" data-sungroup="' + groupId + '"' +
       ' aria-pressed="' + on + '" aria-label="' + it.name + ' · ' + colName + ' · ' + it.grade + ' · ' + won(it.price) + ' — ' + SV_T('상세 카드 열기', 'open detail card') + '">' +
-      '<span class="sun-mg">' + it.grade + '</span>' +
       '<span class="mx-n"><b aria-hidden="true">' + (i + 1) + '.</b> ' + it.name + '</span>' +
       '<span class="mx-pr">' + won(it.price) + '</span>' +
       (it.lead ? '<span class="sun-ml">' + it.lead + '</span>' : '') +
