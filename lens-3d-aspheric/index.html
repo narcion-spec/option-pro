@@ -42,7 +42,16 @@ b,strong{font-weight:800}
 .hd-kicker{display:block;font-size:9px;letter-spacing:.18em;color:#5d86bf;text-transform:uppercase;font-weight:700}
 .hd h1{margin:2px 0 0;font-size:16.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd h1 .as{color:var(--as2)} .hd h1 .das{color:var(--das2)}
+.hd h1 .c160{color:#fcd34d} .hd h1 .c167{color:#93c5fd} .hd h1 .c174{color:#6ee7b7}
 .hd h1 .vs{color:var(--faint);font-weight:700;font-size:13px;margin:0 3px}
+.cmp{display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:11px;border:1px solid var(--line);background:rgba(7,13,24,.78);flex:none}
+.cmp button{height:30px;padding:0 11px;border-radius:8px;border:1px solid transparent;font-size:11.5px;font-weight:800;color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:baseline;gap:5px;transition:background .15s,border-color .15s,color .15s}
+.cmp button small{font-size:9px;font-weight:700;color:var(--mut);letter-spacing:.01em}
+.cmp button:hover{background:rgba(90,130,190,.12);color:#fff}
+.cmp button.on{background:linear-gradient(180deg,rgba(59,130,246,.4),rgba(59,130,246,.17));border-color:rgba(125,177,255,.62);color:#fff;box-shadow:0 1px 8px rgba(59,130,246,.22) inset}
+.cmp button.on small{color:#cfe0ff}
+.cmp button.on[data-cmp="index"]{background:linear-gradient(180deg,rgba(245,158,11,.34),rgba(245,158,11,.13));border-color:rgba(252,211,77,.6);box-shadow:0 1px 8px rgba(245,158,11,.2) inset}
+.cmp button.on[data-cmp="index"] small{color:#ffe6b0}
 .hd-tags{display:flex;align-items:center;gap:7px;flex:none}
 .pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;font-size:11px;font-weight:800;border:1px solid var(--line);background:rgba(16,26,44,.7);white-space:nowrap}
 .pill i{width:7px;height:7px;border-radius:50%;display:inline-block}
@@ -197,6 +206,9 @@ input[type=range]#cyl{--fill:#7db1ff}
 .grp-model .model-line b{color:#fff}
 .grp-model .model-line.as b{color:var(--as2)}
 .grp-model .model-line.das b{color:var(--das2)}
+.grp-model .model-line b.c160{color:#fcd34d}
+.grp-model .model-line b.c167{color:#93c5fd}
+.grp-model .model-line b.c174{color:#6ee7b7}
 .grp-model .model-line span{color:var(--mut);font-weight:700}
 .model-note{margin:5px 0 0;font-size:10px;line-height:1.5;color:var(--mut);font-weight:600;letter-spacing:-.01em}
 .model-note b{color:#ffdc93;font-weight:800}
@@ -205,6 +217,10 @@ input[type=range]#cyl{--fill:#7db1ff}
 @media (max-width:1120px){
   .main{grid-template-columns:minmax(0,1fr) 300px}
   .hd-tags .pill.est{display:none}
+  .cmp button small{display:none}
+}
+@media (max-width:1020px){
+  .hd-tags{display:none}
 }
 
 /* ───────── 모바일: 3D 뷰포트 위 · 조작 도크 아래 (세로 스택) ───────── */
@@ -228,10 +244,13 @@ input[type=range]#cyl{--fill:#7db1ff}
   .hint{display:none}
 }
 @media (max-width:620px){
-  .hd{padding:8px 12px;gap:8px;align-items:flex-start;min-height:0}
+  .hd{padding:8px 12px;gap:7px;align-items:flex-start;min-height:0;flex-wrap:wrap}
+  .hd-txt{flex:1 1 100%}
   .hd-kicker{font-size:8px;letter-spacing:.1em}
   .hd h1{white-space:normal;font-size:14px;line-height:1.32}
   .hd-tags{display:none}
+  .cmp{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .cmp button{justify-content:center;padding:0 6px}
   .stage{height:min(54dvh,440px)}
   #edgeCard{width:min(226px,calc(100% - 20px))}
 }
@@ -242,10 +261,14 @@ input[type=range]#cyl{--fill:#7db1ff}
 
   <header class="hd">
     <div class="hd-txt">
-      <span class="hd-kicker">LENS DESIGN · 3D THICKNESS &amp; CURVATURE COMPARE</span>
-      <h1>비구면 <span class="as">AS</span><span class="vs">vs</span>양면 비구면 <span class="das">DAS</span> — 3D 두께·곡률 비교</h1>
+      <span class="hd-kicker" id="hdKicker">LENS DESIGN · 3D THICKNESS &amp; CURVATURE COMPARE</span>
+      <h1 id="hdTitle">비구면 <span class="as">AS</span><span class="vs">vs</span>양면 비구면 <span class="das">DAS</span> — 3D 두께·곡률 비교</h1>
     </div>
-    <div class="hd-tags">
+    <div class="cmp" id="cmpSeg" role="group" aria-label="비교 방식">
+      <button type="button" data-cmp="design" class="on">설계 비교<small>AS vs DAS</small></button>
+      <button type="button" data-cmp="index">굴절률 비교<small>1.60 · 1.67 · 1.74</small></button>
+    </div>
+    <div class="hd-tags" id="hdPills">
       <span class="pill as"><i></i>비구면 AS</span>
       <span class="pill das"><i></i>양면 비구면 DAS</span>
       <span class="pill est">비교용 추정값</span>
@@ -270,8 +293,10 @@ input[type=range]#cyl{--fill:#7db1ff}
       </div>
 
       <div class="leg" id="leg">
-        <span class="lg as"><i></i>비구면 AS</span>
-        <span class="lg das"><i></i>양면 비구면 DAS</span>
+        <span id="legItems" style="display:contents">
+          <span class="lg as"><i></i>비구면 AS</span>
+          <span class="lg das"><i></i>양면 비구면 DAS</span>
+        </span>
         <span class="lg diff" id="legDiff"><i></i><b id="legDiffTxt"></b></span>
       </div>
       <div class="hint" id="hint">드래그 회전 · 휠 확대</div>
@@ -303,13 +328,22 @@ input[type=range]#cyl{--fill:#7db1ff}
         </div>
       </div>
 
-      <div class="grp">
-        <div class="grp-h"><span>렌즈</span></div>
-        <div class="row"><label>굴절률</label><output id="idxVal">1.67</output></div>
-        <div class="seg c3" id="idxSeg" role="group" aria-label="굴절률">
-          <button type="button" data-idx="1.60">1.60</button>
-          <button type="button" data-idx="1.67" class="on">1.67</button>
-          <button type="button" data-idx="1.74">1.74</button>
+      <div class="grp" id="grpLens">
+        <div class="grp-h"><span>렌즈</span><span class="grp-s" id="lensGrpS"></span></div>
+        <div id="lensDesignBlock">
+          <div class="row"><label>굴절률</label><output id="idxVal">1.67</output></div>
+          <div class="seg c3" id="idxSeg" role="group" aria-label="굴절률">
+            <button type="button" data-idx="1.60">1.60</button>
+            <button type="button" data-idx="1.67" class="on">1.67</button>
+            <button type="button" data-idx="1.74">1.74</button>
+          </div>
+        </div>
+        <div id="lensIndexBlock" hidden>
+          <div class="row"><label>렌즈 설계</label><output id="designVal">비구면 AS</output></div>
+          <div class="seg c2" id="designSeg" role="group" aria-label="렌즈 설계">
+            <button type="button" data-design="AS" class="on">비구면 AS</button>
+            <button type="button" data-design="DAS">양면 비구면 DAS</button>
+          </div>
         </div>
       </div>
 
@@ -335,7 +369,7 @@ input[type=range]#cyl{--fill:#7db1ff}
         <div class="model-body">
           <div class="model-line as" id="asModel"></div>
           <div class="model-line das" id="dasModel"></div>
-          <p class="model-note">두 렌즈 모두 <b>같은 처방 도수</b>(정점 굴곡력)로 맞춥니다 — 뒤면 정점 곡률로 도수를 맞추고 앞면 베이스커브·비구면 계수(k)만 다르게 설계했습니다. 실제 두께는 테 모양·PD·편심·가공·제조사 설계에 따라 달라지며, AS→DAS 두께 차이는 굴절률 단계(1.60→1.74)보다 작고 <b>가장자리 평탄화·주변부 두께·비축 수차 보정</b>이 핵심 이점입니다. <b>형상 3× 강조</b>는 두 렌즈의 형상 차이를 눈에 띄게 키운 표시일 뿐, 화면의 모든 mm 수치는 <b>실측 추정값</b> 그대로입니다.</p>
+          <p class="model-note" id="modelNote">두 렌즈 모두 <b>같은 처방 도수</b>(정점 굴곡력)로 맞춥니다 — 뒤면 정점 곡률로 도수를 맞추고 앞면 베이스커브·비구면 계수(k)만 다르게 설계했습니다. 실제 두께는 테 모양·PD·편심·가공·제조사 설계에 따라 달라지며, AS→DAS 두께 차이는 굴절률 단계(1.60→1.74)보다 작고 <b>가장자리 평탄화·주변부 두께·비축 수차 보정</b>이 핵심 이점입니다. <b>형상 3× 강조</b>는 두 렌즈의 형상 차이를 눈에 띄게 키운 표시일 뿐, 화면의 모든 mm 수치는 <b>실측 추정값</b> 그대로입니다.</p>
         </div>
       </details>
 
@@ -351,12 +385,31 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 /* ══════════════════ 상태 ══════════════════ */
 const DIA_FIXED = 62;   /* 렌즈 지름은 항상 최대 Ø62 mm 고정 */
 const MAG_FIXED = 3;    /* 형상 강조는 항상 3× 고정 */
-const S = { sph: -6.00, cyl: -1.50, idx: '1.67', dia: DIA_FIXED, mode: 'side', mag: MAG_FIXED, view: 'diag', heat: false };
+const S = { cmp: 'design', design: 'AS', sph: -6.00, cyl: -1.50, idx: '1.67', dia: DIA_FIXED, mode: 'side', mag: MAG_FIXED, view: 'diag', heat: false };
 const DEFAULT = { ...S };
 const CT_MIN = { '1.60': 1.50, '1.67': 1.30, '1.74': 1.20 };
 const ET_MIN = 1.00;
-const HX = { AS: 0x3b82f6, DAS: 0x10b981 };
+const HX = { AS: 0x3b82f6, DAS: 0x10b981, '1.60': 0xf59e0b, '1.67': 0x3b82f6, '1.74': 0x10b981 };
 const CS = { AS: '#3b82f6', AS2: '#9cc4ff', DAS: '#10b981', DAS2: '#6fe3b7', GOLD: '#ffc857', RED: '#ff6b5a', INK: '#e9f0fb' };
+
+/* ══════════════════ 비교 항목 (설계 비교 · 굴절률 비교) ══════════════════ */
+const CMP_ITEMS = {
+  design: [
+    { key: 'AS',  name: '비구면 AS',       short: 'AS',  hex: 0x3b82f6, tube: 0x60a5fa, css: '#3b82f6', light: '#9cc4ff', legendLight: '#9cc4ff', pillText: '#7db1ff', cutOp: 0.24 },
+    { key: 'DAS', name: '양면 비구면 DAS', short: 'DAS', hex: 0x10b981, tube: 0x34d399, css: '#10b981', light: '#6fe3b7', legendLight: '#7af0c6', pillText: '#5fe3b4', cutOp: 0.30 }
+  ],
+  index: [
+    { key: '1.60', name: '1.60', short: '1.60', hex: 0xf59e0b, tube: 0xfbbf24, css: '#f59e0b', light: '#fcd34d', legendLight: '#fcd34d', pillText: '#fcd34d', cutOp: 0.20 },
+    { key: '1.67', name: '1.67', short: '1.67', hex: 0x3b82f6, tube: 0x60a5fa, css: '#3b82f6', light: '#93c5fd', legendLight: '#93c5fd', pillText: '#93c5fd', cutOp: 0.26 },
+    { key: '1.74', name: '1.74', short: '1.74', hex: 0x10b981, tube: 0x34d399, css: '#10b981', light: '#6ee7b7', legendLight: '#6ee7b7', pillText: '#6ee7b7', cutOp: 0.34 }
+  ]
+};
+const DESIGN_NAMES = { AS: '비구면 AS', DAS: '양면 비구면 DAS' };
+const ITEM_BY_KEY = {};
+for (const cmp of Object.keys(CMP_ITEMS)) for (const it of CMP_ITEMS[cmp]) ITEM_BY_KEY[it.key] = it;
+function activeItems() { return CMP_ITEMS[S.cmp]; }
+const hexA = (hex, a) => { const h = hex.replace('#', ''); return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`; };
+function designName() { return DESIGN_NAMES[S.design] || DESIGN_NAMES.AS; }
 
 const VIEWS = {
   diag:  { az: 0.62, el: 0.30, name: '대각 3D' },
@@ -383,51 +436,57 @@ function designSpec(key) {
   if (key === 'AS') return { BC: minus ? 2.50 : 6.00, kf: -0.30, kb: 0.00 };
   return { BC: minus ? 1.50 : 5.50, kf: -0.50, kb: -1.00 };
 }
-function computeModel() {
-  const n = parseFloat(S.idx), a = S.dia / 2, sph = S.sph, cyl = S.cyl;
+function computeLens(designKey, idxKey) {
+  const n = parseFloat(idxKey), a = S.dia / 2, sph = S.sph, cyl = S.cyl;
   const F = th => sph + cyl * Math.sin(th) * Math.sin(th);
-  const out = {};
-  for (const key of ['AS', 'DAS']) {
-    const p = designSpec(key);
-    const cf = p.BC / (1000 * (n - 1));
-    const sf = r => sagSigned(r, cf, p.kf);
-    const cb = th => cf - F(th) / (1000 * (n - 1));
-    const sb = (r, th) => sagSigned(r, cb(th), p.kb);
-    /* 중심 두께 */
-    let need = -Infinity;
-    for (let i = 0; i <= 180; i += 3) {
-      const th = i * Math.PI / 180;
-      need = Math.max(need, sf(a) - sb(a, th));
-    }
-    const ct = sph > 0 ? Math.max(CT_MIN[S.idx], ET_MIN + need) : CT_MIN[S.idx];
-    /* 가장자리 두께 (최대·최소) */
-    let etMax = -Infinity, etMin = Infinity;
-    for (let i = 0; i < 360; i += 2) {
-      const th = i * Math.PI / 180;
-      const t = ct + sb(a, th) - sf(a);
-      if (t > etMax) etMax = t;
-      if (t < etMin) etMin = t;
-    }
-    /* 부피 적분 (cm³) */
-    let vol = 0;
-    const NR = 48, NT = 72;
-    for (let i = 1; i <= NR; i++) {
-      const r = a * (i - 0.5) / NR;
-      for (let j = 0; j < NT; j++) {
-        const th = (j + 0.5) * 2 * Math.PI / NT;
-        vol += (ct + sb(r, th) - sf(r)) * 2 * Math.PI * r * (a / NR) / NT;
-      }
-    }
-    vol /= 1000;
-    /* 앞면 가장자리 곡률반경 (자오선 방향, r=a) */
-    const h = Math.max(0.01, a * 0.002);
-    const z0 = sf(a), z1 = sf(a - h), z2 = sf(a - 2 * h);
-    const zp = (3 * z0 - 4 * z1 + z2) / (2 * h);
-    const zpp = (z0 - 2 * z1 + z2) / (h * h);
-    const Rrim = zpp > 1e-9 ? Math.pow(1 + zp * zp, 1.5) / zpp : 9999;
-    out[key] = { key, ct, et: etMax, etMin, front: sf(a), vol, Rrim, sf, sb, F, BC: p.BC, kf: p.kf, kb: p.kb };
+  const p = designSpec(designKey);
+  const cf = p.BC / (1000 * (n - 1));
+  const sf = r => sagSigned(r, cf, p.kf);
+  const cb = th => cf - F(th) / (1000 * (n - 1));
+  const sb = (r, th) => sagSigned(r, cb(th), p.kb);
+  /* 중심 두께 */
+  let need = -Infinity;
+  for (let i = 0; i <= 180; i += 3) {
+    const th = i * Math.PI / 180;
+    need = Math.max(need, sf(a) - sb(a, th));
   }
-  return { AS: out.AS, DAS: out.DAS, a, n, sph, cyl };
+  const ct = sph > 0 ? Math.max(CT_MIN[idxKey], ET_MIN + need) : CT_MIN[idxKey];
+  /* 가장자리 두께 (최대·최소) */
+  let etMax = -Infinity, etMin = Infinity;
+  for (let i = 0; i < 360; i += 2) {
+    const th = i * Math.PI / 180;
+    const t = ct + sb(a, th) - sf(a);
+    if (t > etMax) etMax = t;
+    if (t < etMin) etMin = t;
+  }
+  /* 부피 적분 (cm³) */
+  let vol = 0;
+  const NR = 48, NT = 72;
+  for (let i = 1; i <= NR; i++) {
+    const r = a * (i - 0.5) / NR;
+    for (let j = 0; j < NT; j++) {
+      const th = (j + 0.5) * 2 * Math.PI / NT;
+      vol += (ct + sb(r, th) - sf(r)) * 2 * Math.PI * r * (a / NR) / NT;
+    }
+  }
+  vol /= 1000;
+  /* 앞면 가장자리 곡률반경 (자오선 방향, r=a) */
+  const h = Math.max(0.01, a * 0.002);
+  const z0 = sf(a), z1 = sf(a - h), z2 = sf(a - 2 * h);
+  const zp = (3 * z0 - 4 * z1 + z2) / (2 * h);
+  const zpp = (z0 - 2 * z1 + z2) / (h * h);
+  const Rrim = zpp > 1e-9 ? Math.pow(1 + zp * zp, 1.5) / zpp : 9999;
+  return { key: designKey, design: designKey, idx: idxKey, ct, et: etMax, etMin, front: sf(a), vol, Rrim, sf, sb, F, BC: p.BC, kf: p.kf, kb: p.kb };
+}
+function computeModel() {
+  const items = activeItems();
+  const out = { keys: items.map(it => it.key), a: S.dia / 2, sph: S.sph, cyl: S.cyl };
+  for (const it of items) {
+    const dk = S.cmp === 'index' ? S.design : it.key;
+    const ix = S.cmp === 'index' ? it.key : S.idx;
+    out[it.key] = computeLens(dk, ix);
+  }
+  return out;
 }
 
 let M = null;          /* 현재 계산 모델 */
@@ -439,39 +498,55 @@ let tmax = 1, rzShift = 0;
    · 두께 차이: AS 두께(실측)를 기준으로 DAS 두께 차이를 G배 — 0.6 mm 아래로 내려가지 않게 배율을 자동 제한 */
 function effThickGain(G) {
   if (G <= 1) return 1;
-  const a = M.a, A = M.AS, D = M.DAS, NR = 14, NT = 12;
+  const a = M.a, keys = M.keys, base = M[keys[0]], NR = 14, NT = 12;
   let g = G;
   for (let i = 0; i <= NR; i++) {
     const r = a * i / NR;
     for (let j = 0; j < NT; j++) {
       const th = j * Math.PI / NT;
-      const tA = A.ct + A.sb(r, th) - A.sf(r);
-      const tD = D.ct + D.sb(r, th) - D.sf(r);
-      const d = tA - tD;
-      if (d > 1e-4) g = Math.min(g, Math.max(1, (tA - 0.6) / d));
+      const tA = base.ct + base.sb(r, th) - base.sf(r);
+      for (let k = 1; k < keys.length; k++) {
+        const X = M[keys[k]];
+        const tD = X.ct + X.sb(r, th) - X.sf(r);
+        const d = tA - tD;
+        if (d > 1e-4) g = Math.min(g, Math.max(1, (tA - 0.6) / d));
+      }
     }
   }
   return Math.max(1, g);
 }
 function dispProfile(key, G) {
-  const X = M[key], A = M.AS, D = M.DAS;
+  const X = M[key];
   const tTrue = (r, th) => X.ct + X.sb(r, th) - X.sf(r);
   if (G === 1) {
     return { zf: r => -X.sf(r), zb: (r, th) => -(X.ct + X.sb(r, th)), t: tTrue };
   }
-  if (key === 'AS') {
-    /* AS 앞면만 더 곡면으로 강조 (DAS 앞면 기준) — AS 뒷면·두께는 실측 그대로 */
-    const sfD = r => D.sf(r) + G * (A.sf(r) - D.sf(r));
-    const zf = r => -Math.max(0.02, sfD(r));
-    return { zf, zb: (r, th) => zf(r) - tTrue(r, th), t: tTrue };
+  if (S.cmp === 'design') {
+    const A = M.AS, D = M.DAS;
+    if (key === 'AS') {
+      /* AS 앞면만 더 곡면으로 강조 (DAS 앞면 기준) — AS 뒷면·두께는 실측 그대로 */
+      const sfD = r => D.sf(r) + G * (A.sf(r) - D.sf(r));
+      const zf = r => -Math.max(0.02, sfD(r));
+      return { zf, zb: (r, th) => zf(r) - tTrue(r, th), t: tTrue };
+    }
+    /* DAS: 앞면은 실측, 두께 차이를 G배로 과장 */
+    const g = effThickGain(G);
+    const tD = (r, th) => {
+      const tA = A.ct + A.sb(r, th) - A.sf(r);
+      return Math.max(0.6, tA + g * (tTrue(r, th) - tA));
+    };
+    return { zf: r => -X.sf(r), zb: (r, th) => -X.sf(r) - tD(r, th), t: tD };
   }
-  /* DAS: 앞면은 실측, 두께 차이를 G배로 과장 */
+  /* 굴절률 비교: 1.60을 실측 기준으로, 1.67·1.74는 1.60 대비 곡률·두께 차이를 G배로 강조 */
+  const base = M[M.keys[0]];
+  if (key === M.keys[0]) return { zf: r => -X.sf(r), zb: (r, th) => -(X.ct + X.sb(r, th)), t: tTrue };
+  const zf = r => -Math.max(0.02, base.sf(r) + G * (X.sf(r) - base.sf(r)));
   const g = effThickGain(G);
-  const tD = (r, th) => {
-    const tA = A.ct + A.sb(r, th) - A.sf(r);
-    return Math.max(0.6, tA + g * (tTrue(r, th) - tA));
+  const tX = (r, th) => {
+    const tB = base.ct + base.sb(r, th) - base.sf(r);
+    return Math.max(0.6, tB + g * (tTrue(r, th) - tB));
   };
-  return { zf: r => -X.sf(r), zb: (r, th) => -X.sf(r) - tD(r, th), t: tD };
+  return { zf, zb: (r, th) => zf(r) - tX(r, th), t: tX };
 }
 
 /* ══════════════════ 두께 히트맵 ══════════════════ */
@@ -498,7 +573,7 @@ function heatLUT() {
 }
 function heatDomain() {
   let lo = Infinity, hi = 0;
-  for (const k of ['AS', 'DAS']) { lo = Math.min(lo, M[k].ct); hi = Math.max(hi, M[k].et); }
+  for (const k of M.keys) { lo = Math.min(lo, M[k].ct); hi = Math.max(hi, M[k].et); }
   lo = Math.max(0.5, Math.floor(lo * 10) / 10);
   hi = Math.min(24, Math.ceil(hi * 10) / 10);
   if (hi - lo < 0.6) hi = lo + 0.6;
@@ -580,17 +655,27 @@ function initMats() {
     clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.5, emissive: new THREE.Color(hex),
     emissiveIntensity: 0.06, side: THREE.DoubleSide, ior: 1.6
   });
-  MAT.glassAS = glass(HX.AS); MAT.edgeAS = edge(HX.AS);
-  MAT.glassDAS = glass(HX.DAS); MAT.edgeDAS = edge(HX.DAS);
+  for (const key in ITEM_BY_KEY) {
+    const it = ITEM_BY_KEY[key];
+    MAT['glass' + key] = glass(it.hex);
+    if (key.indexOf('.') >= 0) { MAT['glass' + key].emissive = new THREE.Color(it.hex); MAT['glass' + key].emissiveIntensity = key === '1.60' ? 0.22 : 0.10; }
+    MAT['edge' + key] = edge(it.hex);
+    if (key.indexOf('.') >= 0) MAT['edge' + key].emissiveIntensity = key === '1.60' ? 0.14 : 0.07;
+    MAT['cut' + key] = new THREE.MeshPhysicalMaterial({ color: it.hex, metalness: 0, roughness: 0.18, transparent: true, opacity: it.cutOp, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.0, emissive: new THREE.Color(it.hex), emissiveIntensity: 0.10, side: THREE.DoubleSide });
+    MAT['tube' + key] = new THREE.MeshBasicMaterial({ color: it.tube, toneMapped: false });
+  }
   MAT.heat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.10, roughness: 0.36, envMapIntensity: 0.72, side: THREE.DoubleSide });
   MAT.heatCut = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.05, roughness: 0.40, envMapIntensity: 0.72, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false });
-  MAT.cutAS = new THREE.MeshPhysicalMaterial({ color: HX.AS, metalness: 0, roughness: 0.18, transparent: true, opacity: 0.24, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.0, emissive: new THREE.Color(HX.AS), emissiveIntensity: 0.10, side: THREE.DoubleSide });
-  MAT.cutDAS = new THREE.MeshPhysicalMaterial({ color: HX.DAS, metalness: 0, roughness: 0.18, transparent: true, opacity: 0.30, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.0, emissive: new THREE.Color(HX.DAS), emissiveIntensity: 0.10, side: THREE.DoubleSide });
-  MAT.tubeAS = new THREE.MeshBasicMaterial({ color: 0x60a5fa, toneMapped: false });
-  MAT.tubeDAS = new THREE.MeshBasicMaterial({ color: 0x34d399, toneMapped: false });
   MAT.ribFront = new THREE.MeshBasicMaterial({ color: 0xffd24a, side: THREE.DoubleSide, transparent: true, opacity: 0.96, depthWrite: false, toneMapped: false });
   MAT.ribBack = new THREE.MeshBasicMaterial({ color: 0xff5a48, side: THREE.DoubleSide, transparent: true, opacity: 0.96, depthWrite: false, toneMapped: false });
   for (const k in MAT) MAT[k].userData.shared = true;
+}
+function ribMat(kind, op) {
+  const base = kind === 'front' ? MAT.ribFront : MAT.ribBack;
+  if (op == null) return base;
+  const m = base.clone();
+  m.opacity = op; m.userData.shared = false;
+  return m;
 }
 
 function init() {
@@ -814,8 +899,8 @@ function makeProfileLoop(key) {
 }
 
 /* ── 겹쳐 보기: 가장자리 림 사이 띠 (앞면 = 금색 / 뒤면 = 빨강) ── */
-function makeRimRibbon(kind) {
-  const SEG = 128, a = M.a, A = DISP.AS, D = DISP.DAS;
+function makeRimRibbon(kind, keyA, keyB, op, colorHex) {
+  const SEG = 128, a = M.a, A = DISP[keyA], D = DISP[keyB];
   const pos = new Float32Array((SEG + 1) * 2 * 3), idx = [];
   for (let i = 0; i <= SEG; i++) {
     const th = i / SEG * Math.PI * 2, x = a * Math.cos(th), y = a * Math.sin(th);
@@ -833,22 +918,25 @@ function makeRimRibbon(kind) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setIndex(idx);
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, kind === 'front' ? MAT.ribFront : MAT.ribBack);
+  let mat;
+  if (colorHex != null) mat = new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: op == null ? 0.72 : op, depthWrite: false, toneMapped: false });
+  else mat = ribMat(kind, op);
+  const mesh = new THREE.Mesh(geo, mat);
   mesh.renderOrder = 5;
   return mesh;
 }
 
-/* ── 단면: AS ↔ DAS 프로파일 사이 차이 띠 (x = ±XOFF) ── */
-function makeSectionRibbon(kind) {
-  const n = NS_CUT, N = n + 1, a = M.a, A = DISP.AS, D = DISP.DAS;
+/* ── 단면: 두 프로파일 사이 차이 띠 (x = xA ↔ xB) ── */
+function makeSectionRibbon(kind, keyA, xA, keyB, xB, op) {
+  const n = NS_CUT, N = n + 1, a = M.a, A = DISP[keyA], D = DISP[keyB];
   const pos = new Float32Array(N * 2 * 3), idx = [];
   for (let i = 0; i <= n; i++) {
     const y = -a + 2 * a * i / n, r = Math.abs(y);
     let zA, zD;
     if (kind === 'front') { zA = A.zf(r); zD = D.zf(r); }
     else { zA = A.zb(r, Math.PI / 2); zD = D.zb(r, Math.PI / 2); }
-    pos[i * 6] = XOFF; pos[i * 6 + 1] = y; pos[i * 6 + 2] = zA;
-    pos[i * 6 + 3] = -XOFF; pos[i * 6 + 4] = y; pos[i * 6 + 5] = zD;
+    pos[i * 6] = xA; pos[i * 6 + 1] = y; pos[i * 6 + 2] = zA;
+    pos[i * 6 + 3] = xB; pos[i * 6 + 4] = y; pos[i * 6 + 5] = zD;
   }
   for (let i = 0; i < n; i++) {
     const a0 = 2 * i, a1 = 2 * i + 1, b0 = 2 * i + 2, b1 = 2 * i + 3;
@@ -858,25 +946,31 @@ function makeSectionRibbon(kind) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setIndex(idx);
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, kind === 'front' ? MAT.ribFront : MAT.ribBack);
+  const mesh = new THREE.Mesh(geo, ribMat(kind, op));
   mesh.renderOrder = 4;
   return mesh;
 }
 
 /* ── 재질 선택 ── */
 function lensMats(key) {
-  if (S.mode === 'overlay') {
-    MAT.glassAS.opacity = 0.05; MAT.edgeAS.opacity = 0.62;
-    MAT.glassDAS.opacity = 0.58; MAT.edgeDAS.opacity = 0.84;
-  } else if (S.mode === 'section') {
-    MAT.glassAS.opacity = 0.055; MAT.edgeAS.opacity = 0.22;
-    MAT.glassDAS.opacity = 0.07; MAT.edgeDAS.opacity = 0.24;
+  const g = MAT['glass' + key], e = MAT['edge' + key];
+  if (S.cmp === 'design') {
+    if (S.mode === 'overlay') {
+      if (key === 'AS') { g.opacity = 0.05; e.opacity = 0.62; } else { g.opacity = 0.58; e.opacity = 0.84; }
+    } else if (S.mode === 'section') {
+      if (key === 'AS') { g.opacity = 0.055; e.opacity = 0.22; } else { g.opacity = 0.07; e.opacity = 0.24; }
+    } else { g.opacity = 0.30; e.opacity = 0.64; }
   } else {
-    MAT.glassAS.opacity = 0.30; MAT.edgeAS.opacity = 0.64;
-    MAT.glassDAS.opacity = 0.30; MAT.edgeDAS.opacity = 0.64;
+    const ord = { '1.60': 0, '1.67': 1, '1.74': 2 }[key] || 0;
+    if (S.mode === 'overlay') {
+      g.opacity = [0.13, 0.17, 0.24][ord];
+      e.opacity = [0.50, 0.60, 0.76][ord];
+    } else if (S.mode === 'section') {
+      g.opacity = 0.055; e.opacity = 0.22;
+    } else { g.opacity = 0.30; e.opacity = 0.64; }
   }
   if (S.heat) return [MAT.heat, MAT.heat];
-  return [MAT['glass' + key], MAT['edge' + key]];
+  return [g, e];
 }
 
 function disposeTree(obj) {
@@ -898,10 +992,11 @@ function buildScene() {
     disposeTree(c);
   }
   M = computeModel();
-  DISP = { AS: dispProfile('AS', S.mag), DAS: dispProfile('DAS', S.mag) };
+  DISP = {};
+  for (const key of M.keys) DISP[key] = dispProfile(key, S.mag);
 
   tmax = 0;
-  for (const k of ['AS', 'DAS']) {
+  for (const k of M.keys) {
     tmax = Math.max(tmax, DISP[k].t(0, 0), DISP[k].t(M.a, Math.PI / 2), DISP[k].t(M.a, 0));
   }
   rzShift = tmax / 2;
@@ -915,59 +1010,92 @@ function buildScene() {
   dirty = true;
 }
 
+/* 나란히 보기: 렌즈 중심 x 좌표 (2개일 때 기존 ±(a+5.5)와 동일) */
+function sideXs() {
+  const items = activeItems(), n = items.length, step = 2 * M.a + 11;
+  return items.map((_, i) => (i - (n - 1) / 2) * step);
+}
+function sectionXs() {
+  const items = activeItems(), n = items.length;
+  return items.map((_, i) => ((n - 1) / 2 - i) * 2 * XOFF);
+}
+
 function buildSide() {
-  const a = M.a, cx = a + 5.5;
-  for (const key of ['AS', 'DAS']) {
+  const items = activeItems(), xs = sideXs();
+  items.forEach((it, i) => {
     const g = new THREE.Group();
-    g.position.x = key === 'AS' ? -cx : cx;
+    g.position.x = xs[i];
     const L = makeFullLensGeo();
-    writeFullLens(L, key);
-    const [gm, em] = lensMats(key);
+    writeFullLens(L, it.key);
+    const [gm, em] = lensMats(it.key);
     const mesh = new THREE.Mesh(L.geo, [gm, em]);
     mesh.renderOrder = 1;
     g.add(mesh);
-    g.add(makeProfileLoop(key));
+    g.add(makeProfileLoop(it.key));
     root.add(g);
-  }
+  });
 }
 
 function buildOverlay() {
-  for (const key of ['DAS', 'AS']) {
-    const L = makeFullLensGeo();
-    writeFullLens(L, key);
-    const [gm, em] = lensMats(key);
-    const mesh = new THREE.Mesh(L.geo, [gm, em]);
-    mesh.renderOrder = key === 'DAS' ? 1 : 2;
-    root.add(mesh);
-    root.add(makeProfileLoop(key));
+  const items = activeItems();
+  const ribOp = S.cmp === 'index' ? 0.86 : null;
+  if (S.cmp === 'design') {
+    for (const key of ['DAS', 'AS']) {
+      const L = makeFullLensGeo();
+      writeFullLens(L, key);
+      const [gm, em] = lensMats(key);
+      const mesh = new THREE.Mesh(L.geo, [gm, em]);
+      mesh.renderOrder = key === 'DAS' ? 1 : 2;
+      root.add(mesh);
+      root.add(makeProfileLoop(key));
+    }
+    root.add(makeRimRibbon('front', 'AS', 'DAS'));
+    root.add(makeRimRibbon('back', 'AS', 'DAS'));
+    return;
   }
-  root.add(makeRimRibbon('front'));
-  root.add(makeRimRibbon('back'));
+  items.forEach((it, i) => {
+    const L = makeFullLensGeo();
+    writeFullLens(L, it.key);
+    const [gm, em] = lensMats(it.key);
+    const mesh = new THREE.Mesh(L.geo, [gm, em]);
+    mesh.renderOrder = i + 1;
+    root.add(mesh);
+    root.add(makeProfileLoop(it.key));
+  });
+  for (let i = 0; i < items.length - 1; i++) {
+    /* 겹쳐 보기: 더 두꺼운 쪽(1.60 → 1.67)의 색으로 두께 단계 띠를 칠해 3색 단계가 바로 보이게 */
+    root.add(makeRimRibbon('front', items[i].key, items[i + 1].key, 0.74, items[i].hex));
+    root.add(makeRimRibbon('back', items[i].key, items[i + 1].key, 0.74, items[i].hex));
+  }
 }
 
 function buildSection() {
-  for (const key of ['AS', 'DAS']) {
+  const items = activeItems(), xs = sectionXs();
+  const ribOp = S.cmp === 'index' ? 0.9 : null;
+  items.forEach((it, i) => {
     const g = new THREE.Group();
-    g.position.x = key === 'AS' ? XOFF : -XOFF;
+    g.position.x = xs[i];
     const H = makeHalfLensGeo();
-    writeHalfLens(H, key);
-    const [gm, em] = lensMats(key);
+    writeHalfLens(H, it.key);
+    const [gm, em] = lensMats(it.key);
     const body = new THREE.Mesh(H.geo, [gm, em]);
     body.renderOrder = 1;
     g.add(body);
 
     const C = makeCutFaceGeo();
-    writeCutFace(C, key);
-    const cm = S.heat ? MAT.heatCut : MAT['cut' + key];
+    writeCutFace(C, it.key);
+    const cm = S.heat ? MAT.heatCut : MAT['cut' + it.key];
     const cut = new THREE.Mesh(C.geo, cm);
     cut.renderOrder = 2;
     g.add(cut);
 
-    g.add(makeProfileLoop(key));
+    g.add(makeProfileLoop(it.key));
     root.add(g);
+  });
+  for (let i = 0; i < items.length - 1; i++) {
+    root.add(makeSectionRibbon('front', items[i].key, xs[i], items[i + 1].key, xs[i + 1], ribOp));
+    root.add(makeSectionRibbon('back', items[i].key, xs[i], items[i + 1].key, xs[i + 1], ribOp));
   }
-  root.add(makeSectionRibbon('front'));
-  root.add(makeSectionRibbon('back'));
 }
 
 /* ══════════════════ 카메라 · 리사이즈 ══════════════════ */
@@ -975,9 +1103,9 @@ function computeBaseDist() {
   if (!camera || !M) return;
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
-  const D = S.dia;
+  const D = S.dia, n = activeItems().length;
   let needW, needH;
-  if (S.mode === 'side') { needW = 2 * D + 36; needH = D + 34; }
+  if (S.mode === 'side') { needW = n * D + (n - 1) * 11 + 25; needH = D + 34; }
   else if (S.mode === 'overlay') { needW = D + 28; needH = D + 12; }
   else { needW = D * 0.72; needH = D + 10; }
   const aspect = w / h, tan = Math.tan(camera.fov * Math.PI / 360);
@@ -1044,7 +1172,7 @@ function updateAnn() {
   annSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   const narrow = w < 640;
   let s = '';
-  if (S.mode === 'side') {
+  if (S.mode === 'side' && S.cmp === 'design') {
     if (narrow) {
       s += svgText(w / 2, h - 86, `비구면 (AS) · 가장자리 최대 ET ${fmt2(M.AS.et)} mm`, CS.AS2, { size: 10.5 });
       s += svgText(w / 2, h - 68, `양면 비구면 (DAS) · 가장자리 최대 ET ${fmt2(M.DAS.et)} mm`, CS.DAS2, { size: 10.5 });
@@ -1053,7 +1181,25 @@ function updateAnn() {
       s += svgText(w * 0.27, y, `비구면 (AS) · 가장자리 최대 ET ${fmt2(M.AS.et)} mm`, CS.AS2, { size: 12.5 });
       s += svgText(w * 0.73, y, `양면 비구면 (DAS) · 가장자리 최대 ET ${fmt2(M.DAS.et)} mm`, CS.DAS2, { size: 12.5 });
     }
-  } else if (S.mode === 'section') {
+  } else if (S.mode === 'side') {
+    /* 굴절률 비교 — 나란히: 렌즈 3개 아래에 각각 라벨 */
+    const items = activeItems(), xs = sideXs(), a = M.a;
+    const sr = stage.getBoundingClientRect(), lr = $('#leg').getBoundingClientRect();
+    const legTop = lr.top - sr.top;
+    const fs = narrow ? 10.5 : 12.5;
+    items.forEach((it, i) => {
+      const Dm = DISP[it.key];
+      const mm = M[it.key];
+      const pb1 = projP(xs[i], -a, Dm.zf(a)), pb2 = projP(xs[i], -a, Dm.zb(a, -Math.PI / 2));
+      const bottom = Math.max(pb1[1], pb2[1]);
+      const p = projP(xs[i], -a, 0);
+      const txt = narrow ? `${it.short} · ET ${fmt2(mm.et)} mm` : `${it.short} · 가장자리 최대 ET ${fmt2(mm.et)} mm`;
+      const tw = estTextW(txt, fs);
+      const cx = Math.max(tw / 2 + 6, Math.min(w - tw / 2 - 6, p[0]));
+      const ly = Math.min(bottom + (narrow ? 22 : 28), legTop - 10);
+      s += svgText(cx, ly, txt, it.light, { size: fs });
+    });
+  } else if (S.mode === 'section' && S.cmp === 'design') {
     const a = M.a, A = DISP.AS, D = DISP.DAS;
     const aF = projP(XOFF, a, A.zf(a)), aB = projP(XOFF, a, A.zb(a, Math.PI / 2));
     const dF = projP(-XOFF, a, D.zf(a)), dB = projP(-XOFF, a, D.zb(a, Math.PI / 2));
@@ -1103,6 +1249,46 @@ function updateAnn() {
         s += leader(p, LX, ly - 3, col) + svgText(LX, ly, txt, col, { anchor: 'start', size: fs });
       }
     }
+  } else if (S.mode === 'section') {
+    /* 굴절률 비교 — 단면: 3겹 프로파일 경계 두께 라벨(실측 mm) */
+    const a = M.a, items = activeItems(), xs = sectionXs();
+    const pts = items.map((it, i) => {
+      const Dx = DISP[it.key];
+      return { it, f: projP(xs[i], a, Dx.zf(a)), b: projP(xs[i], a, Dx.zb(a, Math.PI / 2)) };
+    });
+    const mi = Math.floor(items.length / 2);
+    const mD = DISP[items[mi].key];
+    const cF = projP(xs[mi], 0, mD.zf(0)), cB = projP(xs[mi], 0, mD.zb(0, 0));
+    let allX = Math.max(cF[0], cB[0]);
+    for (const o of pts) allX = Math.max(allX, o.f[0], o.b[0]);
+    const LX = allX + 30;
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const leader = (p, tx, ty, color) => `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)} L${(tx - 12).toFixed(1)} ${ty.toFixed(1)} L${(tx - 2).toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.1" opacity=".55"/>`;
+    for (const o of pts) s += svgBracket(o.f, o.b, o.it.light, 2.2);
+    s += svgBracket(cF, cB, '#dfe9fb', 2.2);
+    const mTop = pts.map(o => mid(o.f, o.b));
+    const mC = mid(cF, cB);
+    const baseEt = M[items[0].key].et;
+    const ets = items.map(it => M[it.key].et);
+    const ctTxt = `CT ${items.map(it => fmt2(M[it.key].ct)).join(' / ')} mm`;
+    const fs = narrow ? 9.5 : 12.5;
+    const firstLy = Math.max(Math.min(...mTop.map(p => p[1])) - 12, narrow ? 84 : 54);
+    const stepY = narrow ? 17 : 21;
+    const rows = items.map((it, i) => {
+      const txt = i === 0 ? `${it.short} ET ${fmt2(ets[i])} mm` : `${it.short} ET ${fmt2(ets[i])} mm · Δ ${signed2(ets[i] - baseEt)}`;
+      return [mTop[i], firstLy + i * stepY, txt, it.light];
+    });
+    rows.push([mC, Math.max(mC[1] + 6, firstLy + items.length * stepY + 4), ctTxt, '#dfe9fb']);
+    for (const [p, ly, txt, col] of rows) {
+      if (narrow) {
+        const tw = estTextW(txt, fs);
+        const tx = w - 5;
+        const start = Math.max(allX + 10, tx - tw);
+        s += leader(p, start, ly - 3, col) + svgText(tx, ly, txt, col, { anchor: 'end', size: fs });
+      } else {
+        s += leader(p, LX, ly - 3, col) + svgText(LX, ly, txt, col, { anchor: 'start', size: fs });
+      }
+    }
   }
   annSvg.innerHTML = s;
 }
@@ -1111,7 +1297,8 @@ function updateAnn() {
 function updateEdgeCard() {
   const card = $('#edgeCard');
   if (!card) return;
-  if (S.mode !== 'section' || !M || !DISP.AS || !DISP.DAS) { card.hidden = true; return; }
+  if (S.mode !== 'section' || !M) { card.hidden = true; return; }
+  if (S.cmp === 'index') { updateEdgeCardIndex(card); return; }
   card.hidden = false;
   const W = 248, PH = 84, a = M.a, r0 = 0.72 * a, r1 = a, N = 32, th = Math.PI / 2;
   const AS = DISP.AS, DA = DISP.DAS;
@@ -1179,6 +1366,73 @@ function updateEdgeCard() {
     + `<svg viewBox="0 0 ${W} 80" style="margin-top:3px" aria-hidden="true">${cal}</svg>`;
 }
 
+/* 굴절률 비교 — 가장자리 확대 단면 카드 (1.60 / 1.67 / 1.74 막대 + mm + Δ) */
+function updateEdgeCardIndex(card) {
+  card.hidden = false;
+  const W = 248, PH = 84, a = M.a, r0 = 0.72 * a, r1 = a, N = 32, th = Math.PI / 2;
+  const items = activeItems();
+  const series = items.map(it => {
+    const D = DISP[it.key], rows = [];
+    for (let i = 0; i <= N; i++) {
+      const r = r0 + (r1 - r0) * i / N;
+      rows.push({ r, zf: D.zf(r), zb: D.zb(r, th) });
+    }
+    return { it, rows };
+  });
+  let zmin = Infinity, zmax = -Infinity;
+  for (const s of series) for (const o of s.rows) { zmin = Math.min(zmin, o.zf, o.zb); zmax = Math.max(zmax, o.zf, o.zb); }
+  const padY = 4, kz = (PH - padY * 2) / Math.max(0.05, zmax - zmin);
+  const X = r => ((r - r0) / (r1 - r0)) * W;
+  const Y = z => padY + (zmax - z) * kz;
+  const ptsStr = arr => arr.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const rev = arr => arr.slice().reverse();
+  let plot = `<rect x="0" y="0" width="${W}" height="${PH}" rx="7" fill="rgba(5,11,22,.62)" stroke="rgba(120,150,200,.18)"/>`;
+  for (const rr of [r0, (r0 + r1) / 2, r1]) {
+    const gx = X(rr).toFixed(1);
+    plot += `<line x1="${gx}" y1="1" x2="${gx}" y2="${PH - 1}" stroke="rgba(120,160,230,.14)" stroke-width="1"/>`;
+  }
+  const fmap = s => s.rows.map(o => [X(o.r), Y(o.zf)]);
+  const bmap = s => s.rows.map(o => [X(o.r), Y(o.zb)]);
+  /* 이웃한 굴절률 사이 두께 차이 띠 (앞면 = 금색 / 뒤면 = 빨강) */
+  for (let i = 0; i < series.length - 1; i++) {
+    plot += `<polygon points="${ptsStr([...fmap(series[i + 1]), ...rev(fmap(series[i]))])}" fill="rgba(255,200,87,.42)"/>`;
+    plot += `<polygon points="${ptsStr([...bmap(series[i + 1]), ...rev(bmap(series[i]))])}" fill="rgba(255,107,90,.42)"/>`;
+  }
+  /* 각 굴절률 렌즈 단면 */
+  for (const s of series) {
+    plot += `<polygon points="${ptsStr([...fmap(s), ...rev(bmap(s))])}" fill="${hexA(s.it.css, 0.16)}"/>`;
+    plot += `<polyline points="${ptsStr(fmap(s))}" fill="none" stroke="${s.it.css}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    plot += `<polyline points="${ptsStr(bmap(s))}" fill="none" stroke="${s.it.css}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  /* 눈금 막대: 1.60 / 1.67 / 1.74 가장자리 두께 (mm) + 1.60 대비 Δ */
+  const ets = items.map(it => M[it.key].et);
+  const et0 = ets[0], maxLen = 76, bx = 38;
+  let cal = '';
+  items.forEach((it, i) => {
+    const yTxt = 13 + i * 17, yBar = 9 + i * 17;
+    const len = maxLen * ets[i] / et0;
+    const x1 = bx + len;
+    cal += `<text x="0" y="${yTxt}" fill="${it.light}" font-size="10.5" font-weight="800">${it.short}</text>`;
+    cal += `<line x1="${bx}" y1="${yBar}" x2="${x1.toFixed(1)}" y2="${yBar}" stroke="${it.css}" stroke-width="6" stroke-linecap="round"/>`;
+    cal += `<line x1="${bx}" y1="${yBar - 6}" x2="${bx}" y2="${yBar + 6}" stroke="${it.css}" stroke-width="1.6"/>`;
+    cal += `<line x1="${x1.toFixed(1)}" y1="${yBar - 6}" x2="${x1.toFixed(1)}" y2="${yBar + 6}" stroke="${it.light}" stroke-width="1.6"/>`;
+    cal += `<text x="${W}" y="${yTxt}" text-anchor="end" fill="#eef4ff" font-size="11" font-weight="800">${fmt2(ets[i])} mm</text>`;
+    if (i === 0) cal += `<text x="${W - 56}" y="${yTxt}" text-anchor="end" fill="#7f92ae" font-size="9.5" font-weight="800">기준</text>`;
+    else cal += `<text x="${W - 58}" y="${yTxt}" text-anchor="end" fill="#ffb3a8" font-size="9.5" font-weight="800">Δ ${signed2(ets[i] - et0)}</text>`;
+  });
+  const dET = ets[ets.length - 1] - et0;
+  cal += `<rect x="0" y="55" width="${W}" height="39" rx="6" fill="rgba(255,107,90,.15)" stroke="rgba(255,107,90,.55)" stroke-width="1"/>`;
+  cal += `<text x="7" y="69" fill="#ffb3a8" font-size="9.5" font-weight="800">1.74 − 1.60 가장자리</text>`;
+  cal += `<text x="${W - 6}" y="69" text-anchor="end" fill="#ffd0c8" font-size="10.5" font-weight="800">${signed2(dET)} mm (${pctStr(dET / et0 * 100)})</text>`;
+  cal += `<text x="7" y="85" fill="#cfe2ff" font-size="9.5" font-weight="800">중심 두께 CT ${items.map(it => fmt2(M[it.key].ct)).join(' / ')} mm</text>`;
+
+  const gTxt = `형상 ${MAG_FIXED}× 강조`;
+  card.innerHTML = `<div class="ec-h"><span class="ec-t">가장자리 확대 단면</span><span class="ec-s">r 0.72a → a</span></div>`
+    + `<div class="ec-sub">${designName()} · 가장자리 ${fmt2(r1 - r0)} mm · <b>${gTxt}</b></div>`
+    + `<svg viewBox="0 0 ${W} ${PH}" role="img" aria-label="가장자리 확대 단면 비교">${plot}</svg>`
+    + `<svg viewBox="0 0 ${W} 96" style="margin-top:3px" aria-hidden="true">${cal}</svg>`;
+}
+
 /* ══════════════════ 히트맵 범례 · UI 동기화 ══════════════════ */
 function paintRange(el) {
   if (!el) return;
@@ -1191,26 +1445,54 @@ function updateHeatLegend() {
   $('#hlLo').textContent = dom.lo.toFixed(1);
   $('#hlHi').textContent = dom.hi.toFixed(1);
 }
+const NOTE_DESIGN = $('#modelNote').innerHTML;
+const TITLE_DESIGN = $('#hdTitle').innerHTML;
+const PILLS_DESIGN = $('#hdPills').innerHTML;
+const LEG_DESIGN = $('#legItems').innerHTML;
+
 function updateDockModel() {
-  const a = designSpec('AS'), d = designSpec('DAS');
-  $('#asModel').innerHTML = `<b>비구면 AS</b> <span>Aspheric</span> — 앞면 BC <b>${a.BC.toFixed(2)} D</b> · k <b>${a.kf.toFixed(2)}</b> / 뒤면 k <b>${a.kb.toFixed(2)}</b> (구면·토릭)`;
-  $('#dasModel').innerHTML = `<b>양면 비구면 DAS</b> <span>Double Aspheric</span> — 앞면 BC <b>${d.BC.toFixed(2)} D</b> · k <b>${d.kf.toFixed(2)}</b> / 뒤면 k <b>${d.kb.toFixed(2)}</b> (비구면)`;
+  if (S.cmp === 'design') {
+    const a = designSpec('AS'), d = designSpec('DAS');
+    $('#asModel').className = 'model-line as';
+    $('#dasModel').className = 'model-line das';
+    $('#asModel').innerHTML = `<b>비구면 AS</b> <span>Aspheric</span> — 앞면 BC <b>${a.BC.toFixed(2)} D</b> · k <b>${a.kf.toFixed(2)}</b> / 뒤면 k <b>${a.kb.toFixed(2)}</b> (구면·토릭)`;
+    $('#dasModel').innerHTML = `<b>양면 비구면 DAS</b> <span>Double Aspheric</span> — 앞면 BC <b>${d.BC.toFixed(2)} D</b> · k <b>${d.kf.toFixed(2)}</b> / 뒤면 k <b>${d.kb.toFixed(2)}</b> (비구면)`;
+    $('#modelNote').innerHTML = NOTE_DESIGN;
+    return;
+  }
+  const items = activeItems(), p = designSpec(S.design);
+  const eng = S.design === 'AS' ? 'Aspheric' : 'Double Aspheric';
+  $('#asModel').className = 'model-line';
+  $('#dasModel').className = 'model-line';
+  $('#asModel').innerHTML = `<b>${designName()}</b> <span>${eng}</span> — 앞면 BC <b>${p.BC.toFixed(2)} D</b> · k <b>${p.kf.toFixed(2)}</b> / 뒤면 k <b>${p.kb.toFixed(2)}</b>`;
+  $('#dasModel').innerHTML = items.map(it => `<b class="c${it.key.replace('.', '')}">${it.short}</b> CT <b>${fmt2(M[it.key].ct)}</b> · 가장자리 <b>${fmt2(M[it.key].et)} mm</b>`).join('<br>');
+  $('#modelNote').innerHTML = `세 렌즈 모두 <b>같은 렌즈 설계</b>(${designName()})로 처방 도수를 맞추고 <b>굴절률(1.60 · 1.67 · 1.74)</b>만 바꿉니다. 굴절률이 높을수록 같은 도수에서 곡률이 완만해져 <b>중심 두께·가장자리 두께</b>가 얇아집니다. 실제 두께는 테 모양·PD·편심·가공·제조사 설계에 따라 달라지며, <b>형상 3× 강조</b>는 1.60 대비 두께·곡률 차이를 눈에 띄게 키운 표시일 뿐 화면의 모든 mm 수치는 <b>실측 추정값</b> 그대로입니다.`;
 }
 const MODE_NAMES = { side: '나란히 보기', overlay: '겹쳐 보기', section: '단면 슬라이스' };
 const DIFF_TXT = {
-  side: '수직 자오선 단면 라인',
-  overlay: '금색 = 앞면 평탄화 · 빨강 = 가장자리 두께 차이',
-  section: '금색 = 앞면 평탄화 · 빨강 = 뒤면 얇아짐'
+  design: {
+    side: '수직 자오선 단면 라인',
+    overlay: '금색 = 앞면 평탄화 · 빨강 = 가장자리 두께 차이',
+    section: '금색 = 앞면 평탄화 · 빨강 = 뒤면 얇아짐'
+  },
+  index: {
+    side: '수직 자오선 단면 라인',
+    overlay: '띠 = 더 두꺼운 쪽의 두께 단계 (1.60 → 1.67)',
+    section: '금색 = 앞면 차이 · 빨강 = 두께 차이'
+  }
 };
 function syncUI() {
-  $('#rxTag').textContent = `SPH ${fmtPow(S.sph)} · CYL ${fmtPow(S.cyl)} · ${S.idx} · Ø${S.dia} mm`;
+  const items = activeItems(), isIdx = S.cmp === 'index';
+  $('#rxTag').textContent = isIdx
+    ? `SPH ${fmtPow(S.sph)} · CYL ${fmtPow(S.cyl)} · ${designName()} · Ø${S.dia} mm`
+    : `SPH ${fmtPow(S.sph)} · CYL ${fmtPow(S.cyl)} · ${S.idx} · Ø${S.dia} mm`;
   const mt = $('#magTag');
   mt.textContent = `형상 ${S.mag}× 확대 · 수치는 실측 mm`;
   mt.classList.toggle('is-amp', S.mag > 1);
   $('#modeTag').textContent = MODE_NAMES[S.mode];
   const curView = (S.mode === 'section' && S.view === 'section') ? '단면 시점' : VIEWS[S.view].name;
   $('#viewTag').textContent = curView;
-  $('#legDiffTxt').textContent = DIFF_TXT[S.mode];
+  $('#legDiffTxt').textContent = DIFF_TXT[S.cmp][S.mode];
   $('#heatLeg').hidden = !S.heat;
   $('#heatBtn').setAttribute('aria-pressed', S.heat ? 'true' : 'false');
   $('#sphVal').textContent = fmtPow(S.sph) + ' D';
@@ -1219,6 +1501,25 @@ function syncUI() {
   $$('#idxSeg button').forEach(b => b.classList.toggle('on', b.dataset.idx === S.idx));
   $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
   $$('#viewSeg button').forEach(b => b.classList.toggle('on', S.mode !== 'section' && b.dataset.view === S.view));
+  $$('#designSeg button').forEach(b => b.classList.toggle('on', b.dataset.design === S.design));
+  $$('#cmpSeg button').forEach(b => b.classList.toggle('on', b.dataset.cmp === S.cmp));
+  $('#designVal').textContent = designName();
+  $('#lensDesignBlock').hidden = isIdx;
+  $('#lensIndexBlock').hidden = !isIdx;
+  $('#lensGrpS').textContent = isIdx ? '1.60 · 1.67 · 1.74' : '';
+  if (isIdx) {
+    $('#hdKicker').textContent = 'REFRACTIVE INDEX · 3D THICKNESS COMPARE';
+    $('#hdTitle').innerHTML = `<span class="c160">1.60</span><span class="vs">vs</span><span class="c167">1.67</span><span class="vs">vs</span><span class="c174">1.74</span> — 3D 두께 비교`;
+    $('#hdPills').innerHTML = items.map(it => `<span class="pill" style="border-color:${hexA(it.css, 0.45)};color:${it.pillText}"><i style="background:${it.css}"></i>${it.name}</span>`).join('') + '<span class="pill est">비교용 추정값</span>';
+    $('#legItems').innerHTML = items.map(it => `<span class="lg"><i style="background:linear-gradient(90deg,${it.css},${it.legendLight})"></i>${it.name}</span>`).join('');
+    document.title = '1.60 vs 1.67 vs 1.74 — 3D 두께 비교';
+  } else {
+    $('#hdKicker').textContent = 'LENS DESIGN · 3D THICKNESS & CURVATURE COMPARE';
+    $('#hdTitle').innerHTML = TITLE_DESIGN;
+    $('#hdPills').innerHTML = PILLS_DESIGN;
+    $('#legItems').innerHTML = LEG_DESIGN;
+    document.title = '비구면 AS vs 양면 비구면 DAS — 3D 두께·곡률 비교';
+  }
   updateHeatLegend();
   updateEdgeCard();
   placeEdgeCard();
@@ -1238,9 +1539,22 @@ function bindInput(canvas) {
     S.cyl = Number(e.target.value);
     paintRange(e.target); markDirty();
   });
-  /* 굴절률 */
+  /* 굴절률 (설계 비교) */
   $$('#idxSeg button').forEach(b => b.addEventListener('click', () => {
     S.idx = b.dataset.idx; markDirty();
+  }));
+  /* 비교 방식: 설계 비교 ↔ 굴절률 비교 */
+  $$('#cmpSeg button').forEach(b => b.addEventListener('click', () => {
+    if (S.cmp === b.dataset.cmp) return;
+    S.cmp = b.dataset.cmp;
+    zoomT = 1;
+    markDirty();
+  }));
+  /* 렌즈 설계 (굴절률 비교) */
+  $$('#designSeg button').forEach(b => b.addEventListener('click', () => {
+    if (S.design === b.dataset.design) return;
+    S.design = b.dataset.design;
+    markDirty();
   }));
   /* 보기 모드 */
   $$('#modeSeg button').forEach(b => b.addEventListener('click', () => {
@@ -1372,6 +1686,7 @@ boot();
 window.__SV_AS_DAS__ = {
   state: S,
   get model() { return M; },
+  get items() { return activeItems(); },
   set(partial) {
     Object.assign(S, partial);
     S.dia = DIA_FIXED; S.mag = MAG_FIXED;   /* 지름·강조 배율은 항상 고정 */
