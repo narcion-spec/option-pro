@@ -450,6 +450,19 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .stage-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .stage-head .t{font-size:13px;font-weight:800}
 .stage-head .s{font-size:11px;color:var(--muted);margin-left:auto;font-family:var(--mono)}
+/* 보조 비교 카드 — 기본 접힘 아코디언 (제목 줄이 summary) */
+.sv-fold>summary{list-style:none;cursor:pointer;margin-bottom:0;min-height:44px;-webkit-tap-highlight-color:transparent}
+.sv-fold>summary::-webkit-details-marker{display:none}
+.sv-fold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--r-xs)}
+.sv-fold[open]>summary{margin-bottom:8px}
+.sv-fold-cue{margin-left:2px;display:inline-flex;align-items:center;gap:2px;min-height:28px;padding:0 9px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card-2);color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;flex:none;
+  transition:border-color .15s,background-color .15s,color .15s}
+.sv-fold>summary:hover .sv-fold-cue{border-color:var(--accent-line);color:var(--accent-ink);background:var(--accent-soft)}
+.sv-fold-cue b{font-weight:800;margin-left:2px}
+.sv-fold[open]>.stage-head .sv-fold-cue .fo{display:none}
+.sv-fold:not([open])>.stage-head .sv-fold-cue .fc{display:none}
+.sv-fold[open]>.sv-fold-body{animation:foldIn .28s cubic-bezier(.2,.7,.3,1) both}
 .grid-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 /* 격자 왜곡 카드 — 흰 비교 시트 느낌(중심은 짙은 남색 선, 바깥선은 설계 강조색) */
 .grid-cell{border-radius:var(--r-sm);overflow:hidden;border:1px solid rgba(15,23,42,.12);background:#f6f9fc;position:relative;min-width:0;
@@ -1885,7 +1898,7 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
 .cmp-empty .btn{margin-top:6px;min-height:44px}
 
 /* ③ 328 부드러운 카드 펼침 · 하이라이트 */
-.price-all[open]>:not(summary),.expert-fold[open]>.ef-body,.faq details[open]>.body{animation:foldIn .28s cubic-bezier(.2,.7,.3,1) both}
+.price-all[open]>:not(summary),.expert-fold[open]>.ef-body,.faq details[open]>.body,.sv-fold[open]>.sv-fold-body{animation:foldIn .28s cubic-bezier(.2,.7,.3,1) both}
 @keyframes foldIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .price-all>summary::before,.expert-fold>summary::before,.faq summary .ar{transition:transform .26s cubic-bezier(.2,.7,.3,1)}
 .prod.open .prod-detail{display:block;animation:foldIn .28s cubic-bezier(.2,.7,.3,1) both}
@@ -1979,9 +1992,9 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
 #tiers, #design, #coating { content-visibility: auto; contain-intrinsic-size: auto 1000px; }
 @media (prefers-reduced-motion:reduce){
   .seg-pill,.seg.pill-ready .seg-btn,.split-knob,.range-bubble,.to-top,.toast,.prod-detail,
-  .price-all>summary::before,.expert-fold>summary::before,.faq summary .ar{transition:none!important}
+  .price-all>summary::before,.expert-fold>summary::before,.faq summary .ar,.sv-fold-cue{transition:none!important}
   .toast-item,.toast-item.out,.copy-check,.btn.copy-done,.btn.copy-shake,.hl-flash,
-  .price-all[open]>:not(summary),.expert-fold[open]>.ef-body,.faq details[open]>.body,.prod.open .prod-detail{animation:none!important}
+  .price-all[open]>:not(summary),.expert-fold[open]>.ef-body,.faq details[open]>.body,.prod.open .prod-detail,.sv-fold[open]>.sv-fold-body{animation:none!important}
 }
 
 /* ─────────────── ①~③ UX/UI 정리 (2026-12-26) ─────────────── */
@@ -2607,84 +2620,96 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
       </div>
       <div class="grid-row" id="gridRow"></div>
       <p class="note swipe-note" style="margin-top:6px">옆으로 넘겨 3가지를 나란히 비교할 수 있습니다.</p>
-      <p class="note" style="margin-top:8px">비교용 시뮬레이션입니다. 옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.</p>
+      <p class="note" style="margin-top:8px">비교용 과장 시뮬레이션입니다. 옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라지므로 실제보다 과장되어 보일 수 있습니다.</p>
     </div>
 
-    <div class="cmp-stage">
-      <div class="stage-head">
+    <details class="cmp-stage sv-fold">
+      <summary class="stage-head">
         <span class="t">눈 크기 · 주변부 왜곡</span>
         <span class="s">도수가 높을수록 차이가 커집니다</span>
         <button class="zoom-btn" type="button" data-zoom="eye">🔍 크게 보기</button>
+        <span class="sv-fold-cue" aria-hidden="true"><span class="fo">펼쳐 보기<b class="ar">▾</b></span><span class="fc">접기<b class="ar">▴</b></span></span>
+      </summary>
+      <div class="sv-fold-body">
+        <div class="eye-row" id="eyeRow"></div>
+        <p class="note swipe-note" style="margin-top:6px">옆으로 넘겨 3가지를 나란히 비교할 수 있습니다.</p>
+        <p class="note" style="margin-top:8px">근시 렌즈는 눈을 작게, 원시 렌즈는 크게 보이게 하는 배율 효과가 있습니다. 설계에 따라 주변부에서 눈이 일그러지는 정도가 달라집니다. (비교용 시뮬레이션)</p>
       </div>
-      <div class="eye-row" id="eyeRow"></div>
-      <p class="note swipe-note" style="margin-top:6px">옆으로 넘겨 3가지를 나란히 비교할 수 있습니다.</p>
-      <p class="note" style="margin-top:8px">근시 렌즈는 눈을 작게, 원시 렌즈는 크게 보이게 하는 배율 효과가 있습니다. 설계에 따라 주변부에서 눈이 일그러지는 정도가 달라집니다. (비교용 시뮬레이션)</p>
-    </div>
+    </details>
 
-    <div class="cmp-stage">
-      <div class="stage-head">
+    <details class="cmp-stage sv-fold">
+      <summary class="stage-head">
         <span class="t">👀 실제로 보면?</span>
         <span class="s" id="sceneMeta">야외 풍경</span>
         <button class="zoom-btn" type="button" data-zoom="scene">🔍 크게 보기</button>
-      </div>
-      <div class="scene-tabs" id="sceneTabs" role="tablist" aria-label="장면 선택">
-        <button class="stab on" type="button" data-scene="city" role="tab" aria-selected="true">🏙️ 야외 풍경</button>
-        <button class="stab" type="button" data-scene="room" role="tab" aria-selected="false">🏠 실내</button>
-        <button class="stab" type="button" data-scene="pc" role="tab" aria-selected="false">💻 컴퓨터</button>
-        <button class="stab" type="button" data-scene="drive" role="tab" aria-selected="false">🚗 운전</button>
-      </div>
-      <div class="scene-wrap">
-        <div class="scene-main" id="sceneMain" role="button" tabindex="0" aria-label="렌즈로 본 장면 크게 보기"></div>
-        <div class="scene-note">
-          <p id="sceneDesc"></p>
+        <span class="sv-fold-cue" aria-hidden="true"><span class="fo">펼쳐 보기<b class="ar">▾</b></span><span class="fc">접기<b class="ar">▴</b></span></span>
+      </summary>
+      <div class="sv-fold-body">
+        <div class="scene-tabs" id="sceneTabs" role="tablist" aria-label="장면 선택">
+          <button class="stab on" type="button" data-scene="city" role="tab" aria-selected="true">🏙️ 야외 풍경</button>
+          <button class="stab" type="button" data-scene="room" role="tab" aria-selected="false">🏠 실내</button>
+          <button class="stab" type="button" data-scene="pc" role="tab" aria-selected="false">💻 컴퓨터</button>
+          <button class="stab" type="button" data-scene="drive" role="tab" aria-selected="false">🚗 운전</button>
         </div>
-        <div class="thumbs" id="sceneThumbs"></div>
+        <div class="scene-wrap">
+          <div class="scene-main" id="sceneMain" role="button" tabindex="0" aria-label="렌즈로 본 장면 크게 보기"></div>
+          <div class="scene-note">
+            <p id="sceneDesc"></p>
+          </div>
+          <div class="thumbs" id="sceneThumbs"></div>
+        </div>
       </div>
-    </div>
+    </details>
 
-    <div class="cmp-stage" id="evCard">
-      <div class="stage-head">
+    <details class="cmp-stage sv-fold" id="evCard">
+      <summary class="stage-head">
         <span class="t">🧿 안경 안팎 시야</span>
         <span class="s" id="evMeta">—</span>
-      </div>
-      <div class="ev-stage" id="evStage" aria-label="안경테를 끌거나 눌러서 옮겨 보는 시야 비교 사진">
-        <img class="ev-bg" id="evBg" data-sv-src="assets/scene-street.webp" loading="lazy" decoding="async" alt="햇살 드는 상가 거리 — 안경 밖(맨눈)은 흐리게, 렌즈 안은 선명하게 보입니다">
-        <div class="ev-shade" aria-hidden="true"></div>
-        <div class="ev-frame" id="evFrame" tabindex="0" role="application" aria-label="안경테 — 사진을 끌거나 방향키로 옮겨 보세요">
-          <span class="ev-win" id="evWinL" aria-hidden="true"></span>
-          <span class="ev-win" id="evWinR" aria-hidden="true"></span>
-          <span class="ev-bridge" id="evBridge" aria-hidden="true"></span>
+        <span class="sv-fold-cue" aria-hidden="true"><span class="fo">펼쳐 보기<b class="ar">▾</b></span><span class="fc">접기<b class="ar">▴</b></span></span>
+      </summary>
+      <div class="sv-fold-body">
+        <div class="ev-stage" id="evStage" aria-label="안경테를 끌거나 눌러서 옮겨 보는 시야 비교 사진">
+          <img class="ev-bg" id="evBg" data-sv-src="assets/scene-street.webp" loading="lazy" decoding="async" alt="햇살 드는 상가 거리 — 안경 밖(맨눈)은 흐리게, 렌즈 안은 선명하게 보입니다">
+          <div class="ev-shade" aria-hidden="true"></div>
+          <div class="ev-frame" id="evFrame" tabindex="0" role="application" aria-label="안경테 — 사진을 끌거나 방향키로 옮겨 보세요">
+            <span class="ev-win" id="evWinL" aria-hidden="true"></span>
+            <span class="ev-win" id="evWinR" aria-hidden="true"></span>
+            <span class="ev-bridge" id="evBridge" aria-hidden="true"></span>
+          </div>
+          <span class="ev-tag out">렌즈 밖 · 맨눈</span>
+          <span class="ev-tag in">렌즈 안 · 보정</span>
         </div>
-        <span class="ev-tag out">렌즈 밖 · 맨눈</span>
-        <span class="ev-tag in">렌즈 안 · 보정</span>
+        <p class="ev-hint">✋ 안경테를 끌거나 사진을 눌러 옮겨 보세요. 테 안쪽은 렌즈를 통과한 시야, 바깥은 맨눈 시야입니다 — 같은 거리를 동시에 봐도 다르게 보입니다.</p>
       </div>
-      <p class="ev-hint">✋ 안경테를 끌거나 사진을 눌러 옮겨 보세요. 테 안쪽은 렌즈를 통과한 시야, 바깥은 맨눈 시야입니다 — 같은 거리를 동시에 봐도 다르게 보입니다.</p>
-    </div>
+    </details>
 
-    <div class="cmp-stage" id="evEyeCard">
-      <div class="stage-head">
+    <details class="cmp-stage sv-fold" id="evEyeCard">
+      <summary class="stage-head">
         <span class="t">👁 안구 단면 — 초점이 맺히는 곳</span>
         <span class="s" id="evEyeMeta">—</span>
         <button class="zoom-btn" type="button" id="evFsBtn">⛶ 전체화면</button>
+        <span class="sv-fold-cue" aria-hidden="true"><span class="fo">펼쳐 보기<b class="ar">▾</b></span><span class="fc">접기<b class="ar">▴</b></span></span>
+      </summary>
+      <div class="sv-fold-body">
+        <div class="ev-dist" id="evDist" role="tablist" aria-label="보는 거리 선택">
+          <button class="stab on" type="button" role="tab" aria-selected="true" data-evdist="5">원거리 5m</button>
+          <button class="stab" type="button" role="tab" aria-selected="false" data-evdist="0.6">중간 60cm</button>
+          <button class="stab" type="button" role="tab" aria-selected="false" data-evdist="0.4">근거리 40cm</button>
+        </div>
+        <div class="ev-eye" id="evEye"></div>
+        <div class="ev-sph">
+          <span class="k">SPH</span>
+          <input type="range" id="evSph" min="-12" max="8" step="0.25" value="-6" aria-label="안구 단면에 적용할 SPH">
+          <span class="v" id="evSphVal">−6.00</span>
+        </div>
+        <label class="opt-row" for="evCorrect" style="margin-top:8px">
+          <input type="checkbox" id="evCorrect" checked>
+          <span>교정 렌즈(안경)를 쓴 상태로 보기</span>
+        </label>
+        <div class="ev-state" id="evState"></div>
+        <p class="note" style="margin-top:8px" data-en-html="A <b>simplified model</b> of where light passing the lens, cornea and crystalline lens comes together on the retina. Real focus depends on the eye’s accommodation, pupil size and lens design.">빛이 렌즈 · 각막 · 수정체를 지나 망막 어디에 모이는지를 보여주는 <b>단순화 모델</b>입니다. 실제 초점은 눈의 조절력 · 동공 크기 · 렌즈 설계에 따라 달라집니다.</p>
       </div>
-      <div class="ev-dist" id="evDist" role="tablist" aria-label="보는 거리 선택">
-        <button class="stab on" type="button" role="tab" aria-selected="true" data-evdist="5">원거리 5m</button>
-        <button class="stab" type="button" role="tab" aria-selected="false" data-evdist="0.6">중간 60cm</button>
-        <button class="stab" type="button" role="tab" aria-selected="false" data-evdist="0.4">근거리 40cm</button>
-      </div>
-      <div class="ev-eye" id="evEye"></div>
-      <div class="ev-sph">
-        <span class="k">SPH</span>
-        <input type="range" id="evSph" min="-12" max="8" step="0.25" value="-6" aria-label="안구 단면에 적용할 SPH">
-        <span class="v" id="evSphVal">−6.00</span>
-      </div>
-      <label class="opt-row" for="evCorrect" style="margin-top:8px">
-        <input type="checkbox" id="evCorrect" checked>
-        <span>교정 렌즈(안경)를 쓴 상태로 보기</span>
-      </label>
-      <div class="ev-state" id="evState"></div>
-      <p class="note" style="margin-top:8px" data-en-html="A <b>simplified model</b> of where light passing the lens, cornea and crystalline lens comes together on the retina. Real focus depends on the eye’s accommodation, pupil size and lens design.">빛이 렌즈 · 각막 · 수정체를 지나 망막 어디에 모이는지를 보여주는 <b>단순화 모델</b>입니다. 실제 초점은 눈의 조절력 · 동공 크기 · 렌즈 설계에 따라 달라집니다.</p>
-    </div>
+    </details>
   </section>
 
   <!-- 05 코팅 -->
@@ -2852,30 +2877,33 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
       <p class="note" style="margin-top:8px">※ 척도는 등급별 코팅 5단계 구분을 참고한 <b>비교용 표시</b>입니다. 제품별 실제 성능 수치가 아닙니다.</p>
     </div>
 
-    <div class="cmp-stage" id="blCard">
-      <div class="stage-head">
+    <details class="cmp-stage sv-fold" id="blCard">
+      <summary class="stage-head">
         <span class="t">🌈 유해광선 — 파장별 안구 도달</span>
         <span class="s" id="blMeta">—</span>
+        <span class="sv-fold-cue" aria-hidden="true"><span class="fo">펼쳐 보기<b class="ar">▾</b></span><span class="fc">접기<b class="ar">▴</b></span></span>
+      </summary>
+      <div class="sv-fold-body">
+        <div class="bl-spec" id="blSpec" role="tablist" aria-label="파장 대역 선택">
+          <button class="bl-seg" type="button" role="tab" aria-selected="true" data-band="uvb" style="background:linear-gradient(180deg,#7c3aed,#4c1d95)">UV-B<small>280–315</small></button>
+          <button class="bl-seg" type="button" role="tab" aria-selected="false" data-band="uva" style="background:linear-gradient(180deg,#a78bfa,#7c3aed)">UV-A<small>315–380</small></button>
+          <button class="bl-seg" type="button" role="tab" aria-selected="false" data-band="blue" style="background:linear-gradient(180deg,#60a5fa,#2563eb)">청광<small>380–500</small></button>
+          <button class="bl-seg" type="button" role="tab" aria-selected="false" data-band="vis" style="background:linear-gradient(180deg,#34d399,#0f8f70)">가시광<small>500–780</small></button>
+        </div>
+        <div class="bl-scale"><span>280nm</span><span>파장 (nm)</span><span>780nm</span></div>
+        <div class="ev-eye" id="blEye"></div>
+        <div class="bl-lenses" id="blLenses" role="group" aria-label="렌즈 종류"></div>
+        <div class="bl-tbl" id="blTable"></div>
+        <p class="bl-desc" id="blDesc"></p>
+        <div class="bl-legend" aria-hidden="true">
+          <span><b>○</b> 통과</span>
+          <span><b>●</b> 흡수 · 도달</span>
+          <span><b>◐</b> 일부</span>
+          <span><b style="color:var(--good)">차단</b> 렌즈에서 막힘</span>
+        </div>
+        <p class="note" style="margin-top:8px">막대 폭은 실제 파장 비율이 아닙니다. 렌즈 소재·코팅에 따라 차단 범위가 다르고, 최근 렌즈는 자외선 차단이 기본으로 들어간 경우가 많습니다. 제품 표기를 확인하세요.</p>
       </div>
-      <div class="bl-spec" id="blSpec" role="tablist" aria-label="파장 대역 선택">
-        <button class="bl-seg" type="button" role="tab" aria-selected="true" data-band="uvb" style="background:linear-gradient(180deg,#7c3aed,#4c1d95)">UV-B<small>280–315</small></button>
-        <button class="bl-seg" type="button" role="tab" aria-selected="false" data-band="uva" style="background:linear-gradient(180deg,#a78bfa,#7c3aed)">UV-A<small>315–380</small></button>
-        <button class="bl-seg" type="button" role="tab" aria-selected="false" data-band="blue" style="background:linear-gradient(180deg,#60a5fa,#2563eb)">청광<small>380–500</small></button>
-        <button class="bl-seg" type="button" role="tab" aria-selected="false" data-band="vis" style="background:linear-gradient(180deg,#34d399,#0f8f70)">가시광<small>500–780</small></button>
-      </div>
-      <div class="bl-scale"><span>280nm</span><span>파장 (nm)</span><span>780nm</span></div>
-      <div class="ev-eye" id="blEye"></div>
-      <div class="bl-lenses" id="blLenses" role="group" aria-label="렌즈 종류"></div>
-      <div class="bl-tbl" id="blTable"></div>
-      <p class="bl-desc" id="blDesc"></p>
-      <div class="bl-legend" aria-hidden="true">
-        <span><b>○</b> 통과</span>
-        <span><b>●</b> 흡수 · 도달</span>
-        <span><b>◐</b> 일부</span>
-        <span><b style="color:var(--good)">차단</b> 렌즈에서 막힘</span>
-      </div>
-      <p class="note" style="margin-top:8px">막대 폭은 실제 파장 비율이 아닙니다. 렌즈 소재·코팅에 따라 차단 범위가 다르고, 최근 렌즈는 자외선 차단이 기본으로 들어간 경우가 많습니다. 제품 표기를 확인하세요.</p>
-    </div>
+    </details>
   </section>
 
   <!-- 06 · 🔬 비구면 vs 양면 비구면 3D 두께·곡률 비교 (lens-3d-aspheric 임베드) -->
@@ -3292,21 +3320,22 @@ const singleVisionData = {
   /* ── 설계 ── */
   design: [
     {
-      id: 'spheric', ko: '구면', en: 'SPHERIC', short: 'SP', k: 0.36, gw: 0.36, gblur: 1.0, blur: 3.4, clear: 20, clearR: 0.48,
-      acc: '#ef4444', accInk: '#b91c1c', accSoft: '#fee2e2', rimW: 1.35,
+      /* gw = 기준 도수(SPH −6.00 · CYL −1.25 = 6.625D)에서의 가장자리 격자 휨 — 구면 60% · 비구면 24% · 양면 비구면 2% (비교용 과장) */
+      id: 'spheric', ko: '구면', en: 'SPHERIC', short: 'SP', k: 0.36, gw: 0.60, gblur: 1.0, blur: 3.4, clear: 20, clearR: 0.48,
+      acc: '#ef4444', accInk: '#b91c1c', accSoft: '#fee2e2', rimW: 1.55,
       desc: '앞면이 일정한 구면 곡선을 가진 기본 설계입니다.',
       points: ['기본적인 렌즈 설계', '주변부로 갈수록 왜곡이 커지는 편', '가장 합리적인 가격대'],
       easy: '기본 설계'
     },
     {
-      id: 'aspheric', ko: '비구면', en: 'ASPHERIC', short: 'AS', k: 0.17, gw: 0.14, gblur: 0.35, blur: 1.8, clear: 28, clearR: 0.64,
-      acc: '#3b82f6', accInk: '#1d4ed8', accSoft: '#dbeafe', rimW: 1.0,
+      id: 'aspheric', ko: '비구면', en: 'ASPHERIC', short: 'AS', k: 0.17, gw: 0.24, gblur: 0.35, blur: 1.8, clear: 28, clearR: 0.64,
+      acc: '#3b82f6', accInk: '#1d4ed8', accSoft: '#dbeafe', rimW: 1.15,
       desc: '앞면을 평탄하게 설계해 주변부 왜곡을 줄이는 것을 목표로 합니다.',
       points: ['앞면을 평탄하게 설계', '주변부 왜곡 감소', '얇고 평평한 외관'],
       easy: '주변부 왜곡 감소'
     },
     {
-      id: 'double', ko: '양면 비구면', en: 'DOUBLE ASPHERIC', short: 'DAS', k: 0.05, gw: 0.022, gblur: 0, blur: 0.75, clear: 38, clearR: 0.82,
+      id: 'double', ko: '양면 비구면', en: 'DOUBLE ASPHERIC', short: 'DAS', k: 0.05, gw: 0.02, gblur: 0, blur: 0.75, clear: 38, clearR: 0.82,
       acc: '#10b981', accInk: '#047857', accSoft: '#d1fae5', rimW: 0.8,
       desc: '앞·뒤 표면을 모두 최적화해 더 얇고 자연스러운 시야를 목표로 합니다.',
       points: ['앞·뒤 표면 최적화', '최소 두께 설계', '광학적 왜곡을 더 효과적으로 감소'],
@@ -4051,7 +4080,7 @@ const SV_EN = {
 "격자 왜곡 비교": "Grid distortion comparison",
 "도수가 높을수록 차이가 커집니다": "The difference grows with the prescription",
 "비교용 시뮬레이션입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.": "This is a simulation for comparison. In real wear, distortion varies with the prescription, lens diameter, pupillary distance and frame fitting.",
-"비교용 시뮬레이션입니다. 옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.": "A simulation for comparison. The faint grey lines are the undistorted reference grid, the dark lines inside the lens are the grid seen through the lens. The design colours (spheric red · aspheric blue · double aspheric green) mark the outer grid lines that bend most toward the edge, and the % is how far the edge grid is pushed. In real wear, distortion varies with the prescription, lens diameter, pupillary distance and frame fitting.",
+"비교용 과장 시뮬레이션입니다. 옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라지므로 실제보다 과장되어 보일 수 있습니다.": "An exaggerated simulation for comparison. The faint grey lines are the undistorted reference grid, the dark lines inside the lens are the grid seen through the lens. The design colours (spheric red · aspheric blue · double aspheric green) mark the outer grid lines that bend most toward the edge, and the % is how far the edge grid is pushed. In real wear, distortion varies with the prescription, lens diameter, pupillary distance and frame fitting and may be smaller than shown here.",
 "눈 크기 · 주변부 왜곡": "Eye size · peripheral distortion",
 "근시 렌즈는 눈을 작게, 원시 렌즈는 크게 보이게 하는 배율 효과가 있습니다. 설계에 따라 주변부에서 눈이 일그러지는 정도가 달라집니다. (비교용 시뮬레이션)": "Minus lenses make the eye look smaller and plus lenses larger. How much the eye stretches at the edge depends on the design. (simulation for comparison)",
 "👀 실제로 보면?": "👀 What you actually see",
@@ -4442,6 +4471,8 @@ const SV_EN = {
 "얇게 · 왜곡 감소": "Thinner · less distortion",
 "왜곡 감소": "Less distortion",
 "거의 곧음": "Almost straight",
+"펼쳐 보기": "Show details",
+"접기": "Collapse",
 "완만": "Gentle",
 "왜곡 큼": "Strong distortion",
 "현재 선택": "Selected",
@@ -5043,6 +5074,8 @@ const SV_ZH = {
 "개": "项",
 "개)": "项）",
 "거의 곧음": "几乎笔直",
+"펼쳐 보기": "展开查看",
+"접기": "收起",
 "건물 모서리와 간판의 직선으로 주변부 왜곡을 확인합니다. 구면은 가장자리로 갈수록 선이 휘고, 양면 비구면은 상대적으로 곧게 유지됩니다.": "通过建筑棱角和招牌的直线确认周边畸变。球面越到边缘线条越弯曲，双面非球面相对保持笔直。",
 "건물 모서리와 간판의 직선으로 주변부 왜곡을 확인합니다. 렌즈 밖과 안쪽의 차이를 비교해 보세요.": "通过建筑棱角和招牌的直线确认周边畸变。请比较镜片外与内侧的差异。",
 "검은 천의 매크로 질감": "黑布微距纹理",
@@ -5297,7 +5330,7 @@ const SV_ZH = {
 "비교 보기 방식": "比较查看方式",
 "비교는 6개까지 담을 수 있습니다": "最多可加入 6 项比较",
 "비교용 시뮬레이션입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.": "比较用模拟。实际佩戴时的畸变因度数 · 镜片直径 · 瞳距 · 镜框适配而异。",
-"비교용 시뮬레이션입니다. 옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라집니다.": "比较用模拟。浅灰线为未弯曲的基准网格，镜片内的深线为透过镜片的网格。镜片设计颜色（球面红 · 非球面蓝 · 双面非球面绿）是越到边缘弯曲越大的外圈网格线，%为边缘网格被挤压的程度。实际佩戴时的畸变因度数 · 镜片直径 · 瞳距 · 镜框适配而异。",
+"비교용 과장 시뮬레이션입니다. 옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선이고, %는 가장자리에서 격자가 밀린 정도입니다. 실제 착용 시 왜곡은 도수 · 렌즈 지름 · 동공거리 · 테 피팅에 따라 달라지므로 실제보다 과장되어 보일 수 있습니다.": "比较用夸张模拟。浅灰线为未弯曲的基准网格，镜片内的深线为透过镜片的网格。镜片设计颜色（球面红 · 非球面蓝 · 双面非球面绿）是越到边缘弯曲越大的外圈网格线，%为边缘网格被挤压的程度。实际佩戴时的畸变因度数 · 镜片直径 · 瞳距 · 镜框适配而异，可能小于图中所示。",
 "비교용 추정값": "比较用估算值",
 "비교용 추정값입니다. 3D 화면은 실제 비율(1:1 mm)로 그립니다.": "为比较用估算值。3D 画面按实际比例（1:1 mm）绘制。",
 "비교용 표시": "比较用标注",
@@ -6020,7 +6053,7 @@ const SV_ZH = {
 "교정 렌즈": "矫正镜片",
 "가장자리 격자 휨": "边缘网格弯曲",
 "같은 장면·같은 도수에서 구면 · 비구면 · 양면 비구면을 나란히 비교합니다. 테 안쪽은 렌즈를 통과한 시야, 테 밖은 맨눈에 가까운 주변 시야입니다. (비교용 시뮬레이션)": "在相同场景·相同度数下并排比较球面 · 非球面 · 双面非球面。镜框内侧为透过镜片的视野，镜框外侧为接近裸眼的周边视野。（比较用模拟）",
-"옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선입니다. 가장자리로 갈수록 격자가 얼마나 밀리는지 비교해 보세요 — 도수가 높을수록 차이가 커집니다. (비교용 시뮬레이션)": "浅灰线为未弯曲的基准网格，镜片内的深线为透过镜片的网格。镜片设计颜色（球面红 · 非球面蓝 · 双面非球面绿）是越到边缘弯曲越大的外圈网格线。请比较边缘网格被挤压的程度 — 度数越高差异越明显。（比较用模拟）",
+"옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선입니다. 가장자리로 갈수록 격자가 얼마나 밀리는지 비교해 보세요 — 도수가 높을수록 차이가 커집니다. (비교용 과장 시뮬레이션)": "浅灰线为未弯曲的基准网格，镜片内的深线为透过镜片的网格。镜片设计颜色（球面红 · 非球面蓝 · 双面非球面绿）是越到边缘弯曲越大的外圈网格线。请比较边缘网格被挤压的程度 — 度数越高差异越明显。（比较用夸张模拟）",
 "실제 인물 사진 위에 안경테와 렌즈 배율을 얹었습니다. 눈 크기와 관자놀이 옆선의 꺾임을 비교해 보세요. (비교용 시뮬레이션)": "在真实人像照片上叠加了镜框和镜片倍率。请比较眼睛大小和太阳穴侧线条的折角。（比较用模拟）",
 "단면": "剖面",
 "1.56 대비 얇기": "相比 1.56 薄度",
@@ -8492,16 +8525,22 @@ const SV_I18N = (function () {
      렌즈 밖은 휘지 않은 기준 격자(옅은 선), 렌즈 안은 도수·설계에 따라 휜 격자(밝은 선).
      설계별 gw(가장자리 휨) × 도수 × 근시/원시 방향으로 휨의 방향과 세기를 정한다. */
   function gridSign() { return state.sph > 0 ? 1 : -1; }
-  function gridAmp(d) { return Math.min(.56, d.gw * clamp(powerEq() / 6, .45, 1.85)); }
-  function gridPct(d) { return Math.max(3, Math.round(gridAmp(d) * 100)); }
+  function gridAmp(d) { return Math.min(.68, d.gw * clamp(powerEq() / 6.625, .45, 1.75)); }
+  function gridPct(d) { return Math.max(1, Math.round(gridAmp(d) * 100)); }
   function gridTone(d) { const p = gridPct(d); return p >= 55 ? 'hi' : p >= 20 ? 'mid' : 'low'; }
   function gridWarpPoint(x, y, cx, cy, R, T) {
-    /* 중심은 그대로 두고 가장자리로 갈수록 배율이 달라진다 — 격자선이 활처럼 휜다.
-       T<0(근시) : 가장자리로 갈수록 칸이 작아지며 안쪽으로 말려 들어간다
-       T>0(원시) : 가장자리로 갈수록 칸이 커지며 밖으로 볼록하게 부푼다 */
+    /* 중심은 그대로 두고 가장자리로 갈수록 배율이 달라진다 — 격자선이 활처럼 크게 휜다.
+       반지름을 r' = R · (r/R)^(1+T) 로 매핑한다.
+       T<0(근시) : 가장자리 칸이 (1+T)배로 좁아지며 격자가 안쪽으로 밀린다 (접힘 없는 단조 배율)
+       T>0(원시) : 가장자리 칸이 커지며 밖으로 볼록하게 부푼다
+       렌즈 안(ρ≤1)은 거듭제곱, 바깥(ρ>1)은 같은 기울기(1+T)로 이어 붙여 렌즈 테두리에서 매끄럽다. */
     const dx = x - cx, dy = y - cy;
-    const r2 = Math.min(1, (dx * dx + dy * dy) / (R * R));
-    const s = 1 + T * r2 * (1.15 - 0.15 * r2);
+    const r = Math.sqrt(dx * dx + dy * dy);
+    if (r < 1e-6) return [x, y];
+    const g = 1 + T;
+    const rho = r / R;
+    const out = rho <= 1 ? R * Math.pow(rho, g) : R + g * (r - R);
+    const s = out / r;
     return [cx + dx * s, cy + dy * s];
   }
   function gridPolys(cx, cy, R, T, o) {
@@ -8520,7 +8559,9 @@ const SV_I18N = (function () {
       const attr = isHl ? hlAttr : baseAttr;
       const v = i * step;
       const a = [], b = [];
-      for (let t = -span; t <= span + .01; t += span / 14) {
+      const seg = Math.max(28, Math.ceil(span / 2.3));
+      for (let j = 0; j <= seg; j++) {
+        const t = -span + 2 * span * j / seg;
         let p = gridWarpPoint(cx + v, cy + t, cx, cy, R, T);
         a.push(p[0].toFixed(1) + ',' + p[1].toFixed(1));
         p = gridWarpPoint(cx + t, cy + v, cx, cy, R, T);
@@ -8549,11 +8590,11 @@ const SV_I18N = (function () {
       '<radialGradient id="' + u + 'm" cx=".5" cy=".5" r=".5"><stop offset=".8" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>' +
       '<mask id="' + u + 'k"><circle cx="50" cy="50" r="49" fill="url(#' + u + 'm)"/></mask>';
     defs += '</defs>';
-    const gstep = big ? 12 : 15;
+    const gstep = big ? 10 : 12;
     /* 렌즈 밖: 흰 바탕에 옅은 회색 기준 격자 — 격자가 휘었는지 한눈에 비교하는 바탕 */
     const refGrid = gridPolys(50, 50, 49, 0, { span: 64, step: gstep, c: '#c6d3e2', w: big ? .5 : .42, op: .9 });
-    /* 오목(축소) 쪽은 격자를 더 넓게 그려야 렌즈 끝까지 채워진다 */
-    const lspan = T < -.02 ? Math.min(120, 64 / (1 + T)) : 64;
+    /* r' = R·(r/R)^(1+T) 매핑은 렌즈 원판(ρ≤1)을 그대로 렌즈 원판으로 보내므로 span 64면 렌즈 안이 모두 채워진다 */
+    const lspan = 64;
     /* 렌즈 안: 가운데 2칸은 짙은 남색, 중심에서 2칸 이상 떨어진 바깥선은 설계 강조색 */
     const lensGrid = gridPolys(50, 50, 49, T, {
       span: lspan, step: gstep, c: '#1e293b', w: big ? .7 : .55, op: 1,
@@ -8899,8 +8940,8 @@ const SV_I18N = (function () {
   const VIEWER_NOTE = {
     scene: ['같은 장면·같은 도수에서 구면 · 비구면 · 양면 비구면을 나란히 비교합니다. 테 안쪽은 렌즈를 통과한 시야, 테 밖은 맨눈에 가까운 주변 시야입니다. (비교용 시뮬레이션)',
       'Spheric, aspheric and double aspheric on the same scene at the same power. Inside the rim is the view through the lens; outside it is the near-naked peripheral view. (Simulated for comparison.)'],
-    grid: ['옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선입니다. 가장자리로 갈수록 격자가 얼마나 밀리는지 비교해 보세요 — 도수가 높을수록 차이가 커집니다. (비교용 시뮬레이션)',
-      'The faint grey lines are the undistorted reference; the dark lines inside the lens are the grid seen through the lens. The design colours (spheric red · aspheric blue · double aspheric green) mark the outer grid lines that bend most toward the edge. Compare how far the edge is pushed — the difference grows with power. (Simulated for comparison.)'],
+    grid: ['옅은 회색 선은 휘지 않은 기준 격자, 렌즈 안의 짙은 선은 렌즈를 통과한 격자입니다. 렌즈 설계 색(구면 빨강 · 비구면 파랑 · 양면 비구면 초록)은 가장자리로 갈수록 크게 휘는 바깥 격자선입니다. 가장자리로 갈수록 격자가 얼마나 밀리는지 비교해 보세요 — 도수가 높을수록 차이가 커집니다. (비교용 과장 시뮬레이션)',
+      'The faint grey lines are the undistorted reference; the dark lines inside the lens are the grid seen through the lens. The design colours (spheric red · aspheric blue · double aspheric green) mark the outer grid lines that bend most toward the edge. Compare how far the edge is pushed — the difference grows with power. (Exaggerated simulation for comparison.)'],
     eye: ['실제 인물 사진 위에 안경테와 렌즈 배율을 얹었습니다. 눈 크기와 관자놀이 옆선의 꺾임을 비교해 보세요. (비교용 시뮬레이션)',
       'A real portrait with the frame and lens magnification applied. Compare the eye size and the step along the temple-side face line. (Simulated for comparison.)'],
     stage: ['체감 비교용 시뮬레이션입니다. 안경테를 눌러 좌 · 우 렌즈를 고르고, 아래에서 장면과 비교 기준을 바꿔 보세요.',
@@ -9251,7 +9292,7 @@ const SV_I18N = (function () {
   function stgGrid(designId) {
     const d = designObj(designId);
     const T = gridAmp(d) * gridSign();
-    const span = T < -.02 ? Math.min(110, 61 / (1 + T)) : 61;
+    const span = 61;
     const acc = d.acc || '#ef4444';
     const base = { span: span, step: 16.6, w: .75, op: .85 };
     /* 사진 위에서도 읽히도록 바깥 강조선은 설계 색을 두께 있게 */
@@ -11154,6 +11195,25 @@ const SV_I18N = (function () {
     if (coatFs) coatFs.addEventListener('click', () => { VIEWER.tier = state.tier; openViewer('coat4', { mode: 'all' }); });
     const evFs = $('#evFsBtn');
     if (evFs) evFs.addEventListener('click', () => openViewer('eyefocus'));
+
+    /* 접어 둔 보조 카드 — 열 때 지연 이미지 불러오기 · 크기 기반 배치(안경테 창) 다시 계산 */
+    $$('details.sv-fold').forEach(det => {
+      const sum = det.querySelector('summary');
+      if (sum) sum.addEventListener('click', e => {
+        /* 제목 줄 안의 버튼(크게 보기 · 전체화면)은 카드를 접거나 펴지 않는다 */
+        if (e.target.closest && e.target.closest('button, a, input, select, textarea, label')) e.preventDefault();
+      });
+      det.addEventListener('toggle', () => {
+        if (!det.open) return;
+        det.querySelectorAll('[data-sv-src]').forEach(im => svLazyLoad(im));
+        svLazyActivate(det);
+        if (det.id === 'evCard') { evPhotoReady = true; evPlace(); }
+        requestAnimationFrame(() => {
+          det.querySelectorAll('[data-sv-src]').forEach(im => svLazyLoad(im));
+          if (det.id === 'evCard') evPlace();
+        });
+      });
+    });
 
     /* 손님용 화면 (상단 버튼 제거 — 모달·닫기 동작만 유지) */
     $('#closeSheetBtn').addEventListener('click', closeSheet);
