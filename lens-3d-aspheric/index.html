@@ -81,14 +81,12 @@ b,strong{font-weight:800}
 .hud{position:absolute;z-index:4;display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .hud.tl{left:14px;top:12px;align-items:flex-start}
 .hud.tr{right:14px;top:12px;align-items:flex-end}
-.rx,.mag,.mtag,.vt{
+.rx,.mtag,.vt{
   display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:10px;
   border:1px solid var(--line);background:rgba(9,17,31,.72);font-size:12px;font-weight:800;color:var(--ink);
   letter-spacing:.01em;backdrop-filter:blur(6px);
 }
 .rx{font-size:12.5px}
-.mag{height:24px;font-size:11px;color:var(--as2);border-color:rgba(59,130,246,.4)}
-.mag.is-amp{color:#ffe08a;border-color:rgba(255,200,87,.62);background:rgba(48,36,8,.72);box-shadow:0 0 0 1px rgba(255,200,87,.12) inset,0 0 14px rgba(255,200,87,.12)}
 
 /* ───────── 가장자리 확대 단면 카드 ───────── */
 #edgeCard{
@@ -233,7 +231,6 @@ input[type=range]#cyl{--fill:#7db1ff}
   .hud.tl{left:10px;top:10px}
   .hud.tr{right:10px;top:10px}
   .rx{font-size:11px;height:25px;padding:0 9px}
-  .mag{height:22px;font-size:10px;padding:0 9px}
   .mtag{height:25px;font-size:11px;padding:0 9px}
   #edgeCard{left:10px;top:64px;width:min(250px,calc(100% - 20px))}
   #edgeSlot{display:block;padding:10px 11px 0;background:#04070d}
@@ -283,7 +280,6 @@ input[type=range]#cyl{--fill:#7db1ff}
 
       <div class="hud tl">
         <div class="rx" id="rxTag">SPH −6.00 · CYL −1.50 · 1.67 · Ø62 mm</div>
-        <div class="mag is-amp" id="magTag">형상 3× 확대 · 수치는 실측 mm</div>
       </div>
 
       <div id="edgeCard" hidden aria-hidden="true"></div>
@@ -1172,34 +1168,7 @@ function updateAnn() {
   annSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   const narrow = w < 640;
   let s = '';
-  if (S.mode === 'side' && S.cmp === 'design') {
-    if (narrow) {
-      s += svgText(w / 2, h - 86, `비구면 (AS) · 가장자리 최대 ET ${fmt2(M.AS.et)} mm`, CS.AS2, { size: 10.5 });
-      s += svgText(w / 2, h - 68, `양면 비구면 (DAS) · 가장자리 최대 ET ${fmt2(M.DAS.et)} mm`, CS.DAS2, { size: 10.5 });
-    } else {
-      const y = h - 58;
-      s += svgText(w * 0.27, y, `비구면 (AS) · 가장자리 최대 ET ${fmt2(M.AS.et)} mm`, CS.AS2, { size: 12.5 });
-      s += svgText(w * 0.73, y, `양면 비구면 (DAS) · 가장자리 최대 ET ${fmt2(M.DAS.et)} mm`, CS.DAS2, { size: 12.5 });
-    }
-  } else if (S.mode === 'side') {
-    /* 굴절률 비교 — 나란히: 렌즈 3개 아래에 각각 라벨 */
-    const items = activeItems(), xs = sideXs(), a = M.a;
-    const sr = stage.getBoundingClientRect(), lr = $('#leg').getBoundingClientRect();
-    const legTop = lr.top - sr.top;
-    const fs = narrow ? 10.5 : 12.5;
-    items.forEach((it, i) => {
-      const Dm = DISP[it.key];
-      const mm = M[it.key];
-      const pb1 = projP(xs[i], -a, Dm.zf(a)), pb2 = projP(xs[i], -a, Dm.zb(a, -Math.PI / 2));
-      const bottom = Math.max(pb1[1], pb2[1]);
-      const p = projP(xs[i], -a, 0);
-      const txt = narrow ? `${it.short} · ET ${fmt2(mm.et)} mm` : `${it.short} · 가장자리 최대 ET ${fmt2(mm.et)} mm`;
-      const tw = estTextW(txt, fs);
-      const cx = Math.max(tw / 2 + 6, Math.min(w - tw / 2 - 6, p[0]));
-      const ly = Math.min(bottom + (narrow ? 22 : 28), legTop - 10);
-      s += svgText(cx, ly, txt, it.light, { size: fs });
-    });
-  } else if (S.mode === 'section' && S.cmp === 'design') {
+  if (S.mode === 'section' && S.cmp === 'design') {
     const a = M.a, A = DISP.AS, D = DISP.DAS;
     const aF = projP(XOFF, a, A.zf(a)), aB = projP(XOFF, a, A.zb(a, Math.PI / 2));
     const dF = projP(-XOFF, a, D.zf(a)), dB = projP(-XOFF, a, D.zb(a, Math.PI / 2));
@@ -1486,9 +1455,6 @@ function syncUI() {
   $('#rxTag').textContent = isIdx
     ? `SPH ${fmtPow(S.sph)} · CYL ${fmtPow(S.cyl)} · ${designName()} · Ø${S.dia} mm`
     : `SPH ${fmtPow(S.sph)} · CYL ${fmtPow(S.cyl)} · ${S.idx} · Ø${S.dia} mm`;
-  const mt = $('#magTag');
-  mt.textContent = `형상 ${S.mag}× 확대 · 수치는 실측 mm`;
-  mt.classList.toggle('is-amp', S.mag > 1);
   $('#modeTag').textContent = MODE_NAMES[S.mode];
   const curView = (S.mode === 'section' && S.view === 'section') ? '단면 시점' : VIEWS[S.view].name;
   $('#viewTag').textContent = curView;
