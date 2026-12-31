@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#04070d">
+<meta name="description" content="비구면(AS) vs 양면 비구면(DAS) 렌즈 3D 두께·곡률 비교 — 비교용 추정값">
+<title>비구면 AS vs 양면 비구면 DAS — 3D 두께·곡률 비교</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#04070d; --bg2:#0a1424;
+  --panel:rgba(11,18,30,.86); --panel2:rgba(20,31,50,.6);
+  --line:rgba(120,150,200,.16); --line2:rgba(120,160,230,.30);
+  --ink:#e9f0fb; --ink2:#b7c7de; --mut:#7f92ae; --faint:#5a6d88;
+  --as:#3b82f6; --as2:#7db1ff; --das:#10b981; --das2:#5fe3b4;
+  --gold:#ffc857; --red:#ff6b5a;
+  --font: Verdana, Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+  font-variant-numeric:tabular-nums;font-size:13px;line-height:1.4;letter-spacing:-.01em;
+  overflow:hidden;word-break:keep-all;overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
+b,strong{font-weight:800}
+[hidden]{display:none!important}
+
+#app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+
+/* ───────── 헤더 ───────── */
+.hd{
+  display:flex;align-items:center;gap:14px;padding:8px 16px;min-height:50px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(10,19,35,.96),rgba(5,9,17,.86));
+}
+.hd-txt{min-width:0;flex:1}
+.hd-kicker{display:block;font-size:9px;letter-spacing:.18em;color:#5d86bf;text-transform:uppercase;font-weight:700}
+.hd h1{margin:2px 0 0;font-size:16.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd h1 .as{color:var(--as2)} .hd h1 .das{color:var(--das2)}
+.hd h1 .vs{color:var(--faint);font-weight:700;font-size:13px;margin:0 3px}
+.hd-tags{display:flex;align-items:center;gap:7px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;font-size:11px;font-weight:800;border:1px solid var(--line);background:rgba(16,26,44,.7);white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.pill.as{border-color:rgba(59,130,246,.45);color:var(--as2)} .pill.as i{background:var(--as)}
+.pill.das{border-color:rgba(16,185,129,.45);color:var(--das2)} .pill.das i{background:var(--das)}
+.pill.est{border-color:rgba(255,200,87,.4);color:#ffdc93;background:rgba(50,38,10,.35)}
+
+/* ───────── 본문 ───────── */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 336px;min-height:0}
+.stage{
+  position:relative;min-height:0;overflow:hidden;isolation:isolate;
+  background:
+    radial-gradient(72% 66% at 46% 44%, #132746 0%, #0a1628 46%, #04070d 100%),
+    linear-gradient(180deg,#050a13,#04070d);
+}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:1;cursor:grab}
+#gl:active{cursor:grabbing}
+.veil{
+  position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:
+    radial-gradient(58% 46% at 48% 46%, rgba(88,150,255,.07), transparent 72%),
+    radial-gradient(130% 95% at 50% 50%, transparent 55%, rgba(2,5,11,.62) 100%);
+}
+#ann{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+#ann text{font-family:Verdana,Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+.hud{position:absolute;z-index:4;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.hud.tl{left:14px;top:12px;align-items:flex-start}
+.hud.tr{right:14px;top:12px;align-items:flex-end}
+.rx,.mag,.mtag,.vt{
+  display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(9,17,31,.72);font-size:12px;font-weight:800;color:var(--ink);
+  letter-spacing:.01em;backdrop-filter:blur(6px);
+}
+.rx{font-size:12.5px}
+.mag{height:24px;font-size:11px;color:var(--as2);border-color:rgba(59,130,246,.4)}
+.mag.is-x2{color:#ffdc93;border-color:rgba(255,200,87,.55);background:rgba(48,36,8,.6)}
+.mtag{height:28px;font-weight:800;color:#fff;border-color:rgba(125,177,255,.42);background:rgba(22,42,76,.62)}
+.vt{height:22px;font-size:10.5px;color:var(--mut);font-weight:700}
+
+.leg{
+  position:absolute;left:14px;bottom:12px;z-index:4;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:7px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(8,15,28,.72);
+  font-size:11px;font-weight:700;color:var(--ink2);backdrop-filter:blur(6px);max-width:calc(100% - 28px);
+}
+.leg .lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.leg .lg i{width:16px;height:4px;border-radius:2px;display:inline-block}
+.leg .lg.as i{background:linear-gradient(90deg,#3b82f6,#9cc4ff)}
+.leg .lg.das i{background:linear-gradient(90deg,#10b981,#7af0c6)}
+.leg .lg.diff i{background:linear-gradient(90deg,#ffc857 0 50%,#ff6b5a 50% 100%)}
+.leg .lg.diff b{font-weight:700;color:#d7e3f5}
+.hint{
+  position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;
+  font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.02em;pointer-events:none;
+  padding:5px 12px;border-radius:99px;background:rgba(6,12,22,.6);border:1px solid var(--line);white-space:nowrap;
+}
+.heatleg{
+  position:absolute;right:14px;bottom:12px;z-index:4;width:172px;padding:8px 11px 9px;
+  border-radius:11px;border:1px solid var(--line);background:rgba(8,15,28,.82);backdrop-filter:blur(6px);
+}
+.heatleg .hl-h{font-size:10px;font-weight:800;color:var(--ink2);margin-bottom:5px;letter-spacing:.02em}
+.heatleg .hl-bar{height:8px;border-radius:99px;background:linear-gradient(90deg,#1f4bff,#1e8bff 16%,#1fd6c9 34%,#9ede3c 52%,#ffd62e 68%,#ff9a2b 84%,#ff2f36)}
+.heatleg .hl-n{display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:var(--mut);margin-top:4px}
+
+.load{
+  position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(4,7,13,.7);
+  color:#8ea4c4;font-size:12.5px;font-weight:700;transition:opacity .35s;text-align:center;padding:20px;
+}
+.load.is-off{opacity:0;pointer-events:none}
+
+/* ───────── 조작 도크 ───────── */
+.dock{
+  min-height:0;overflow-y:auto;padding:9px 11px 10px;display:flex;flex-direction:column;gap:7px;
+  border-left:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(12,20,35,.94),rgba(6,11,20,.97));
+  scrollbar-width:thin;scrollbar-color:rgba(120,150,200,.3) transparent;
+}
+.grp{
+  border:1px solid var(--line);border-radius:13px;padding:7px 11px 8px;
+  background:linear-gradient(180deg,rgba(19,30,50,.62),rgba(10,17,30,.5));
+}
+.grp-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font-size:10px;font-weight:800;letter-spacing:.12em;color:#6f8bb3;text-transform:uppercase}
+details.grp-model>summary{list-style:none;cursor:pointer;margin:0}
+details.grp-model>summary::-webkit-details-marker{display:none}
+details.grp-model>summary::after{content:'▾';margin-left:6px;color:#ffc857;font-size:11px;transition:transform .15s}
+details.grp-model[open]>summary::after{transform:rotate(180deg)}
+details.grp-model .model-body{padding-top:7px}
+.grp-h .grp-s{letter-spacing:.02em;font-size:10px;color:var(--faint);text-transform:none;font-weight:700}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:1px}
+.row label{font-size:11.5px;font-weight:800;color:var(--ink2)}
+.row output{font-size:13.5px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.row output em{font-style:normal;font-size:10.5px;color:var(--mut);margin-left:2px;font-weight:700}
+.ctl + .ctl{margin-top:5px}
+.ticks{display:flex;justify-content:space-between;font-size:9.5px;color:var(--faint);font-weight:700;margin-top:-4px;padding:0 1px}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0;display:block;cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:4px;border-radius:99px;
+  background:linear-gradient(90deg,var(--fill,#3b82f6) var(--p,50%),rgba(120,150,200,.18) var(--p,50%));
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+  background:#eef4ff;border:3.5px solid var(--fill,#3b82f6);margin-top:-6px;
+  box-shadow:0 0 0 3px rgba(59,130,246,.2),0 2px 6px rgba(0,0,0,.5);
+}
+input[type=range]#cyl{--fill:#7db1ff}
+input[type=range]#dia{--fill:#5fe3b4}
+input[type=range]#dia::-webkit-slider-thumb{border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.22),0 2px 6px rgba(0,0,0,.5)}
+
+.seg{display:grid;gap:4px;padding:4px;border-radius:11px;border:1px solid var(--line);background:rgba(7,13,24,.72)}
+.seg.c2{grid-template-columns:1fr 1fr}
+.seg.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg button{
+  height:27px;border-radius:8px;border:1px solid transparent;font-size:11.5px;font-weight:800;color:var(--ink2);
+  transition:background .15s,border-color .15s,color .15s;white-space:nowrap;padding:0 4px;
+}
+.seg button:hover{background:rgba(90,130,190,.12);color:#fff}
+.seg button.on{
+  background:linear-gradient(180deg,rgba(59,130,246,.4),rgba(59,130,246,.17));
+  border-color:rgba(125,177,255,.62);color:#fff;box-shadow:0 1px 8px rgba(59,130,246,.22) inset;
+}
+.seg button.on[data-mode="overlay"]{background:linear-gradient(180deg,rgba(16,185,129,.36),rgba(16,185,129,.15));border-color:rgba(95,227,180,.6);box-shadow:0 1px 8px rgba(16,185,129,.2) inset}
+.seg button.on[data-mode="section"]{background:linear-gradient(180deg,rgba(255,200,87,.32),rgba(255,200,87,.12));border-color:rgba(255,200,87,.6);color:#fff7e2;box-shadow:0 1px 8px rgba(255,200,87,.16) inset}
+.seg button.gold.on{background:linear-gradient(180deg,rgba(255,200,87,.42),rgba(255,200,87,.16));border-color:rgba(255,200,87,.72);color:#fff8e6}
+
+.heatbtn{
+  margin-top:8px;width:100%;height:30px;border-radius:10px;border:1px solid var(--line2);
+  background:rgba(24,40,68,.55);font-size:11.5px;font-weight:800;color:var(--ink2);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.15s;
+}
+.heatbtn .sw{width:26px;height:8px;border-radius:99px;background:linear-gradient(90deg,#1f4bff,#1fd6c9 40%,#9ede3c 62%,#ffd62e 78%,#ff2f36)}
+.heatbtn:hover{background:rgba(40,64,104,.6);color:#fff}
+.heatbtn[aria-pressed="true"]{background:linear-gradient(180deg,rgba(255,200,87,.26),rgba(255,200,87,.1));border-color:rgba(255,200,87,.65);color:#fff6df}
+
+.grp-model .model-line{font-size:11px;font-weight:700;color:var(--ink2);padding:5px 8px;border-radius:8px;background:rgba(8,14,26,.6);border:1px solid var(--line);margin-bottom:5px;line-height:1.45}
+.grp-model .model-line b{color:#fff}
+.grp-model .model-line.as b{color:var(--as2)}
+.grp-model .model-line.das b{color:var(--das2)}
+.grp-model .model-line span{color:var(--mut);font-weight:700}
+.model-note{margin:5px 0 0;font-size:10px;line-height:1.5;color:var(--mut);font-weight:600;letter-spacing:-.01em}
+.model-note b{color:#ffdc93;font-weight:800}
+
+/* ───────── 하단 계측 바 ───────── */
+.bar{
+  display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,.95fr) minmax(0,1.6fr);gap:9px;
+  padding:8px 13px 9px;border-top:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(9,15,27,.96),rgba(4,8,15,.99));
+}
+.card{
+  min-width:0;border:1px solid var(--line);border-radius:13px;padding:7px 11px 8px;
+  background:linear-gradient(180deg,rgba(18,28,48,.72),rgba(9,16,29,.72));
+}
+.card-as{border-color:rgba(59,130,246,.4);box-shadow:inset 0 1px 0 rgba(125,177,255,.14)}
+.card-das{border-color:rgba(16,185,129,.4);box-shadow:inset 0 1px 0 rgba(95,227,180,.14)}
+.card-delta{border-color:rgba(255,200,87,.36);box-shadow:inset 0 1px 0 rgba(255,200,87,.12)}
+.card-h{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:var(--ink2);margin-bottom:4px;letter-spacing:.01em}
+.card-h .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.card-as .card-h .dot{background:var(--as);box-shadow:0 0 8px rgba(59,130,246,.8)}
+.card-das .card-h .dot{background:var(--das);box-shadow:0 0 8px rgba(16,185,129,.8)}
+.card-delta .card-h .dot{background:var(--gold);box-shadow:0 0 8px rgba(255,200,87,.8)}
+.card-h .sub{color:var(--faint);font-weight:700;font-size:10px;margin-left:auto;letter-spacing:0}
+.card-h b{color:#fff}
+.metrics{display:flex;gap:18px;align-items:flex-start}
+.metrics > div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.metrics i{font-style:normal;font-size:10px;color:var(--mut);font-weight:700;white-space:nowrap}
+.metrics .v{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.metrics b{font-size:15.5px;font-weight:800;color:#fff;letter-spacing:-.02em;line-height:1.12}
+.metrics em{font-style:normal;font-size:10.5px;color:var(--mut);font-weight:700}
+.card-as .metrics b{color:#cfe2ff}
+.card-das .metrics b{color:#c6f6e5}
+.card-delta .metrics b{color:#fff3d1}
+.card-delta .metrics em{color:#ffcf70}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 14px}
+.dgrid > div{display:flex;flex-direction:column;gap:0;min-width:0}
+.dgrid i{font-style:normal;font-size:9.5px;color:var(--mut);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgrid .v{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
+.dgrid b{font-size:12.5px;font-weight:800;color:#fff3d1;letter-spacing:-.02em;line-height:1.22}
+.dgrid em{font-style:normal;font-size:10px;color:#ffcf70;font-weight:800}
+.dgrid .pos b,.dgrid .pos em{color:#9cc4ff}
+.note{margin-top:4px;font-size:9px;line-height:1.4;color:var(--mut);font-weight:600}
+.note b{color:#ffdc93;font-weight:800}
+
+@media (max-width:1120px){
+  .main{grid-template-columns:minmax(0,1fr) 300px}
+  .hd-tags .pill.est{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="hd">
+    <div class="hd-txt">
+      <span class="hd-kicker">LENS DESIGN · 3D THICKNESS &amp; CURVATURE COMPARE</span>
+      <h1>비구면 <span class="as">AS</span><span class="vs">vs</span>양면 비구면 <span class="das">DAS</span> — 3D 두께·곡률 비교</h1>
+    </div>
+    <div class="hd-tags">
+      <span class="pill as"><i></i>비구면 AS</span>
+      <span class="pill das"><i></i>양면 비구면 DAS</span>
+      <span class="pill est">비교용 추정값</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="stage" id="stage">
+      <canvas id="gl" aria-label="비구면 AS와 양면 비구면 DAS 렌즈 3D 두께 비교 화면"></canvas>
+      <div class="veil"></div>
+      <svg id="ann" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+
+      <div class="hud tl">
+        <div class="rx" id="rxTag">SPH −6.00 · CYL −1.50 · 1.67 · Ø54 mm</div>
+        <div class="mag" id="magTag">1× 실측</div>
+      </div>
+      <div class="hud tr">
+        <div class="mtag" id="modeTag">나란히 보기</div>
+        <div class="vt" id="viewTag">대각 3D</div>
+      </div>
+
+      <div class="leg" id="leg">
+        <span class="lg as"><i></i>비구면 AS</span>
+        <span class="lg das"><i></i>양면 비구면 DAS</span>
+        <span class="lg diff" id="legDiff"><i></i><b id="legDiffTxt"></b></span>
+      </div>
+      <div class="hint" id="hint">드래그 회전 · 휠 확대</div>
+
+      <div class="heatleg" id="heatLeg" hidden>
+        <div class="hl-h">표면 두께 (mm)</div>
+        <div class="hl-bar"></div>
+        <div class="hl-n"><span id="hlLo">1.3</span><span id="hlHi">5.6</span></div>
+      </div>
+
+      <div class="load" id="load"><span>3D 렌더러 준비 중…</span></div>
+    </section>
+
+    <aside class="dock" id="dock">
+
+      <div class="grp">
+        <div class="grp-h"><span>처방 도수</span><span class="grp-s">Rx</span></div>
+        <div class="ctl">
+          <div class="row"><label for="sph">SPH 구면도수</label><output id="sphVal">−6.00 D</output></div>
+          <input type="range" id="sph" min="-10" max="6" step="0.25" value="-6" aria-label="SPH 구면도수">
+          <div class="ticks"><span>−10.00</span><span>0</span><span>+6.00</span></div>
+        </div>
+        <div class="ctl">
+          <div class="row"><label for="cyl">CYL 원주도수</label><output id="cylVal">−1.50 D</output></div>
+          <input type="range" id="cyl" min="-4" max="0" step="0.25" value="-1.5" aria-label="CYL 원주도수">
+          <div class="ticks"><span>−4.00</span><span>0.00</span></div>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-h"><span>렌즈</span></div>
+        <div class="row"><label>굴절률</label><output id="idxVal">1.67</output></div>
+        <div class="seg c3" id="idxSeg" role="group" aria-label="굴절률">
+          <button type="button" data-idx="1.60">1.60</button>
+          <button type="button" data-idx="1.67" class="on">1.67</button>
+          <button type="button" data-idx="1.74">1.74</button>
+        </div>
+        <div class="ctl" style="margin-top:6px">
+          <div class="row"><label for="dia">렌즈 지름</label><output id="diaVal">54 mm</output></div>
+          <input type="range" id="dia" min="48" max="62" step="1" value="54" aria-label="렌즈 지름">
+          <div class="ticks"><span>Ø48</span><span>Ø62 mm</span></div>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-h"><span>보기</span></div>
+        <div class="row"><label>보기 모드</label></div>
+        <div class="seg c3" id="modeSeg" role="group" aria-label="보기 모드">
+          <button type="button" data-mode="side" class="on">나란히</button>
+          <button type="button" data-mode="overlay">겹쳐 보기</button>
+          <button type="button" data-mode="section">단면</button>
+        </div>
+        <div class="seg c2" id="magSeg" role="group" aria-label="배율" style="margin-top:6px">
+          <button type="button" data-mag="1" class="on">1× 실측</button>
+          <button type="button" data-mag="2" class="gold">2× 확대</button>
+        </div>
+        <div class="seg c4" id="viewSeg" role="group" aria-label="시점 프리셋" style="margin-top:6px">
+          <button type="button" data-view="diag" class="on">대각 3D</button>
+          <button type="button" data-view="side">측면</button>
+          <button type="button" data-view="top">상단</button>
+          <button type="button" data-view="front">정면</button>
+        </div>
+        <button type="button" class="heatbtn" id="heatBtn" aria-pressed="false"><span class="sw" aria-hidden="true"></span>히트맵 — 표면 두께 색상</button>
+      </div>
+
+      <details class="grp grp-model">
+        <summary class="grp-h"><span>모델링 가정</span><span class="grp-s">비교용 추정값 · 보기</span></summary>
+        <div class="model-body">
+          <div class="model-line as" id="asModel"></div>
+          <div class="model-line das" id="dasModel"></div>
+          <p class="model-note">두 렌즈 모두 <b>같은 처방 도수</b>(정점 굴곡력)로 맞춥니다 — 뒤면 정점 곡률로 도수를 맞추고 앞면 베이스커브·비구면 계수(k)만 다르게 설계했습니다. 실제 두께는 테 모양·PD·편심·가공·제조사 설계에 따라 달라지며, AS→DAS 두께 차이는 굴절률 단계(1.60→1.74)보다 작고 <b>가장자리 평탄화·주변부 두께·비축 수차 보정</b>이 핵심 이점입니다.</p>
+        </div>
+      </details>
+
+    </aside>
+  </main>
+
+  <footer class="bar">
+    <div class="card card-as">
+      <div class="card-h"><span class="dot"></span>비구면 <b>AS</b><span class="sub">Aspheric</span></div>
+      <div class="metrics">
+        <div><i>중심두께 CT</i><span class="v"><b id="asCT">1.30</b><em>mm</em></span></div>
+        <div><i>가장자리 최대 ET</i><span class="v"><b id="asET">5.62</b><em>mm</em></span></div>
+        <div><i>앞면 돌출</i><span class="v"><b id="asFR">1.36</b><em>mm</em></span></div>
+      </div>
+    </div>
+    <div class="card card-das">
+      <div class="card-h"><span class="dot"></span>양면 비구면 <b>DAS</b><span class="sub">Double Aspheric</span></div>
+      <div class="metrics">
+        <div><i>중심두께 CT</i><span class="v"><b id="dasCT">1.30</b><em>mm</em></span></div>
+        <div><i>가장자리 최대 ET</i><span class="v"><b id="dasET">5.38</b><em>mm</em></span></div>
+        <div><i>앞면 돌출</i><span class="v"><b id="dasFR">0.82</b><em>mm</em></span></div>
+      </div>
+    </div>
+    <div class="card card-delta">
+      <div class="card-h"><span class="dot"></span>차이 <b>Δ = DAS − AS</b><span class="sub">음수(−) = DAS가 더 얇거나 평탄</span></div>
+      <div class="dgrid">
+        <div><i>가장자리 두께 Δ</i><span class="v"><b id="dET">−0.24 mm</b><em id="dETp">−4.3%</em></span></div>
+        <div><i>앞면 돌출 Δ</i><span class="v"><b id="dFR">−0.55 mm</b><em id="dFRp">−40%</em></span></div>
+        <div><i>중심두께 Δ</i><span class="v"><b id="dCT">0.00 mm</b></span></div>
+        <div><i>가장자리 곡률반경</i><span class="v"><b id="dR">269 → 448 mm</b></span></div>
+        <div><i>곡률 평탄도</i><span class="v"><b id="dRp">+66%</b></span></div>
+        <div><i>부피 Δ</i><span class="v"><b id="dV">−0.14 cm³</b><em id="dVp">−1.9%</em></span></div>
+      </div>
+      <div class="note"><b>비교용 추정값</b> — 실제 두께는 테 모양·PD·편심·가공 및 제조사 설계에 따라 달라집니다. AS→DAS 두께 차이는 굴절률 점프보다 작고, 가장자리 평탄화·주변부 두께·비축 수차 최적화가 실질적 이점입니다.</div>
+    </div>
+  </footer>
+
+</div>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+/* ══════════════════ 상태 ══════════════════ */
+const S = { sph: -6.00, cyl: -1.50, idx: '1.67', dia: 54, mode: 'side', mag: 1, view: 'diag', heat: false };
+const DEFAULT = { ...S };
+const CT_MIN = { '1.60': 1.50, '1.67': 1.30, '1.74': 1.20 };
+const ET_MIN = 1.00;
+const HX = { AS: 0x3b82f6, DAS: 0x10b981 };
+const CS = { AS: '#3b82f6', AS2: '#9cc4ff', DAS: '#10b981', DAS2: '#6fe3b7', GOLD: '#ffc857', RED: '#ff6b5a', INK: '#e9f0fb' };
+
+const VIEWS = {
+  diag:  { az: 0.62, el: 0.30, name: '대각 3D' },
+  side:  { az: 1.34, el: 0.10, name: '측면' },
+  top:   { az: -0.35, el: 1.05, name: '상단' },
+  front: { az: 0.00, el: 0.035, name: '정면' }
+};
+const SECTION_VIEW = { az: 1.10, el: 0.15 };
+
+/* ══════════════════ 광학 모델 ══════════════════
+   정점 곡률 c(1/mm) · 원뿔상수 k 를 쓰는 정확한 비구면 새그 식:
+     s(r) = c·r² / (1 + sqrt(1 − (1+k)·c²·r²))
+   - 앞면: BC(베이스커브) → c_f = 1000·BC / (n−1), k = k_f
+   - 뒤면: 같은 정점 굴곡력(처방 도수)을 맞추도록 c_b(θ) = c_f − F(θ)/(1000·(n−1)), k = k_b
+     F(θ) = SPH + CYL·sin²θ  (θ: 수평축 기준, CYL<0 이면 수직 쪽이 더 근시)
+   두께 분포: t(r,θ) = CT + s_b(r,θ) − s_f(r),   CT = CTmin(굴절률) 또는 ET 최소 1.0mm 보장값 */
+function sagSigned(r, c, k) {
+  if (!c) return 0;
+  const d = 1 - (1 + k) * c * c * r * r;
+  return c * r * r / (1 + Math.sqrt(Math.max(0.02, d)));
+}
+function designSpec(key) {
+  const minus = S.sph <= 0;
+  if (key === 'AS') return { BC: minus ? 2.50 : 6.00, kf: -0.30, kb: 0.00 };
+  return { BC: minus ? 1.50 : 5.50, kf: -0.50, kb: -1.00 };
+}
+function computeModel() {
+  const n = parseFloat(S.idx), a = S.dia / 2, sph = S.sph, cyl = S.cyl;
+  const F = th => sph + cyl * Math.sin(th) * Math.sin(th);
+  const out = {};
+  for (const key of ['AS', 'DAS']) {
+    const p = designSpec(key);
+    const cf = p.BC / (1000 * (n - 1));
+    const sf = r => sagSigned(r, cf, p.kf);
+    const cb = th => cf - F(th) / (1000 * (n - 1));
+    const sb = (r, th) => sagSigned(r, cb(th), p.kb);
+    /* 중심 두께 */
+    let need = -Infinity;
+    for (let i = 0; i <= 180; i += 3) {
+      const th = i * Math.PI / 180;
+      need = Math.max(need, sf(a) - sb(a, th));
+    }
+    const ct = sph > 0 ? Math.max(CT_MIN[S.idx], ET_MIN + need) : CT_MIN[S.idx];
+    /* 가장자리 두께 (최대·최소) */
+    let etMax = -Infinity, etMin = Infinity;
+    for (let i = 0; i < 360; i += 2) {
+      const th = i * Math.PI / 180;
+      const t = ct + sb(a, th) - sf(a);
+      if (t > etMax) etMax = t;
+      if (t < etMin) etMin = t;
+    }
+    /* 부피 적분 (cm³) */
+    let vol = 0;
+    const NR = 48, NT = 72;
+    for (let i = 1; i <= NR; i++) {
+      const r = a * (i - 0.5) / NR;
+      for (let j = 0; j < NT; j++) {
+        const th = (j + 0.5) * 2 * Math.PI / NT;
+        vol += (ct + sb(r, th) - sf(r)) * 2 * Math.PI * r * (a / NR) / NT;
+      }
+    }
+    vol /= 1000;
+    /* 앞면 가장자리 곡률반경 (자오선 방향, r=a) */
+    const h = Math.max(0.01, a * 0.002);
+    const z0 = sf(a), z1 = sf(a - h), z2 = sf(a - 2 * h);
+    const zp = (3 * z0 - 4 * z1 + z2) / (2 * h);
+    const zpp = (z0 - 2 * z1 + z2) / (h * h);
+    const Rrim = zpp > 1e-9 ? Math.pow(1 + zp * zp, 1.5) / zpp : 9999;
+    out[key] = { key, ct, et: etMax, etMin, front: sf(a), vol, Rrim, sf, sb, F, BC: p.BC, kf: p.kf, kb: p.kb };
+  }
+  return { AS: out.AS, DAS: out.DAS, a, n, sph, cyl };
+}
+
+let M = null;          /* 현재 계산 모델 */
+let DISP = {};         /* 화면용 형상 프로파일 (1× 실측 / 2× 차이 과장) */
+let tmax = 1, rzShift = 0;
+
+/* 2× 확대: AS를 기준으로 DAS의 차이(Δ)만 2배로 과장 — 수치 표시는 항상 실측 */
+function dispProfile(key) {
+  const X = M[key], A = M.AS, G = S.mag;
+  const tTrue = (r, th) => X.ct + X.sb(r, th) - X.sf(r);
+  if (G === 1) {
+    return { zf: r => -X.sf(r), zb: (r, th) => -(X.ct + X.sb(r, th)), t: tTrue };
+  }
+  const mix = (x, a) => a + G * (x - a);
+  const zf = r => -Math.max(0.03, mix(X.sf(r), A.sf(r)));
+  const t = (r, th) => Math.max(0.35, mix(tTrue(r, th), A.ct + A.sb(r, th) - A.sf(r)));
+  return { zf, zb: (r, th) => zf(r) - t(r, th), t };
+}
+
+/* ══════════════════ 두께 히트맵 ══════════════════ */
+const HEAT_STOPS = [[0.00, 0x1f4bff], [0.16, 0x1e8bff], [0.34, 0x1fd6c9], [0.52, 0x9ede3c], [0.68, 0xffd62e], [0.84, 0xff9a2b], [1.00, 0xff2f36]];
+let HEAT_LUT = null;
+function heatLUT() {
+  if (HEAT_LUT) return HEAT_LUT;
+  const lut = new Float32Array(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const k = i / 255;
+    let j = 0;
+    while (j < HEAT_STOPS.length - 2 && k > HEAT_STOPS[j + 1][0]) j++;
+    const p0 = HEAT_STOPS[j][0], p1 = HEAT_STOPS[j + 1][0];
+    const f = Math.min(1, Math.max(0, (k - p0) / ((p1 - p0) || 1)));
+    const c0 = HEAT_STOPS[j][1], c1 = HEAT_STOPS[j + 1][1];
+    const r0 = (c0 >> 16 & 255) / 255, g0 = (c0 >> 8 & 255) / 255, b0 = (c0 & 255) / 255;
+    const r1 = (c1 >> 16 & 255) / 255, g1 = (c1 >> 8 & 255) / 255, b1 = (c1 & 255) / 255;
+    lut[i * 3] = r0 + (r1 - r0) * f;
+    lut[i * 3 + 1] = g0 + (g1 - g0) * f;
+    lut[i * 3 + 2] = b0 + (b1 - b0) * f;
+  }
+  HEAT_LUT = lut;
+  return lut;
+}
+function heatDomain() {
+  let lo = Infinity, hi = 0;
+  for (const k of ['AS', 'DAS']) { lo = Math.min(lo, M[k].ct); hi = Math.max(hi, M[k].et); }
+  lo = Math.max(0.5, Math.floor(lo * 10) / 10);
+  hi = Math.min(24, Math.ceil(hi * 10) / 10);
+  if (hi - lo < 0.6) hi = lo + 0.6;
+  return { lo, hi };
+}
+function paintCol(colArr, vi, th, dom) {
+  const L = heatLUT(), span = dom.hi - dom.lo;
+  let ci = Math.round(((th - dom.lo) / span) * 255);
+  ci = ci < 0 ? 0 : (ci > 255 ? 255 : ci);
+  ci *= 3;
+  colArr[vi * 3] = L[ci]; colArr[vi * 3 + 1] = L[ci + 1]; colArr[vi * 3 + 2] = L[ci + 2];
+}
+
+/* ══════════════════ Three.js ══════════════════ */
+let THREE = null, renderer = null, scene = null, camera = null, root = null;
+const stage = $('#stage'), annSvg = $('#ann');
+let dirty = true, needRebuild = true, booted = false;
+const rot = { az: VIEWS.diag.az, el: VIEWS.diag.el };
+const rotT = { az: VIEWS.diag.az, el: VIEWS.diag.el };
+let easing = false, zoom = 1, zoomT = 1, baseDist = 400;
+const EL_MIN = -0.45, EL_MAX = 1.22;
+const MAT = {};
+const R_RINGS = 26, R_SEG = 128, H_SEG = 72, NS_CUT = 72;
+const XOFF = 0.06;       /* 단면 모드에서 두 절반 렌즈의 x 오프셋(mm) — 겹침 방지 */
+
+async function boot() {
+  if (booted) return;
+  booted = true;
+  try {
+    THREE = await import('./vendor/three.module.min.js');
+  } catch (e1) {
+    try {
+      THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
+    } catch (e2) {
+      $('#load').innerHTML = '<span>3D 엔진을 불러오지 못했습니다.<br>인터넷 연결을 확인한 뒤 새로고침해 주세요.</span>';
+      return;
+    }
+  }
+  try { init(); } catch (err) {
+    console.error(err);
+    $('#load').innerHTML = '<span>이 브라우저에서는 3D 화면을 열 수 없습니다.</span>';
+  }
+}
+
+function makeEnv(r) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 0, 256);
+  grd.addColorStop(0, '#0b1a33'); grd.addColorStop(0.42, '#1a3a63');
+  grd.addColorStop(0.52, '#0a1628'); grd.addColorStop(1, '#04080f');
+  g.fillStyle = grd; g.fillRect(0, 0, 512, 256);
+  const blob = (x, y, rx, ry, a) => {
+    const rg = g.createRadialGradient(x, y, 0, x, y, Math.max(rx, ry));
+    rg.addColorStop(0, `rgba(255,255,255,${a})`); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.save(); g.translate(x, y); g.scale(rx / Math.max(rx, ry), ry / Math.max(rx, ry)); g.translate(-x, -y);
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, Math.max(rx, ry), 0, Math.PI * 2); g.fill(); g.restore();
+  };
+  blob(96, 54, 130, 62, 0.98);
+  blob(392, 66, 92, 50, 0.62);
+  blob(250, 196, 190, 58, 0.20);
+  blob(20, 140, 70, 90, 0.16);
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(r);
+  const env = pm.fromEquirectangular(tex).texture;
+  pm.dispose(); tex.dispose();
+  return env;
+}
+
+function initMats() {
+  const glass = hex => new THREE.MeshPhysicalMaterial({
+    color: hex, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.30, depthWrite: false,
+    clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.6, side: THREE.DoubleSide, ior: 1.6, reflectivity: 0.6
+  });
+  const edge = hex => new THREE.MeshPhysicalMaterial({
+    color: hex, metalness: 0, roughness: 0.13, transparent: true, opacity: 0.64, depthWrite: false,
+    clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.5, emissive: new THREE.Color(hex),
+    emissiveIntensity: 0.06, side: THREE.DoubleSide, ior: 1.6
+  });
+  MAT.glassAS = glass(HX.AS); MAT.edgeAS = edge(HX.AS);
+  MAT.glassDAS = glass(HX.DAS); MAT.edgeDAS = edge(HX.DAS);
+  MAT.heat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.10, roughness: 0.36, envMapIntensity: 0.72, side: THREE.DoubleSide });
+  MAT.heatCut = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.05, roughness: 0.40, envMapIntensity: 0.72, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false });
+  MAT.cutAS = new THREE.MeshPhysicalMaterial({ color: HX.AS, metalness: 0, roughness: 0.18, transparent: true, opacity: 0.24, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.0, emissive: new THREE.Color(HX.AS), emissiveIntensity: 0.10, side: THREE.DoubleSide });
+  MAT.cutDAS = new THREE.MeshPhysicalMaterial({ color: HX.DAS, metalness: 0, roughness: 0.18, transparent: true, opacity: 0.30, depthWrite: false, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 1.0, emissive: new THREE.Color(HX.DAS), emissiveIntensity: 0.10, side: THREE.DoubleSide });
+  MAT.tubeAS = new THREE.MeshBasicMaterial({ color: 0x6ea8ff, toneMapped: false });
+  MAT.tubeDAS = new THREE.MeshBasicMaterial({ color: 0x34d8a3, toneMapped: false });
+  MAT.ribFront = new THREE.MeshBasicMaterial({ color: 0xffc857, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false });
+  MAT.ribBack = new THREE.MeshBasicMaterial({ color: 0xff6b5a, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false });
+  for (const k in MAT) MAT[k].userData.shared = true;
+}
+
+function init() {
+  const canvas = $('#gl');
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault(), false);
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+
+  scene = new THREE.Scene();
+  scene.environment = makeEnv(renderer);
+
+  camera = new THREE.PerspectiveCamera(26, 1, 0.5, 4000);
+  root = new THREE.Group();
+  scene.add(root);
+
+  scene.add(new THREE.HemisphereLight(0x93b8ff, 0x050a14, 0.8));
+  const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(70, 120, 160); scene.add(key);
+  const fill = new THREE.DirectionalLight(0x86b8ff, 1.35); fill.position.set(-160, 10, 90); scene.add(fill);
+  const rimA = new THREE.DirectionalLight(0x59c8ff, 2.4); rimA.position.set(-70, 80, -150); scene.add(rimA);
+  const rimB = new THREE.DirectionalLight(0xffb782, 1.2); rimB.position.set(110, -50, -130); scene.add(rimB);
+  const top = new THREE.DirectionalLight(0xffffff, 1.1); top.position.set(0, 200, 20); scene.add(top);
+
+  initMats();
+  bindInput(canvas);
+  buildScene();
+  resize();
+
+  const ro = new ResizeObserver(() => { resize(); dirty = true; });
+  ro.observe(stage);
+
+  paintRange($('#sph')); paintRange($('#cyl')); paintRange($('#dia'));
+  $('#load').classList.add('is-off');
+
+  last = performance.now();
+  requestAnimationFrame(loop);
+}
+
+/* ══════════════════ 지오메트리 ══════════════════ */
+
+/* 닫힌 직선 폴리라인 커브 — 모서리가 날카롭게 유지됨 (THREE 로드 후 생성) */
+let PolyCurve = null;
+function makePolyCurve(pts) {
+  if (!PolyCurve) {
+    PolyCurve = class extends THREE.Curve {
+      constructor(pts) { super(); this.pts = pts; this.n = pts.length; }
+      getPoint(t, target = new THREE.Vector3()) {
+        const N = this.n;
+        let s = ((t % 1) + 1) % 1 * N;
+        const i = Math.floor(s) % N, f = s - Math.floor(s);
+        const a = this.pts[i], b = this.pts[(i + 1) % N];
+        return target.set(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, a.z + (b.z - a.z) * f);
+      }
+    };
+  }
+  return new PolyCurve(pts);
+}
+
+/* ── 원형 전체 렌즈 ── */
+function makeFullLensGeo() {
+  const FC = 1 + R_RINGS * (R_SEG + 1);
+  const pos = new Float32Array(FC * 2 * 3), col = new Float32Array(FC * 2 * 3);
+  const idx = [];
+  const ring = (r, j) => 1 + (r - 1) * (R_SEG + 1) + j, B = FC;
+  for (let j = 0; j < R_SEG; j++) { const a = ring(1, j), b = ring(1, j + 1); idx.push(0, a, b); idx.push(B, B + b, B + a); }
+  for (let r = 1; r < R_RINGS; r++) for (let j = 0; j < R_SEG; j++) {
+    const v00 = ring(r, j), v01 = ring(r, j + 1), v10 = ring(r + 1, j), v11 = ring(r + 1, j + 1);
+    idx.push(v00, v10, v11, v00, v11, v01);
+    idx.push(B + v00, B + v11, B + v10, B + v00, B + v01, B + v11);
+  }
+  const iFront = idx.length;
+  for (let j = 0; j < R_SEG; j++) {
+    const fA = ring(R_RINGS, j), fB = ring(R_RINGS, j + 1);
+    idx.push(fA, B + fA, B + fB, fA, B + fB, fB);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setIndex(idx);
+  geo.addGroup(0, iFront, 0);
+  geo.addGroup(iFront, idx.length - iFront, 1);
+  return { geo, FC };
+}
+
+function writeFullLens(L, key) {
+  const D = DISP[key], X = M[key], a = M.a, FC = L.FC;
+  const pos = L.geo.attributes.position.array, col = L.geo.attributes.color.array;
+  const dom = heatDomain();
+  const setV = (i, r, th) => {
+    const x = r * Math.cos(th), y = r * Math.sin(th);
+    pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = D.zf(r);
+    pos[(FC + i) * 3] = x; pos[(FC + i) * 3 + 1] = y; pos[(FC + i) * 3 + 2] = D.zb(r, th);
+    const thk = X.ct + X.sb(r, th) - X.sf(r);
+    paintCol(col, i, thk, dom); paintCol(col, FC + i, thk, dom);
+  };
+  setV(0, 0, 0);
+  for (let r = 1; r <= R_RINGS; r++) {
+    const rr = a * r / R_RINGS;
+    for (let j = 0; j <= R_SEG; j++) {
+      const th = (j % R_SEG) / R_SEG * Math.PI * 2;
+      setV(1 + (r - 1) * (R_SEG + 1) + j, rr, th);
+    }
+  }
+  L.geo.attributes.position.needsUpdate = true;
+  L.geo.attributes.color.needsUpdate = true;
+  L.geo.computeVertexNormals();
+  const nrm = L.geo.attributes.normal.array;
+  for (let r = 1; r <= R_RINGS; r++) {
+    const v0 = 1 + (r - 1) * (R_SEG + 1), v1 = v0 + R_SEG;
+    for (const base of [0, FC]) {
+      const n0 = (base + v0) * 3, n1 = (base + v1) * 3;
+      nrm[n1] = nrm[n0]; nrm[n1 + 1] = nrm[n0 + 1]; nrm[n1 + 2] = nrm[n0 + 2];
+    }
+  }
+  L.geo.attributes.normal.needsUpdate = true;
+  L.geo.computeBoundingSphere();
+}
+
+/* ── 반쪽 렌즈 (단면 모드: x ≥ 0, 절단면 x = 0) ── */
+function makeHalfLensGeo() {
+  const HC = 1 + R_RINGS * (H_SEG + 1);
+  const pos = new Float32Array(HC * 2 * 3), col = new Float32Array(HC * 2 * 3);
+  const idx = [];
+  const ring = (r, j) => 1 + (r - 1) * (H_SEG + 1) + j, B = HC;
+  for (let j = 0; j < H_SEG; j++) { const a = ring(1, j), b = ring(1, j + 1); idx.push(0, b, a); idx.push(B, B + a, B + b); }
+  for (let r = 1; r < R_RINGS; r++) for (let j = 0; j < H_SEG; j++) {
+    const v00 = ring(r, j), v01 = ring(r, j + 1), v10 = ring(r + 1, j), v11 = ring(r + 1, j + 1);
+    idx.push(v00, v11, v10, v00, v01, v11);
+    idx.push(B + v00, B + v10, B + v11, B + v00, B + v11, B + v01);
+  }
+  const iFront = idx.length;
+  for (let j = 0; j < H_SEG; j++) {
+    const fA = ring(R_RINGS, j), fB = ring(R_RINGS, j + 1);
+    idx.push(fA, B + fB, B + fA, fA, fB, B + fB);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setIndex(idx);
+  geo.addGroup(0, iFront, 0);
+  geo.addGroup(iFront, idx.length - iFront, 1);
+  return { geo, FC: HC };
+}
+
+function writeHalfLens(L, key) {
+  const D = DISP[key], X = M[key], a = M.a, FC = L.FC;
+  const pos = L.geo.attributes.position.array, col = L.geo.attributes.color.array;
+  const dom = heatDomain();
+  const setV = (i, r, phi) => {
+    const x = r * Math.cos(phi), y = r * Math.sin(phi);
+    pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = D.zf(r);
+    pos[(FC + i) * 3] = x; pos[(FC + i) * 3 + 1] = y; pos[(FC + i) * 3 + 2] = D.zb(r, phi);
+    const thk = X.ct + X.sb(r, phi) - X.sf(r);
+    paintCol(col, i, thk, dom); paintCol(col, FC + i, thk, dom);
+  };
+  setV(0, 0, 0);
+  for (let r = 1; r <= R_RINGS; r++) {
+    const rr = a * r / R_RINGS;
+    for (let j = 0; j <= H_SEG; j++) {
+      const phi = -Math.PI / 2 + Math.PI * j / H_SEG;
+      setV(1 + (r - 1) * (H_SEG + 1) + j, rr, phi);
+    }
+  }
+  L.geo.attributes.position.needsUpdate = true;
+  L.geo.attributes.color.needsUpdate = true;
+  L.geo.computeVertexNormals();
+  L.geo.computeBoundingSphere();
+}
+
+/* ── 절단면 채움 (x = 0 평면, y: −a → +a) ── */
+function makeCutFaceGeo() {
+  const n = NS_CUT, N = n + 1;
+  const pos = new Float32Array(N * 2 * 3), col = new Float32Array(N * 2 * 3);
+  const idx = [];
+  for (let i = 0; i < n; i++) {
+    const f0 = i, f1 = i + 1, b0 = N + i, b1 = N + i + 1;
+    idx.push(f0, f1, b1, f0, b1, b0);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setIndex(idx);
+  return { geo, n };
+}
+function writeCutFace(L, key) {
+  const n = L.n, N = n + 1, a = M.a, D = DISP[key], X = M[key];
+  const pos = L.geo.attributes.position.array, col = L.geo.attributes.color.array;
+  const dom = heatDomain();
+  for (let i = 0; i <= n; i++) {
+    const y = -a + 2 * a * i / n, r = Math.abs(y);
+    const zf = D.zf(r), zb = D.zb(r, Math.PI / 2);
+    pos[i * 3] = 0; pos[i * 3 + 1] = y; pos[i * 3 + 2] = zf;
+    const bi = N + i;
+    pos[bi * 3] = 0; pos[bi * 3 + 1] = y; pos[bi * 3 + 2] = zb;
+    const thk = X.ct + X.sb(r, Math.PI / 2) - X.sf(r);
+    paintCol(col, i, thk, dom); paintCol(col, bi, thk, dom);
+  }
+  L.geo.attributes.position.needsUpdate = true;
+  L.geo.attributes.color.needsUpdate = true;
+  L.geo.computeVertexNormals();
+  L.geo.computeBoundingSphere();
+}
+
+/* ── 수직 자오선 프로파일 루프 (전체 렌즈 라인 / 단면 절단면 윤곽 공용) ── */
+function makeProfileLoop(key) {
+  const a = M.a, D = DISP[key], pts = [];
+  const NF = 56;
+  for (let i = 0; i <= NF; i++) { const y = -a + 2 * a * i / NF; pts.push(new THREE.Vector3(0, y, D.zf(Math.abs(y)))); }
+  const ztf = D.zf(a), ztb = D.zb(a, Math.PI / 2);
+  for (let k = 1; k < 4; k++) pts.push(new THREE.Vector3(0, a, ztf + (ztb - ztf) * k / 4));
+  for (let i = NF - 1; i >= 0; i--) { const y = -a + 2 * a * i / NF; pts.push(new THREE.Vector3(0, y, D.zb(Math.abs(y), Math.PI / 2))); }
+  const zbf = D.zf(-a), zbb = D.zb(a, Math.PI / 2);
+  for (let k = 1; k < 4; k++) pts.push(new THREE.Vector3(0, -a, zbb + (zbf - zbb) * k / 4));
+  const curve = makePolyCurve(pts);
+  const geo = new THREE.TubeGeometry(curve, 420, 0.17, 6, true);
+  const mesh = new THREE.Mesh(geo, MAT['tube' + key]);
+  mesh.renderOrder = 6;
+  return mesh;
+}
+
+/* ── 겹쳐 보기: 가장자리 림 사이 띠 (앞면 = 금색 / 뒤면 = 빨강) ── */
+function makeRimRibbon(kind) {
+  const SEG = 128, a = M.a, A = DISP.AS, D = DISP.DAS;
+  const pos = new Float32Array((SEG + 1) * 2 * 3), idx = [];
+  for (let i = 0; i <= SEG; i++) {
+    const th = i / SEG * Math.PI * 2, x = a * Math.cos(th), y = a * Math.sin(th);
+    let zA, zD;
+    if (kind === 'front') { zA = A.zf(a); zD = D.zf(a); }
+    else { zA = A.zb(a, th); zD = D.zb(a, th); }
+    pos[i * 6] = x; pos[i * 6 + 1] = y; pos[i * 6 + 2] = zA;
+    pos[i * 6 + 3] = x; pos[i * 6 + 4] = y; pos[i * 6 + 5] = zD;
+  }
+  for (let i = 0; i < SEG; i++) {
+    const a0 = 2 * i, a1 = 2 * i + 1, b0 = 2 * i + 2, b1 = 2 * i + 3;
+    idx.push(a0, a1, b1, a0, b1, b0);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, kind === 'front' ? MAT.ribFront : MAT.ribBack);
+  mesh.renderOrder = 5;
+  return mesh;
+}
+
+/* ── 단면: AS ↔ DAS 프로파일 사이 차이 띠 (x = ±XOFF) ── */
+function makeSectionRibbon(kind) {
+  const n = NS_CUT, N = n + 1, a = M.a, A = DISP.AS, D = DISP.DAS;
+  const pos = new Float32Array(N * 2 * 3), idx = [];
+  for (let i = 0; i <= n; i++) {
+    const y = -a + 2 * a * i / n, r = Math.abs(y);
+    let zA, zD;
+    if (kind === 'front') { zA = A.zf(r); zD = D.zf(r); }
+    else { zA = A.zb(r, Math.PI / 2); zD = D.zb(r, Math.PI / 2); }
+    pos[i * 6] = XOFF; pos[i * 6 + 1] = y; pos[i * 6 + 2] = zA;
+    pos[i * 6 + 3] = -XOFF; pos[i * 6 + 4] = y; pos[i * 6 + 5] = zD;
+  }
+  for (let i = 0; i < n; i++) {
+    const a0 = 2 * i, a1 = 2 * i + 1, b0 = 2 * i + 2, b1 = 2 * i + 3;
+    idx.push(a0, a1, b1, a0, b1, b0);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, kind === 'front' ? MAT.ribFront : MAT.ribBack);
+  mesh.renderOrder = 4;
+  return mesh;
+}
+
+/* ── 재질 선택 ── */
+function lensMats(key) {
+  if (S.mode === 'overlay') {
+    MAT.glassAS.opacity = 0.05; MAT.edgeAS.opacity = 0.62;
+    MAT.glassDAS.opacity = 0.58; MAT.edgeDAS.opacity = 0.84;
+  } else if (S.mode === 'section') {
+    MAT.glassAS.opacity = 0.055; MAT.edgeAS.opacity = 0.22;
+    MAT.glassDAS.opacity = 0.07; MAT.edgeDAS.opacity = 0.24;
+  } else {
+    MAT.glassAS.opacity = 0.30; MAT.edgeAS.opacity = 0.64;
+    MAT.glassDAS.opacity = 0.30; MAT.edgeDAS.opacity = 0.64;
+  }
+  if (S.heat) return [MAT.heat, MAT.heat];
+  return [MAT['glass' + key], MAT['edge' + key]];
+}
+
+function disposeTree(obj) {
+  obj.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      const arr = Array.isArray(o.material) ? o.material : [o.material];
+      arr.forEach(m => { if (m && !m.userData.shared) m.dispose(); });
+    }
+  });
+}
+
+/* ══════════════════ 씬 구성 ══════════════════ */
+function buildScene() {
+  if (!THREE || !root) return;
+  for (let i = root.children.length - 1; i >= 0; i--) {
+    const c = root.children[i];
+    root.remove(c);
+    disposeTree(c);
+  }
+  M = computeModel();
+  DISP = { AS: dispProfile('AS'), DAS: dispProfile('DAS') };
+
+  tmax = 0;
+  for (const k of ['AS', 'DAS']) {
+    tmax = Math.max(tmax, DISP[k].t(0, 0), DISP[k].t(M.a, Math.PI / 2), DISP[k].t(M.a, 0));
+  }
+  rzShift = tmax / 2;
+
+  if (S.mode === 'side') buildSide();
+  else if (S.mode === 'overlay') buildOverlay();
+  else buildSection();
+
+  computeBaseDist();
+  syncUI();
+  dirty = true;
+}
+
+function buildSide() {
+  const a = M.a, cx = a + 5.5;
+  for (const key of ['AS', 'DAS']) {
+    const g = new THREE.Group();
+    g.position.x = key === 'AS' ? -cx : cx;
+    const L = makeFullLensGeo();
+    writeFullLens(L, key);
+    const [gm, em] = lensMats(key);
+    const mesh = new THREE.Mesh(L.geo, [gm, em]);
+    mesh.renderOrder = 1;
+    g.add(mesh);
+    g.add(makeProfileLoop(key));
+    root.add(g);
+  }
+}
+
+function buildOverlay() {
+  for (const key of ['DAS', 'AS']) {
+    const L = makeFullLensGeo();
+    writeFullLens(L, key);
+    const [gm, em] = lensMats(key);
+    const mesh = new THREE.Mesh(L.geo, [gm, em]);
+    mesh.renderOrder = key === 'DAS' ? 1 : 2;
+    root.add(mesh);
+    root.add(makeProfileLoop(key));
+  }
+  root.add(makeRimRibbon('front'));
+  root.add(makeRimRibbon('back'));
+}
+
+function buildSection() {
+  for (const key of ['AS', 'DAS']) {
+    const g = new THREE.Group();
+    g.position.x = key === 'AS' ? XOFF : -XOFF;
+    const H = makeHalfLensGeo();
+    writeHalfLens(H, key);
+    const [gm, em] = lensMats(key);
+    const body = new THREE.Mesh(H.geo, [gm, em]);
+    body.renderOrder = 1;
+    g.add(body);
+
+    const C = makeCutFaceGeo();
+    writeCutFace(C, key);
+    const cm = S.heat ? MAT.heatCut : MAT['cut' + key];
+    const cut = new THREE.Mesh(C.geo, cm);
+    cut.renderOrder = 2;
+    g.add(cut);
+
+    g.add(makeProfileLoop(key));
+    root.add(g);
+  }
+  root.add(makeSectionRibbon('front'));
+  root.add(makeSectionRibbon('back'));
+}
+
+/* ══════════════════ 카메라 · 리사이즈 ══════════════════ */
+function computeBaseDist() {
+  if (!camera || !M) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  const D = S.dia;
+  let needW, needH;
+  if (S.mode === 'side') { needW = 2 * D + 36; needH = D + 34; }
+  else if (S.mode === 'overlay') { needW = D + 28; needH = D + 12; }
+  else { needW = D + 24; needH = D + 12; }
+  const aspect = w / h, tan = Math.tan(camera.fov * Math.PI / 360);
+  baseDist = Math.max(needH / (2 * tan), needW / (2 * tan * aspect)) * 1.04;
+}
+function resize() {
+  if (!renderer || !camera) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  computeBaseDist();
+  dirty = true;
+}
+
+/* ══════════════════ 애노테이션 (SVG) ══════════════════ */
+const fmt2 = v => (Math.round(v * 100) / 100).toFixed(2);
+const fmtPow = v => (Math.abs(v) < 0.005 ? '0.00' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2));
+const signed2 = v => (Math.abs(v) < 0.005 ? '0.00' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2));
+const pctStr = v => (Math.abs(v) < 0.05 ? '0.0' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1)) + '%';
+
+function projP(x, y, z) {
+  const v = new THREE.Vector3(x, y, z);
+  root.localToWorld(v);
+  v.project(camera);
+  const w = stage.clientWidth, h = stage.clientHeight;
+  return [(v.x * 0.5 + 0.5) * w, (-v.y * 0.5 + 0.5) * h];
+}
+function svgText(x, y, str, color, o = {}) {
+  const size = o.size || 12, anchor = o.anchor || 'middle', weight = o.weight || 800;
+  return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" style="paint-order:stroke;stroke:#04070d;stroke-width:5px;stroke-linejoin:round">${str}</text>`;
+}
+function svgBracket(p1, p2, color, width = 2.2) {
+  const dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.hypot(dx, dy) || 1;
+  const nx = -dy / L * 5.5, ny = dx / L * 5.5;
+  const tk = (p) => `<line x1="${(p[0] - nx).toFixed(1)}" y1="${(p[1] - ny).toFixed(1)}" x2="${(p[0] + nx).toFixed(1)}" y2="${(p[1] + ny).toFixed(1)}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+  return `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>` + tk(p1) + tk(p2);
+}
+
+function updateAnn() {
+  if (!THREE || !camera || !M) return;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  annSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  let s = '';
+  if (S.mode === 'side') {
+    const y = h - 58;
+    s += svgText(w * 0.27, y, `비구면 (AS) · 가장자리 최대 ET ${fmt2(M.AS.et)} mm`, CS.AS2, { size: 12.5 });
+    s += svgText(w * 0.73, y, `양면 비구면 (DAS) · 가장자리 최대 ET ${fmt2(M.DAS.et)} mm`, CS.DAS2, { size: 12.5 });
+  } else if (S.mode === 'section') {
+    const a = M.a, A = DISP.AS, D = DISP.DAS;
+    const aF = projP(XOFF, a, A.zf(a)), aB = projP(XOFF, a, A.zb(a, Math.PI / 2));
+    const dF = projP(-XOFF, a, D.zf(a)), dB = projP(-XOFF, a, D.zb(a, Math.PI / 2));
+    const cF = projP(XOFF, 0, A.zf(0)), cB = projP(XOFF, 0, A.zb(0, 0));
+    const y1 = 0.68 * a;
+    const fA1 = projP(XOFF, y1, A.zf(y1)), fD1 = projP(-XOFF, y1, D.zf(y1));
+    const y2 = -0.68 * a;
+    const bA1 = projP(XOFF, y2, A.zb(Math.abs(y2), Math.PI / 2)), bD1 = projP(-XOFF, y2, D.zb(Math.abs(y2), Math.PI / 2));
+    const allX = Math.max(aF[0], aB[0], dF[0], dB[0], cF[0], cB[0], fA1[0], fD1[0], bA1[0], bD1[0]);
+    const LX = allX + 30;
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const leader = (p, tx, ty, color) => `<path d="M${p[0].toFixed(1)} ${p[1].toFixed(1)} L${(tx - 12).toFixed(1)} ${ty.toFixed(1)} L${(tx - 2).toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.1" opacity=".55"/>`;
+    /* 가장자리 두께(상단) · 중심 두께 브래킷 */
+    s += svgBracket(aF, aB, CS.AS2, 2.4);
+    s += svgBracket(dF, dB, CS.DAS2, 2.4);
+    s += svgBracket(cF, cB, '#dfe9fb', 2.2);
+    const mAB = mid(aF, aB), mDB = mid(dF, dB), mC = mid(cF, cB), mF = mid(fA1, fD1), mB = mid(bA1, bD1);
+    s += leader(mAB, LX, mAB[1] - 16, CS.AS2) + svgText(LX, mAB[1] - 12, `AS ET ${fmt2(M.AS.et)} mm`, CS.AS2, { anchor: 'start', size: 12.5 });
+    s += leader(mDB, LX, mDB[1] + 18, CS.DAS2) + svgText(LX, mDB[1] + 22, `DAS ET ${fmt2(M.DAS.et)} mm`, CS.DAS2, { anchor: 'start', size: 12.5 });
+    const ctTxt = Math.abs(M.AS.ct - M.DAS.ct) < 0.005
+      ? `CT ${fmt2(M.AS.ct)} mm`
+      : `CT AS ${fmt2(M.AS.ct)} → DAS ${fmt2(M.DAS.ct)} mm`;
+    s += leader(mC, LX, mC[1] + 2, '#dfe9fb') + svgText(LX, mC[1] + 6, ctTxt, '#dfe9fb', { anchor: 'start', size: 12.5 });
+    const dFR = M.DAS.front - M.AS.front;
+    s += leader(mF, LX, mF[1] + 2, CS.GOLD) + svgText(LX, mF[1] + 6, `앞면 평탄 Δ ${signed2(dFR)} mm (${pctStr(dFR / M.AS.front * 100)})`, CS.GOLD, { anchor: 'start', size: 12.5 });
+    const dET = M.DAS.et - M.AS.et;
+    s += leader(mB, LX, mB[1] + 2, CS.RED) + svgText(LX, mB[1] + 6, `가장자리 두께 Δ ${signed2(dET)} mm (${pctStr(dET / M.AS.et * 100)})`, CS.RED, { anchor: 'start', size: 12.5 });
+  }
+  annSvg.innerHTML = s;
+}
+
+/* ══════════════════ 수치 바 · UI 동기화 ══════════════════ */
+function paintRange(el) {
+  if (!el) return;
+  const min = parseFloat(el.min), max = parseFloat(el.max);
+  const p = ((parseFloat(el.value) - min) / (max - min)) * 100;
+  el.style.setProperty('--p', Math.max(0, Math.min(100, p)).toFixed(1) + '%');
+}
+function updateBar() {
+  const A = M.AS, D = M.DAS;
+  $('#asCT').textContent = fmt2(A.ct); $('#asET').textContent = fmt2(A.et); $('#asFR').textContent = fmt2(A.front);
+  $('#dasCT').textContent = fmt2(D.ct); $('#dasET').textContent = fmt2(D.et); $('#dasFR').textContent = fmt2(D.front);
+  const dET = D.et - A.et, dFR = D.front - A.front, dCT = D.ct - A.ct, dV = D.vol - A.vol;
+  $('#dET').textContent = signed2(dET) + ' mm';
+  $('#dETp').textContent = pctStr(dET / A.et * 100);
+  $('#dFR').textContent = signed2(dFR) + ' mm';
+  $('#dFRp').textContent = pctStr(dFR / A.front * 100);
+  $('#dCT').textContent = signed2(dCT) + ' mm';
+  $('#dR').textContent = `${Math.round(A.Rrim)} → ${Math.round(D.Rrim)} mm`;
+  const rp = (D.Rrim / A.Rrim - 1) * 100;
+  $('#dRp').textContent = (rp >= 0 ? '+' : '−') + Math.abs(rp).toFixed(0) + '%';
+  $('#dV').textContent = signed2(dV) + ' cm³';
+  $('#dVp').textContent = pctStr(dV / A.vol * 100);
+  /* 히트맵 범례 */
+  const dom = heatDomain();
+  $('#hlLo').textContent = dom.lo.toFixed(1);
+  $('#hlHi').textContent = dom.hi.toFixed(1);
+}
+function updateDockModel() {
+  const a = designSpec('AS'), d = designSpec('DAS');
+  $('#asModel').innerHTML = `<b>비구면 AS</b> <span>Aspheric</span> — 앞면 BC <b>${a.BC.toFixed(2)} D</b> · k <b>${a.kf.toFixed(2)}</b> / 뒤면 k <b>${a.kb.toFixed(2)}</b> (구면·토릭)`;
+  $('#dasModel').innerHTML = `<b>양면 비구면 DAS</b> <span>Double Aspheric</span> — 앞면 BC <b>${d.BC.toFixed(2)} D</b> · k <b>${d.kf.toFixed(2)}</b> / 뒤면 k <b>${d.kb.toFixed(2)}</b> (비구면)`;
+}
+const MODE_NAMES = { side: '나란히 보기', overlay: '겹쳐 보기', section: '단면 슬라이스' };
+const DIFF_TXT = {
+  side: '수직 자오선 단면 라인',
+  overlay: '금색 = 앞면 평탄화 · 빨강 = 가장자리 두께 차이',
+  section: '금색 = 앞면 평탄화 · 빨강 = 뒤면 얇아짐'
+};
+function syncUI() {
+  $('#rxTag').textContent = `SPH ${fmtPow(S.sph)} · CYL ${fmtPow(S.cyl)} · ${S.idx} · Ø${S.dia} mm`;
+  const mt = $('#magTag');
+  mt.textContent = S.mag === 1 ? '1× 실측' : '2× 확대 · 차이 2배 과장(수치는 실측)';
+  mt.classList.toggle('is-x2', S.mag === 2);
+  $('#modeTag').textContent = MODE_NAMES[S.mode];
+  const curView = (S.mode === 'section' && S.view === 'section') ? '단면 시점' : VIEWS[S.view].name;
+  $('#viewTag').textContent = curView;
+  $('#legDiffTxt').textContent = DIFF_TXT[S.mode];
+  $('#heatLeg').hidden = !S.heat;
+  $('#heatBtn').setAttribute('aria-pressed', S.heat ? 'true' : 'false');
+  $('#sphVal').textContent = fmtPow(S.sph) + ' D';
+  $('#cylVal').textContent = fmtPow(S.cyl) + ' D';
+  $('#idxVal').textContent = S.idx;
+  $('#diaVal').textContent = S.dia + ' mm';
+  $$('#idxSeg button').forEach(b => b.classList.toggle('on', b.dataset.idx === S.idx));
+  $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  $$('#magSeg button').forEach(b => b.classList.toggle('on', Number(b.dataset.mag) === S.mag));
+  $$('#viewSeg button').forEach(b => b.classList.toggle('on', S.mode !== 'section' && b.dataset.view === S.view));
+  updateBar();
+  updateDockModel();
+}
+
+/* ══════════════════ 입력 ══════════════════ */
+function markDirty() { needRebuild = true; dirty = true; }
+
+function bindInput(canvas) {
+  /* 슬라이더 */
+  $('#sph').addEventListener('input', e => {
+    S.sph = Number(e.target.value);
+    paintRange(e.target); markDirty();
+  });
+  $('#cyl').addEventListener('input', e => {
+    S.cyl = Number(e.target.value);
+    paintRange(e.target); markDirty();
+  });
+  $('#dia').addEventListener('input', e => {
+    S.dia = Number(e.target.value);
+    paintRange(e.target); markDirty();
+  });
+  /* 굴절률 */
+  $$('#idxSeg button').forEach(b => b.addEventListener('click', () => {
+    S.idx = b.dataset.idx; markDirty();
+  }));
+  /* 보기 모드 */
+  $$('#modeSeg button').forEach(b => b.addEventListener('click', () => {
+    const m = b.dataset.mode;
+    if (S.mode === m) return;
+    S.mode = m;
+    zoomT = 1;
+    if (m === 'section') {
+      S.view = 'section';
+      rotT.az = SECTION_VIEW.az; rotT.el = SECTION_VIEW.el; easing = true;
+    } else if (S.view === 'section') {
+      S.view = 'diag';
+      rotT.az = VIEWS.diag.az; rotT.el = VIEWS.diag.el; easing = true;
+    }
+    markDirty();
+  }));
+  /* 배율 */
+  $$('#magSeg button').forEach(b => b.addEventListener('click', () => {
+    S.mag = Number(b.dataset.mag); markDirty();
+  }));
+  /* 시점 프리셋 */
+  $$('#viewSeg button').forEach(b => b.addEventListener('click', () => {
+    const v = VIEWS[b.dataset.view];
+    if (!v) return;
+    S.view = b.dataset.view;
+    let target = v.az;
+    while (target - rot.az > Math.PI) target -= Math.PI * 2;
+    while (rot.az - target > Math.PI) target += Math.PI * 2;
+    rotT.az = target; rotT.el = v.el; easing = true;
+    syncUI(); dirty = true;
+  }));
+  /* 히트맵 */
+  $('#heatBtn').addEventListener('click', () => {
+    S.heat = !S.heat;
+    markDirty();
+  });
+
+  /* 3D 조작: 드래그 회전 · 휠 확대 */
+  let dragging = false, lastX = 0, lastY = 0, pointers = new Map(), pinchD = 0, pinchZ = 1;
+  canvas.addEventListener('pointerdown', e => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) { dragging = true; easing = false; lastX = e.clientX; lastY = e.clientY; }
+    else if (pointers.size === 2) {
+      const [a, b] = Array.from(pointers.values());
+      pinchD = Math.hypot(a.x - b.x, a.y - b.y) || 1; pinchZ = zoom; dragging = false;
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size >= 2) {
+      const [a, b] = Array.from(pointers.values());
+      const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      zoomT = zoom = Math.max(0.4, Math.min(2.4, pinchZ * (pinchD / d)));
+      dirty = true; return;
+    }
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    rot.az += dx * 0.0062;
+    rot.el = Math.max(EL_MIN, Math.min(EL_MAX, rot.el + dy * 0.0062));
+    rotT.az = rot.az; rotT.el = rot.el;
+    if (S.mode !== 'section') S.view = S.view; /* 사용자 회전 — 프리셋 표시 해제 */
+    dirty = true;
+  });
+  const end = e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) dragging = false;
+    else if (pointers.size === 1) {
+      const p = Array.from(pointers.values())[0];
+      lastX = p.x; lastY = p.y; dragging = true;
+    }
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoomT = Math.max(0.4, Math.min(2.4, zoomT * (1 + Math.sign(e.deltaY) * 0.09)));
+    dirty = true;
+  }, { passive: false });
+
+  /* 키보드 */
+  window.addEventListener('keydown', e => {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft') { rotT.az -= 0.12; easing = true; dirty = true; }
+    if (e.key === 'ArrowRight') { rotT.az += 0.12; easing = true; dirty = true; }
+    if (e.key === 'ArrowUp') { rotT.el = Math.min(EL_MAX, rotT.el + 0.08); easing = true; dirty = true; }
+    if (e.key === 'ArrowDown') { rotT.el = Math.max(EL_MIN, rotT.el - 0.08); easing = true; dirty = true; }
+  });
+}
+
+/* ══════════════════ 루프 ══════════════════ */
+let last = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+  last = now;
+
+  if (needRebuild) { needRebuild = false; buildScene(); }
+
+  if (easing) {
+    const f = 1 - Math.exp(-dt * 8.2);
+    rot.az += (rotT.az - rot.az) * f;
+    rot.el += (rotT.el - rot.el) * f;
+    if (Math.abs(rotT.az - rot.az) < 0.002 && Math.abs(rotT.el - rot.el) < 0.001) {
+      rot.az = rotT.az; rot.el = rotT.el; easing = false;
+    }
+    dirty = true;
+  }
+  if (Math.abs(zoomT - zoom) > 0.0006) {
+    zoom += (zoomT - zoom) * (1 - Math.exp(-dt * 10));
+    dirty = true;
+  }
+  if (root) { root.rotation.y = rot.az; root.position.z = rzShift; }
+  if (camera) {
+    const d = baseDist * zoom;
+    camera.position.set(0, Math.sin(rot.el) * d, Math.cos(rot.el) * d);
+    camera.lookAt(0, 0, 0);
+  }
+  if (dirty && renderer) {
+    renderer.render(scene, camera);
+    updateAnn();
+    dirty = false;
+  }
+}
+
+/* ══════════════════ 시작 ══════════════════ */
+paintRange($('#sph')); paintRange($('#cyl')); paintRange($('#dia'));
+boot();
+/* 테스트·검증용 핸들 */
+window.__SV_AS_DAS__ = {
+  state: S,
+  get model() { return M; },
+  set(partial) {
+    Object.assign(S, partial);
+    const el = $('#sph'); el.value = String(S.sph); paintRange(el);
+    const cy = $('#cyl'); cy.value = String(S.cyl); paintRange(cy);
+    const di = $('#dia'); di.value = String(S.dia); paintRange(di);
+    markDirty();
+    return true;
+  }
+};
+</script>
+</body>
+</html>
