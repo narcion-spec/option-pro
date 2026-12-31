@@ -30,7 +30,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 b,strong{font-weight:800}
 [hidden]{display:none!important}
 
-#app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+#app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
 
 /* ───────── 헤더 ───────── */
 .hd{
@@ -166,8 +166,6 @@ input[type=range]::-webkit-slider-thumb{
   box-shadow:0 0 0 3px rgba(59,130,246,.2),0 2px 6px rgba(0,0,0,.5);
 }
 input[type=range]#cyl{--fill:#7db1ff}
-input[type=range]#dia{--fill:#5fe3b4}
-input[type=range]#dia::-webkit-slider-thumb{border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.22),0 2px 6px rgba(0,0,0,.5)}
 
 .seg{display:grid;gap:4px;padding:4px;border-radius:11px;border:1px solid var(--line);background:rgba(7,13,24,.72)}
 .seg.c2{grid-template-columns:1fr 1fr}
@@ -202,50 +200,40 @@ input[type=range]#dia::-webkit-slider-thumb{border-color:#10b981;box-shadow:0 0 
 .grp-model .model-line span{color:var(--mut);font-weight:700}
 .model-note{margin:5px 0 0;font-size:10px;line-height:1.5;color:var(--mut);font-weight:600;letter-spacing:-.01em}
 .model-note b{color:#ffdc93;font-weight:800}
-
-/* ───────── 하단 계측 바 ───────── */
-.bar{
-  display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,.95fr) minmax(0,1.6fr);gap:9px;
-  padding:8px 13px 9px;border-top:1px solid var(--line);
-  background:linear-gradient(180deg,rgba(9,15,27,.96),rgba(4,8,15,.99));
-}
-.card{
-  min-width:0;border:1px solid var(--line);border-radius:13px;padding:7px 11px 8px;
-  background:linear-gradient(180deg,rgba(18,28,48,.72),rgba(9,16,29,.72));
-}
-.card-as{border-color:rgba(59,130,246,.4);box-shadow:inset 0 1px 0 rgba(125,177,255,.14)}
-.card-das{border-color:rgba(16,185,129,.4);box-shadow:inset 0 1px 0 rgba(95,227,180,.14)}
-.card-delta{border-color:rgba(255,200,87,.36);box-shadow:inset 0 1px 0 rgba(255,200,87,.12)}
-.card-h{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:var(--ink2);margin-bottom:4px;letter-spacing:.01em}
-.card-h .dot{width:8px;height:8px;border-radius:50%;flex:none}
-.card-as .card-h .dot{background:var(--as);box-shadow:0 0 8px rgba(59,130,246,.8)}
-.card-das .card-h .dot{background:var(--das);box-shadow:0 0 8px rgba(16,185,129,.8)}
-.card-delta .card-h .dot{background:var(--gold);box-shadow:0 0 8px rgba(255,200,87,.8)}
-.card-h .sub{color:var(--faint);font-weight:700;font-size:10px;margin-left:auto;letter-spacing:0}
-.card-h b{color:#fff}
-.metrics{display:flex;gap:18px;align-items:flex-start}
-.metrics > div{display:flex;flex-direction:column;gap:1px;min-width:0}
-.metrics i{font-style:normal;font-size:10px;color:var(--mut);font-weight:700;white-space:nowrap}
-.metrics .v{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
-.metrics b{font-size:15.5px;font-weight:800;color:#fff;letter-spacing:-.02em;line-height:1.12}
-.metrics em{font-style:normal;font-size:10.5px;color:var(--mut);font-weight:700}
-.card-as .metrics b{color:#cfe2ff}
-.card-das .metrics b{color:#c6f6e5}
-.card-delta .metrics b{color:#fff3d1}
-.card-delta .metrics em{color:#ffcf70}
-.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 14px}
-.dgrid > div{display:flex;flex-direction:column;gap:0;min-width:0}
-.dgrid i{font-style:normal;font-size:9.5px;color:var(--mut);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dgrid .v{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
-.dgrid b{font-size:12.5px;font-weight:800;color:#fff3d1;letter-spacing:-.02em;line-height:1.22}
-.dgrid em{font-style:normal;font-size:10px;color:#ffcf70;font-weight:800}
-.dgrid .pos b,.dgrid .pos em{color:#9cc4ff}
-.note{margin-top:4px;font-size:9px;line-height:1.4;color:var(--mut);font-weight:600}
-.note b{color:#ffdc93;font-weight:800}
+#edgeSlot{display:none}
 
 @media (max-width:1120px){
   .main{grid-template-columns:minmax(0,1fr) 300px}
   .hd-tags .pill.est{display:none}
+}
+
+/* ───────── 모바일: 3D 뷰포트 위 · 조작 도크 아래 (세로 스택) ───────── */
+@media (max-width:900px){
+  body{overflow-x:hidden;overflow-y:auto}
+  #app{height:auto;min-height:100vh;min-height:100dvh;grid-template-rows:auto auto}
+  .main{display:block}
+  .stage{height:min(56dvh,480px);min-height:320px}
+  .dock{border-left:0;border-top:1px solid var(--line);overflow:visible;padding:10px 11px 16px;gap:8px}
+  .hud.tl{left:10px;top:10px}
+  .hud.tr{right:10px;top:10px}
+  .rx{font-size:11px;height:25px;padding:0 9px}
+  .mag{height:22px;font-size:10px;padding:0 9px}
+  .mtag{height:25px;font-size:11px;padding:0 9px}
+  #edgeCard{left:10px;top:64px;width:min(250px,calc(100% - 20px))}
+  #edgeSlot{display:block;padding:10px 11px 0;background:#04070d}
+  #edgeSlot:empty{display:none}
+  #edgeSlot #edgeCard{position:static;left:auto;top:auto;width:100%;max-width:460px;margin:0 auto;padding:10px 12px 11px}
+  .leg{left:10px;bottom:9px;gap:9px;font-size:10px;padding:6px 9px;max-width:calc(100% - 20px)}
+  .heatleg{right:10px;bottom:9px;width:148px}
+  .hint{display:none}
+}
+@media (max-width:620px){
+  .hd{padding:8px 12px;gap:8px;align-items:flex-start;min-height:0}
+  .hd-kicker{font-size:8px;letter-spacing:.1em}
+  .hd h1{white-space:normal;font-size:14px;line-height:1.32}
+  .hd-tags{display:none}
+  .stage{height:min(54dvh,440px)}
+  #edgeCard{width:min(226px,calc(100% - 20px))}
 }
 </style>
 </head>
@@ -271,8 +259,8 @@ input[type=range]#dia::-webkit-slider-thumb{border-color:#10b981;box-shadow:0 0 
       <svg id="ann" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
 
       <div class="hud tl">
-        <div class="rx" id="rxTag">SPH −6.00 · CYL −1.50 · 1.67 · Ø54 mm</div>
-        <div class="mag" id="magTag">1× 실측</div>
+        <div class="rx" id="rxTag">SPH −6.00 · CYL −1.50 · 1.67 · Ø62 mm</div>
+        <div class="mag is-amp" id="magTag">형상 3× 확대 · 수치는 실측 mm</div>
       </div>
 
       <div id="edgeCard" hidden aria-hidden="true"></div>
@@ -296,6 +284,8 @@ input[type=range]#dia::-webkit-slider-thumb{border-color:#10b981;box-shadow:0 0 
 
       <div class="load" id="load"><span>3D 렌더러 준비 중…</span></div>
     </section>
+
+    <div id="edgeSlot"></div>
 
     <aside class="dock" id="dock">
 
@@ -321,11 +311,6 @@ input[type=range]#dia::-webkit-slider-thumb{border-color:#10b981;box-shadow:0 0 
           <button type="button" data-idx="1.67" class="on">1.67</button>
           <button type="button" data-idx="1.74">1.74</button>
         </div>
-        <div class="ctl" style="margin-top:6px">
-          <div class="row"><label for="dia">렌즈 지름</label><output id="diaVal">54 mm</output></div>
-          <input type="range" id="dia" min="48" max="62" step="1" value="54" aria-label="렌즈 지름">
-          <div class="ticks"><span>Ø48</span><span>Ø62 mm</span></div>
-        </div>
       </div>
 
       <div class="grp">
@@ -335,11 +320,6 @@ input[type=range]#dia::-webkit-slider-thumb{border-color:#10b981;box-shadow:0 0 
           <button type="button" data-mode="side" class="on">나란히</button>
           <button type="button" data-mode="overlay">겹쳐 보기</button>
           <button type="button" data-mode="section">단면</button>
-        </div>
-        <div class="seg c3" id="magSeg" role="group" aria-label="형상 강조 배율" style="margin-top:6px">
-          <button type="button" data-mag="1" class="on">1× 실측</button>
-          <button type="button" data-mag="3" class="gold">3× 강조</button>
-          <button type="button" data-mag="5" class="gold">5× 강조</button>
         </div>
         <div class="seg c4" id="viewSeg" role="group" aria-label="시점 프리셋" style="margin-top:6px">
           <button type="button" data-view="diag" class="on">대각 3D</button>
@@ -355,43 +335,12 @@ input[type=range]#dia::-webkit-slider-thumb{border-color:#10b981;box-shadow:0 0 
         <div class="model-body">
           <div class="model-line as" id="asModel"></div>
           <div class="model-line das" id="dasModel"></div>
-          <p class="model-note">두 렌즈 모두 <b>같은 처방 도수</b>(정점 굴곡력)로 맞춥니다 — 뒤면 정점 곡률로 도수를 맞추고 앞면 베이스커브·비구면 계수(k)만 다르게 설계했습니다. 실제 두께는 테 모양·PD·편심·가공·제조사 설계에 따라 달라지며, AS→DAS 두께 차이는 굴절률 단계(1.60→1.74)보다 작고 <b>가장자리 평탄화·주변부 두께·비축 수차 보정</b>이 핵심 이점입니다. <b>3×·5× 강조</b>는 형상 차이를 눈에 띄게 키운 표시일 뿐, 화면의 모든 mm 수치는 <b>실측 추정값</b> 그대로입니다.</p>
+          <p class="model-note">두 렌즈 모두 <b>같은 처방 도수</b>(정점 굴곡력)로 맞춥니다 — 뒤면 정점 곡률로 도수를 맞추고 앞면 베이스커브·비구면 계수(k)만 다르게 설계했습니다. 실제 두께는 테 모양·PD·편심·가공·제조사 설계에 따라 달라지며, AS→DAS 두께 차이는 굴절률 단계(1.60→1.74)보다 작고 <b>가장자리 평탄화·주변부 두께·비축 수차 보정</b>이 핵심 이점입니다. <b>형상 3× 강조</b>는 두 렌즈의 형상 차이를 눈에 띄게 키운 표시일 뿐, 화면의 모든 mm 수치는 <b>실측 추정값</b> 그대로입니다.</p>
         </div>
       </details>
 
     </aside>
   </main>
-
-  <footer class="bar">
-    <div class="card card-as">
-      <div class="card-h"><span class="dot"></span>비구면 <b>AS</b><span class="sub">Aspheric</span></div>
-      <div class="metrics">
-        <div><i>중심두께 CT</i><span class="v"><b id="asCT">1.30</b><em>mm</em></span></div>
-        <div><i>가장자리 최대 ET</i><span class="v"><b id="asET">5.62</b><em>mm</em></span></div>
-        <div><i>앞면 돌출</i><span class="v"><b id="asFR">1.36</b><em>mm</em></span></div>
-      </div>
-    </div>
-    <div class="card card-das">
-      <div class="card-h"><span class="dot"></span>양면 비구면 <b>DAS</b><span class="sub">Double Aspheric</span></div>
-      <div class="metrics">
-        <div><i>중심두께 CT</i><span class="v"><b id="dasCT">1.30</b><em>mm</em></span></div>
-        <div><i>가장자리 최대 ET</i><span class="v"><b id="dasET">5.38</b><em>mm</em></span></div>
-        <div><i>앞면 돌출</i><span class="v"><b id="dasFR">0.82</b><em>mm</em></span></div>
-      </div>
-    </div>
-    <div class="card card-delta">
-      <div class="card-h"><span class="dot"></span>차이 <b>Δ = DAS − AS</b><span class="sub">음수(−) = DAS가 더 얇거나 평탄</span></div>
-      <div class="dgrid">
-        <div><i>가장자리 두께 Δ</i><span class="v"><b id="dET">−0.24 mm</b><em id="dETp">−4.3%</em></span></div>
-        <div><i>앞면 돌출 Δ</i><span class="v"><b id="dFR">−0.55 mm</b><em id="dFRp">−40%</em></span></div>
-        <div><i>중심두께 Δ</i><span class="v"><b id="dCT">0.00 mm</b></span></div>
-        <div><i>가장자리 곡률반경</i><span class="v"><b id="dR">269 → 448 mm</b></span></div>
-        <div><i>곡률 평탄도</i><span class="v"><b id="dRp">+66%</b></span></div>
-        <div><i>부피 Δ</i><span class="v"><b id="dV">−0.14 cm³</b><em id="dVp">−1.9%</em></span></div>
-      </div>
-      <div class="note"><b>비교용 추정값</b> — 실제 두께는 테 모양·PD·편심·가공 및 제조사 설계에 따라 달라집니다. AS→DAS 두께 차이는 굴절률 점프보다 작고, 가장자리 평탄화·주변부 두께·비축 수차 최적화가 실질적 이점입니다.</div>
-    </div>
-  </footer>
 
 </div>
 
@@ -400,7 +349,9 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
 /* ══════════════════ 상태 ══════════════════ */
-const S = { sph: -6.00, cyl: -1.50, idx: '1.67', dia: 54, mode: 'side', mag: 1, view: 'diag', heat: false };
+const DIA_FIXED = 62;   /* 렌즈 지름은 항상 최대 Ø62 mm 고정 */
+const MAG_FIXED = 3;    /* 형상 강조는 항상 3× 고정 */
+const S = { sph: -6.00, cyl: -1.50, idx: '1.67', dia: DIA_FIXED, mode: 'side', mag: MAG_FIXED, view: 'diag', heat: false };
 const DEFAULT = { ...S };
 const CT_MIN = { '1.60': 1.50, '1.67': 1.30, '1.74': 1.20 };
 const ET_MIN = 1.00;
@@ -480,7 +431,7 @@ function computeModel() {
 }
 
 let M = null;          /* 현재 계산 모델 */
-let DISP = {};         /* 화면용 형상 프로파일 (1× 실측 / 3·5× 차이 강조) */
+let DISP = {};         /* 화면용 형상 프로파일 (형상 3× 차이 강조) */
 let tmax = 1, rzShift = 0;
 
 /* 강조 배율(G>1): 형상 차이만 G배로 과장 — 수치 표시는 항상 실측값
@@ -673,7 +624,7 @@ function init() {
   const ro = new ResizeObserver(() => { resize(); dirty = true; });
   ro.observe(stage);
 
-  paintRange($('#sph')); paintRange($('#cyl')); paintRange($('#dia'));
+  paintRange($('#sph')); paintRange($('#cyl'));
   $('#load').classList.add('is-off');
 
   last = performance.now();
@@ -1031,6 +982,8 @@ function computeBaseDist() {
   else { needW = D * 0.72; needH = D + 10; }
   const aspect = w / h, tan = Math.tan(camera.fov * Math.PI / 360);
   baseDist = Math.max(needH / (2 * tan), needW / (2 * tan * aspect)) * 1.04;
+  /* 좁은 화면의 단면 모드: 상단 HUD·하단 범례와 겹치지 않게 조금 더 멀리 */
+  if (S.mode === 'section' && w < 640) baseDist *= 1.22;
 }
 function resize() {
   if (!renderer || !camera) return;
@@ -1040,7 +993,19 @@ function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   computeBaseDist();
+  placeEdgeCard();
   dirty = true;
+}
+function placeEdgeCard() {
+  const card = $('#edgeCard'), slot = $('#edgeSlot');
+  if (!card || !slot) return;
+  const narrow = window.matchMedia('(max-width: 900px)').matches;
+  const inSlot = card.parentElement === slot;
+  if (narrow && S.mode === 'section') {
+    if (!inSlot) slot.appendChild(card);
+  } else if (inSlot) {
+    stage.appendChild(card);
+  }
 }
 
 /* ══════════════════ 애노테이션 (SVG) ══════════════════ */
@@ -1067,15 +1032,27 @@ function svgBracket(p1, p2, color, width = 2.2) {
   return `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>` + tk(p1) + tk(p2);
 }
 
+let _mctx = null;
+function estTextW(str, size) {
+  if (!_mctx) _mctx = document.createElement('canvas').getContext('2d');
+  _mctx.font = `800 ${size}px Verdana, Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+  return _mctx.measureText(str).width;
+}
 function updateAnn() {
   if (!THREE || !camera || !M) return;
   const w = stage.clientWidth, h = stage.clientHeight;
   annSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const narrow = w < 640;
   let s = '';
   if (S.mode === 'side') {
-    const y = h - 58;
-    s += svgText(w * 0.27, y, `비구면 (AS) · 가장자리 최대 ET ${fmt2(M.AS.et)} mm`, CS.AS2, { size: 12.5 });
-    s += svgText(w * 0.73, y, `양면 비구면 (DAS) · 가장자리 최대 ET ${fmt2(M.DAS.et)} mm`, CS.DAS2, { size: 12.5 });
+    if (narrow) {
+      s += svgText(w / 2, h - 86, `비구면 (AS) · 가장자리 최대 ET ${fmt2(M.AS.et)} mm`, CS.AS2, { size: 10.5 });
+      s += svgText(w / 2, h - 68, `양면 비구면 (DAS) · 가장자리 최대 ET ${fmt2(M.DAS.et)} mm`, CS.DAS2, { size: 10.5 });
+    } else {
+      const y = h - 58;
+      s += svgText(w * 0.27, y, `비구면 (AS) · 가장자리 최대 ET ${fmt2(M.AS.et)} mm`, CS.AS2, { size: 12.5 });
+      s += svgText(w * 0.73, y, `양면 비구면 (DAS) · 가장자리 최대 ET ${fmt2(M.DAS.et)} mm`, CS.DAS2, { size: 12.5 });
+    }
   } else if (S.mode === 'section') {
     const a = M.a, A = DISP.AS, D = DISP.DAS;
     const aF = projP(XOFF, a, A.zf(a)), aB = projP(XOFF, a, A.zb(a, Math.PI / 2));
@@ -1095,18 +1072,37 @@ function updateAnn() {
     s += svgBracket(cF, cB, '#dfe9fb', 2.2);
     const mAB = mid(aF, aB), mDB = mid(dF, dB), mC = mid(cF, cB), mF = mid(fA1, fD1), mB = mid(bA1, bD1);
     /* 상단 라벨은 힌트 배지(top 12~39px)와 겹치지 않도록 최소 y를 보장 */
-    const asLy = Math.max(mAB[1] - 12, 54);
+    const asLy = Math.max(mAB[1] - 12, narrow ? 84 : 54);
     const dasLy = Math.max(mDB[1] + 22, asLy + 21);
-    s += leader(mAB, LX, asLy - 4, CS.AS2) + svgText(LX, asLy, `AS ET ${fmt2(M.AS.et)} mm`, CS.AS2, { anchor: 'start', size: 12.5 });
-    s += leader(mDB, LX, dasLy - 4, CS.DAS2) + svgText(LX, dasLy, `DAS ET ${fmt2(M.DAS.et)} mm`, CS.DAS2, { anchor: 'start', size: 12.5 });
+    const dFR = M.DAS.front - M.AS.front;
+    const dET = M.DAS.et - M.AS.et;
     const ctTxt = Math.abs(M.AS.ct - M.DAS.ct) < 0.005
       ? `CT ${fmt2(M.AS.ct)} mm`
       : `CT AS ${fmt2(M.AS.ct)} → DAS ${fmt2(M.DAS.ct)} mm`;
-    s += leader(mC, LX, mC[1] + 2, '#dfe9fb') + svgText(LX, mC[1] + 6, ctTxt, '#dfe9fb', { anchor: 'start', size: 12.5 });
-    const dFR = M.DAS.front - M.AS.front;
-    s += leader(mF, LX, mF[1] + 2, CS.GOLD) + svgText(LX, mF[1] + 6, `앞면 평탄 Δ ${signed2(dFR)} mm (${pctStr(dFR / M.AS.front * 100)})`, CS.GOLD, { anchor: 'start', size: 12.5 });
-    const dET = M.DAS.et - M.AS.et;
-    s += leader(mB, LX, mB[1] + 2, CS.RED) + svgText(LX, mB[1] + 6, `가장자리 두께 Δ ${signed2(dET)} mm (${pctStr(dET / M.AS.et * 100)})`, CS.RED, { anchor: 'start', size: 12.5 });
+    const fs = narrow ? 9.5 : 12.5;
+    const rows = narrow ? [
+      [mAB, asLy, `AS ET ${fmt2(M.AS.et)} mm`, CS.AS2],
+      [mDB, dasLy, `DAS ET ${fmt2(M.DAS.et)} mm`, CS.DAS2],
+      [mC, Math.max(mC[1] + 6, dasLy + 20), ctTxt, '#dfe9fb'],
+      [mF, Math.max(mF[1] + 6, mC[1] + 24), `앞면 평탄 Δ ${signed2(dFR)} mm`, CS.GOLD],
+      [mB, Math.max(mB[1] + 6, mF[1] + 24), `가장자리 Δ ${signed2(dET)} mm`, CS.RED]
+    ] : [
+      [mAB, asLy, `AS ET ${fmt2(M.AS.et)} mm`, CS.AS2],
+      [mDB, dasLy, `DAS ET ${fmt2(M.DAS.et)} mm`, CS.DAS2],
+      [mC, mC[1] + 6, ctTxt, '#dfe9fb'],
+      [mF, mF[1] + 6, `앞면 평탄 Δ ${signed2(dFR)} mm (${pctStr(dFR / M.AS.front * 100)})`, CS.GOLD],
+      [mB, mB[1] + 6, `가장자리 두께 Δ ${signed2(dET)} mm (${pctStr(dET / M.AS.et * 100)})`, CS.RED]
+    ];
+    for (const [p, ly, txt, col] of rows) {
+      if (narrow) {
+        const tw = estTextW(txt, fs);
+        const tx = w - 5;
+        const start = Math.max(allX + 10, tx - tw);
+        s += leader(p, start, ly - 3, col) + svgText(tx, ly, txt, col, { anchor: 'end', size: fs });
+      } else {
+        s += leader(p, LX, ly - 3, col) + svgText(LX, ly, txt, col, { anchor: 'start', size: fs });
+      }
+    }
   }
   annSvg.innerHTML = s;
 }
@@ -1176,36 +1172,21 @@ function updateEdgeCard() {
   cal += `<text x="0" y="75" fill="#ffcf70" font-size="10" font-weight="800">앞면 평탄화 차이</text>`;
   cal += `<text x="${W}" y="75" text-anchor="end" fill="#ffe3a6" font-size="11.5" font-weight="800">${signed2(dFR)} mm (${pctStr(dFR / M.AS.front * 100)})</text>`;
 
-  const gTxt = S.mag === 1 ? '1× 실측' : `형상 ${S.mag}× 강조`;
+  const gTxt = `형상 ${MAG_FIXED}× 강조`;
   card.innerHTML = `<div class="ec-h"><span class="ec-t">가장자리 확대 단면</span><span class="ec-s">r 0.72a → a</span></div>`
     + `<div class="ec-sub">상단 가장자리 ${fmt2(r1 - r0)} mm 구간 · <b>${gTxt}</b> · 수치는 실측 mm</div>`
     + `<svg viewBox="0 0 ${W} ${PH}" role="img" aria-label="가장자리 확대 단면 비교">${plot}</svg>`
     + `<svg viewBox="0 0 ${W} 80" style="margin-top:3px" aria-hidden="true">${cal}</svg>`;
 }
 
-/* ══════════════════ 수치 바 · UI 동기화 ══════════════════ */
+/* ══════════════════ 히트맵 범례 · UI 동기화 ══════════════════ */
 function paintRange(el) {
   if (!el) return;
   const min = parseFloat(el.min), max = parseFloat(el.max);
   const p = ((parseFloat(el.value) - min) / (max - min)) * 100;
   el.style.setProperty('--p', Math.max(0, Math.min(100, p)).toFixed(1) + '%');
 }
-function updateBar() {
-  const A = M.AS, D = M.DAS;
-  $('#asCT').textContent = fmt2(A.ct); $('#asET').textContent = fmt2(A.et); $('#asFR').textContent = fmt2(A.front);
-  $('#dasCT').textContent = fmt2(D.ct); $('#dasET').textContent = fmt2(D.et); $('#dasFR').textContent = fmt2(D.front);
-  const dET = D.et - A.et, dFR = D.front - A.front, dCT = D.ct - A.ct, dV = D.vol - A.vol;
-  $('#dET').textContent = signed2(dET) + ' mm';
-  $('#dETp').textContent = pctStr(dET / A.et * 100);
-  $('#dFR').textContent = signed2(dFR) + ' mm';
-  $('#dFRp').textContent = pctStr(dFR / A.front * 100);
-  $('#dCT').textContent = signed2(dCT) + ' mm';
-  $('#dR').textContent = `${Math.round(A.Rrim)} → ${Math.round(D.Rrim)} mm`;
-  const rp = (D.Rrim / A.Rrim - 1) * 100;
-  $('#dRp').textContent = (rp >= 0 ? '+' : '−') + Math.abs(rp).toFixed(0) + '%';
-  $('#dV').textContent = signed2(dV) + ' cm³';
-  $('#dVp').textContent = pctStr(dV / A.vol * 100);
-  /* 히트맵 범례 */
+function updateHeatLegend() {
   const dom = heatDomain();
   $('#hlLo').textContent = dom.lo.toFixed(1);
   $('#hlHi').textContent = dom.hi.toFixed(1);
@@ -1224,7 +1205,7 @@ const DIFF_TXT = {
 function syncUI() {
   $('#rxTag').textContent = `SPH ${fmtPow(S.sph)} · CYL ${fmtPow(S.cyl)} · ${S.idx} · Ø${S.dia} mm`;
   const mt = $('#magTag');
-  mt.textContent = S.mag === 1 ? '1× 실측' : `형상 ${S.mag}× 확대 · 수치는 실측 mm`;
+  mt.textContent = `형상 ${S.mag}× 확대 · 수치는 실측 mm`;
   mt.classList.toggle('is-amp', S.mag > 1);
   $('#modeTag').textContent = MODE_NAMES[S.mode];
   const curView = (S.mode === 'section' && S.view === 'section') ? '단면 시점' : VIEWS[S.view].name;
@@ -1235,13 +1216,12 @@ function syncUI() {
   $('#sphVal').textContent = fmtPow(S.sph) + ' D';
   $('#cylVal').textContent = fmtPow(S.cyl) + ' D';
   $('#idxVal').textContent = S.idx;
-  $('#diaVal').textContent = S.dia + ' mm';
   $$('#idxSeg button').forEach(b => b.classList.toggle('on', b.dataset.idx === S.idx));
   $$('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
-  $$('#magSeg button').forEach(b => b.classList.toggle('on', Number(b.dataset.mag) === S.mag));
   $$('#viewSeg button').forEach(b => b.classList.toggle('on', S.mode !== 'section' && b.dataset.view === S.view));
-  updateBar();
+  updateHeatLegend();
   updateEdgeCard();
+  placeEdgeCard();
   updateDockModel();
 }
 
@@ -1258,10 +1238,6 @@ function bindInput(canvas) {
     S.cyl = Number(e.target.value);
     paintRange(e.target); markDirty();
   });
-  $('#dia').addEventListener('input', e => {
-    S.dia = Number(e.target.value);
-    paintRange(e.target); markDirty();
-  });
   /* 굴절률 */
   $$('#idxSeg button').forEach(b => b.addEventListener('click', () => {
     S.idx = b.dataset.idx; markDirty();
@@ -1274,17 +1250,12 @@ function bindInput(canvas) {
     zoomT = 1;
     if (m === 'section') {
       S.view = 'section';
-      if (S.mag === 1) S.mag = 3;
       rotT.az = SECTION_VIEW.az; rotT.el = SECTION_VIEW.el; easing = true;
     } else if (S.view === 'section') {
       S.view = 'diag';
       rotT.az = VIEWS.diag.az; rotT.el = VIEWS.diag.el; easing = true;
     }
     markDirty();
-  }));
-  /* 형상 강조 배율 */
-  $$('#magSeg button').forEach(b => b.addEventListener('click', () => {
-    S.mag = Number(b.dataset.mag); markDirty();
   }));
   /* 시점 프리셋 */
   $$('#viewSeg button').forEach(b => b.addEventListener('click', () => {
@@ -1395,7 +1366,7 @@ function loop(now) {
 }
 
 /* ══════════════════ 시작 ══════════════════ */
-paintRange($('#sph')); paintRange($('#cyl')); paintRange($('#dia'));
+paintRange($('#sph')); paintRange($('#cyl'));
 boot();
 /* 테스트·검증용 핸들 */
 window.__SV_AS_DAS__ = {
@@ -1403,9 +1374,10 @@ window.__SV_AS_DAS__ = {
   get model() { return M; },
   set(partial) {
     Object.assign(S, partial);
+    S.dia = DIA_FIXED; S.mag = MAG_FIXED;   /* 지름·강조 배율은 항상 고정 */
+    if (S.mode === 'section') S.view = 'section';
     const el = $('#sph'); el.value = String(S.sph); paintRange(el);
     const cy = $('#cyl'); cy.value = String(S.cyl); paintRange(cy);
-    const di = $('#dia'); di.value = String(S.dia); paintRange(di);
     markDirty();
     return true;
   }
