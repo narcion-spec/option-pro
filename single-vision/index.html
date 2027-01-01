@@ -991,6 +991,10 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
 .mx-colbtn:hover .ph-i,.mx-colbtn:hover .ph-s{color:var(--accent-ink)}
 .mx-colbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #priceNormal.svl-listup .mx-wrap,#priceNormal.svl-listup #svMatrixNote,#priceNormal.svl-listup .trx-hint-only{display:none!important}
+#transMatrix thead th[data-tcol],#highMatrix thead th[data-hcol],#highZeissMatrix thead th[data-hcol],#sunMatrix thead th[data-scol]{cursor:pointer}
+#priceTrans.svl-listup>.mx-wrap,#priceTrans.svl-listup>.trx-tools,#priceTrans.svl-listup>.ha-leadline,#priceTrans.svl-listup>#trxMatrixNote,
+#priceHigh.svl-listup>.mx-wrap,#priceHigh.svl-listup>.hax-head,#priceHigh.svl-listup>.ha-leadline,#priceHigh.svl-listup>#haMatrixNote,
+#priceSun.svl-listup>.mx-wrap,#priceSun.svl-listup>.hax-head,#priceSun.svl-listup>.ha-leadline,#priceSun.svl-listup>#sunMatrixNote{display:none!important}
 .svl-panel{border:1.5px solid var(--accent-line);border-radius:var(--r-md);background:var(--card);padding:14px 16px 16px;box-shadow:0 4px 16px rgba(37,99,235,.06)}
 .svl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line-2)}
 .svl-head h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
@@ -2285,22 +2289,25 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         </div>
       </div>
 
+      <div class="svl-idxbar" id="trxIdxBar" role="group"></div>
+
       <div class="mx-wrap">
         <table class="mx-table trx-mx" id="transMatrix" aria-label="변색 렌즈 변색 속도 · 굴절률 3×3 가격표">
           <colgroup><col class="mx-col0"><col><col><col></colgroup>
           <thead>
             <tr>
               <th scope="col" class="mx-h0"><span class="ha-ko">변색 속도</span><span class="ha-en">Speed</span></th>
-              <th scope="col" data-tcol="1.60"><span class="ph-i">1.60</span><span class="ph-s"><span class="ha-ko">기본</span><span class="ha-en">Standard</span></span></th>
-              <th scope="col" data-tcol="1.67"><span class="ph-i">1.67</span><span class="ph-s"><span class="ha-ko">더 얇음</span><span class="ha-en">Thinner</span></span></th>
-              <th scope="col" data-tcol="1.74"><span class="ph-i">1.74</span><span class="ph-s"><span class="ha-ko">초고굴절</span><span class="ha-en">High index</span></span></th>
+              <th scope="col" data-tcol="1.60"><button class="mx-colbtn" type="button" data-tcolbtn="1.60"><span class="ph-i">1.60</span><span class="ph-s"><span class="ha-ko">기본</span><span class="ha-en">Standard</span></span></button></th>
+              <th scope="col" data-tcol="1.67"><button class="mx-colbtn" type="button" data-tcolbtn="1.67"><span class="ph-i">1.67</span><span class="ph-s"><span class="ha-ko">더 얇음</span><span class="ha-en">Thinner</span></span></button></th>
+              <th scope="col" data-tcol="1.74"><button class="mx-colbtn" type="button" data-tcolbtn="1.74"><span class="ph-i">1.74</span><span class="ph-s"><span class="ha-ko">초고굴절</span><span class="ha-en">High index</span></span></button></th>
             </tr>
           </thead>
           <tbody id="transMatrixBody"></tbody>
         </table>
       </div>
 
-      <p class="note" style="margin-top:8px" data-en-html="※ This table compares the 10 photochromic lenses by transition speed (rows) and index (columns); a dash (—) means no lens is listed for that combination. Tap a lens in the table to open and highlight its detail card in the full price list below.">※ 이 표는 변색 렌즈 10종을 변색 속도(행) × 굴절률(열)로 비교한 것입니다. 빈칸(—)은 해당 조합에 등록된 제품이 없습니다. 표의 렌즈를 누르면 아래 전체 가격표의 상세 카드가 열리고 강조됩니다.</p>
+      <div class="svl-panel" id="trxListup" hidden></div>
+      <p class="note" id="trxMatrixNote" style="margin-top:8px" data-en-html="※ This table compares the 10 photochromic lenses by transition speed (rows) and index (columns); a dash (—) means no lens is listed for that combination. Tap a lens in the table to open and highlight its detail card in the full price list below.">※ 이 표는 변색 렌즈 10종을 변색 속도(행) × 굴절률(열)로 비교한 것입니다. 빈칸(—)은 해당 조합에 등록된 제품이 없습니다. 표의 렌즈를 누르면 아래 전체 가격표의 상세 카드가 열리고 강조됩니다.</p>
 
       <details class="price-all" id="trxAll">
         <summary>
@@ -2345,15 +2352,17 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         </div>
       </div>
 
+      <div class="svl-idxbar" id="haIdxBar" role="group"></div>
+
       <div class="mx-wrap">
         <table class="mx-table" id="highMatrix" aria-label="고난시 등급 · 굴절률 3×3 가격표">
           <colgroup><col class="mx-col0"><col><col><col></colgroup>
           <thead>
             <tr>
               <th scope="col" class="mx-h0">등급</th>
-              <th scope="col" data-hcol="1.60"><span class="ph-i">1.60</span><span class="ph-s">기본</span></th>
-              <th scope="col" data-hcol="1.67"><span class="ph-i">1.67</span><span class="ph-s">더 얇음</span></th>
-              <th scope="col" data-hcol="1.74"><span class="ph-i">1.74</span><span class="ph-s">초고굴절</span></th>
+              <th scope="col" data-hcol="1.60"><button class="mx-colbtn" type="button" data-hcolbtn="1.60"><span class="ph-i">1.60</span><span class="ph-s">기본</span></button></th>
+              <th scope="col" data-hcol="1.67"><button class="mx-colbtn" type="button" data-hcolbtn="1.67"><span class="ph-i">1.67</span><span class="ph-s">더 얇음</span></button></th>
+              <th scope="col" data-hcol="1.74"><button class="mx-colbtn" type="button" data-hcolbtn="1.74"><span class="ph-i">1.74</span><span class="ph-s">초고굴절</span></button></th>
             </tr>
           </thead>
           <tbody id="highMatrixBody"></tbody>
@@ -2370,14 +2379,15 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
           <thead>
             <tr>
               <th scope="col" class="mx-h0">등급</th>
-              <th scope="col" data-hcol="1.67"><span class="ph-i">1.67</span><span class="ph-s">ZEISS / BLUE GUARD</span></th>
+              <th scope="col" data-hcol="1.67"><button class="mx-colbtn" type="button" data-hcolbtn="1.67"><span class="ph-i">1.67</span><span class="ph-s">ZEISS / BLUE GUARD</span></button></th>
             </tr>
           </thead>
           <tbody id="highZeissBody"></tbody>
         </table>
       </div>
 
-      <p class="note" style="margin-top:8px" data-en-html="※ Prices are the <b>lens prices</b> printed on the price sheet (KRW); frame and fitting are not included. Rows group the lenses of each index in price order — for 1.67 · 1.74 the lowest two are BASIC, the middle two STANDARD and the top two PREMIUM; 1.60 has 1 BASIC, 2 STANDARD and 2 PREMIUM. The price-sheet grade of each lens (Entry · Elite · Ultimate …) is shown in the full price list below. Every high-astigmatism lens is <b>made to order</b> — <b>1 DAY</b> or <b>3–4 DAYS</b>.">※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. 등급(행)은 각 굴절률의 제품을 가격이 낮은 순서로 나눈 비교용 묶음입니다 — 1.67 · 1.74는 낮은 두 종이 BASIC, 가운데 두 종이 STANDARD, 높은 두 종이 PREMIUM이고, 1.60은 BASIC 1종 · STANDARD 2종 · PREMIUM 2종입니다. 제품별 가격표 등급(Entry · Elite · Ultimate 등)은 아래 전체 가격표에서 확인할 수 있습니다. 모든 고난시 렌즈는 <b>주문 제작</b>으로 <b>1 DAY</b> 또는 <b>3–4 DAYS</b>가 걸립니다.</p>
+      <div class="svl-panel" id="haListup" hidden></div>
+      <p class="note" id="haMatrixNote" style="margin-top:8px" data-en-html="※ Prices are the <b>lens prices</b> printed on the price sheet (KRW); frame and fitting are not included. Rows group the lenses of each index in price order — for 1.67 · 1.74 the lowest two are BASIC, the middle two STANDARD and the top two PREMIUM; 1.60 has 1 BASIC, 2 STANDARD and 2 PREMIUM. The price-sheet grade of each lens (Entry · Elite · Ultimate …) is shown in the full price list below. Every high-astigmatism lens is <b>made to order</b> — <b>1 DAY</b> or <b>3–4 DAYS</b>.">※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. 등급(행)은 각 굴절률의 제품을 가격이 낮은 순서로 나눈 비교용 묶음입니다 — 1.67 · 1.74는 낮은 두 종이 BASIC, 가운데 두 종이 STANDARD, 높은 두 종이 PREMIUM이고, 1.60은 BASIC 1종 · STANDARD 2종 · PREMIUM 2종입니다. 제품별 가격표 등급(Entry · Elite · Ultimate 등)은 아래 전체 가격표에서 확인할 수 있습니다. 모든 고난시 렌즈는 <b>주문 제작</b>으로 <b>1 DAY</b> 또는 <b>3–4 DAYS</b>가 걸립니다.</p>
 
       <details class="price-all" id="highAll">
         <summary>
@@ -2416,22 +2426,24 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         </div>
       </div>
 
+      <div class="svl-idxbar" id="sunIdxBar" role="group"></div>
+
       <div class="mx-wrap">
         <table class="mx-table" id="sunMatrix" aria-label="선글라스 등급 · 굴절률 3×3 가격표">
           <colgroup><col class="mx-col0"><col><col><col></colgroup>
           <thead>
             <tr>
               <th scope="col" class="mx-h0"><span class="ha-ko">등급</span><span class="ha-en">Grade</span></th>
-              <th scope="col" data-scol="1.60"><span class="ph-i">1.60</span><span class="ph-s"><span class="ha-ko">기본</span><span class="ha-en">Standard</span></span></th>
-              <th scope="col" data-scol="1.67"><span class="ph-i">1.67</span><span class="ph-s"><span class="ha-ko">더 얇음</span><span class="ha-en">Thinner</span></span></th>
-              <th scope="col" data-scol="1.74"><span class="ph-i">1.74</span><span class="ph-s"><span class="ha-ko">초고굴절</span><span class="ha-en">High index</span></span></th>
+              <th scope="col" data-scol="1.60"><button class="mx-colbtn" type="button" data-scolbtn="1.60"><span class="ph-i">1.60</span><span class="ph-s"><span class="ha-ko">기본</span><span class="ha-en">Standard</span></span></button></th>
+              <th scope="col" data-scol="1.67"><button class="mx-colbtn" type="button" data-scolbtn="1.67"><span class="ph-i">1.67</span><span class="ph-s"><span class="ha-ko">더 얇음</span><span class="ha-en">Thinner</span></span></button></th>
+              <th scope="col" data-scol="1.74"><button class="mx-colbtn" type="button" data-scolbtn="1.74"><span class="ph-i">1.74</span><span class="ph-s"><span class="ha-ko">초고굴절</span><span class="ha-en">High index</span></span></button></th>
             </tr>
           </thead>
           <tbody id="sunMatrixBody"></tbody>
         </table>
       </div>
 
-      <p class="note" style="margin-top:8px" data-en-html="※ This table compares the 18 sunglasses lenses by tier (rows: BASIC = Entry · Basic, STANDARD = Intermediate · Intermediate Plus · Custom-Made, PREMIUM = Advanced · Elite · Premium) × index (columns). The small label in each cell is the exact price-sheet grade. A dash (—) means no lens is listed for that combination. Tap a lens in the table to open and highlight its detail card in the full price list below.">※ 이 표는 선글라스 18종을 등급(행) × 굴절률(열)로 비교한 것입니다 — BASIC(Entry · Basic) · STANDARD(Intermediate · Intermediate Plus · Custom-Made) · PREMIUM(Advanced · Elite · Premium). 각 칸의 작은 표기는 해당 제품의 가격표 등급 그대로입니다. 빈칸(—)은 해당 조합에 등록된 제품이 없습니다. 표의 렌즈를 누르면 아래 전체 가격표의 상세 카드가 열리고 강조됩니다.</p>
+      <p class="note" id="sunMatrixNote" style="margin-top:8px" data-en-html="※ This table compares the 18 sunglasses lenses by tier (rows: BASIC = Entry · Basic, STANDARD = Intermediate · Intermediate Plus · Custom-Made, PREMIUM = Advanced · Elite · Premium) × index (columns). The small label in each cell is the exact price-sheet grade. A dash (—) means no lens is listed for that combination. Tap a lens in the table to open and highlight its detail card in the full price list below.">※ 이 표는 선글라스 18종을 등급(행) × 굴절률(열)로 비교한 것입니다 — BASIC(Entry · Basic) · STANDARD(Intermediate · Intermediate Plus · Custom-Made) · PREMIUM(Advanced · Elite · Premium). 각 칸의 작은 표기는 해당 제품의 가격표 등급 그대로입니다. 빈칸(—)은 해당 조합에 등록된 제품이 없습니다. 표의 렌즈를 누르면 아래 전체 가격표의 상세 카드가 열리고 강조됩니다.</p>
 
       <div class="hax-head">
         <div class="t"><span class="ha-ko">🕶️ 편광 Polarized · 도수 제한 Under -5.00 / +4.00</span><span class="ha-en">🕶️ Polarized · Prescription limit Under -5.00 / +4.00</span></div>
@@ -2443,6 +2455,8 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
           <tbody id="sunPolarBody"></tbody>
         </table>
       </div>
+
+      <div class="svl-panel" id="sunListup" hidden></div>
 
       <details class="price-all" id="sunAll">
         <summary>
@@ -6185,6 +6199,7 @@ const SV_ZH_RULES = [
   [/^맞춤 (\d+)종$/, (m, a) => '定制 ' + a + ' 款'],
   [/^(\d+)종 · 굴절률 ([\d.]+–[\d.]+)$/, (m, a, b) => a + ' 款 · 折射率 ' + b],
   [/^(\d+)종$/, (m, a) => a + ' 款'],
+  [/^(\d+)종 ·$/, (m, a) => a + ' 款 ·'],
   [/^부터 · (\d+)종$/, (m, a) => '起 · ' + a + ' 款'],
   [/^(\d+)라인 \/ (\d+)가격$/, (m, a, b) => a + ' 系列 / ' + b + ' 价格'],
   [/^(\d+)개\)$/, (m, a) => a + ' 项）'],
@@ -6534,7 +6549,7 @@ const SV_I18N = (function () {
     framePrice: 0, confirmed: false,
     compare: [], prodOpen: null, cmpMode: 'all', cmpProdMode: 'all', priceFilter: 'all',
     priceTab: 'normal', trxTab: 'all', trxPick: null,
-    priceIdx: 'all', listup: null, haTab: 'all', sunTab: 'all', sunPick: null,
+    priceIdx: 'all', listup: null, trxListup: null, haListup: null, sunListup: null, haTab: 'all', sunTab: 'all', sunPick: null,
     stage: {
       axis: 'tier', scene: 'night', manualScene: false, focus: 'R',
       side: { L: { tier: 'standard', design: 'aspheric', tint: 'none', coat: 'co-base' }, R: { tier: 'premium', design: 'spheric', tint: 'none', coat: 'co-hydro' } }
@@ -7446,6 +7461,7 @@ const SV_I18N = (function () {
     });
     $$('#transMatrix tbody td.mx-td').forEach(td => td.classList.toggle('col-on', td.dataset.tcol === state.index));
     $$('#priceTrans .trx-card').forEach(card => card.classList.toggle('on', card.dataset.trid === state.trxPick));
+    svlSyncRows('#trxListup .svl-row', 'tvlrow', state.trxPick);
   }
   /* 셀 클릭 — 그 렌즈의 상세 카드를 열고(접힌 전체 목록 펼침) 카드로 이동 · 강조 */
   function pickTrans(id, doScroll) {
@@ -7675,6 +7691,7 @@ const SV_I18N = (function () {
     $$('#sunMatrix thead th[data-scol]').forEach(th => th.classList.toggle('col-on', th.dataset.scol === state.index));
     $$('#sunMatrix tbody td.mx-td').forEach(td => td.classList.toggle('col-on', td.dataset.scol === state.index));
     $$('#priceSun .sun-card').forEach(card => card.classList.toggle('on', card.dataset.sunid === state.sunPick));
+    svlSyncRows('#sunListup .svl-row', 'sunlrow', state.sunPick);
   }
   /* 셀 클릭 — 그 렌즈의 상세 카드를 열고(접힌 전체 목록 펼침) 카드로 이동 · 강조 */
   function pickSun(id, doScroll) {
@@ -7837,6 +7854,7 @@ const SV_I18N = (function () {
       if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     /* 상단 선택 배너 — 고난시 렌즈를 고른 경우에만 표시 */
+    svlSyncRows('#haListup .svl-row', 'hvlrow', state.productId);
     const hhit = haFind(state.productId);
     const pick = $('#haPick');
     if (pick) {
@@ -7877,6 +7895,497 @@ const SV_I18N = (function () {
     } else {
       toast(p.name + ' · ' + (p.specIndex || p.material) + ' ' + SV_T('고난시 선택', 'high astigmatism selected'));
     }
+  }
+
+  /* ═════════════ 🔎 굴절률 리스트업 — ☀️ 변색 · ⚡ 고난시 · 🕶️ 선글라스·편광 탭 ═════════════
+     일반 렌즈 탭(93d9955)과 같은 패턴(굴절률 바 · 열 헤더 클릭 · 3컬럼 리스트)을 나머지 세 탭에
+     그대로 적용합니다. 설명 1~2문장과 장점 3줄은 해당 탭 데이터(feats · featsEn · desc · spec ·
+     lead · brand · blue · note · 가격)에 적힌 값만 근거로 정리했고, 데이터에 없는 스펙은 넣지 않았습니다. */
+  const SV_LISTUP_T = {
+    tr160a: {
+      sub: ['출고 1 DAY · 그레이 · 브라운', 'Lead 1 DAY · Gray · Brown', '出货 1 DAY · 灰色 · 棕色'],
+      desc: ['그레이 · 브라운 기본 변색 렌즈입니다. 햇빛 아래에서 진해져 눈부심을 줄여 주는 1.60 입문형입니다.', 'A basic 1.60 photochromic lens in gray and brown. It darkens in sunlight to reduce glare.', '灰色 · 棕色基础变色镜片。遇阳光变深，帮助减少眩目，是 1.60 入门之选。'],
+      pros: [['그레이 · 브라운 기본 변색', 'Basic gray · brown photochromic', '灰色 · 棕色基础变色'], ['햇빛에서 진해져 눈부심 감소', 'Darkens in sunlight to reduce glare', '遇阳光变深，减少眩目'], ['1.60 변색 4종 중 최저 가격', 'Lowest price among the four 1.60 photochromic lenses', '1.60 变色 4 款中价格最低']]
+    },
+    tr155a: {
+      sub: ['출고 1 DAY · 그레이 · 브라운 · 그린 · VP 코팅', 'Lead 1 DAY · Gray · Brown · Green · VP coating', '出货 1 DAY · 灰色 · 棕色 · 绿色 · VP 镀膜'],
+      desc: ['매일 쓰기 좋은 안정적인 변색 렌즈입니다. 실내 · 실외 전환이 부드럽고 자연스러운 색으로 편안한 시야를 주며, 고굴절이면서 빛 투과율이 높습니다.', 'A reliable 1.60 photochromic lens for everyday use. It transitions smoothly indoors and out, with natural tint colour, high light transmission and a VP coating.', '适合日常佩戴的稳定变色镜片。室内外切换平顺，色调自然、视野舒适，高折射且透光率高，采用 VP 镀膜。'],
+      pros: [['매일 쓰기 좋은 안정적인 변색', 'Reliable photochromic for daily use', '日常佩戴稳定变色'], ['실내 · 실외 전환이 부드러움', 'Smooth indoor–outdoor transition', '室内外切换平顺'], ['고굴절 · 높은 빛 투과율 · VP 코팅', 'High index · high transmission · VP coating', '高折射 · 高透光率 · VP 镀膜']]
+    },
+    tr160b: {
+      sub: ['출고 1 DAY · 그레이 · 브라운 · 그린 · VG-UV 코팅', 'Lead 1 DAY · Gray · Brown · Green · VG-UV coating', '出货 1 DAY · 灰色 · 棕色 · 绿色 · VG-UV 镀膜'],
+      desc: ['빛에 빠르게 반응하는 호야 광적응 렌즈입니다. 실내에서는 잔여 착색이 적어 선명하고, 온도가 달라도 성능이 일정하며 VG-UV 코팅과 지문 방지가 들어갑니다.', 'HOYA light-adaptive lens that responds quickly to light. It stays clear indoors with little residual tint, performs consistently across temperatures, and adds the VG-UV coating and smudge-proof finish.', '对光线反应迅速的 HOYA 光适应镜片。室内残留着色少、视野清晰，温度变化时性能稳定，并具 VG-UV 镀膜与防指纹处理。'],
+      pros: [['빛에 빠르게 반응하는 광적응 기술', 'Fast light-adaptive technology', '快速光适应技术'], ['실내 잔여 착색이 적어 선명', 'Clear indoors with minimal residual tint', '室内残留着色少 · 清晰'], ['VG-UV 코팅 · 지문 방지', 'VG-UV coating · smudge-proof', 'VG-UV 镀膜 · 防指纹']]
+    },
+    tr160c: {
+      sub: ['출고 1 DAY · 8종 컬러 · GEN SPEED™', 'Lead 1 DAY · 8 colours · GEN SPEED™', '出货 1 DAY · 8 种颜色 · GEN SPEED™'],
+      desc: ['빛이 바뀔 때 더 빠르게 변색되는 1.60 패스트 변색 렌즈입니다. GEN SPEED™로 25초 만에 선글라스처럼 진해지고 2분 이내 탈색되며, 실내에서는 완전 투명하고 UVA/UVB를 100% 차단합니다.', 'A fast 1.60 photochromic lens that reacts quicker to changing light. GEN SPEED™ turns it sunglasses-dark in 25 seconds and it fades back in under 2 minutes, completely clear indoors with 100% UVA/UVB blocking.', '光线变化时变色更快的 1.60 快速变色镜片。GEN SPEED™ 25 秒即可像太阳镜般变深、2 分钟内褪色，室内完全透明并 100% 阻隔 UVA/UVB。'],
+      pros: [['GEN SPEED™ — 25초에 진하게 · 2분 내 탈색', 'GEN SPEED™ — dark in 25 s, fades in under 2 min', 'GEN SPEED™ — 25 秒变深 · 2 分钟内褪色'], ['8종 컬러 (기본 3색 + 스타일컬러 5색)', '8 colours (3 basics + 5 style colours)', '8 种颜色（3 种基础色 + 5 种时尚色）'], ['실내 완전 투명 · UVA/UVB 100% 차단', 'Completely clear indoors · 100% UVA/UVB blocking', '室内完全透明 · 100% 阻隔 UVA/UVB']]
+    },
+    tr167a: {
+      sub: ['출고 1 DAY · 그레이 · 브라운', 'Lead 1 DAY · Gray · Brown', '出货 1 DAY · 灰色 · 棕色'],
+      desc: ['그레이 · 브라운 기본 변색 렌즈의 1.67 버전입니다. 햇빛 아래에서 진해져 눈부심을 줄여 주며, 1.60보다 얇게 쓸 수 있습니다.', 'The 1.67 version of the basic gray/brown photochromic lens. It darkens in sunlight to reduce glare and is thinner than 1.60.', '灰色 · 棕色基础变色镜片的 1.67 版本。遇阳光变深、减少眩目，比 1.60 更薄。'],
+      pros: [['그레이 · 브라운 기본 변색', 'Basic gray · brown photochromic', '灰色 · 棕色基础变色'], ['햇빛에서 진해져 눈부심 감소', 'Darkens in sunlight to reduce glare', '遇阳光变深，减少眩目'], ['1.60보다 얇은 1.67', 'Thinner 1.67 than 1.60', '1.67 比 1.60 更薄']]
+    },
+    tr167b: {
+      sub: ['자외선 100% 차단 · 청광 여과(실내 32% · 야외 85%)', '100% UV blocking · blue-light filtering (32% indoors · 85% outdoors)', '100% 紫外线阻隔 · 蓝光过滤（室内 32% · 户外 85%）'],
+      desc: ['실내에서는 투명하고 야외에서는 수 초 만에 어두워지는 변색 렌즈입니다. UVA·UVB 100% 차단, 청광(400–455nm) 실내 최대 32%·야외 최대 85% 여과.', 'Clear indoors, darkens outdoors in seconds. Blocks 100% UVA & UVB, filters up to 32% of blue light indoors and up to 85% outdoors.', '室内透明，户外数秒内变暗的变色镜片。100% 阻隔 UVA·UVB，蓝光（400–455nm）室内最多过滤 32%、户外最多 85%。'],
+      pros: [['햇빛 아래에서 빠른 색 변화', 'Fast colour change in sunlight', '阳光下快速变色'], ['실내에서는 깨끗하고 안정적인 시야', 'Clear, stable vision indoors', '室内清晰稳定视野'], ['UVA · UVB 100% 차단 · 청광 여과', '100% UVA & UVB blocking · blue-light filtering', '100% 阻隔 UVA · UVB · 蓝光过滤']]
+    },
+    tr167c: {
+      sub: ['S -8.00 ~ -7.00 / S -3.00 · C -2.00 · VG-UV 코팅', 'S -8.00 to -7.00 / S -3.00 · C -2.00 · VG-UV coating', 'S -8.00 ~ -7.00 / S -3.00 · C -2.00 · VG-UV 镀膜'],
+      desc: ['실내에서는 빠르게 투명해지고 야외에서는 진하게 어두워지는 1.67 변색 렌즈입니다. 1세대보다 약 2배 빠른 페이드백과 자외선 100% 차단을 갖췄습니다.', 'Quickly clears indoors and darkens outdoors. About 2× faster fade-back than the 1st generation with 100% UV blocking.', '室内快速恢复透明、户外变深的 1.67 变色镜片。褪色速度约为第一代的 2 倍，并 100% 阻隔紫外线。'],
+      pros: [['빛에 빠르게 반응하는 광적응 기술', 'Fast light-adaptive technology', '快速光适应技术'], ['1세대보다 약 2배 빠른 페이드백', 'About 2× faster fade-back than gen 1', '褪色约为第一代的 2 倍'], ['VG-UV 코팅 · 자외선 차단 · 지문 방지', 'VG-UV coating · UV blocking · smudge-proof', 'VG-UV 镀膜 · 紫外线阻隔 · 防指纹']]
+    },
+    tr174a: {
+      sub: ['출고 1 DAY · 청광 차단 강화', 'Lead 1 DAY · enhanced blue-light blocking', '出货 1 DAY · 强化蓝光阻隔'],
+      desc: ['청광 차단을 강화한 1.74 변색 렌즈입니다. 운전할 때 뛰어난 시야 편안함을 주며 전 범위 비구면 설계로 만들었습니다.', 'A 1.74 photochromic lens with enhanced blue-light blocking. It offers comfortable vision while driving and uses a full-range aspheric design.', '强化蓝光阻隔的 1.74 变色镜片。驾驶时视野舒适，采用全范围非球面设计。'],
+      pros: [['빠른 변색 반응', 'Rapid photochromic response', '快速变色反应'], ['청광 차단 강화', 'Enhanced blue-light blocking', '强化蓝光阻隔'], ['전 범위 비구면 설계', 'Full-range aspheric design', '全范围非球面设计']]
+    },
+    tr174b: {
+      sub: ['출고 1 DAY · 1.74 초고굴절', 'Lead 1 DAY · 1.74 ultra-high index', '出货 1 DAY · 1.74 超高折射'],
+      desc: ['1.74 초고굴절 변색 렌즈입니다. 햇빛 아래에서 빠르게 색이 변하고 실내에서는 깨끗하고 안정적인 시야를 주며, 자외선 차단으로 매일 착용하기 좋습니다.', 'A 1.74 ultra-high-index photochromic lens. It changes colour quickly in sunlight, stays clear and stable indoors, and blocks UV for everyday wear.', '1.74 超高折射变色镜片。阳光下快速变色，室内清晰稳定，并具紫外线阻隔，适合每日佩戴。'],
+      pros: [['햇빛 아래에서 빠른 색 변화', 'Fast colour change in sunlight', '阳光下快速变色'], ['실내에서는 깨끗하고 안정적인 시야', 'Clear, stable indoor vision', '室内清晰稳定视野'], ['매일 착용에 믿을 수 있는 자외선 차단', 'Reliable UV protection for daily wear', '日常佩戴可靠的紫外线阻隔']]
+    },
+    tr174c: {
+      sub: ['출고 7 DAYS · 맞춤 제작', 'Lead 7 DAYS · custom-made', '出货 7 DAYS · 定制制作'],
+      desc: ['맞춤 제작으로 개인 시야 성능을 높인 1.74 변색 렌즈입니다. 주변부 왜곡을 줄여 더 맑고, 렌즈 전면에 걸쳐 선명한 시야를 줍니다.', 'A custom-made 1.74 photochromic lens tuned to individual vision. It reduces peripheral distortion for clearer vision across the whole lens.', '以定制制作提升个人视觉性能的 1.74 变色镜片。周边畸变更小、视野更清，整个镜片表面都清晰。'],
+      pros: [['맞춤 제작 개인 시야 성능', 'Custom-made personal visual performance', '定制个人视觉性能'], ['주변부 왜곡을 줄여 더 맑은 시야', 'Reduced peripheral distortion for clearer vision', '减少周边畸变 · 视野更清'], ['최적화된 설계로 편안한 적응', 'Optimised design for easier adaptation', '优化设计 · 易适应']]
+    }
+  };
+  const SV_LISTUP_H = {
+    ha160a: {
+      desc: ['HOYA 1.60 고난시 입문형 렌즈입니다. 기본 스크래치 방지 코팅과 청광 21%까지 차단을 담았고, 단기 사용자에게 맞춘 구성입니다.', 'HOYA entry 1.60 high-astigmatism lens. It has a basic scratch-resistant coating and blocks up to 21% of blue light, suited to short-term wearers.', 'HOYA 1.60 高散光入门镜片。具基础防划伤镀膜，阻隔高达 21% 蓝光，适合短期使用者。'],
+      pros: [['기본 스크래치 방지', 'Basic scratch resistance', '基础防划伤'], ['청광 21%까지 차단', 'Blue light up to 21%', '阻隔蓝光最高 21%'], ['1.60 고난시 5종 중 가장 경제적', 'Most economical of the five 1.60 high-astigmatism lenses', '1.60 高散光 5 款中最经济']]
+    },
+    ha160b: {
+      desc: ['니콘 1.60 고난시 렌즈입니다. 왜곡을 줄인 넓은 시야와 코팅 강화, 주변부까지 안정적인 시야를 주며 청광을 34%까지 차단합니다.', 'Nikon 1.60 high-astigmatism lens. It offers a wider field with less distortion, an enhanced coating and stable peripheral vision, blocking up to 34% of blue light.', '尼康 1.60 高散光镜片。视野更宽、畸变更少，强化镀膜与周边稳定视野，并阻隔高达 34% 蓝光。'],
+      pros: [['왜곡을 줄인 넓은 시야', 'Wider field of view with less distortion', '减少畸变 · 视野更宽'], ['청광 34%까지 차단 · UV 양면 차단', 'Blue light up to 34% · UV blocked both sides', '阻隔蓝光最高 34% · 双面 UV 阻隔'], ['코팅 강화 — 세척이 쉽고 내구성 향상', 'Enhanced coating — easy cleaning, durable', '强化镀膜 — 易清洁、更耐用']]
+    },
+    ha160z: {
+      desc: ['ZEISS 프리폼 설계의 1.60 고난시 렌즈입니다. 더 넓고 선명한 주변부 시야와 가장자리 왜곡 감소, 자연스러운 시야와 쉬운 적응을 갖췄습니다.', 'A ZEISS freeform 1.60 high-astigmatism lens. It gives wider, sharper peripheral vision, greatly reduced edge distortion and natural adaptation.', 'ZEISS 自由曲面设计的 1.60 高散光镜片。周边视野更宽更清晰，边缘畸变大幅减少，视野自然易适应。'],
+      pros: [['더 넓고 선명한 주변부 시야', 'Wider, sharper peripheral vision', '周边视野更宽更清晰'], ['가장자리 왜곡을 크게 감소', 'Greatly reduced edge distortion', '大幅减少边缘畸变'], ['자연스러운 시야와 쉬운 적응', 'Natural vision with easy adaptation', '视野自然 · 易适应']]
+    },
+    ha160e: {
+      desc: ['에실로 아이젠 스타트 1.60 고난시 렌즈입니다. Crizal Rock 코팅으로 반사 방지와 스크래치 방지, 높은 투명도를 주며 이중층 청광 차단과 DualOptim™ 설계를 갖췄습니다.', 'Essilor Eyezen Start 1.60 high-astigmatism lens. The Crizal Rock coating gives anti-reflection, high scratch resistance and clarity, with dual-layer blue-light protection and DualOptim™ design.', '依视路 Eyezen Start 1.60 高散光镜片。Crizal Rock 镀膜带来防反射、高耐划伤与高透明度，具双层蓝光阻隔与 DualOptim™ 设计。'],
+      pros: [['최고 수준의 스크래치 방지 · Crizal Rock', 'Ultimate scratch resistance · Crizal Rock', '顶级耐划伤 · Crizal Rock'], ['이중층 청광 차단 (최대) — EPS + Crizal Prevencia', 'Dual-layer blue-light protection (MAX) — EPS + Crizal Prevencia', '双层蓝光阻隔（最大）— EPS + Crizal Prevencia'], ['DualOptim™ 원거리 · 근거리 최적화', 'DualOptim™ — distance & near optimisation', 'DualOptim™ 远 · 近优化']]
+    },
+    ha160f: {
+      desc: ['호야 뉴럭스 EP 1.60 고난시 렌즈입니다. 프리미엄 양면 비구면 설계로 가장자리까지 뛰어난 선명도와 표면 내구성을 주고, 메이리오 컨트롤 코팅이 UV 99.9%와 표면 강도 2.5배를 더합니다.', 'HOYA Nulux EP 1.60 high-astigmatism lens. Its premium double aspheric design gives edge-to-edge clarity and surface durability, while Meiryo Control coating adds UV 99.9% blocking and 2.5× surface hardness.', 'HOYA Nulux EP 1.60 高散光镜片。高端双面非球面设计带来边缘清晰与表面耐用，Meiryo Control 镀膜更添 UV 99.9% 阻隔与 2.5 倍表面强度。'],
+      pros: [['프리미엄 양면 비구면 설계', 'Premium double aspheric design', '高端双面非球面设计'], ['가장자리까지 뛰어난 선명도', 'Exceptional edge-to-edge clarity', '边缘同样清晰'], ['메이리오 컨트롤 코팅 — UV 99.9% · 표면 강도 2.5배', 'Meiryo Control coating — UV 99.9% · 2.5× hardness', 'Meiryo Control 镀膜 — UV 99.9% · 表面强度 2.5 倍']]
+    },
+    ha167a: {
+      desc: ['아사히 1.67 고난시 렌즈입니다. 양면 비구면(Double ASP) 설계로 더 얇고 주변부 시야를 개선했으며, 코팅 강화와 청광 22%까지 차단을 갖췄습니다.', 'Asahi 1.67 high-astigmatism lens. The double aspheric (Double ASP) design makes it thinner and improves peripheral vision, with an enhanced coating and up to 22% blue-light blocking.', 'Asahi 1.67 高散光镜片。双面非球面(Double ASP)设计更薄并改善周边视野，强化镀膜，阻隔高达 22% 蓝光。'],
+      pros: [['양면 비구면(Double ASP) — 더 얇게', 'Double ASP — thinner lens', '双面非球面(Double ASP) — 更薄'], ['주변부 시야 개선', 'Improved peripheral vision', '周边视野改善'], ['청광 22%까지 차단 · 코팅 강화', 'Blue light up to 22% · enhanced coating', '阻隔蓝光最高 22% · 强化镀膜']]
+    },
+    ha167b: {
+      desc: ['한미스위스 블루비전 1.67 고난시 렌즈입니다. 세미 커스텀 설계로 전반적인 시각적 편안함을 높이고 주변부 왜곡을 줄였으며, 청광 옵션이 무료입니다.', 'HanmiSwiss Blue Vision 1.67 high-astigmatism lens. The semi-custom design improves overall comfort and reduces peripheral distortion, with a free blue-light option.', 'HanmiSwiss Blue Vision 1.67 高散光镜片。半定制设计提升整体视觉舒适并减少周边畸变，蓝光选项免费。'],
+      pros: [['세미 커스텀 설계로 편안함 향상', 'Semi-custom design for more comfort', '半定制设计提升舒适'], ['주변부 왜곡 감소로 더 맑은 상', 'Reduced peripheral distortion — clearer images', '减少周边畸变 · 成像更清'], ['청광 옵션 무료', 'Blue-light option free', '蓝光选项免费']]
+    },
+    ha167c: {
+      desc: ['한미스위스 블루비전 맥스 1.67 고난시 렌즈입니다. 맞춤 설계로 개인 시야 성능을 높이고 주변부 왜곡을 줄여 렌즈 전면에 걸쳐 더 선명한 시야를 줍니다.', 'HanmiSwiss Blue Vision Max 1.67 high-astigmatism lens. Its custom design personalises visual performance, cutting peripheral distortion for sharper vision across the lens.', 'HanmiSwiss Blue Vision Max 1.67 高散光镜片。定制设计提升个人视觉性能，减少周边畸变，整个镜片表面更清晰。'],
+      pros: [['맞춤형 개인 시야 성능', 'Customised personal visual performance', '定制个人视觉性能'], ['주변부 왜곡 감소 · 렌즈 전면 선명', 'Less peripheral distortion · sharp across the lens', '减少周边畸变 · 全镜面清晰'], ['청광 옵션 무료', 'Blue-light option free', '蓝光选项免费']]
+    },
+    ha167d: {
+      desc: ['호야 마이비전 1.67 고난시 렌즈입니다. 양안 균형 시력 보정과 울트라 신 설계로 편안한 외관과 선명한 시야를 주며, 큰 도수 변화에도 적응이 빠릅니다.', 'HOYA My Vision 1.67 high-astigmatism lens. Binocular balance correction and the ultra-thin design give a comfortable look and clear vision, with fast adaptation to large prescription changes.', 'HOYA My Vision 1.67 高散光镜片。双眼平衡矫正与超薄设计带来舒适外观与清晰视野，度数变化大也能快速适应。'],
+      pros: [['양안 균형 시력 보정', 'Binocular balance correction', '双眼平衡矫正'], ['울트라 신 설계 — 편안한 외관', 'Ultra-thin design — comfortable aesthetics', '超薄设计 · 外观舒适'], ['엘리트 코팅 — 내구성 · 손쉬운 관리', 'Elite coating — durable, easy care', 'Elite 镀膜 — 耐用、易打理']]
+    },
+    ha167e: {
+      desc: ['에실로 아이젠 스타트 1.67 고난시 렌즈입니다. 뛰어난 반사 방지와 최고 수준의 스크래치 방지, 높은 투명도를 갖췄고 이중층 청광 차단과 DualOptim™ 설계를 더했습니다.', 'Essilor Eyezen Start 1.67 high-astigmatism lens. It offers superior anti-reflection, top-level scratch resistance and high transparency, with dual-layer blue-light protection and DualOptim™ design.', '依视路 Eyezen Start 1.67 高散光镜片。防反射出色、顶级耐划伤与高透明度，并具双层蓝光阻隔与 DualOptim™ 设计。'],
+      pros: [['최고 수준의 스크래치 방지와 내구성', 'Ultimate scratch resistance and durability', '顶级耐划伤与耐用'], ['이중층 청광 차단 (최대) — EPS + Crizal Prevencia', 'Dual-layer blue-light protection (MAX) — EPS + Crizal Prevencia', '双层蓝光阻隔（最大）— EPS + Crizal Prevencia'], ['DualOptim™ 원거리 · 근거리 최적화', 'DualOptim™ — distance & near optimisation', 'DualOptim™ 远 · 近优化']]
+    },
+    ha167f: {
+      desc: ['호야 뉴럭스 EP 1.67 고난시 렌즈입니다. 프리미엄 양면 비구면 설계로 가장자리까지 뛰어난 선명도와 표면 내구성을 주고, 메이리오 컨트롤 코팅이 UV 99.9%와 표면 강도 2.5배를 더합니다.', 'HOYA Nulux EP 1.67 high-astigmatism lens. Its premium double aspheric design gives edge-to-edge clarity and surface durability, with Meiryo Control coating adding UV 99.9% blocking and 2.5× surface hardness.', 'HOYA Nulux EP 1.67 高散光镜片。高端双面非球面设计带来边缘清晰与表面耐用，Meiryo Control 镀膜带来 UV 99.9% 阻隔与 2.5 倍表面强度。'],
+      pros: [['프리미엄 양면 비구면 설계', 'Premium double aspheric design', '高端双面非球面设计'], ['가장자리까지 뛰어난 선명도', 'Exceptional edge-to-edge clarity', '边缘同样清晰'], ['메이리오 컨트롤 코팅 — UV 99.9% · 표면 강도 2.5배', 'Meiryo Control coating — UV 99.9% · 2.5× hardness', 'Meiryo Control 镀膜 — UV 99.9% · 表面强度 2.5 倍']]
+    },
+    ha174a: {
+      desc: ['아사히 슈퍼 블루 1.74 고난시 입문형 렌즈입니다. 기본 스크래치 방지와 청광 21%까지 차단을 담았고, 1.74 중 가장 경제적인 선택입니다.', 'Asahi Super Blue 1.74 high-astigmatism entry lens. It offers basic scratch resistance and blocks up to 21% of blue light, and is the most economical 1.74 option.', 'Asahi Super Blue 1.74 高散光入门镜片。基础防划伤并阻隔高达 21% 蓝光，是 1.74 中最经济的选择。'],
+      pros: [['기본 스크래치 방지', 'Basic scratch resistance', '基础防划伤'], ['청광 21%까지 차단', 'Blue light up to 21%', '阻隔蓝光最高 21%'], ['1.74 고난시 6종 중 가장 경제적', 'Most economical of the six 1.74 high-astigmatism lenses', '1.74 高散光 6 款中最经济']]
+    },
+    ha174b: {
+      desc: ['아사히 1.74 고난시 렌즈입니다. 양면 비구면(Double ASP) 설계로 더 얇고 주변부 시야를 개선했으며, 코팅 강화와 청광 22%까지 차단을 갖췄습니다.', 'Asahi 1.74 high-astigmatism lens. The double aspheric (Double ASP) design makes it thinner and improves peripheral vision, with an enhanced coating and up to 22% blue-light blocking.', 'Asahi 1.74 高散光镜片。双面非球面(Double ASP)设计更薄并改善周边视野，强化镀膜，阻隔高达 22% 蓝光。'],
+      pros: [['양면 비구면(Double ASP) — 더 얇게', 'Double ASP — thinner lens', '双面非球面(Double ASP) — 更薄'], ['주변부 시야 개선', 'Improved peripheral vision', '周边视野改善'], ['청광 22%까지 차단 · 코팅 강화', 'Blue light up to 22% · enhanced coating', '阻隔蓝光最高 22% · 强化镀膜']]
+    },
+    ha174c: {
+      desc: ['한미스위스 블루비전 1.74 고난시 렌즈입니다. 세미 커스텀 설계로 전반적인 시각적 편안함을 높이고 주변부 왜곡을 줄였으며, 청광 옵션이 무료입니다.', 'HanmiSwiss Blue Vision 1.74 high-astigmatism lens. The semi-custom design improves overall comfort and reduces peripheral distortion, with a free blue-light option.', 'HanmiSwiss Blue Vision 1.74 高散光镜片。半定制设计提升整体视觉舒适并减少周边畸变，蓝光选项免费。'],
+      pros: [['세미 커스텀 설계로 편안함 향상', 'Semi-custom design for more comfort', '半定制设计提升舒适'], ['주변부 왜곡 감소로 더 맑은 상', 'Reduced peripheral distortion — clearer images', '减少周边畸变 · 成像更清'], ['청광 옵션 무료', 'Blue-light option free', '蓝光选项免费']]
+    },
+    ha174d: {
+      desc: ['한미스위스 블루비전 맥스 1.74 고난시 렌즈입니다. 맞춤 설계로 개인 시야 성능을 높이고 주변부 왜곡을 줄여 렌즈 전면에 걸쳐 더 선명한 시야를 줍니다.', 'HanmiSwiss Blue Vision Max 1.74 high-astigmatism lens. Its custom design personalises visual performance, cutting peripheral distortion for sharper vision across the lens.', 'HanmiSwiss Blue Vision Max 1.74 高散光镜片。定制设计提升个人视觉性能，减少周边畸变，整个镜片表面更清晰。'],
+      pros: [['맞춤형 개인 시야 성능', 'Customised personal visual performance', '定制个人视觉性能'], ['주변부 왜곡 감소 · 렌즈 전면 선명', 'Less peripheral distortion · sharp across the lens', '减少周边畸变 · 全镜面清晰'], ['청광 옵션 무료', 'Blue-light option free', '蓝光选项免费']]
+    },
+    ha174e: {
+      desc: ['호야 마이비전 1.74 고난시 렌즈입니다. 양안 균형 시력 보정과 울트라 신 설계로 편안한 외관과 선명한 시야를 주며, 큰 도수 변화에도 적응이 빠릅니다.', 'HOYA My Vision 1.74 high-astigmatism lens. Binocular balance correction and the ultra-thin design give a comfortable look and clear vision, with fast adaptation to large prescription changes.', 'HOYA My Vision 1.74 高散光镜片。双眼平衡矫正与超薄设计带来舒适外观与清晰视野，度数变化大也能快速适应。'],
+      pros: [['양안 균형 시력 보정', 'Binocular balance correction', '双眼平衡矫正'], ['울트라 신 설계 — 편안한 외관', 'Ultra-thin design — comfortable aesthetics', '超薄设计 · 外观舒适'], ['엘리트 코팅 — 내구성 · 손쉬운 관리', 'Elite coating — durable, easy care', 'Elite 镀膜 — 耐用、易打理']]
+    },
+    ha174f: {
+      desc: ['호야 뉴럭스 EP 1.74 고난시 렌즈입니다. 프리미엄 양면 비구면 설계와 메이리오 컨트롤 코팅으로 전 영역 선명도와 표면 강도 2.5배, UV 99.9% 차단을 갖췄고 난시 -4.25 ~ -5.00은 추가비용이 없습니다.', 'HOYA Nulux EP 1.74 high-astigmatism lens. Premium double aspheric design and Meiryo Control coating bring clarity across the lens, 2.5× surface hardness and UV 99.9% blocking; astigmatism -4.25 to -5.00 at no extra cost.', 'HOYA Nulux EP 1.74 高散光镜片。高端双面非球面设计与 Meiryo Control 镀膜带来全区域清晰、2.5 倍表面强度与 UV 99.9% 阻隔，散光 -4.25 ~ -5.00 不另加费用。'],
+      pros: [['프리미엄 양면 비구면 설계', 'Premium double aspheric design', '高端双面非球面设计'], ['메이리오 컨트롤 코팅 — UV 99.9% · 표면 강도 2.5배', 'Meiryo Control coating — UV 99.9% · 2.5× hardness', 'Meiryo Control 镀膜 — UV 99.9% · 表面强度 2.5 倍'], ['난시 -4.25 ~ -5.00 추가비용 없음', 'Astigmatism -4.25 to -5.00 at no extra cost', '散光 -4.25 ~ -5.00 不加费用']]
+    },
+    hazs1: {
+      desc: ['호야 1.67 고난시 기본형 렌즈입니다. 기본 스크래치 방지와 청광 21%까지 차단을 담은 입문 구성으로, 단기 사용자에게 맞춰져 있습니다.', 'HOYA basic 1.67 high-astigmatism lens. An entry build with basic scratch resistance and up to 21% blue-light blocking, suited to short-term wearers.', 'HOYA 基础型 1.67 高散光镜片。入门配置，具基础防划伤并阻隔高达 21% 蓝光，适合短期使用者。'],
+      pros: [['기본 스크래치 방지', 'Basic scratch resistance', '基础防划伤'], ['청광 21%까지 차단', 'Blue light up to 21%', '阻隔蓝光最高 21%'], ['1.67 고난시 10종 중 가장 경제적', 'Most economical of the ten 1.67 high-astigmatism lenses', '1.67 高散光 10 款中最经济']]
+    },
+    hazs2: {
+      desc: ['아사히 슈퍼라이트 1.67 고난시 렌즈입니다. 양면 비구면(Double ASP) 설계로 더 얇고 주변부 시야를 개선했으며, 코팅 강화와 청광 22%까지 차단을 갖췄습니다.', 'Asahi Super Light 1.67 high-astigmatism lens. The double aspheric (Double ASP) design makes it thinner and improves peripheral vision, with an enhanced coating and up to 22% blue-light blocking.', 'Asahi Super Light 1.67 高散光镜片。双面非球面(Double ASP)设计更薄并改善周边视野，强化镀膜，阻隔高达 22% 蓝光。'],
+      pros: [['양면 비구면(Double ASP) — 더 얇게', 'Double ASP — thinner lens', '双面非球面(Double ASP) — 更薄'], ['주변부 시야 개선', 'Improved peripheral vision', '周边视野改善'], ['청광 22%까지 차단 · 코팅 강화', 'Blue light up to 22% · enhanced coating', '阻隔蓝光最高 22% · 强化镀膜']]
+    },
+    hazs3: {
+      desc: ['ZEISS 프리폼 설계의 1.67 고난시 렌즈입니다. 더 넓고 선명한 주변부 시야와 가장자리 왜곡 감소, 자연스러운 시야와 쉬운 적응을 갖췄습니다.', 'A ZEISS freeform 1.67 high-astigmatism lens. It gives wider, sharper peripheral vision, greatly reduced edge distortion and natural adaptation.', 'ZEISS 自由曲面设计的 1.67 高散光镜片。周边视野更宽更清晰，边缘畸变大幅减少，视野自然易适应。'],
+      pros: [['더 넓고 선명한 주변부 시야', 'Wider, sharper peripheral vision', '周边视野更宽更清晰'], ['가장자리 왜곡을 크게 감소', 'Greatly reduced edge distortion', '大幅减少边缘畸变'], ['자연스러운 시야와 쉬운 적응', 'Natural vision with easy adaptation', '视野自然 · 易适应']]
+    },
+    hazs4: {
+      desc: ['ZEISS 프리폼 설계에 청광 차단을 더한 1.67 고난시 렌즈입니다. 더 넓고 선명한 주변부 시야와 최대 40% 청광 차단을 갖췄습니다.', 'A ZEISS freeform 1.67 high-astigmatism lens with added blue-light blocking. It offers wider, sharper peripheral vision and blocks up to 40% of blue light.', '在 ZEISS 自由曲面设计上加入蓝光阻隔的 1.67 高散光镜片。周边视野更宽更清晰，并可阻隔高达 40% 蓝光。'],
+      pros: [['더 넓고 선명한 주변부 시야', 'Wider, sharper peripheral vision', '周边视野更宽更清晰'], ['최대 청광 차단 (40%)', 'Maximum blue-light blocking (40%)', '最高蓝光阻隔（40%）'], ['가장자리 왜곡을 크게 감소', 'Greatly reduced edge distortion', '大幅减少边缘畸变']]
+    }
+  };
+  const SV_LISTUP_S = {
+    sun160a: {
+      sub: ['출고 1 DAY · 그레이만 가능', 'Lead 1 DAY · Gray only', '出货 1 DAY · 仅限灰色'],
+      desc: ['경제형 1.60 선글라스 렌즈입니다. 그레이 컬러만 가능하며 입문용 스크래치 방지가 들어갑니다.', 'An economical 1.60 sunglass lens. Available in gray only, with entry-level scratch protection.', '经济型 1.60 太阳镜镜片。仅灰色可选，具入门级防划伤。'],
+      pros: [['경제형 — 1.60 선글라스 최저가', 'Economical — lowest price in 1.60 sunglasses', '经济型 — 1.60 太阳镜中最低价'], ['입문용 스크래치 방지', 'Entry-level scratch protection', '入门级防划伤'], ['1 DAY 출고', '1 DAY lead time', '1 DAY 出货']]
+    },
+    sun160b: {
+      sub: ['출고 FEW HOURS · 그레이 · 브라운 · 그린', 'Lead FEW HOURS · Gray · Brown · Green', '出货 FEW HOURS · 灰色 · 棕色 · 绿色'],
+      desc: ['그레이 · 브라운 · 그린 세 가지 컬러의 1.60 선글라스 렌즈입니다. 몇 시간 안에 빠른 출고가 가능하며, 그라데이션·샘플 착색은 +20,000원(3일 소요), 난시 -2.00 초과 시 +30,000원입니다.', 'A 1.60 sunglass lens in gray, brown or green. Quick delivery within a few hours; gradient/sample tint adds ₩20,000 (3 days) and astigmatism over -2.00 adds ₩30,000.', '灰色 · 棕色 · 绿色三种颜色的 1.60 太阳镜镜片。数小时内快速出货；渐变/样品染色加 20,000 韩元（需 3 天），散光超过 -2.00 加 30,000 韩元。'],
+      pros: [['그레이 · 브라운 · 그린 3색', 'Three colours — gray · brown · green', '灰 · 棕 · 绿三色'], ['몇 시간 안에 빠른 출고', 'Quick delivery within a few hours', '数小时内快速出货'], ['그라데이션 · 샘플 착색 옵션 (+20,000원)', 'Gradient / sample tint option (+₩20,000)', '渐变 / 样品染色选项（+20,000 韩元）']]
+    },
+    sun160d: {
+      sub: ['출고 3–4 DAYS · 세미 커스텀 설계', 'Lead 3–4 DAYS · Semi-custom design', '出货 3–4 DAYS · 半定制设计'],
+      desc: ['세미 커스텀 설계의 1.60 선글라스 렌즈입니다. 전반적인 시각적 편안함을 높이고 주변부 왜곡을 줄여 더 맑은 상을 주며, 최적화된 피팅으로 일상 적응이 수월합니다.', 'A semi-custom 1.60 sunglass lens. It improves overall visual comfort, reduces peripheral distortion for clearer images and is easier to adapt to daily wear with optimised fitting.', '半定制设计的 1.60 太阳镜镜片。提升整体视觉舒适、减少周边畸变使成像更清，优化配适让日常适应更轻松。'],
+      pros: [['세미 커스텀 설계로 편안함 향상', 'Semi-custom design for more comfort', '半定制设计提升舒适'], ['주변부 왜곡 감소로 더 맑은 상', 'Reduced peripheral distortion — clearer images', '减少周边畸变 · 成像更清'], ['최적화된 피팅으로 일상 적응 수월', 'Optimised fitting for easier daily adaptation', '优化配适 · 日常易适应']]
+    },
+    sun160m: {
+      sub: ['출고 3–4 DAYS · 맞춤 착색', 'Lead 3–4 DAYS · Custom tint', '出货 3–4 DAYS · 定制染色'],
+      desc: ['맞춤 착색으로 개인화된 시야를 주는 1.60 선글라스 렌즈입니다. 세련된 색감과 향상된 대비, 프리미엄 염료로 오래 지속되는 색을 갖췄습니다.', 'A 1.60 sunglass lens with custom tint for a personalised vision experience. Refined colour and enhanced contrast last thanks to premium dye technology.', '以定制染色带来个性化视野的 1.60 太阳镜镜片。色调精致、对比度提升，高级染料技术使颜色持久。'],
+      pros: [['맞춤 착색으로 개인화된 시야', 'Custom tint for personalised vision', '定制染色 · 个性化视野'], ['세련된 색감과 향상된 대비', 'Refined colour with enhanced contrast', '色调精致 · 对比度提升'], ['프리미엄 염료 기술로 오래 지속되는 색', 'Premium dye for long-lasting colour', '高级染料 · 颜色持久']]
+    },
+    sun160f: {
+      sub: ['출고 3–4 DAYS · NIKON · 시각 민감도 설계', 'Lead 3–4 DAYS · NIKON · Visual sensibility', '出货 3–4 DAYS · NIKON · 视觉敏感度设计'],
+      desc: ['니콘 라이트 뷰 핏 1.60 선글라스 렌즈입니다. 시각 민감도 설계로 초고선명 시야를 주고, 하이 인덱스 설계로 더 얇으며 다축 비구면 설계로 주변부 선명도를 넓혔습니다.', 'Nikon Light View Fit 1.60 sunglass lens. Visual sensibility design delivers ultra-sharp vision, a high-index build keeps it thin and multi-axis aspherisation widens peripheral clarity.', 'Nikon Light View Fit 1.60 太阳镜镜片。视觉敏感度设计带来超高清视野，高折射设计更薄，多轴非球面设计拓宽周边清晰度。'],
+      pros: [['시각 민감도 설계 — 초고선명 시야', 'Visual sensibility — ultra-sharp vision', '视觉敏感度设计 — 超高清视野'], ['다축 비구면 설계로 넓어진 주변부 선명도', 'Multi-axis aspherisation for wider peripheral clarity', '多轴非球面设计 · 周边更清晰'], ['야외 빛에 민감한 착용자에게 적합', 'Ideal for light-sensitive wearers outdoors', '适合户外光敏感佩戴者']]
+    },
+    sun167a: {
+      sub: ['출고 1 DAY · 그레이 · 브라운 · 그린', 'Lead 1 DAY · Gray · Brown · Green', '出货 1 DAY · 灰色 · 棕色 · 绿色'],
+      desc: ['그레이 · 브라운 · 그린 세 가지 컬러의 1.67 선글라스 렌즈입니다. 몇 시간 안에 빠른 출고가 가능하며, 그라데이션·샘플 착색은 +20,000원(3일 소요), 난시 -2.00 초과 시 +30,000원입니다.', 'A 1.67 sunglass lens in gray, brown or green. Quick delivery within a few hours; gradient/sample tint adds ₩20,000 (3 days) and astigmatism over -2.00 adds ₩30,000.', '灰色 · 棕色 · 绿色三种颜色的 1.67 太阳镜镜片。数小时内快速出货；渐变/样品染色加 20,000 韩元（需 3 天），散光超过 -2.00 加 30,000 韩元。'],
+      pros: [['그레이 · 브라운 · 그린 3색', 'Three colours — gray · brown · green', '灰 · 棕 · 绿三色'], ['몇 시간 안에 빠른 출고', 'Quick delivery within a few hours', '数小时内快速出货'], ['그라데이션 · 샘플 착색 옵션 (+20,000원)', 'Gradient / sample tint option (+₩20,000)', '渐变 / 样品染色选项（+20,000 韩元）']]
+    },
+    sun167b: {
+      sub: ['출고 3–4 DAYS · Custom-Made · 그라데이션 · 스페셜 컬러', 'Lead 3–4 DAYS · Custom-Made · gradient · special colour', '出货 3–4 DAYS · Custom-Made · 渐变 · 特殊色'],
+      desc: ['고난시에 최적화된 1.67 선글라스 렌즈(Custom-Made)입니다. 그라데이션과 스페셜 컬러 등 다양한 컬러 옵션, 이중층 코팅 스크래치 방지, 안경테 크기 제한 없음이 특징입니다.', 'A Custom-Made 1.67 sunglass lens optimised for high astigmatism. It offers gradient and special colour options, dual-layer scratch-resistant coating and no frame-size restriction.', '针对高散光优化的 1.67 太阳镜镜片（Custom-Made）。有渐变与特殊色等多种颜色选项、双层防划伤镀膜，且无镜框尺寸限制。'],
+      pros: [['고난시에 최적화된 시야', 'Optimised vision for high astigmatism', '高散光优化视野'], ['다양한 컬러 옵션 (그라데이션 · 스페셜 컬러)', 'Various colour options (gradient & special colour)', '多种颜色选项（渐变 · 特殊色）'], ['이중층 코팅 스크래치 방지 · 안경테 크기 제한 없음', 'Dual-layer scratch-resistant coating · no frame-size limit', '双层防划伤镀膜 · 无镜框尺寸限制']]
+    },
+    sun167c: {
+      sub: ['출고 3–4 DAYS · 세미 커스텀 설계', 'Lead 3–4 DAYS · Semi-custom design', '出货 3–4 DAYS · 半定制设计'],
+      desc: ['세미 커스텀 설계의 1.67 선글라스 렌즈입니다. 전반적인 시각적 편안함을 높이고 주변부 왜곡을 줄여 더 맑은 상을 주며, 최적화된 피팅으로 일상 적응이 수월합니다.', 'A semi-custom 1.67 sunglass lens. It improves overall visual comfort, reduces peripheral distortion for clearer images and is easier to adapt to daily wear with optimised fitting.', '半定制设计的 1.67 太阳镜镜片。提升整体视觉舒适、减少周边畸变使成像更清，优化配适让日常适应更轻松。'],
+      pros: [['세미 커스텀 설계로 편안함 향상', 'Semi-custom design for more comfort', '半定制设计提升舒适'], ['주변부 왜곡 감소로 더 맑은 상', 'Reduced peripheral distortion — clearer images', '减少周边畸变 · 成像更清'], ['최적화된 피팅으로 일상 적응 수월', 'Optimised fitting for easier daily adaptation', '优化配适 · 日常易适应']]
+    },
+    sun167d: {
+      sub: ['출고 3–4 DAYS · 맞춤 착색', 'Lead 3–4 DAYS · Custom tint', '出货 3–4 DAYS · 定制染色'],
+      desc: ['맞춤 착색으로 개인화된 시야를 주는 1.67 선글라스 렌즈입니다. 세련된 색감과 향상된 대비, 프리미엄 염료로 오래 지속되는 색을 갖췄습니다.', 'A 1.67 sunglass lens with custom tint for a personalised vision experience. Refined colour and enhanced contrast last thanks to premium dye technology.', '以定制染色带来个性化视野的 1.67 太阳镜镜片。色调精致、对比度提升，高级染料技术使颜色持久。'],
+      pros: [['맞춤 착색으로 개인화된 시야', 'Custom tint for personalised vision', '定制染色 · 个性化视野'], ['세련된 색감과 향상된 대비', 'Refined colour with enhanced contrast', '色调精致 · 对比度提升'], ['프리미엄 염료 기술로 오래 지속되는 색', 'Premium dye for long-lasting colour', '高级染料 · 颜色持久']]
+    },
+    sun167e: {
+      sub: ['출고 3–4 DAYS · NIKON · 이중층 청광 차단', 'Lead 3–4 DAYS · NIKON · dual-layer blue-light protection', '出货 3–4 DAYS · NIKON · 双层蓝光阻隔'],
+      desc: ['더 얇고 가벼운 1.67 프리미엄 선글라스 렌즈입니다. 스크래치 방지를 강화했고, EPS + Crizal Prevencia 이중층 청광 차단(MAX)과 높은 투명도로 더 맑은 시야를 줍니다.', 'A thinner, lighter premium 1.67 sunglass lens. Enhanced scratch resistance, dual-layer blue-light protection (MAX) with EPS + Crizal Prevencia and high transparency give clearer vision.', '更薄更轻的 1.67 高端太阳镜镜片。强化防划伤，EPS + Crizal Prevencia 双层蓝光阻隔(MAX)与高透明度带来更清视野。'],
+      pros: [['더 얇고 가벼운 프리미엄 디지털 렌즈', 'Thinner, lighter premium digital lens', '更薄更轻的高端数码镜片'], ['이중층 청광 차단 (MAX) — EPS + Crizal Prevencia', 'Dual-layer blue-light protection (MAX) — EPS + Crizal Prevencia', '双层蓝光阻隔（MAX）— EPS + Crizal Prevencia'], ['향상된 스크래치 방지 · 높은 투명도', 'Enhanced scratch resistance · high transparency', '强化防划伤 · 高透明度']]
+    },
+    sun167f: {
+      sub: ['출고 3–4 DAYS · Hoya · 정밀 제어 착색', 'Lead 3–4 DAYS · Hoya · precision-controlled tint', '出货 3–4 DAYS · Hoya · 精密控制染色'],
+      desc: ['호야 마이비전 1.67 선글라스 렌즈입니다. 정밀하게 제어된 착색 농도와 고급 광학 설계로 최적의 시야와 넓어진 주변부 선명도를 주며, 초내구성 코팅을 적용했습니다.', 'HOYA My Vision 1.67 sunglass lens. Precision-controlled tint density and advanced optical design give optimal vision and wider peripheral clarity, with an ultra-durable coating.', 'HOYA My Vision 1.67 太阳镜镜片。精密控制的染色浓度与高级光学设计带来最佳视野和更宽的周边清晰度，并采用超耐用镀膜。'],
+      pros: [['정밀 제어 착색 농도로 최적의 시야', 'Precision-controlled tint for optimal vision', '精密控制染色 · 最佳视野'], ['고급 광학 설계로 넓어진 주변부 선명도', 'Advanced optics for wider peripheral clarity', '高级光学设计 · 周边更清晰'], ['초내구성 코팅 — 호야 독점 기술', 'Ultra-durable coating — HOYA exclusive', '超耐用镀膜 — HOYA 独家技术']]
+    },
+    sun174a: {
+      sub: ['출고 1 DAY · 그레이만 가능', 'Lead 1 DAY · Gray only', '出货 1 DAY · 仅限灰色'],
+      desc: ['그레이 컬러 기본 착색만 가능한 1.74 선글라스 렌즈입니다. 일상에서 간단한 눈부심 감소와 밝은 빛 아래 표준적인 편안함을 줍니다.', 'A 1.74 sunglass lens offered in basic gray tint only. It gives simple everyday glare reduction and standard comfort under bright light.', '仅提供灰色基础染色的 1.74 太阳镜镜片。日常简单减少眩光，强光下提供标准舒适度。'],
+      pros: [['그레이 컬러 기본 착색', 'Basic gray tint', '灰色基础染色'], ['일상에서 간단한 눈부심 감소', 'Simple glare reduction for daily use', '日常简单减少眩光'], ['1 DAY 출고', '1 DAY lead time', '1 DAY 出货']]
+    },
+    sun174b: {
+      sub: ['출고 3–4 DAYS · 맞춤 제작', 'Lead 3–4 DAYS · Custom-made', '出货 3–4 DAYS · 定制制作'],
+      desc: ['맞춤 제작으로 뛰어난 시야 성능을 주는 1.74 선글라스 렌즈입니다. 향상된 주변부 시야와 다양한 컬러, 고급·내구성 코팅을 갖췄고 기성품보다 더 얇습니다.', 'A custom-made 1.74 sunglass lens with great visual performance. It offers improved peripheral vision, various colours, an advanced durable coating and is thinner than mass-produced lenses.', '以定制制作带来出色视觉性能的 1.74 太阳镜镜片。周边视野提升、颜色多样、镀膜高级耐用，且比现成镜片更薄。'],
+      pros: [['맞춤 제작으로 뛰어난 시야 성능', 'Custom-made, great visual performance', '定制制作 · 出色视觉性能'], ['향상된 주변부 시야 · 다양한 컬러', 'Improved peripheral vision · various colours', '周边视野提升 · 颜色多样'], ['기성품보다 더 얇은 렌즈', 'Thinner than mass-produced lenses', '比现成镜片更薄']]
+    },
+    sun174c: {
+      sub: ['출고 3–4 DAYS · 맞춤 착색', 'Lead 3–4 DAYS · Custom tint', '出货 3–4 DAYS · 定制染色'],
+      desc: ['맞춤 착색으로 개인화된 시야를 주는 1.74 선글라스 렌즈입니다. 세련된 색감과 향상된 대비, 프리미엄 염료로 오래 지속되는 색을 갖췄습니다.', 'A 1.74 sunglass lens with custom tint for a personalised vision experience. Refined colour and enhanced contrast last thanks to premium dye technology.', '以定制染色带来个性化视野的 1.74 太阳镜镜片。色调精致、对比度提升，高级染料技术使颜色持久。'],
+      pros: [['맞춤 착색으로 개인화된 시야', 'Custom tint for personalised vision', '定制染色 · 个性化视野'], ['세련된 색감과 향상된 대비', 'Refined colour with enhanced contrast', '色调精致 · 对比度提升'], ['프리미엄 염료 기술로 오래 지속되는 색', 'Premium dye for long-lasting colour', '高级染料 · 颜色持久']]
+    },
+    sun174d: {
+      sub: ['출고 3–4 DAYS · Hoya · 양안 균형 시력 보정', 'Lead 3–4 DAYS · Hoya · binocular balance correction', '出货 3–4 DAYS · Hoya · 双眼平衡矫正'],
+      desc: ['호야 마이비전 1.74 선글라스 렌즈입니다. 양안 균형 시력 보정과 울트라 신 설계로 편안함과 외관을 챙기고, 높은 빛 투과율과 정밀 광학 설계로 더 맑고 선명한 상을 줍니다.', 'HOYA My Vision 1.74 sunglass lens. Binocular balance correction and ultra-thin design improve comfort and appearance, while high light transmission and precision optics give clearer, sharper images.', 'HOYA My Vision 1.74 太阳镜镜片。双眼平衡矫正与超薄设计提升舒适与外观，高透光率与精密光学设计带来更清澈锐利的成像。'],
+      pros: [['양안 균형 시력 보정 · 시각적 균형', 'Binocular balance correction', '双眼平衡矫正 · 视觉均衡'], ['울트라 신 설계로 편안함과 외관 향상', 'Ultra-thin design for comfort and looks', '超薄设计 · 舒适美观'], ['엘리트 코팅으로 내구성과 손쉬운 관리', 'Elite coating — durable, easy care', 'Elite 镀膜 — 耐用、易打理']]
+    },
+    sunpol1: {
+      sub: ['출고 4 DAYS · 도수 제한 Under -5.00 / +4.00', 'Lead 4 DAYS · Prescription limit Under -5.00 / +4.00', '出货 4 DAYS · 度数限制 Under -5.00 / +4.00'],
+      desc: ['블루비전 편광 1.60 선글라스 렌즈입니다. 고급 눈부심 감소와 대비 개선으로 더 맑고 선명한 시야를 주며, 장시간 야외 사용에 편안합니다.', 'Blue Vision polarized 1.60 sunglass lens. Advanced glare reduction and improved contrast give clearer, sharper vision, comfortable for long time outdoors.', 'Blue Vision 偏光 1.60 太阳镜镜片。高级眩光减少与对比度提升带来更清更锐的视野，适合长时间户外使用。'],
+      pros: [['고급 눈부심 감소로 더 맑은 시야', 'Advanced glare reduction for clearer vision', '高级眩光减少 · 视野更清'], ['대비 개선과 더 선명한 시야', 'Improved contrast and sharper vision', '对比度提升 · 视野更锐'], ['고굴절 소재로 더 얇은 렌즈', 'High index for a thinner lens', '高折射材质 · 更薄镜片']]
+    },
+    sunpol2: {
+      sub: ['출고 4 DAYS · 도수 제한 Under -5.00 / +4.00', 'Lead 4 DAYS · Prescription limit Under -5.00 / +4.00', '出货 4 DAYS · 度数限制 Under -5.00 / +4.00'],
+      desc: ['블루비전 맥스 편광 1.60 선글라스 렌즈입니다. 정밀한 편광 착색 농도로 최적의 시야를 주고, 고급 편광 설계로 넓어진 주변부 선명도와 초내구성 코팅을 갖췄습니다.', 'Blue Vision Max polarized 1.60 sunglass lens. Precision polarized tint density gives optimal vision, with expanded peripheral clarity from advanced polarization design and an ultra-durable coating.', 'Blue Vision Max 偏光 1.60 太阳镜镜片。精密偏光染色浓度带来最佳视野，高级偏光设计拓宽周边清晰度，并具超耐用镀膜。'],
+      pros: [['정밀한 편광 착색 농도로 최적의 시야', 'Precision polarized tint for optimal vision', '精密偏光染色 · 最佳视野'], ['고급 편광 설계로 넓어진 주변부 선명도', 'Expanded peripheral clarity with advanced polarization design', '高级偏光设计 · 周边更清晰'], ['초내구성 코팅 · 엘리트 편광 제어', 'Ultra-durable coating · elite polarization control', '超耐用镀膜 · 精英偏光控制']]
+    },
+    sunpol4: {
+      sub: ['출고 4 DAYS · NIKON · 도수 제한 Under -5.00 / +4.00', 'Lead 4 DAYS · NIKON · Prescription limit Under -5.00 / +4.00', '出货 4 DAYS · NIKON · 度数限制 Under -5.00 / +4.00'],
+      desc: ['니콘 라이트 뷰 핏 편광 1.60 선글라스 렌즈입니다. 시각 민감도 설계로 초고선명 편광 시야를 주고, 다축 비구면 설계로 주변부 선명도를 넓혔습니다.', 'Nikon Light View Fit polarized 1.60 sunglass lens. Visual sensibility design gives ultra-sharp polarized vision and multi-axis aspherisation widens peripheral clarity.', 'Nikon Light View Fit 偏光 1.60 太阳镜镜片。视觉敏感度设计带来超高清偏光视野，多轴非球面设计拓宽周边清晰度。'],
+      pros: [['시각 민감도 설계 — 초고선명 편광 시야', 'Visual sensibility — ultra-sharp polarized vision', '视觉敏感度设计 — 超高清偏光视野'], ['다축 비구면 설계로 넓어진 주변부 선명도', 'Multi-axis aspherisation for wider peripheral clarity', '多轴非球面设计 · 周边更清晰'], ['야외 빛에 민감한 착용자에게 적합', 'Ideal for light-sensitive wearers outdoors', '适合户外光敏感佩戴者']]
+    }
+  };
+
+  const SVL_TRANS_IDX = ['1.60', '1.67', '1.74'];
+  const SVL_HA_IDX = ['1.60', '1.67', '1.74'];
+  const SVL_SUN_IDX = ['1.60', '1.67', '1.74', 'polar'];
+  const SVL_TRANS_TONE = { slow: 'basic', medium: 'standard', fast: 'premium' };
+  const SVL_HA_BLUE_LABEL = {
+    '미포함': ['청광 미포함', 'Blue light not included', '不含蓝光'],
+    '옵션 무료': ['청광 옵션 무료', 'Blue-light option free', '蓝光选项免费'],
+    '기본 포함 (EPS + Crizal Prevencia)': ['청광 기본 포함 (EPS + Crizal Prevencia)', 'Blue light included (EPS + Crizal Prevencia)', '默认含蓝光（EPS + Crizal Prevencia）']
+  };
+  const SVL_TAP_HINT = [
+    '제품명 · 가격을 누르면 아래 전체 가격표의 상세 카드가 열립니다.',
+    'Tap a product name or price to open its detail card in the full price list below.',
+    '点击产品名称或价格即可在下方完整价格表中打开详情卡。'
+  ];
+  const SVL_TIER_ORDER = t => (LISTUP_TIER_RANK[t] == null ? 9 : LISTUP_TIER_RANK[t]);
+  const svlL3 = arr => (arr ? SVL_L3(arr[0], arr[1], arr[2]) : '');
+  function svlSyncRows(sel, attr, val) {
+    $$(sel).forEach(row => {
+      const on = row.dataset[attr] === val;
+      row.classList.toggle('on', on);
+      const pb = row.querySelector('.svl-pick');
+      if (pb) pb.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function svlIdxBarHTML(bar, cur, items, attr) {
+    if (!bar) return;
+    bar.innerHTML = '<span class="svl-idxbar-k">' + SVL_L3('굴절률 선택', 'Index', '折射率') + '</span>' +
+      '<div class="seg" role="tablist" aria-label="' + SVL_L3('굴절률 선택', 'Choose refractive index', '选择折射率') + '">' +
+      items.map(it => '<button class="seg-btn' + (it.key === cur ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (it.key === cur ? 'true' : 'false') + '" data-' + attr + '="' + it.key + '">' + it.label + ' <b>' + it.n + '</b></button>').join('') +
+      '</div>';
+  }
+  function svlRowHTML(o) {
+    return '<article class="svl-row is-' + o.tone + (o.on ? ' on' : '') + '" data-' + o.rowAttr + '="' + o.id + '">' +
+      '<div class="svl-left">' +
+        '<div class="svl-badges"><span class="svl-tier ' + o.tone + '">' + o.badge + '</span>' +
+          (o.tag ? '<span class="svl-tag">' + o.tag + '</span>' : '') + '</div>' +
+        '<button class="svl-pick" type="button" ' + o.pickAttr + ' aria-pressed="' + (o.on ? 'true' : 'false') + '">' +
+          '<span class="svl-name">' + o.name + '</span>' +
+          '<span class="svl-price">' + o.price + '</span>' +
+        '</button>' +
+        (o.sub ? '<div class="svl-sub">' + o.sub + '</div>' : '') +
+      '</div>' +
+      '<div class="svl-desc">' + o.desc + '</div>' +
+      '<div class="svl-pros">' + o.pros.map(x => '<div class="svl-pro"><span class="chk" aria-hidden="true">✓</span><span>' + x + '</span></div>').join('') + '</div>' +
+    '</article>';
+  }
+  function svlPanelHTML(o) {
+    return '<div class="svl-head">' +
+        '<h3><span class="svl-idxpill">' + o.pill + '</span>' + o.title + '</h3>' +
+        '<div class="svl-meta">' + o.meta + '</div>' +
+      '</div>' +
+      '<div class="svl-cols"><div>' + o.col1 + '</div><div>' + SVL_L3('렌즈 설명', 'Lens description', '镜片说明') + '</div><div>' + SVL_L3('장점 3줄 요약', 'Top 3 benefits', '三大优点') + '</div></div>' +
+      '<div class="svl-rows">' + o.rows + '</div>' +
+      '<p class="svl-note">' + o.note + '</p>';
+  }
+  function svlNoteHTML(hintKo, hintEn, hintZh) {
+    const cur = svActiveCur();
+    const base = (cur !== 'KRW'
+      ? SVL_L3('※ 표시 가격은 가격표의 원화 렌즈 가격을 현재 환율로 환산한 참고 금액이며 안경테 · 가공비는 포함되지 않습니다.', '※ Prices are the KRW lens prices on the price sheet converted at the current exchange rate; frame and fitting are not included.', '※ 所示价格为按当前汇率换算的韩元镜片价格参考金额，不含镜框 · 加工费。')
+      : SVL_L3('※ 표시 가격은 가격표의 렌즈 가격(원)이며 안경테 · 가공비는 포함되지 않습니다.', '※ Prices are the lens prices on the price sheet (KRW); frame and fitting are not included.', '※ 所示价格为价格表中的镜片价格（韩元），不含镜框 · 加工费。'));
+    return base + ' ' + SVL_L3(hintKo, hintEn, hintZh);
+  }
+
+  /* ── ☀️ 변색 — 리스트업 ── */
+  function transGlossL3(g) {
+    const ko = TRX_GLOSS[g] || '';
+    if (!ko) return '';
+    const row = TRX_ROWS.find(r => r.label === String(g).toUpperCase());
+    return SVL_L3(ko, (row && row.en) || ko, SV_I18N.trZh(ko) || ko);
+  }
+  function transListupItems(lv) {
+    const g = TRX_GROUPS.find(x => x.hi === lv);
+    if (!g) return [];
+    const rank = it => { const s = trxSpeedOf(it); return s === 'slow' ? 0 : (s === 'fast' ? 2 : 1); };
+    return g.items.slice().sort((a, b) => (rank(a) - rank(b)) || (a.price - b.price));
+  }
+  function transIdxCount(hi) { const g = TRX_GROUPS.find(x => x.hi === hi); return g ? g.items.length : 0; }
+  function renderTransIdxBar() {
+    const cur = state.trxListup || 'all';
+    const total = TRX_GROUPS.reduce((n, g) => n + g.items.length, 0);
+    const items = [{ key: 'all', label: SVL_L3('전체', 'All', '全部'), n: total }]
+      .concat(SVL_TRANS_IDX.map(hi => ({ key: hi, label: hi, n: transIdxCount(hi) })));
+    svlIdxBarHTML($('#trxIdxBar'), cur, items, 'tvidx');
+  }
+  function renderTransListup() {
+    const panel = $('#trxListup'), root = $('#priceTrans');
+    if (root) root.classList.toggle('svl-listup', !!state.trxListup);
+    renderTransIdxBar();
+    if (!panel) return;
+    const lv = state.trxListup;
+    if (!lv) { panel.hidden = true; panel.innerHTML = ''; return; }
+    const items = transListupItems(lv);
+    const rows = items.map(it => {
+      const m = SV_LISTUP_T[it.id] || {};
+      const gr = trxGrade(it);
+      const pros = (m.pros || []).map(x => svPriceText(SVL_L3(x[0], x[1], x[2])));
+      return svlRowHTML({
+        id: it.id, rowAttr: 'tvlrow', tone: SVL_TRANS_TONE[trxSpeedOf(it)] || 'basic', on: it.id === state.trxPick,
+        badge: gr.toUpperCase(), tag: transGlossL3(gr),
+        pickAttr: 'data-tvlpick="' + it.id + '" data-tvlgroup="' + lv + '"',
+        name: trxName(it), price: won(it.price),
+        sub: svPriceText(svlL3(m.sub)), desc: svPriceText(svlL3(m.desc)), pros: pros
+      });
+    }).join('');
+    panel.innerHTML = svlPanelHTML({
+      pill: lv,
+      title: SVL_L3('변색 렌즈 라인업 상세 비교', 'Photochromic lineup — detail', '变色镜片系列 — 详细对比'),
+      meta: SVL_L3('총 ' + items.length + '종 · 변색 속도순 정렬 · 가격을 누르면 상세 카드가 열립니다', items.length + ' lenses · sorted by transition speed · tap a price to open its detail card', '共 ' + items.length + ' 种 · 按变色速度排序 · 点击价格即可打开详情卡'),
+      col1: SVL_L3('변색 속도 · 제품명 · 가격', 'Speed · Product · Price', '变色速度 · 产品 · 价格'),
+      rows: rows,
+      note: svlNoteHTML(SVL_TAP_HINT[0] + ' 출고 기간은 가격표 표기 그대로입니다.', SVL_TAP_HINT[1] + ' Lead times follow the price sheet.', SVL_TAP_HINT[2] + ' 出货时间与价格表标注一致。')
+    });
+    panel.hidden = false;
+  }
+  function setTransListup(v) {
+    state.trxListup = SVL_TRANS_IDX.indexOf(v) >= 0 ? v : null;
+    renderTransListup();
+  }
+
+  /* ── ⚡ 고난시 — 리스트업 ── */
+  function haDesignL3(p) {
+    if (p.designLabel) return SVL_L3(p.designLabel, SV_I18N.tr(p.designLabel) || p.designLabel, SV_I18N.trZh(p.designLabel) || p.designLabel);
+    if (p.design) { const d = designObj(p.design); return SVL_L3(d.ko, SV_I18N.tr(d.ko) || d.ko, SV_I18N.trZh(d.ko) || d.ko); }
+    return '';
+  }
+  function haTagL3(p) {
+    const gr = String(p.grade || '');
+    const gl = HA_GLOSS[gr] || '';
+    const d = haDesignL3(p);
+    if (SV_I18N.lang === 'en') return [gr, d].filter(Boolean).join(' · ');
+    if (SV_I18N.lang === 'zh') return [gr, gl ? (SV_I18N.trZh(gl) || gl) : '', d].filter(Boolean).join(' · ');
+    return [gr, gl, d].filter(Boolean).join(' · ');
+  }
+  function haBlueL3(p) {
+    if (p.blue != null) return SVL_L3('청광 ' + p.blue + '%까지 차단', 'Blue light up to ' + p.blue + '%', '蓝光阻隔最高 ' + p.blue + '%');
+    const arr = SVL_HA_BLUE_LABEL[p.blueLabel || ''];
+    return arr ? SVL_L3(arr[0], arr[1], arr[2]) : '';
+  }
+  function haSpecL3(p) {
+    if (!p.spec) return '';
+    return SVL_L3(p.spec, p.specEn || p.spec, SV_I18N.trZh(p.spec) || p.spec);
+  }
+  function haListupItems(lv) {
+    const out = [];
+    HA_GROUPS.forEach(g => { if (g.hi === lv) g.items.forEach(p => out.push(p)); });
+    return out.sort((a, b) => (SVL_TIER_ORDER(a.tier) - SVL_TIER_ORDER(b.tier)) || (a.price - b.price));
+  }
+  function haIdxCount(lv) { return HA_GROUPS.reduce((n, g) => n + (g.hi === lv ? g.items.length : 0), 0); }
+  function renderHaIdxBar() {
+    const cur = state.haListup || 'all';
+    const total = HA_GROUPS.reduce((n, g) => n + g.items.length, 0);
+    const items = [{ key: 'all', label: SVL_L3('전체', 'All', '全部'), n: total }]
+      .concat(SVL_HA_IDX.map(hi => ({ key: hi, label: hi, n: haIdxCount(hi) })));
+    svlIdxBarHTML($('#haIdxBar'), cur, items, 'hvidx');
+  }
+  function renderHighListup() {
+    const panel = $('#haListup'), root = $('#priceHigh');
+    if (root) root.classList.toggle('svl-listup', !!state.haListup);
+    renderHaIdxBar();
+    if (!panel) return;
+    const lv = state.haListup;
+    if (!lv) { panel.hidden = true; panel.innerHTML = ''; return; }
+    const items = haListupItems(lv);
+    const rows = items.map(p => {
+      const m = SV_LISTUP_H[p.id] || {};
+      const pros = (m.pros || []).map(x => svPriceText(SVL_L3(x[0], x[1], x[2])));
+      const sub = [haBlueL3(p), haSpecL3(p)].filter(Boolean).join(' · ');
+      return svlRowHTML({
+        id: p.id, rowAttr: 'hvlrow', tone: LISTUP_TIER_RANK[p.tier] == null ? 'basic' : p.tier, on: p.id === state.productId,
+        badge: String(p.tier || '').toUpperCase(), tag: haTagL3(p),
+        pickAttr: 'data-hvlpick="' + p.id + '" data-hvlgroup="' + lv + '"',
+        name: p.name, price: won(p.price),
+        sub: svPriceText(sub), desc: svPriceText(svlL3(m.desc)), pros: pros
+      });
+    }).join('');
+    panel.innerHTML = svlPanelHTML({
+      pill: lv,
+      title: SVL_L3('고난시 라인업 상세 비교', 'High-astigmatism lineup — detail', '高散光镜片系列 — 详细对比'),
+      meta: SVL_L3('총 ' + items.length + '종 · 등급순 정렬 · 모두 주문 제작 · 가격을 누르면 상세 카드가 열립니다', items.length + ' lenses · sorted by tier · all made to order · tap a price to open its detail card', '共 ' + items.length + ' 种 · 按等级排序 · 均为定制制作 · 点击价格即可打开详情卡'),
+      col1: SVL_L3('등급 · 제품명 · 가격', 'Tier · Product · Price', '等级 · 产品 · 价格'),
+      rows: rows,
+      note: svlNoteHTML(SVL_TAP_HINT[0] + ' 모든 고난시 렌즈는 주문 제작(' + SV.highAstig.lead + ')입니다.', SVL_TAP_HINT[1] + ' Every high-astigmatism lens is made to order (' + SV.highAstig.lead + ').', SVL_TAP_HINT[2] + ' 所有高散光镜片均为定制制作（' + SV.highAstig.lead + '）。')
+    });
+    panel.hidden = false;
+  }
+  function setHighListup(v) {
+    state.haListup = SVL_HA_IDX.indexOf(v) >= 0 ? v : null;
+    renderHighListup();
+  }
+
+  /* ── 🕶️ 선글라스 · 편광 — 리스트업 ── */
+  function sunTierOf(it) {
+    if (it.matrixTier) return it.matrixTier;
+    const g = String(it.grade || '').toLowerCase();
+    for (let i = 0; i < SUN_ROWS.length; i++) if (SUN_ROWS[i].grades.indexOf(g) >= 0) return SUN_ROWS[i].id;
+    return 'basic';
+  }
+  function sunTagL3(it) {
+    const gr = String(it.grade || '');
+    const gl = SUN_GLOSS[it.grade] || '';
+    const br = it.brand || '';
+    if (SV_I18N.lang === 'en') return [gr, br].filter(Boolean).join(' · ');
+    if (SV_I18N.lang === 'zh') return [gr, gl ? (SV_I18N.trZh(gl) || gl) : '', br].filter(Boolean).join(' · ');
+    return [gr, gl, br].filter(Boolean).join(' · ');
+  }
+  function sunListGroup(lv) {
+    return lv === 'polar' ? SUN_GROUPS.find(x => x.id === 'polar') : SUN_GROUPS.find(x => x.hi === lv && x.id !== 'polar');
+  }
+  function sunListupItems(lv) {
+    const g = sunListGroup(lv);
+    if (!g) return [];
+    return sunVisibleItems(g).slice().sort((a, b) => (SVL_TIER_ORDER(sunTierOf(a)) - SVL_TIER_ORDER(sunTierOf(b))) || (a.price - b.price));
+  }
+  function sunIdxCount(lv) { const g = sunListGroup(lv); return g ? sunVisibleItems(g).length : 0; }
+  function renderSunIdxBar() {
+    const cur = state.sunListup || 'all';
+    const items = [{ key: 'all', label: SVL_L3('전체', 'All', '全部'), n: sunVisibleTotal() }]
+      .concat(SVL_SUN_IDX.map(k => ({ key: k, label: k === 'polar' ? SVL_L3('편광', 'Polarized', '偏光') : k, n: sunIdxCount(k) })));
+    svlIdxBarHTML($('#sunIdxBar'), cur, items, 'sunidx');
+  }
+  function renderSunListup() {
+    const panel = $('#sunListup'), root = $('#priceSun');
+    if (root) root.classList.toggle('svl-listup', !!state.sunListup);
+    renderSunIdxBar();
+    if (!panel) return;
+    const lv = state.sunListup;
+    if (!lv) { panel.hidden = true; panel.innerHTML = ''; return; }
+    const items = sunListupItems(lv);
+    const rows = items.map(it => {
+      const m = SV_LISTUP_S[it.id] || {};
+      const pros = (m.pros || []).map(x => svPriceText(SVL_L3(x[0], x[1], x[2])));
+      const tone = sunTierOf(it);
+      return svlRowHTML({
+        id: it.id, rowAttr: 'sunlrow', tone: tone, on: it.id === state.sunPick,
+        badge: tone.toUpperCase(), tag: sunTagL3(it),
+        pickAttr: 'data-sunlpick="' + it.id + '" data-sunlgroup="' + lv + '"',
+        name: it.name, price: won(it.price),
+        sub: svPriceText(svlL3(m.sub)), desc: svPriceText(svlL3(m.desc)), pros: pros
+      });
+    }).join('');
+    const pill = lv === 'polar' ? SVL_L3('편광', 'Polarized', '偏光') : lv;
+    panel.innerHTML = svlPanelHTML({
+      pill: pill,
+      title: SVL_L3('선글라스 · 편광 라인업 상세 비교', 'Sunglasses & polarized lineup — detail', '太阳镜 · 偏光镜片系列 — 详细对比'),
+      meta: SVL_L3('총 ' + items.length + '종 · 등급순 정렬 · 가격을 누르면 상세 카드가 열립니다', items.length + ' lenses · sorted by tier · tap a price to open its detail card', '共 ' + items.length + ' 种 · 按等级排序 · 点击价格即可打开详情卡'),
+      col1: SVL_L3('등급 · 제품명 · 가격', 'Tier · Product · Price', '等级 · 产品 · 价格'),
+      rows: rows,
+      note: svlNoteHTML(SVL_TAP_HINT[0] + (lv === 'polar' ? ' 편광 렌즈는 도수 제한(Under -5.00 / +4.00)이 있습니다.' : ' 등급 · 주요 특징 · 소요 기간은 가격표 표기 그대로입니다.'), SVL_TAP_HINT[1] + (lv === 'polar' ? ' Polarized lenses are limited to the prescription range Under -5.00 / +4.00.' : ' Grades, key features and lead times follow the price sheet.'), SVL_TAP_HINT[2] + (lv === 'polar' ? ' 偏光镜片有度数限制（Under -5.00 / +4.00）。' : ' 等级 · 主要特征 · 所需时间与价格表标注一致。'))
+    });
+    panel.hidden = false;
+  }
+  function setSunListup(v) {
+    state.sunListup = SVL_SUN_IDX.indexOf(v) >= 0 ? v : null;
+    renderSunListup();
   }
 
   /* 선택 · 굴절률 열 표시만 맞춤 (표 전체를 다시 그리지 않음) */
@@ -11089,6 +11598,9 @@ const SV_I18N = (function () {
     renderQuick();
     renderCompareBar();
     renderPriceTable();
+    renderTransListup();
+    renderHighListup();
+    renderSunListup();
     renderTransMatrix();
     syncTransPick();
     renderSunMatrix();
@@ -11603,6 +12115,12 @@ const SV_I18N = (function () {
     if (priceTrans) priceTrans.addEventListener('click', e => {
       const b = e.target.closest('.mx-p[data-trid]');
       if (b) { pickTrans(b.dataset.trid); return; }
+      const tcol = e.target.closest('#transMatrix thead th[data-tcol]');
+      if (tcol) { setTransListup(tcol.dataset.tcol); return; }
+      const tbar = e.target.closest('#trxIdxBar .seg-btn');
+      if (tbar) { setTransListup(tbar.dataset.tvidx === 'all' ? null : tbar.dataset.tvidx); return; }
+      const tpick = e.target.closest('[data-tvlpick]');
+      if (tpick) { pickTrans(tpick.dataset.tvlpick); return; }
       if (e.target.closest('#tpDetail')) {
         const hit = state.trxPick ? trxFind(state.trxPick) : null;
         if (!hit) return;
@@ -11626,6 +12144,12 @@ const SV_I18N = (function () {
     if (priceSun) priceSun.addEventListener('click', e => {
       const b = e.target.closest('.mx-p[data-sunid]');
       if (b) { pickSun(b.dataset.sunid); return; }
+      const scol = e.target.closest('#sunMatrix thead th[data-scol]');
+      if (scol) { setSunListup(scol.dataset.scol); return; }
+      const sbar = e.target.closest('#sunIdxBar .seg-btn');
+      if (sbar) { setSunListup(sbar.dataset.sunidx === 'all' ? null : sbar.dataset.sunidx); return; }
+      const spick = e.target.closest('[data-sunlpick]');
+      if (spick) { pickSun(spick.dataset.sunlpick); return; }
       if (e.target.closest('#spDetail')) {
         const hit = state.sunPick ? sunFind(state.sunPick) : null;
         if (!hit) return;
@@ -11643,6 +12167,12 @@ const SV_I18N = (function () {
     if (priceHigh) priceHigh.addEventListener('click', e => {
       const segB = e.target.closest('#haSeg .seg-btn');
       if (segB) { setHaTab(segB.dataset.hatab); return; }
+      const hcol = e.target.closest('#priceHigh thead th[data-hcol]');
+      if (hcol) { setHighListup(hcol.dataset.hcol); return; }
+      const hbar = e.target.closest('#haIdxBar .seg-btn');
+      if (hbar) { setHighListup(hbar.dataset.hvidx === 'all' ? null : hbar.dataset.hvidx); return; }
+      const hpick = e.target.closest('[data-hvlpick]');
+      if (hpick) { pickHighAstig(hpick.dataset.hvlpick, { detail: true }); return; }
       if (e.target.closest('#hpDetail')) {
         const hit = haFind(state.productId);
         if (!hit) return;
