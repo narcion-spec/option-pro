@@ -8,6 +8,7 @@
 <meta name="description" content="비구면(AS) vs 양면 비구면(DAS) 렌즈 3D 두께·곡률 비교 — 비교용 추정값">
 <title>비구면 AS vs 양면 비구면 DAS — 3D 두께·곡률 비교</title>
 <link rel="icon" href="data:,">
+<script>try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}</script>
 <style>
 :root{
   --bg:#04070d; --bg2:#0a1424;
@@ -58,6 +59,14 @@ b,strong{font-weight:800}
 .pill.as{border-color:rgba(59,130,246,.45);color:var(--as2)} .pill.as i{background:var(--as)}
 .pill.das{border-color:rgba(16,185,129,.45);color:var(--das2)} .pill.das i{background:var(--das)}
 .pill.est{border-color:rgba(255,200,87,.4);color:#ffdc93;background:rgba(50,38,10,.35)}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:11px;border:1px solid var(--line);background:rgba(7,13,24,.78);flex:none}
+.lang-switch button{height:30px;min-width:32px;padding:0 8px;border-radius:8px;border:1px solid transparent;font-size:11.5px;font-weight:800;color:var(--ink2);letter-spacing:.01em;transition:background .15s,border-color .15s,color .15s}
+.lang-switch button:hover{background:rgba(90,130,190,.12);color:#fff}
+.lang-switch button.on{background:linear-gradient(180deg,rgba(59,130,246,.4),rgba(59,130,246,.17));border-color:rgba(125,177,255,.62);color:#fff;box-shadow:0 1px 8px rgba(59,130,246,.22) inset}
+html.embed .lang-switch{display:none}
+html[lang="en"] .hd{gap:12px}
+html[lang="en"] .cmp button{padding:0 9px}
+html[lang="zh"] body{font-family:Verdana,Pretendard,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 
 /* ───────── 본문 ───────── */
 .main{display:grid;grid-template-columns:minmax(0,1fr) 336px;min-height:0}
@@ -277,6 +286,8 @@ input[type=range]#cyl{--fill:#7db1ff}
   .hd-kicker{font-size:8px;letter-spacing:.1em}
   .hd h1{white-space:normal;font-size:14px;line-height:1.32}
   .hd-tags{display:none}
+  .lang-switch{order:2;margin-left:auto;padding:2px;gap:1px}
+  .lang-switch button{height:28px;min-width:28px;padding:0 5px;font-size:11px}
   .cmp{order:3;width:100%;display:grid;grid-template-columns:1fr 1fr}
   .cmp button{justify-content:center;padding:0 6px}
   .stage{height:min(54dvh,440px)}
@@ -300,6 +311,11 @@ input[type=range]#cyl{--fill:#7db1ff}
       <span class="pill as"><i></i>비구면 AS</span>
       <span class="pill das"><i></i>양면 비구면 DAS</span>
       <span class="pill est">비교용 추정값</span>
+    </div>
+    <div class="lang-switch" id="langSwitch" role="group" aria-label="Language">
+      <button class="lang-btn on" type="button" data-lang="ko" aria-pressed="true" title="Korean">KR</button>
+      <button class="lang-btn" type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+      <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false" title="中文">中文</button>
     </div>
   </header>
 
@@ -426,6 +442,289 @@ input[type=range]#cyl{--fill:#7db1ff}
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
+/* ══════════════════ 다국어 (KR · EN · 中文) ══════════════════
+   single-vision 과 같은 규칙: ?lang=ko|en|zh → localStorage 'sv.lang' → 기본 ko.
+   단독 페이지에서는 헤더의 KR | EN | 中文 버튼으로 바꾸고, single-vision 안 iframe 으로
+   열렸을 때는 부모의 언어 전환을 postMessage(또는 storage 이벤트)로 따라간다. */
+const LANG_KEY = 'sv.lang';
+const I18N_KO = {
+  '@h1.design': '비구면 <span class="as">AS</span><span class="vs">vs</span>양면 비구면 <span class="das">DAS</span> — 3D 두께·곡률 비교',
+  '@note.design': '두 렌즈 모두 <b>같은 처방 도수</b>(정점 굴곡력)로 맞춥니다 — 뒤면 정점 곡률로 도수를 맞추고 앞면 베이스커브·비구면 계수(k)만 다르게 설계했습니다. 실제 두께는 테 모양·PD·편심·가공·제조사 설계에 따라 달라지며, AS→DAS 두께 차이는 굴절률 단계(1.60→1.74)보다 작고 <b>가장자리 평탄화·주변부 두께·비축 수차 보정</b>이 핵심 이점입니다. <b>형상 3× 강조</b>는 두 렌즈의 형상 차이를 눈에 띄게 키운 표시일 뿐, 화면의 모든 mm 수치는 <b>실측 추정값</b> 그대로입니다.',
+  '@note.index': '세 렌즈 모두 <b>같은 렌즈 설계</b>({design})로 처방 도수를 맞추고 <b>굴절률(1.60 · 1.67 · 1.74)</b>만 바꿉니다. 굴절률이 높을수록 같은 도수에서 곡률이 완만해져 <b>중심 두께·가장자리 두께</b>가 얇아집니다. 실제 두께는 테 모양·PD·편심·가공·제조사 설계에 따라 달라지며, <b>형상 3× 강조</b>는 1.60 대비 두께·곡률 차이를 눈에 띄게 키운 표시일 뿐 화면의 모든 mm 수치는 <b>실측 추정값</b> 그대로입니다.',
+  '@model.as.design': '<b>비구면 AS</b> <span>Aspheric</span> — 앞면 BC <b>{bc} D</b> · k <b>{kf}</b> / 뒤면 k <b>{kb}</b> (구면·토릭)',
+  '@model.das.design': '<b>양면 비구면 DAS</b> <span>Double Aspheric</span> — 앞면 BC <b>{bc} D</b> · k <b>{kf}</b> / 뒤면 k <b>{kb}</b> (비구면)',
+  '@model.design.index': '<b>{design}</b> <span>{eng}</span> — 앞면 BC <b>{bc} D</b> · k <b>{kf}</b> / 뒤면 k <b>{kb}</b>',
+  '@model.line.index': '<b class="c{cls}">{short}</b> CT <b>{ct}</b> · 가장자리 <b>{et} mm</b>',
+  '@err.engine': '3D 엔진을 불러오지 못했습니다.<br>인터넷 연결을 확인한 뒤 새로고침해 주세요.',
+  '@err.browser': '이 브라우저에서는 3D 화면을 열 수 없습니다.'
+};
+const I18N_EN = {
+  '비구면 AS': 'Aspheric AS',
+  '양면 비구면 DAS': 'Double aspheric DAS',
+  '비교용 추정값': 'Estimate',
+  '비교용 추정값 · 보기': 'Estimate · View',
+  '비교 방식': 'Comparison mode',
+  '설계 비교': 'Design compare',
+  '굴절률 비교': 'Index compare',
+  '비구면 AS와 양면 비구면 DAS 렌즈 3D 두께 비교 화면': '3D thickness comparison view of Aspheric AS and double aspheric DAS lenses',
+  '나란히 보기': 'Side by side',
+  '나란히': 'Side',
+  '겹쳐 보기': 'Overlay',
+  '단면 슬라이스': 'Section slice',
+  '단일 렌즈': 'Single lens',
+  '대각 3D': 'Diag 3D',
+  '측면': 'Side',
+  '상단': 'Top',
+  '정면': 'Front',
+  '단면 시점': 'Section view',
+  '드래그 회전 · 휠 확대': 'Drag to rotate · Scroll to zoom',
+  '굴절률 빠른 선택': 'Quick index selection',
+  '표면 두께 (mm)': 'Surface thickness (mm)',
+  '3D 렌더러 준비 중…': 'Preparing 3D renderer…',
+  '처방 도수': 'Prescription power',
+  'SPH 구면도수': 'SPH sphere',
+  'CYL 원주도수': 'CYL cylinder',
+  '렌즈': 'Lens',
+  '굴절률': 'Index',
+  '렌즈 설계': 'Lens design',
+  '보기': 'View',
+  '보기 모드': 'View mode',
+  '단면': 'Section',
+  '단일': 'Single',
+  '시점 프리셋': 'View presets',
+  '히트맵 — 표면 두께 색상': 'Heatmap — surface thickness color',
+  '굴절률 · 단일 렌즈': 'Index · Single lens',
+  '누르면 두께가 변합니다': 'Tap to change thickness',
+  '단일 렌즈 굴절률': 'Single lens index',
+  '모델링 가정': 'Modeling assumptions',
+  '가장자리 확대 단면': 'Edge cross-section (zoom)',
+  '가장자리 확대 단면 비교': 'Enlarged edge cross-section comparison',
+  'AS 가장자리': 'AS edge',
+  'DAS 가장자리': 'DAS edge',
+  '가장자리 두께 차이': 'Edge thickness difference',
+  '앞면 평탄화 차이': 'Front flattening difference',
+  '기준': 'Base',
+  '1.74 − 1.60 가장자리': '1.74 − 1.60 edge',
+  '가장자리': 'Edge',
+  '1.60 기준': '1.60 baseline',
+  '1.60 대비 {d} mm': '{d} mm vs 1.60',
+  '형상 {g}× 강조': 'Shape {g}× emphasis',
+  '상단 가장자리 {w} mm 구간 · <b>{g}</b> · 수치는 실측 mm': 'Top edge {w} mm span · <b>{g}</b> · values are measured mm',
+  '{design} · 가장자리 {w} mm · <b>{g}</b>': '{design} · Edge {w} mm · <b>{g}</b>',
+  '중심 두께 CT {ct} mm': 'Center thickness CT {ct} mm',
+  '앞면 평탄 Δ {d} mm': 'Front flatten Δ {d} mm',
+  '앞면 평탄 Δ {d} mm ({p})': 'Front flatten Δ {d} mm ({p})',
+  '가장자리 Δ {d} mm': 'Edge Δ {d} mm',
+  '가장자리 두께 Δ {d} mm ({p})': 'Edge thickness Δ {d} mm ({p})',
+  '수직 자오선 단면 라인': 'Vertical meridian profile line',
+  '금색 = 앞면 평탄화 · 빨강 = 가장자리 두께 차이': 'Gold = front flattening · Red = edge thickness difference',
+  '금색 = 앞면 평탄화 · 빨강 = 뒤면 얇아짐': 'Gold = front flattening · Red = thinner back',
+  '띠 = 더 두꺼운 쪽의 두께 단계 (1.60 → 1.67)': 'Band = thickness step of the thicker side (1.60 → 1.67)',
+  '금색 = 앞면 차이 · 빨강 = 두께 차이': 'Gold = front difference · Red = thickness difference',
+  '굴절률을 누르면 렌즈 두께가 변합니다': 'Tap an index to change lens thickness',
+  '1.60 vs 1.67 vs 1.74 — 3D 두께 비교': '1.60 vs 1.67 vs 1.74 — 3D thickness comparison',
+  '비구면 AS vs 양면 비구면 DAS — 3D 두께·곡률 비교': 'Aspheric AS vs double aspheric DAS — 3D thickness & curvature',
+  '3D 두께 비교': '3D thickness comparison',
+  '비구면(AS) vs 양면 비구면(DAS) 렌즈 3D 두께·곡률 비교 — 비교용 추정값': 'Aspheric (AS) vs double aspheric (DAS) lens — 3D thickness & curvature comparison (estimate)',
+  '@h1.design': 'Aspheric <span class="as">AS</span><span class="vs">vs</span>double aspheric <span class="das">DAS</span> — 3D thickness &amp; curvature',
+  '@note.design': 'Both lenses are matched to the <b>same prescription power</b> (vertex power) — the power is set by the back vertex curvature, and only the front base curve and aspheric coefficient (k) are designed differently. Real thickness varies with frame shape, PD, decentration, edging, and manufacturer design; the AS→DAS thickness difference is smaller than an index step (1.60→1.74), and <b>edge flattening, peripheral thickness, and off-axis aberration correction</b> are the key benefits. The <b>3× shape emphasis</b> only enlarges the visual difference between the two shapes; every mm value on screen is the <b>measured estimate</b> as is.',
+  '@note.index': 'All three lenses share the <b>same lens design</b> ({design}) at the same prescription power, changing only the <b>refractive index (1.60 · 1.67 · 1.74)</b>. The higher the index, the flatter the curvature at the same power, so the <b>center and edge thickness</b> get thinner. Real thickness varies with frame shape, PD, decentration, edging, and manufacturer design; the <b>3× shape emphasis</b> only enlarges the thickness and curvature difference relative to 1.60, and every mm value on screen is the <b>measured estimate</b> as is.',
+  '@model.as.design': '<b>Aspheric AS</b> <span>Aspheric</span> — front BC <b>{bc} D</b> · k <b>{kf}</b> / back k <b>{kb}</b> (spherical · toric)',
+  '@model.das.design': '<b>Double aspheric DAS</b> <span>Double Aspheric</span> — front BC <b>{bc} D</b> · k <b>{kf}</b> / back k <b>{kb}</b> (aspheric)',
+  '@model.design.index': '<b>{design}</b> <span>{eng}</span> — front BC <b>{bc} D</b> · k <b>{kf}</b> / back k <b>{kb}</b>',
+  '@model.line.index': '<b class="c{cls}">{short}</b> CT <b>{ct}</b> · Edge <b>{et} mm</b>',
+  '@err.engine': 'Could not load the 3D engine.<br>Check your internet connection and refresh.',
+  '@err.browser': 'This browser cannot open the 3D view.'
+};
+const I18N_ZH = {
+  '비구면 AS': '非球面 AS',
+  '양면 비구면 DAS': '双面非球面 DAS',
+  '비교용 추정값': '比较用估算值',
+  '비교용 추정값 · 보기': '比较用估算值 · 查看',
+  '비교 방식': '比较方式',
+  '설계 비교': '设计比较',
+  '굴절률 비교': '折射率比较',
+  '비구면 AS와 양면 비구면 DAS 렌즈 3D 두께 비교 화면': '非球面 AS 与双面非球面 DAS 镜片 3D 厚度比较画面',
+  '나란히 보기': '并排查看',
+  '나란히': '并排',
+  '겹쳐 보기': '叠加查看',
+  '단면 슬라이스': '截面切片',
+  '단일 렌즈': '单个镜片',
+  '대각 3D': '对角 3D',
+  '측면': '侧面',
+  '상단': '顶部',
+  '정면': '正面',
+  '단면 시점': '截面视角',
+  '드래그 회전 · 휠 확대': '拖动旋转 · 滚轮缩放',
+  '굴절률 빠른 선택': '折射率快速选择',
+  '표면 두께 (mm)': '表面厚度 (mm)',
+  '3D 렌더러 준비 중…': '3D 渲染器准备中…',
+  '처방 도수': '处方度数',
+  'SPH 구면도수': 'SPH 球镜度数',
+  'CYL 원주도수': 'CYL 柱镜度数',
+  '렌즈': '镜片',
+  '굴절률': '折射率',
+  '렌즈 설계': '镜片设计',
+  '보기': '视图',
+  '보기 모드': '显示模式',
+  '단면': '截面',
+  '단일': '单个',
+  '시점 프리셋': '视角预设',
+  '히트맵 — 표면 두께 색상': '热力图 — 表面厚度颜色',
+  '굴절률 · 단일 렌즈': '折射率 · 单个镜片',
+  '누르면 두께가 변합니다': '点击即可改变厚度',
+  '단일 렌즈 굴절률': '单个镜片折射率',
+  '모델링 가정': '建模假设',
+  '가장자리 확대 단면': '边缘放大截面',
+  '가장자리 확대 단면 비교': '边缘放大截面对比',
+  'AS 가장자리': 'AS 边缘',
+  'DAS 가장자리': 'DAS 边缘',
+  '가장자리 두께 차이': '边缘厚度差',
+  '앞면 평탄화 차이': '前面平坦化差异',
+  '기준': '基准',
+  '1.74 − 1.60 가장자리': '1.74 − 1.60 边缘',
+  '가장자리': '边缘',
+  '1.60 기준': '1.60 基准',
+  '1.60 대비 {d} mm': '较 1.60 {d} mm',
+  '형상 {g}× 강조': '形状 {g}× 放大',
+  '상단 가장자리 {w} mm 구간 · <b>{g}</b> · 수치는 실측 mm': '上边缘 {w} mm 区间 · <b>{g}</b> · 数值为实测 mm',
+  '{design} · 가장자리 {w} mm · <b>{g}</b>': '{design} · 边缘 {w} mm · <b>{g}</b>',
+  '중심 두께 CT {ct} mm': '中心厚度 CT {ct} mm',
+  '앞면 평탄 Δ {d} mm': '前面平坦 Δ {d} mm',
+  '앞면 평탄 Δ {d} mm ({p})': '前面平坦 Δ {d} mm ({p})',
+  '가장자리 Δ {d} mm': '边缘 Δ {d} mm',
+  '가장자리 두께 Δ {d} mm ({p})': '边缘厚度 Δ {d} mm ({p})',
+  '수직 자오선 단면 라인': '垂直子午线剖面线',
+  '금색 = 앞면 평탄화 · 빨강 = 가장자리 두께 차이': '金色 = 前面平坦化 · 红色 = 边缘厚度差',
+  '금색 = 앞면 평탄화 · 빨강 = 뒤면 얇아짐': '金色 = 前面平坦化 · 红色 = 背面变薄',
+  '띠 = 더 두꺼운 쪽의 두께 단계 (1.60 → 1.67)': '色带 = 较厚一侧的厚度阶梯 (1.60 → 1.67)',
+  '금색 = 앞면 차이 · 빨강 = 두께 차이': '金色 = 前面差异 · 红色 = 厚度差异',
+  '굴절률을 누르면 렌즈 두께가 변합니다': '点击折射率即可改变镜片厚度',
+  '1.60 vs 1.67 vs 1.74 — 3D 두께 비교': '1.60 vs 1.67 vs 1.74 — 3D 厚度比较',
+  '비구면 AS vs 양면 비구면 DAS — 3D 두께·곡률 비교': '非球面 AS vs 双面非球面 DAS — 3D 厚度·曲率比较',
+  '3D 두께 비교': '3D 厚度比较',
+  '비구면(AS) vs 양면 비구면(DAS) 렌즈 3D 두께·곡률 비교 — 비교용 추정값': '非球面(AS) vs 双面非球面(DAS) 镜片 3D 厚度·曲率比较 — 比较用估算值',
+  '@h1.design': '非球面 <span class="as">AS</span><span class="vs">vs</span>双面非球面 <span class="das">DAS</span> — 3D 厚度·曲率比较',
+  '@note.design': '两片镜片均按<b>相同处方度数</b>（顶点屈光力）匹配 — 以背面顶点曲率确定度数，仅前面基弧与非球面系数(k)不同设计。实际厚度会因镜框形状、PD、偏心、加工及厂商设计而异；AS→DAS 的厚度差小于折射率档位(1.60→1.74)的差异，<b>边缘平坦化、周边厚度、离轴像差矫正</b>才是核心优势。<b>形状 3× 放大</b>只是放大两片镜片的形状差异显示，画面中所有 mm 数值均为<b>实测估算值</b>。',
+  '@note.index': '三片镜片均采用<b>相同的镜片设计</b>（{design}）匹配处方度数，仅改变<b>折射率（1.60 · 1.67 · 1.74）</b>。折射率越高，相同度数下曲率越平缓，<b>中心厚度与边缘厚度</b>越薄。实际厚度会因镜框形状、PD、偏心、加工及厂商设计而异；<b>形状 3× 放大</b>只是放大相对 1.60 的厚度·曲率差异显示，画面中所有 mm 数值均为<b>实测估算值</b>。',
+  '@model.as.design': '<b>非球面 AS</b> <span>Aspheric</span> — 前面 BC <b>{bc} D</b> · k <b>{kf}</b> / 背面 k <b>{kb}</b>（球面·环曲面）',
+  '@model.das.design': '<b>双面非球面 DAS</b> <span>Double Aspheric</span> — 前面 BC <b>{bc} D</b> · k <b>{kf}</b> / 背面 k <b>{kb}</b>（非球面）',
+  '@model.design.index': '<b>{design}</b> <span>{eng}</span> — 前面 BC <b>{bc} D</b> · k <b>{kf}</b> / 背面 k <b>{kb}</b>',
+  '@model.line.index': '<b class="c{cls}">{short}</b> CT <b>{ct}</b> · 边缘 <b>{et} mm</b>',
+  '@err.engine': '无法加载 3D 引擎。<br>请检查网络连接后刷新页面。',
+  '@err.browser': '此浏览器无法打开 3D 画面。'
+};
+const EMBEDDED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+if (EMBEDDED) document.documentElement.classList.add('embed');
+let LANG = (function () {
+  try {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'ko' || q === 'zh') return q;
+    const s = localStorage.getItem(LANG_KEY);
+    if (s === 'en' || s === 'ko' || s === 'zh') return s;
+  } catch (e) { /* 무시 */ }
+  return 'ko';
+})();
+const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+function t(key, vars) {
+  let out;
+  if (LANG === 'en') out = hasOwn(I18N_EN, key) ? I18N_EN[key] : (hasOwn(I18N_KO, key) ? I18N_KO[key] : key);
+  else if (LANG === 'zh') out = hasOwn(I18N_ZH, key) ? I18N_ZH[key] : (hasOwn(I18N_KO, key) ? I18N_KO[key] : key);
+  else out = hasOwn(I18N_KO, key) ? I18N_KO[key] : key;
+  if (vars && out.indexOf('{') >= 0) out = out.replace(/\{(\w+)\}/g, (m, k) => (hasOwn(vars, k) ? vars[k] : m));
+  return out;
+}
+/* 정적 DOM 문구 — 처음 한국어 원문을 기억해 두었다가 언어에 맞게 되돌린다 */
+const STATIC_TEXT = [], STATIC_ATTR = [];
+const DYN_SKIP = '#hdTitle,#hdPills,#legItems,#asModel,#dasModel,#modelNote,#modeTag,#viewTag,#singleRead,#edgeCard';
+(function snapshotStatic() {
+  const body = document.body;
+  if (!body) return;
+  const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, null);
+  let n;
+  while ((n = w.nextNode())) {
+    const p = n.parentNode;
+    if (!p || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.nodeName)) continue;
+    if (p.closest && p.closest(DYN_SKIP)) continue;
+    if (/[가-힣]/.test(n.nodeValue)) STATIC_TEXT.push([n, n.nodeValue]);
+  }
+  body.querySelectorAll('[aria-label],[title],[alt],[placeholder]').forEach(el => {
+    if (el.closest && el.closest(DYN_SKIP)) return;
+    ['aria-label', 'title', 'alt', 'placeholder'].forEach(a => {
+      const v = el.getAttribute(a);
+      if (v && /[가-힣]/.test(v)) STATIC_ATTR.push([el, a, v]);
+    });
+  });
+})();
+function trText(raw) {
+  if (raw == null || LANG === 'ko' || !/[가-힣]/.test(raw)) return raw;
+  const lead = (raw.match(/^\s*/) || [''])[0];
+  const tail = (raw.match(/\s*$/) || [''])[0];
+  const core = raw.slice(lead.length, raw.length - tail.length);
+  const table = LANG === 'en' ? I18N_EN : I18N_ZH;
+  const out = hasOwn(table, core) ? table[core] : (hasOwn(I18N_KO, core) ? I18N_KO[core] : null);
+  return out == null ? raw : lead + out + tail;
+}
+function applyStatic() {
+  for (const [node, ko] of STATIC_TEXT) {
+    const v = LANG === 'ko' ? ko : trText(ko);
+    if (node.nodeValue !== v) node.nodeValue = v;
+  }
+  for (const [el, attr, ko] of STATIC_ATTR) {
+    const v = LANG === 'ko' ? ko : trText(ko);
+    if (el.getAttribute(attr) !== v) el.setAttribute(attr, v);
+  }
+}
+function applyDocMeta() {
+  const idx = S.cmp === 'index';
+  document.title = t(idx ? '1.60 vs 1.67 vs 1.74 — 3D 두께 비교' : '비구면 AS vs 양면 비구면 DAS — 3D 두께·곡률 비교');
+  const md = document.querySelector('meta[name="description"]');
+  if (md) md.setAttribute('content', t('비구면(AS) vs 양면 비구면(DAS) 렌즈 3D 두께·곡률 비교 — 비교용 추정값'));
+}
+function updateLangBtns() {
+  $$('#langSwitch .lang-btn').forEach(b => {
+    const on = b.dataset.lang === LANG;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function persistLang() {
+  try { localStorage.setItem(LANG_KEY, LANG); } catch (e) { /* 무시 */ }
+  try {
+    const url = new URL(location.href);
+    if (LANG === 'ko') url.searchParams.delete('lang'); else url.searchParams.set('lang', LANG);
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+  } catch (e) { /* 무시 */ }
+}
+function applyLang() {
+  document.documentElement.lang = LANG;
+  applyDocMeta();
+  applyStatic();
+  updateLangBtns();
+  if (loadErrKey) { const el = $('#load'); if (el) el.innerHTML = '<span>' + t(loadErrKey) + '</span>'; }
+  if (M) { syncUI(); dirty = true; }
+  else applyPreModel();
+}
+function setLang(next, opts) {
+  const lg = (next === 'en' || next === 'zh') ? next : 'ko';
+  opts = opts || {};
+  const changed = lg !== LANG;
+  LANG = lg;
+  if (opts.persist) persistLang();
+  if (changed || opts.force) applyLang();
+  else if (opts.persist) updateLangBtns();
+  return LANG;
+}
+/* single-vision(부모) 안 iframe — 부모의 언어 전환을 받아 즉시 따라간다 */
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin) return;
+  const d = e.data;
+  if (d && d.type === 'sv-lang' && (d.lang === 'en' || d.lang === 'ko' || d.lang === 'zh')) setLang(d.lang);
+});
+window.addEventListener('storage', e => {
+  if (e.key === LANG_KEY && (e.newValue === 'en' || e.newValue === 'ko' || e.newValue === 'zh')) setLang(e.newValue);
+});
+
 /* ══════════════════ 상태 ══════════════════ */
 const DIA_FIXED = 62;   /* 렌즈 지름은 항상 최대 Ø62 mm 고정 */
 const MAG_FIXED = 3;    /* 형상 강조는 항상 3× 고정 */
@@ -458,7 +757,7 @@ const ITEM_BY_KEY = {};
 for (const cmp of Object.keys(CMP_ITEMS)) for (const it of CMP_ITEMS[cmp]) ITEM_BY_KEY[it.key] = it;
 function activeItems() { return CMP_ITEMS[S.cmp]; }
 const hexA = (hex, a) => { const h = hex.replace('#', ''); return `rgba(${parseInt(h.slice(0, 2), 16)},${parseInt(h.slice(2, 4), 16)},${parseInt(h.slice(4, 6), 16)},${a})`; };
-function designName() { return DESIGN_NAMES[S.design] || DESIGN_NAMES.AS; }
+function designName() { return t(DESIGN_NAMES[S.design] || DESIGN_NAMES.AS); }
 
 const VIEWS = {
   diag:  { az: 0.62, el: 0.30, name: '대각 3D' },
@@ -687,6 +986,7 @@ function paintCol(colArr, vi, th, dom) {
 let THREE = null, renderer = null, scene = null, camera = null, root = null;
 const stage = $('#stage'), annSvg = $('#ann');
 let dirty = true, needRebuild = true, booted = false;
+let loadErrKey = '';
 const rot = { az: VIEWS.diag.az, el: VIEWS.diag.el };
 const rotT = { az: VIEWS.diag.az, el: VIEWS.diag.el };
 let easing = false, zoom = 1, zoomT = 1, baseDist = 400;
@@ -704,13 +1004,15 @@ async function boot() {
     try {
       THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js');
     } catch (e2) {
-      $('#load').innerHTML = '<span>3D 엔진을 불러오지 못했습니다.<br>인터넷 연결을 확인한 뒤 새로고침해 주세요.</span>';
+      loadErrKey = '@err.engine';
+      $('#load').innerHTML = '<span>' + t(loadErrKey) + '</span>';
       return;
     }
   }
   try { init(); } catch (err) {
     console.error(err);
-    $('#load').innerHTML = '<span>이 브라우저에서는 3D 화면을 열 수 없습니다.</span>';
+    loadErrKey = '@err.browser';
+    $('#load').innerHTML = '<span>' + t(loadErrKey) + '</span>';
   }
 }
 
@@ -1252,11 +1554,11 @@ function applySingleTint(n) {
 function updateSingleRead(X, base) {
   const el = $('#singleRead');
   if (!el) return;
-  const t = anchorLerp(X.n);
+  const tint = anchorLerp(X.n);
   const d = X.et - base.et;
-  const delta = X.n <= base.n + 0.0005 ? '1.60 기준' : `1.60 대비 ${signed2(d)} mm`;
-  const rgb = `rgb(${Math.round(t.rgb[0])},${Math.round(t.rgb[1])},${Math.round(t.rgb[2])})`;
-  el.innerHTML = `<b style="color:${rgb}">${X.n.toFixed(2)}</b> · 가장자리 ${fmt2(X.et)} mm <span>(${delta})</span>`;
+  const delta = X.n <= base.n + 0.0005 ? t('1.60 기준') : t('1.60 대비 {d} mm', { d: signed2(d) });
+  const rgb = `rgb(${Math.round(tint.rgb[0])},${Math.round(tint.rgb[1])},${Math.round(tint.rgb[2])})`;
+  el.innerHTML = `<b style="color:${rgb}">${X.n.toFixed(2)}</b> · ${t('가장자리')} ${fmt2(X.et)} mm <span>(${delta})</span>`;
 }
 
 /* ══════════════════ 카메라 · 리사이즈 ══════════════════ */
@@ -1367,14 +1669,14 @@ function updateAnn() {
       [mAB, asLy, `AS ET ${fmt2(M.AS.et)} mm`, CS.AS2],
       [mDB, dasLy, `DAS ET ${fmt2(M.DAS.et)} mm`, CS.DAS2],
       [mC, Math.max(mC[1] + 6, dasLy + 20), ctTxt, '#dfe9fb'],
-      [mF, Math.max(mF[1] + 6, mC[1] + 24), `앞면 평탄 Δ ${signed2(dFR)} mm`, CS.GOLD],
-      [mB, Math.max(mB[1] + 6, mF[1] + 24), `가장자리 Δ ${signed2(dET)} mm`, CS.RED]
+      [mF, Math.max(mF[1] + 6, mC[1] + 24), t('앞면 평탄 Δ {d} mm', { d: signed2(dFR) }), CS.GOLD],
+      [mB, Math.max(mB[1] + 6, mF[1] + 24), t('가장자리 Δ {d} mm', { d: signed2(dET) }), CS.RED]
     ] : [
       [mAB, asLy, `AS ET ${fmt2(M.AS.et)} mm`, CS.AS2],
       [mDB, dasLy, `DAS ET ${fmt2(M.DAS.et)} mm`, CS.DAS2],
       [mC, mC[1] + 6, ctTxt, '#dfe9fb'],
-      [mF, mF[1] + 6, `앞면 평탄 Δ ${signed2(dFR)} mm (${pctStr(dFR / M.AS.front * 100)})`, CS.GOLD],
-      [mB, mB[1] + 6, `가장자리 두께 Δ ${signed2(dET)} mm (${pctStr(dET / M.AS.et * 100)})`, CS.RED]
+      [mF, mF[1] + 6, t('앞면 평탄 Δ {d} mm ({p})', { d: signed2(dFR), p: pctStr(dFR / M.AS.front * 100) }), CS.GOLD],
+      [mB, mB[1] + 6, t('가장자리 두께 Δ {d} mm ({p})', { d: signed2(dET), p: pctStr(dET / M.AS.et * 100) }), CS.RED]
     ];
     for (const [p, ly, txt, col] of rows) {
       if (narrow) {
@@ -1434,7 +1736,11 @@ function updateAnn() {
 function updateEdgeCard() {
   const card = $('#edgeCard');
   if (!card) return;
-  if (S.mode !== 'section' || !M) { card.hidden = true; return; }
+  if (S.mode !== 'section' || !M) {
+    const s = card.querySelector('svg[role="img"]');
+    if (s) s.setAttribute('aria-label', t('가장자리 확대 단면 비교'));
+    card.hidden = true; return;
+  }
   if (S.cmp === 'index') { updateEdgeCardIndex(card); return; }
   card.hidden = false;
   const W = 248, PH = 84, a = M.a, r0 = 0.72 * a, r1 = a, N = 32, th = Math.PI / 2;
@@ -1484,22 +1790,22 @@ function updateEdgeCard() {
       + `<line x1="${x1.toFixed(1)}" y1="${y - 6}" x2="${x1.toFixed(1)}" y2="${y + 6}" stroke="${tick}" stroke-width="1.6"/>`;
   };
   let cal = '';
-  cal += `<text x="0" y="13" fill="#9cc4ff" font-size="10.5" font-weight="800">AS 가장자리</text>`;
+  cal += `<text x="0" y="13" fill="#9cc4ff" font-size="10.5" font-weight="800">${t('AS 가장자리')}</text>`;
   cal += bar(9, lenA, '#3b82f6', '#9cc4ff');
   cal += `<text x="${W}" y="13" text-anchor="end" fill="#cfe2ff" font-size="11.5" font-weight="800">${fmt2(etA)} mm</text>`;
-  cal += `<text x="0" y="30" fill="#6ee7bd" font-size="10.5" font-weight="800">DAS 가장자리</text>`;
+  cal += `<text x="0" y="30" fill="#6ee7bd" font-size="10.5" font-weight="800">${t('DAS 가장자리')}</text>`;
   cal += bar(26, lenD, '#10b981', '#6ee7bd');
   cal += `<text x="${W}" y="30" text-anchor="end" fill="#c6f6e5" font-size="11.5" font-weight="800">${fmt2(etD)} mm</text>`;
   cal += `<rect x="0" y="40" width="${W}" height="20" rx="6" fill="rgba(255,107,90,.16)" stroke="rgba(255,107,90,.6)" stroke-width="1"/>`;
-  cal += `<text x="7" y="54" fill="#ffb3a8" font-size="10" font-weight="800">가장자리 두께 차이</text>`;
+  cal += `<text x="7" y="54" fill="#ffb3a8" font-size="10" font-weight="800">${t('가장자리 두께 차이')}</text>`;
   cal += `<text x="${W - 6}" y="54" text-anchor="end" fill="#ffd0c8" font-size="11.5" font-weight="800">${signed2(dET)} mm (${pctStr(dET / etA * 100)})</text>`;
-  cal += `<text x="0" y="75" fill="#ffcf70" font-size="10" font-weight="800">앞면 평탄화 차이</text>`;
+  cal += `<text x="0" y="75" fill="#ffcf70" font-size="10" font-weight="800">${t('앞면 평탄화 차이')}</text>`;
   cal += `<text x="${W}" y="75" text-anchor="end" fill="#ffe3a6" font-size="11.5" font-weight="800">${signed2(dFR)} mm (${pctStr(dFR / M.AS.front * 100)})</text>`;
 
-  const gTxt = `형상 ${MAG_FIXED}× 강조`;
-  card.innerHTML = `<div class="ec-h"><span class="ec-t">가장자리 확대 단면</span><span class="ec-s">r 0.72a → a</span></div>`
-    + `<div class="ec-sub">상단 가장자리 ${fmt2(r1 - r0)} mm 구간 · <b>${gTxt}</b> · 수치는 실측 mm</div>`
-    + `<svg viewBox="0 0 ${W} ${PH}" role="img" aria-label="가장자리 확대 단면 비교">${plot}</svg>`
+  const gTxt = t('형상 {g}× 강조', { g: MAG_FIXED });
+  card.innerHTML = `<div class="ec-h"><span class="ec-t">${t('가장자리 확대 단면')}</span><span class="ec-s">r 0.72a → a</span></div>`
+    + `<div class="ec-sub">${t('상단 가장자리 {w} mm 구간 · <b>{g}</b> · 수치는 실측 mm', { w: fmt2(r1 - r0), g: gTxt })}</div>`
+    + `<svg viewBox="0 0 ${W} ${PH}" role="img" aria-label="${t('가장자리 확대 단면 비교')}">${plot}</svg>`
     + `<svg viewBox="0 0 ${W} 80" style="margin-top:3px" aria-hidden="true">${cal}</svg>`;
 }
 
@@ -1554,19 +1860,19 @@ function updateEdgeCardIndex(card) {
     cal += `<line x1="${bx}" y1="${yBar - 6}" x2="${bx}" y2="${yBar + 6}" stroke="${it.css}" stroke-width="1.6"/>`;
     cal += `<line x1="${x1.toFixed(1)}" y1="${yBar - 6}" x2="${x1.toFixed(1)}" y2="${yBar + 6}" stroke="${it.light}" stroke-width="1.6"/>`;
     cal += `<text x="${W}" y="${yTxt}" text-anchor="end" fill="#eef4ff" font-size="11" font-weight="800">${fmt2(ets[i])} mm</text>`;
-    if (i === 0) cal += `<text x="${W - 56}" y="${yTxt}" text-anchor="end" fill="#7f92ae" font-size="9.5" font-weight="800">기준</text>`;
+    if (i === 0) cal += `<text x="${W - 56}" y="${yTxt}" text-anchor="end" fill="#7f92ae" font-size="9.5" font-weight="800">${t('기준')}</text>`;
     else cal += `<text x="${W - 58}" y="${yTxt}" text-anchor="end" fill="#ffb3a8" font-size="9.5" font-weight="800">Δ ${signed2(ets[i] - et0)}</text>`;
   });
   const dET = ets[ets.length - 1] - et0;
   cal += `<rect x="0" y="55" width="${W}" height="39" rx="6" fill="rgba(255,107,90,.15)" stroke="rgba(255,107,90,.55)" stroke-width="1"/>`;
-  cal += `<text x="7" y="69" fill="#ffb3a8" font-size="9.5" font-weight="800">1.74 − 1.60 가장자리</text>`;
+  cal += `<text x="7" y="69" fill="#ffb3a8" font-size="9.5" font-weight="800">${t('1.74 − 1.60 가장자리')}</text>`;
   cal += `<text x="${W - 6}" y="69" text-anchor="end" fill="#ffd0c8" font-size="10.5" font-weight="800">${signed2(dET)} mm (${pctStr(dET / et0 * 100)})</text>`;
-  cal += `<text x="7" y="85" fill="#cfe2ff" font-size="9.5" font-weight="800">중심 두께 CT ${items.map(it => fmt2(M[it.key].ct)).join(' / ')} mm</text>`;
+  cal += `<text x="7" y="85" fill="#cfe2ff" font-size="9.5" font-weight="800">${t('중심 두께 CT {ct} mm', { ct: items.map(it => fmt2(M[it.key].ct)).join(' / ') })}</text>`;
 
-  const gTxt = `형상 ${MAG_FIXED}× 강조`;
-  card.innerHTML = `<div class="ec-h"><span class="ec-t">가장자리 확대 단면</span><span class="ec-s">r 0.72a → a</span></div>`
-    + `<div class="ec-sub">${designName()} · 가장자리 ${fmt2(r1 - r0)} mm · <b>${gTxt}</b></div>`
-    + `<svg viewBox="0 0 ${W} ${PH}" role="img" aria-label="가장자리 확대 단면 비교">${plot}</svg>`
+  const gTxt = t('형상 {g}× 강조', { g: MAG_FIXED });
+  card.innerHTML = `<div class="ec-h"><span class="ec-t">${t('가장자리 확대 단면')}</span><span class="ec-s">r 0.72a → a</span></div>`
+    + `<div class="ec-sub">${t('{design} · 가장자리 {w} mm · <b>{g}</b>', { design: designName(), w: fmt2(r1 - r0), g: gTxt })}</div>`
+    + `<svg viewBox="0 0 ${W} ${PH}" role="img" aria-label="${t('가장자리 확대 단면 비교')}">${plot}</svg>`
     + `<svg viewBox="0 0 ${W} 96" style="margin-top:3px" aria-hidden="true">${cal}</svg>`;
 }
 
@@ -1582,28 +1888,48 @@ function updateHeatLegend() {
   $('#hlLo').textContent = dom.lo.toFixed(1);
   $('#hlHi').textContent = dom.hi.toFixed(1);
 }
-const NOTE_DESIGN = $('#modelNote').innerHTML;
-const TITLE_DESIGN = $('#hdTitle').innerHTML;
-const PILLS_DESIGN = $('#hdPills').innerHTML;
-const LEG_DESIGN = $('#legItems').innerHTML;
-
+function designPillsHTML() {
+  return `<span class="pill as"><i></i>${t('비구면 AS')}</span><span class="pill das"><i></i>${t('양면 비구면 DAS')}</span><span class="pill est">${t('비교용 추정값')}</span>`;
+}
+function designLegHTML() {
+  return `<span class="lg as"><i></i>${t('비구면 AS')}</span><span class="lg das"><i></i>${t('양면 비구면 DAS')}</span>`;
+}
+function indexTitleHTML() {
+  return `<span class="c160">1.60</span><span class="vs">vs</span><span class="c167">1.67</span><span class="vs">vs</span><span class="c174">1.74</span> — ${t('3D 두께 비교')}`;
+}
+function indexPillsHTML(items) {
+  return items.map(it => `<span class="pill" style="border-color:${hexA(it.css, 0.45)};color:${it.pillText}"><i style="background:${it.css}"></i>${t(it.name)}</span>`).join('') + `<span class="pill est">${t('비교용 추정값')}</span>`;
+}
+function indexLegHTML(items) {
+  return items.map(it => `<span class="lg"><i style="background:linear-gradient(90deg,${it.css},${it.legendLight})"></i>${t(it.name)}</span>`).join('');
+}
+/* 3D 모델이 아직 준비되기 전(스크립트 로드 직후)에도 헤더·설명 문구를 현재 언어로 맞춘다 */
+function applyPreModel() {
+  const isIdx = S.cmp === 'index', items = activeItems();
+  $('#hdTitle').innerHTML = isIdx ? indexTitleHTML() : t('@h1.design');
+  $('#hdPills').innerHTML = isIdx ? indexPillsHTML(items) : designPillsHTML();
+  $('#legItems').innerHTML = isIdx ? indexLegHTML(items) : designLegHTML();
+  $('#modeTag').textContent = t(MODE_NAMES[S.mode] || MODE_NAMES.side);
+  $('#viewTag').textContent = (S.mode === 'section' && S.view === 'section') ? t('단면 시점') : t(VIEWS[S.view].name);
+  $('#modelNote').innerHTML = t(isIdx ? '@note.index' : '@note.design', { design: designName() });
+}
 function updateDockModel() {
   if (S.cmp === 'design') {
     const a = designSpec('AS'), d = designSpec('DAS');
     $('#asModel').className = 'model-line as';
     $('#dasModel').className = 'model-line das';
-    $('#asModel').innerHTML = `<b>비구면 AS</b> <span>Aspheric</span> — 앞면 BC <b>${a.BC.toFixed(2)} D</b> · k <b>${a.kf.toFixed(2)}</b> / 뒤면 k <b>${a.kb.toFixed(2)}</b> (구면·토릭)`;
-    $('#dasModel').innerHTML = `<b>양면 비구면 DAS</b> <span>Double Aspheric</span> — 앞면 BC <b>${d.BC.toFixed(2)} D</b> · k <b>${d.kf.toFixed(2)}</b> / 뒤면 k <b>${d.kb.toFixed(2)}</b> (비구면)`;
-    $('#modelNote').innerHTML = NOTE_DESIGN;
+    $('#asModel').innerHTML = t('@model.as.design', { bc: a.BC.toFixed(2), kf: a.kf.toFixed(2), kb: a.kb.toFixed(2) });
+    $('#dasModel').innerHTML = t('@model.das.design', { bc: d.BC.toFixed(2), kf: d.kf.toFixed(2), kb: d.kb.toFixed(2) });
+    $('#modelNote').innerHTML = t('@note.design');
     return;
   }
   const items = activeItems(), p = designSpec(S.design);
   const eng = S.design === 'AS' ? 'Aspheric' : 'Double Aspheric';
   $('#asModel').className = 'model-line';
   $('#dasModel').className = 'model-line';
-  $('#asModel').innerHTML = `<b>${designName()}</b> <span>${eng}</span> — 앞면 BC <b>${p.BC.toFixed(2)} D</b> · k <b>${p.kf.toFixed(2)}</b> / 뒤면 k <b>${p.kb.toFixed(2)}</b>`;
-  $('#dasModel').innerHTML = items.map(it => `<b class="c${it.key.replace('.', '')}">${it.short}</b> CT <b>${fmt2(M[it.key].ct)}</b> · 가장자리 <b>${fmt2(M[it.key].et)} mm</b>`).join('<br>');
-  $('#modelNote').innerHTML = `세 렌즈 모두 <b>같은 렌즈 설계</b>(${designName()})로 처방 도수를 맞추고 <b>굴절률(1.60 · 1.67 · 1.74)</b>만 바꿉니다. 굴절률이 높을수록 같은 도수에서 곡률이 완만해져 <b>중심 두께·가장자리 두께</b>가 얇아집니다. 실제 두께는 테 모양·PD·편심·가공·제조사 설계에 따라 달라지며, <b>형상 3× 강조</b>는 1.60 대비 두께·곡률 차이를 눈에 띄게 키운 표시일 뿐 화면의 모든 mm 수치는 <b>실측 추정값</b> 그대로입니다.`;
+  $('#asModel').innerHTML = t('@model.design.index', { design: designName(), eng, bc: p.BC.toFixed(2), kf: p.kf.toFixed(2), kb: p.kb.toFixed(2) });
+  $('#dasModel').innerHTML = items.map(it => t('@model.line.index', { cls: it.key.replace('.', ''), short: it.short, ct: fmt2(M[it.key].ct), et: fmt2(M[it.key].et) })).join('<br>');
+  $('#modelNote').innerHTML = t('@note.index', { design: designName() });
 }
 const MODE_NAMES = { side: '나란히 보기', overlay: '겹쳐 보기', section: '단면 슬라이스', single: '단일 렌즈' };
 const DIFF_TXT = {
@@ -1625,9 +1951,10 @@ function syncUI() {
   $('#rxTag').textContent = isIdx
     ? `SPH ${fmtPow(S.sph)} · CYL ${fmtPow(S.cyl)} · ${isSingle ? S.si + ' · ' : ''}${designName()} · Ø${S.dia} mm`
     : `SPH ${fmtPow(S.sph)} · CYL ${fmtPow(S.cyl)} · ${S.idx} · Ø${S.dia} mm`;
-  $('#modeTag').textContent = MODE_NAMES[S.mode] || MODE_NAMES.side;
+  $('#modeTag').textContent = t(MODE_NAMES[S.mode] || MODE_NAMES.side);
   /* 단일 모드 전용 UI: 읽기 배지·빠른 선택 버튼·도크 그룹 표시, 하단 범례·힌트 숨김 */
   $('#singleRead').hidden = !isSingle;
+  if (isSingle && M) updateSingleRead(computeLensAt(S.design, sm.n, null), M['1.60']);
   $('#singleQuick').hidden = !isSingle;
   $('#grpSingle').hidden = !isSingle;
   $('#hint').hidden = isSingle;
@@ -1636,9 +1963,9 @@ function syncUI() {
   $('#modeSeg').className = 'seg ' + (isIdx ? 'c4' : 'c3');
   $('#modeSegSingle').hidden = !isIdx;
   $$('#singleSeg button, #singleQuick button').forEach(b => b.classList.toggle('on', b.dataset.si === S.si));
-  const curView = (S.mode === 'section' && S.view === 'section') ? '단면 시점' : VIEWS[S.view].name;
+  const curView = (S.mode === 'section' && S.view === 'section') ? t('단면 시점') : t(VIEWS[S.view].name);
   $('#viewTag').textContent = curView;
-  $('#legDiffTxt').textContent = DIFF_TXT[S.cmp][S.mode];
+  $('#legDiffTxt').textContent = t(DIFF_TXT[S.cmp][S.mode]);
   $('#heatLeg').hidden = !S.heat;
   $('#heatBtn').setAttribute('aria-pressed', S.heat ? 'true' : 'false');
   $('#sphVal').textContent = fmtPow(S.sph) + ' D';
@@ -1655,17 +1982,16 @@ function syncUI() {
   $('#lensGrpS').textContent = isIdx ? '1.60 · 1.67 · 1.74' : '';
   if (isIdx) {
     $('#hdKicker').textContent = 'REFRACTIVE INDEX · 3D THICKNESS COMPARE';
-    $('#hdTitle').innerHTML = `<span class="c160">1.60</span><span class="vs">vs</span><span class="c167">1.67</span><span class="vs">vs</span><span class="c174">1.74</span> — 3D 두께 비교`;
-    $('#hdPills').innerHTML = items.map(it => `<span class="pill" style="border-color:${hexA(it.css, 0.45)};color:${it.pillText}"><i style="background:${it.css}"></i>${it.name}</span>`).join('') + '<span class="pill est">비교용 추정값</span>';
-    $('#legItems').innerHTML = items.map(it => `<span class="lg"><i style="background:linear-gradient(90deg,${it.css},${it.legendLight})"></i>${it.name}</span>`).join('');
-    document.title = '1.60 vs 1.67 vs 1.74 — 3D 두께 비교';
+    $('#hdTitle').innerHTML = indexTitleHTML();
+    $('#hdPills').innerHTML = indexPillsHTML(items);
+    $('#legItems').innerHTML = indexLegHTML(items);
   } else {
     $('#hdKicker').textContent = 'LENS DESIGN · 3D THICKNESS & CURVATURE COMPARE';
-    $('#hdTitle').innerHTML = TITLE_DESIGN;
-    $('#hdPills').innerHTML = PILLS_DESIGN;
-    $('#legItems').innerHTML = LEG_DESIGN;
-    document.title = '비구면 AS vs 양면 비구면 DAS — 3D 두께·곡률 비교';
+    $('#hdTitle').innerHTML = t('@h1.design');
+    $('#hdPills').innerHTML = designPillsHTML();
+    $('#legItems').innerHTML = designLegHTML();
   }
+  applyDocMeta();
   updateHeatLegend();
   updateEdgeCard();
   placeEdgeCard();
@@ -1866,6 +2192,12 @@ function loop(now) {
 
 /* ══════════════════ 시작 ══════════════════ */
 paintRange($('#sph')); paintRange($('#cyl'));
+/* 언어 전환 버튼 (단독 페이지) — 선택을 저장하고 주소의 ?lang= 도 맞춘다 */
+$$('#langSwitch .lang-btn').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.lang === LANG) return;
+  setLang(b.dataset.lang, { persist: true });
+}));
+applyLang();
 boot();
 /* 테스트·검증용 핸들 */
 window.__SV_AS_DAS__ = {
@@ -1873,6 +2205,8 @@ window.__SV_AS_DAS__ = {
   get model() { return M; },
   get items() { return activeItems(); },
   get morph() { return { n: sm.n, from: sm.from, to: sm.to, anim: sm.anim }; },
+  get lang() { return LANG; },
+  setLang(v) { return setLang(v, { persist: true }); },
   get morphLog() { return morphLog.slice(); },
   selectSingle(idx) { selectSingle(String(idx)); return true; },
   set(partial) {
