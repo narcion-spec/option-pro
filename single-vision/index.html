@@ -981,6 +981,59 @@ td.mx-td.col-on{background:color-mix(in srgb,var(--accent-soft) 55%, transparent
   .mx-pr small{display:inline;font-size:9.5px}
 }
 
+/* ─────────────── 🔎 굴절률 리스트업 (1.60 / 1.67 / 1.74 열 클릭) ─────────────── */
+.svl-idxbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.svl-idxbar-k{flex:none;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.svl-idxbar .seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:var(--r-md)}
+.svl-idxbar .seg-btn{flex:0 1 auto;min-height:40px;padding:0 12px;font-size:13px;font-weight:800;white-space:nowrap;letter-spacing:-.01em}
+#priceMatrix thead th[data-pcol]{cursor:pointer}
+.mx-colbtn{display:block;width:100%;padding:0;border:0;border-radius:6px;background:none;font:inherit;color:inherit;text-align:center;cursor:pointer}
+.mx-colbtn:hover .ph-i,.mx-colbtn:hover .ph-s{color:var(--accent-ink)}
+.mx-colbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#priceNormal.svl-listup .mx-wrap,#priceNormal.svl-listup #svMatrixNote,#priceNormal.svl-listup .trx-hint-only{display:none!important}
+.svl-panel{border:1.5px solid var(--accent-line);border-radius:var(--r-md);background:var(--card);padding:14px 16px 16px;box-shadow:0 4px 16px rgba(37,99,235,.06)}
+.svl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line-2)}
+.svl-head h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.svl-idxpill{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:3px 10px;border-radius:999px;background:var(--accent);color:#fff;font-family:var(--cond);font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.svl-meta{font-size:12px;color:var(--muted);font-weight:600}
+.svl-cols,.svl-row{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1.05fr) minmax(0,1.1fr);gap:16px}
+.svl-cols{padding:10px 14px 6px;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em}
+.svl-rows{display:flex;flex-direction:column;gap:8px}
+.svl-row{align-items:center;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card-2);transition:border-color .15s ease,box-shadow .15s ease}
+.svl-row.is-standard{background:color-mix(in srgb,var(--accent-soft) 45%,var(--card));border-color:var(--accent-line)}
+.svl-row.is-premium{background:color-mix(in srgb,var(--gold-soft) 55%,var(--card));border-color:color-mix(in srgb,var(--gold) 35%,var(--line))}
+.svl-row.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.svl-left{display:flex;flex-direction:column;gap:4px;min-width:0;padding-right:12px;border-right:1px solid var(--line-2)}
+.svl-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.svl-tier{flex:none;font-size:10px;font-weight:800;letter-spacing:.03em;padding:2px 7px;border-radius:5px;border:1px solid transparent}
+.svl-tier.basic{background:var(--card-3);color:var(--muted);border-color:var(--line)}
+.svl-tier.standard{background:var(--cyan-soft);color:var(--cyan);border-color:color-mix(in srgb,var(--cyan) 38%,transparent)}
+.svl-tier.premium{background:var(--gold-soft);color:var(--gold);border-color:color-mix(in srgb,var(--gold) 38%,transparent)}
+.svl-tag{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+.svl-pick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:2px 0;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer}
+.svl-pick:hover .svl-name{color:var(--accent-ink)}
+.svl-pick:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.svl-name{font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.01em;line-height:1.3}
+.svl-price{font-family:Verdana,Pretendard,-apple-system,sans-serif;font-variant-numeric:tabular-nums;font-size:16px;font-weight:700;color:var(--accent-ink);letter-spacing:0;line-height:1.25}
+.svl-row.is-premium .svl-price{color:var(--gold)}
+.svl-price small{font-family:var(--font);font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0}
+.svl-sub{font-size:11px;font-weight:600;color:var(--muted);line-height:1.45}
+.svl-desc{font-size:12.5px;line-height:1.6;color:var(--ink-2);min-width:0}
+.svl-pros{display:flex;flex-direction:column;gap:5px;min-width:0;padding:9px 12px;border:1px solid var(--line-2);border-radius:9px;background:var(--card)}
+.svl-pro{display:flex;align-items:flex-start;gap:6px;font-size:12px;font-weight:600;line-height:1.4;color:var(--ink-2)}
+.svl-pro .chk{flex:none;color:var(--good);font-weight:800}
+.svl-note{margin:10px 0 0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+@media (max-width:980px){
+  .svl-cols{display:none}
+  .svl-row{grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+  .svl-left{padding-right:0;padding-bottom:9px;border-right:0;border-bottom:1px solid var(--line-2)}
+}
+@media (max-width:620px){
+  .svl-panel{padding:12px 12px 14px}
+  .svl-head h3{font-size:15px}
+  .svl-idxbar .seg-btn{min-height:40px;padding:0 10px;font-size:12.5px}
+}
+
 /* ─────────────── ☀️ 변색 렌즈 가격표 (가격표 탭) ─────────────── */
 #priceNormal[hidden],#priceTrans[hidden],#priceHigh[hidden],#priceSun[hidden],#priceSubNormal[hidden],#priceSubTrans[hidden],#priceSubHigh[hidden],#priceSubSun[hidden],#priceNow[hidden]{display:none!important}
 #priceSeg .seg-btn[hidden]{display:none!important}
@@ -2160,11 +2213,13 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
       </div>
     </div>
 
+    <div class="svl-idxbar" id="svlIdxBar" role="group"></div>
+
     <div class="trx-tools trx-hint-only">
       <span class="trx-hint"><span class="ha-ko">표의 렌즈를 누르면 아래 상세 카드가 열립니다</span><span class="ha-en">Tap a lens in the table to open its detail card below</span></span>
     </div>
 
-    <div class="mx-wrap">
+    <div class="mx-wrap" id="mxWrap">
       <table class="mx-table" id="priceMatrix" aria-label="등급 · 굴절률 3×3 가격표">
         <colgroup>
           <col class="mx-col0"><col><col><col>
@@ -2172,14 +2227,15 @@ html.sv-guest,body.sv-guest{overflow:hidden!important;touch-action:none}
         <thead>
           <tr>
             <th scope="col" class="mx-h0">등급</th>
-            <th scope="col" data-pcol="1.60"><span class="ph-i">1.60</span><span class="ph-s">기본</span></th>
-            <th scope="col" data-pcol="1.67"><span class="ph-i">1.67</span><span class="ph-s">더 얇음</span></th>
-            <th scope="col" data-pcol="1.74"><span class="ph-i">1.74</span><span class="ph-s">초고굴절</span></th>
+            <th scope="col" data-pcol="1.60"><button class="mx-colbtn" type="button" data-pcolbtn="1.60"><span class="ph-i">1.60</span><span class="ph-s">기본</span></button></th>
+            <th scope="col" data-pcol="1.67"><button class="mx-colbtn" type="button" data-pcolbtn="1.67"><span class="ph-i">1.67</span><span class="ph-s">더 얇음</span></button></th>
+            <th scope="col" data-pcol="1.74"><button class="mx-colbtn" type="button" data-pcolbtn="1.74"><span class="ph-i">1.74</span><span class="ph-s">초고굴절</span></button></th>
           </tr>
         </thead>
         <tbody id="matrixBody"></tbody>
       </table>
     </div>
+    <div class="svl-panel" id="svListup" hidden></div>
     <p class="note" id="svMatrixNote" style="margin-top:8px" data-en-html="※ Prices are the <b>lens prices</b> on the price sheet (KRW); frame and fitting are not included. A split price such as ₩400,000 / ₩440,000 is the base price and the price with the add-on coating. The current index column is shaded.">※ 표시 가격은 가격표에 원화로 적힌 <b>렌즈 가격</b>이며 안경테 · 가공비는 포함되지 않습니다. ‘₩400,000 / ₩440,000’처럼 두 값이 있는 제품은 기본 가격과 추가 코팅을 더한 가격입니다. 현재 굴절률 열은 은은하게 표시됩니다.</p>
 
     <details class="price-all" id="priceAll">
@@ -6478,7 +6534,7 @@ const SV_I18N = (function () {
     framePrice: 0, confirmed: false,
     compare: [], prodOpen: null, cmpMode: 'all', cmpProdMode: 'all', priceFilter: 'all',
     priceTab: 'normal', trxTab: 'all', trxPick: null,
-    priceIdx: 'all', haTab: 'all', sunTab: 'all', sunPick: null,
+    priceIdx: 'all', listup: null, haTab: 'all', sunTab: 'all', sunPick: null,
     stage: {
       axis: 'tier', scene: 'night', manualScene: false, focus: 'R',
       side: { L: { tier: 'standard', design: 'aspheric', tint: 'none', coat: 'co-base' }, R: { tier: 'premium', design: 'spheric', tint: 'none', coat: 'co-hydro' } }
@@ -7085,6 +7141,156 @@ const SV_I18N = (function () {
     });
   }
 
+
+  /* ── 🔎 굴절률 리스트업 (1.60 / 1.67 / 1.74 열 · 필터 클릭 시) ──
+     기존 lineups 데이터(제품명 · 등급 · 가격 · feats · note · designLabel · blueLabel)만 근거로
+     렌즈 설명 1~2문장과 장점 3줄을 정리합니다. 데이터 값 자체는 바꾸지 않습니다. */
+  const SV_LISTUP = {
+    davich160: {
+      sub: ['청광 20% 차단(소재)', '20% blue-light blocking (material)', '材质阻隔蓝光 20%'],
+      desc: ['경제적인 선택을 위한 1.60 기본형 렌즈입니다. 비구면(AS) 설계에 소재 자체의 청광 20% 차단을 담았습니다.', 'A 1.60 entry lens for an economical choice. Aspheric (AS) design with 20% blue-light blocking built into the material.', '经济实惠的 1.60 基础镜片。采用非球面(AS)设计，材质本身可阻隔 20% 蓝光。'],
+      pros: [['경제적인 선택', 'An economical choice', '经济之选'], ['청광 20% 차단(소재)', '20% blue-light blocking (material)', '材质阻隔蓝光 20%'], ['비구면(AS) 설계', 'Aspheric (AS) design', '非球面(AS)设计']]
+    },
+    nikonbluv160: {
+      sub: ['청광 34.5% 차단(소재 + 코팅)', '34.5% blue-light blocking (material + coating)', '蓝光 34.5% 过滤（材质 + 镀膜）'], note: true,
+      desc: ['투명함과 청광 차단의 균형을 맞춘 1.60 주력 모델입니다. 소재와 코팅 2중으로 평균 34.5% 이상 청광(380~500nm)을 차단하고 UV도 양면 차단합니다.', 'A 1.60 core model that balances clarity with blue-light filtering. Material and coating together filter an average of 34.5% or more of blue light (380–500 nm) and block UV on both sides.', '兼顾通透与蓝光过滤的 1.60 主力型号。通过材质与镀膜双重过滤平均 34.5% 以上的蓝光（380~500nm），并双面阻隔 UV。'],
+      pros: [['균형 잡힌 품질 · 합리적인 가격', 'Balanced quality at a sensible price', '品质均衡 · 价格合理'], ['청광 34.5% 차단(소재 + 코팅)', '34.5% blue-light blocking (material + coating)', '蓝光 34.5% 过滤（材质 + 镀膜）'], ['파란 반사가 적은 투명한 외관', 'Clear look with little blue reflection', '外观通透、蓝色反光少']]
+    },
+    eyezen160: {
+      sub: ['블루-바이올렛 필터링 기본 포함 · BlueUV Capture 옵션', 'Blue-violet filtering included · BlueUV Capture option', '默认含蓝紫光过滤 · BlueUV Capture 选项'],
+      desc: ['매일 오래 쓰는 분을 위한 내구성 강화형입니다. Crizal Sapphire HR 코팅으로 스크래치·먼지·오염에 강하고, Dual Optimized 기술로 더 선명한 시야를 줍니다.', 'A durability-focused lens for everyday wear. The Crizal Sapphire HR coating resists scratches, dust and smudges, and Dual Optimized technology sharpens the view.', '适合每天长时间佩戴的耐用型镜片。Crizal Sapphire HR 镀膜耐划痕 · 防尘 · 防污，Dual Optimized 技术带来更清晰视野。'],
+      pros: [['고내구성 Crizal Sapphire HR 코팅', 'Durable Crizal Sapphire HR coating', '高耐用 Crizal Sapphire HR 镀膜'], ['Dual Optimized 설계로 선명한 시야', 'Dual Optimized design for sharp vision', 'Dual Optimized 设计 · 视野清晰'], ['노란 빛이 거의 없는 낮은 청광 반사', 'Low blue-light reflection with almost no yellow cast', '几乎无黄光的低蓝光反射']]
+    },
+    hoyanulux160ep: {
+      sub: ['청광 미포함', 'Blue-light filter not included', '不含蓝光'],
+      desc: ['양면 비구면(DAS) 설계와 ATORIC 후면 설계로 주변부까지 넓고 선명한 시야를 주는 프리미엄 1.60 렌즈입니다. 메이리오·메이리오 컨트롤 코팅으로 UV 99.9% 차단과 표면 강도 2.5배를 갖췄습니다.', 'A premium 1.60 lens with double aspheric (DAS) and ATORIC back-surface design for a wide, clear view to the edge. Meiryo · Meiryo Control coating blocks UV 99.9% and offers 2.5× surface hardness.', '采用双面非球面(DAS)与 ATORIC 后表面设计的高端 1.60 镜片，周边视野宽阔清晰。Meiryo · Meiryo Control 镀膜可阻隔 99.9% UV，表面强度达 2.5 倍。'],
+      pros: [['양면 비구면(DAS) 넓은 주변 시야', 'Double aspheric (DAS) — wide peripheral vision', '双面非球面(DAS) · 周边视野宽广'], ['ATORIC 후면 설계로 난시 어지럼증 최소화', 'ATORIC back design — less dizziness with astigmatism', 'ATORIC 后表面设计 · 减少散光眩晕'], ['메이리오 코팅 · UV 99.9% · 표면 강도 2.5배', 'Meiryo coating · UV 99.9% · 2.5× surface hardness', 'Meiryo 镀膜 · 阻隔 UV 99.9% · 表面强度 2.5 倍']]
+    },
+    davich167: {
+      sub: ['청광 20% 차단(소재)', '20% blue-light blocking (material)', '材质阻隔蓝光 20%'],
+      desc: ['경제적인 선택을 위한 1.67 기본형 렌즈입니다. 비구면(AS) 설계에 소재 자체의 청광 20% 차단을 담았습니다.', 'A 1.67 entry lens for an economical choice. Aspheric (AS) design with 20% blue-light blocking built into the material.', '经济实惠的 1.67 基础镜片。采用非球面(AS)设计，材质本身可阻隔 20% 蓝光。'],
+      pros: [['경제적인 선택', 'An economical choice', '经济之选'], ['청광 20% 차단(소재)', '20% blue-light blocking (material)', '材质阻隔蓝光 20%'], ['비구면(AS) 설계', 'Aspheric (AS) design', '非球面(AS)设计']]
+    },
+    asahidas167: {
+      sub: ['청광 21% 차단(소재)', '21% blue-light blocking (material)', '材质阻隔蓝光 21%'],
+      desc: ['청광 21% 차단(소재)에 왜곡을 줄인 양면 비구면(DAS) 설계를 갖춘 1.67 경제형 렌즈입니다. 높은 도수와 새 도수에 적응하기 쉬운 편입니다.', 'An economical 1.67 lens with 21% blue-light blocking and a double aspheric (DAS) design that reduces distortion. Easier to adapt to high powers and new prescriptions.', '经济型 1.67 镜片，材质阻隔蓝光 21%，并采用减少畸变的双面非球面(DAS)设计。更容易适应高度数和新度数。'],
+      pros: [['청광 21% 차단(소재)', '21% blue-light blocking (material)', '材质阻隔蓝光 21%'], ['왜곡을 줄인 양면 비구면(DAS) 설계', 'Double aspheric (DAS) design that reduces distortion', '减少畸变的双面非球面(DAS)设计'], ['높은 도수 · 새 도수 적응이 쉬운 편', 'Easier to adapt to high or new prescriptions', '更容易适应高度数与新度数']]
+    },
+    nikonbluv167: {
+      sub: ['청광 34.5% 차단(소재 + 코팅)', '34.5% blue-light blocking (material + coating)', '蓝光 34.5% 过滤（材质 + 镀膜）'], note: true,
+      desc: ['투명함과 청광 차단의 균형을 맞춘 1.67 주력 모델입니다. 소재와 코팅 2중으로 평균 34.5% 이상 청광(380~500nm)을 차단하고 UV도 양면 차단합니다.', 'A 1.67 core model that balances clarity with blue-light filtering. Material and coating together filter an average of 34.5% or more of blue light (380–500 nm) and block UV on both sides.', '兼顾通透与蓝光过滤的 1.67 主力型号。通过材质与镀膜双重过滤平均 34.5% 以上的蓝光（380~500nm），并双面阻隔 UV。'],
+      pros: [['균형 잡힌 품질 · 합리적인 가격', 'Balanced quality at a sensible price', '品质均衡 · 价格合理'], ['청광 34.5% 차단(소재 + 코팅)', '34.5% blue-light blocking (material + coating)', '蓝光 34.5% 过滤（材质 + 镀膜）'], ['파란 반사가 적은 투명한 외관', 'Clear look with little blue reflection', '外观通透、蓝色反光少']]
+    },
+    hoyanulux167ep: {
+      sub: ['청광 미포함', 'Blue-light filter not included', '不含蓝光'],
+      desc: ['양면 비구면(DAS) 설계와 ATORIC 후면 설계로 주변부까지 넓고 선명한 시야를 주는 프리미엄 1.67 렌즈입니다. 메이리오·메이리오 컨트롤 코팅으로 UV 99.9% 차단과 표면 강도 2.5배를 갖췄습니다.', 'A premium 1.67 lens with double aspheric (DAS) and ATORIC back-surface design for a wide, clear view to the edge. Meiryo · Meiryo Control coating blocks UV 99.9% and offers 2.5× surface hardness.', '采用双面非球面(DAS)与 ATORIC 后表面设计的高端 1.67 镜片，周边视野宽阔清晰。Meiryo · Meiryo Control 镀膜可阻隔 99.9% UV，表面强度达 2.5 倍。'],
+      pros: [['양면 비구면(DAS) 넓은 주변 시야', 'Double aspheric (DAS) — wide peripheral vision', '双面非球面(DAS) · 周边视野宽广'], ['ATORIC 후면 설계로 난시 어지럼증 최소화', 'ATORIC back design — less dizziness with astigmatism', 'ATORIC 后表面设计 · 减少散光眩晕'], ['메이리오 코팅 · UV 99.9% · 표면 강도 2.5배', 'Meiryo coating · UV 99.9% · 2.5× surface hardness', 'Meiryo 镀膜 · 阻隔 UV 99.9% · 表面强度 2.5 倍']]
+    },
+    asahiblue174: {
+      sub: ['청광 21% 차단(소재)', '21% blue-light blocking (material)', '材质阻隔蓝光 21%'],
+      desc: ['경제적인 선택을 위한 1.74 기본형 렌즈입니다. 비구면(AS) 설계에 소재 자체의 청광 21% 차단을 담았습니다.', 'A 1.74 entry lens for an economical choice. Aspheric (AS) design with 21% blue-light blocking built into the material.', '经济实惠的 1.74 基础镜片。采用非球面(AS)设计，材质本身可阻隔 21% 蓝光。'],
+      pros: [['경제적인 선택', 'An economical choice', '经济之选'], ['청광 21% 차단(소재)', '21% blue-light blocking (material)', '材质阻隔蓝光 21%'], ['비구면(AS) 설계', 'Aspheric (AS) design', '非球面(AS)设计']]
+    },
+    asahidas174: {
+      sub: ['청광 21% 차단(소재)', '21% blue-light blocking (material)', '材质阻隔蓝光 21%'],
+      desc: ['청광 21% 차단(소재)에 왜곡을 줄인 양면 비구면(DAS) 설계를 갖춘 1.74 경제형 렌즈입니다. 높은 도수와 새 도수에 적응하기 쉬운 편입니다.', 'An economical 1.74 lens with 21% blue-light blocking and a double aspheric (DAS) design that reduces distortion. Easier to adapt to high powers and new prescriptions.', '经济型 1.74 镜片，材质阻隔蓝光 21%，并采用减少畸变的双面非球面(DAS)设计。更容易适应高度数和新度数。'],
+      pros: [['청광 21% 차단(소재)', '21% blue-light blocking (material)', '材质阻隔蓝光 21%'], ['왜곡을 줄인 양면 비구면(DAS) 설계', 'Double aspheric (DAS) design that reduces distortion', '减少畸变的双面非球面(DAS)设计'], ['높은 도수 · 새 도수 적응이 쉬운 편', 'Easier to adapt to high or new prescriptions', '更容易适应高度数与新度数']]
+    },
+    bluevision174: {
+      note: true,
+      desc: ['안경테 치수까지 반영한 맞춤 설계로 균형 잡힌 양안 시야를 주는 1.74 렌즈입니다. 부등시·고난시에 추천하며 청광 옵션(은은한 노란 착색)이 무료입니다.', 'A 1.74 lens with a custom design that accounts for frame measurements for balanced binocular vision. Recommended for anisometropia and high astigmatism; the blue-light option (faint yellow tint) is free.', '1.74 镜片，定制设计结合镜框尺寸，带来均衡的双眼视野。推荐用于屈光参差 · 高度散光，蓝光选项（淡淡黄色染色）免费。'],
+      pros: [['안경테 치수 반영 맞춤 설계', 'Custom design using frame measurements', '结合镜框尺寸的定制设计'], ['부등시 · 고난시에 추천', 'Recommended for anisometropia and high astigmatism', '推荐屈光参差 · 高度散光'], ['청광 옵션 무료(은은한 노란 착색)', 'Blue-light option free (faint yellow tint)', '蓝光选项免费（淡黄色染色）']]
+    },
+    bluevisionmax174: {
+      sub: ['청광 옵션 무료', 'Blue-light option at no charge', '蓝光选项免费'], note: true,
+      desc: ['BLUEVISION에 시야 확대 MAX 설계를 더한 1.74 렌즈입니다. 안경테 치수까지 반영한 맞춤 설계로 균형 잡힌 양안 시야를 주며, 부등시·고난시에 추천합니다.', 'A 1.74 lens that adds the MAX field-expansion design to BLUEVISION. The custom design accounts for frame measurements for balanced binocular vision, recommended for anisometropia and high astigmatism.', '在 BLUEVISION 基础上加入视野扩展 MAX 设计的 1.74 镜片。定制设计结合镜框尺寸，带来均衡的双眼视野，推荐用于屈光参差 · 高度散光。'],
+      pros: [['BLUEVISION + 시야 확대 MAX 설계', 'BLUEVISION + MAX field-expansion design', 'BLUEVISION + 视野扩展 MAX 设计'], ['안경테 치수 반영 맞춤 설계', 'Custom design using frame measurements', '结合镜框尺寸的定制设计'], ['청광 옵션 무료(은은한 노란 착색)', 'Blue-light option free (faint yellow tint)', '蓝光选项免费（淡黄色染色）']]
+    },
+    zeisscv174: {
+      sub: ['블루가드(BlueGuard) 옵션', 'BlueGuard option', 'BlueGuard 选项'], note: true,
+      desc: ['ClearForm® 프리폼 설계로 700개 이상의 포인트를 최적화한 1.74 프리미엄 렌즈입니다. 기존 AS 대비 최대 3배 넓은 선명 시야, 최대 49% 완만한 커브, 최대 16% 얇은 두께와 UVProtect 400nm 자외선 100% 차단을 갖췄습니다.', 'A premium 1.74 lens with ClearForm® freeform design optimising 700+ points. Up to 3× wider clear vision, 49% flatter curve and 16% thinner lens versus a standard AS, plus UVProtect 400 nm 100% UV blocking.', '采用 ClearForm® 自由曲面设计、优化 700 多个点的高端 1.74 镜片。相比普通 AS，清晰视野最宽可达 3 倍、曲率平缓最多 49%、厚度最多减薄 16%，并具 UVProtect 400nm 100% 紫外线阻隔。'],
+      pros: [['ClearForm® 프리폼 설계 · 최적화 700+ 포인트', 'ClearForm® freeform design · 700+ optimisation points', 'ClearForm® 自由曲面设计 · 700+ 优化点'], ['최대 3배 넓은 선명 시야 · 16% 얇은 두께', 'Up to 3× wider clear vision · 16% thinner', '清晰视野最宽 3 倍 · 厚度薄 16%'], ['UVProtect 400nm 자외선 100% 차단', 'UVProtect 400nm 100% UV blocking', 'UVProtect 400nm 100% 紫外线阻隔']]
+    },
+    myopsee174: {
+      note: true,
+      desc: ['PURE BLUE 청광 옵션을 기본 포함한 1.74 프리미엄 렌즈입니다. 프리미엄 DAS 설계로 AS·일반 DAS보다 왜곡이 적고 얇으며, 오래가는 스크래치 방지 코팅을 적용했습니다.', 'A premium 1.74 lens with the PURE BLUE blue-light option included. The premium DAS design has less distortion and is thinner than AS or standard DAS, with a long-lasting anti-scratch coating.', '默认含 PURE BLUE 蓝光选项的高端 1.74 镜片。高端 DAS 设计比 AS · 普通 DAS 畸变更小、更薄，并采用持久防划伤镀膜。'],
+      pros: [['PURE BLUE 청광 옵션 기본 포함', 'PURE BLUE blue-light option included', '默认含 PURE BLUE 蓝光选项'], ['프리미엄 DAS 설계 — 왜곡 적고 얇음', 'Premium DAS design — less distortion, thinner', '高端 DAS 设计 · 畸变小、更薄'], ['오래가는 스크래치 방지 코팅', 'Long-lasting anti-scratch coating', '持久防划伤镀膜']]
+    }
+  };
+  const LISTUP_TIER_RANK = { basic: 0, standard: 1, premium: 2 };
+  const SVL_L3 = (ko, en, zh) => SV_I18N.lang === 'en' ? en : (SV_I18N.lang === 'zh' ? zh : ko);
+  function listupSorted(g) {
+    const rank = t => (LISTUP_TIER_RANK[t] == null ? 9 : LISTUP_TIER_RANK[t]);
+    return (SV.lineups[g] || []).slice().sort((a, b) => (rank(a.tier) - rank(b.tier)) || (a.price - b.price));
+  }
+  function renderListupIdxBar() {
+    const bar = $('#svlIdxBar');
+    if (!bar) return;
+    const cur = state.listup || 'all';
+    const cnt = g => (SV.lineups[g] || []).length;
+    const allN = PRICE_COLS.reduce((n, g) => n + cnt(g), 0);
+    const btn = (key, label, n) => '<button class="seg-btn' + (key === cur ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (key === cur ? 'true' : 'false') + '" data-svidx="' + key + '">' + label + ' <b>' + n + '</b></button>';
+    bar.innerHTML = '<span class="svl-idxbar-k">' + SVL_L3('굴절률 선택', 'Index', '折射率') + '</span>' +
+      '<div class="seg" role="tablist" aria-label="' + SVL_L3('굴절률 선택', 'Choose refractive index', '选择折射率') + '">' +
+      btn('all', SVL_L3('전체', 'All', '全部'), allN) +
+      PRICE_COLS.map(g => btn(g, g, cnt(g))).join('') +
+      '</div>';
+  }
+  function listupTag(p) {
+    const d = p.designLabel ? SV_L(p.designLabel, null) : (p.design ? SV_L(designObj(p.design).ko, null) : '');
+    return [p.grade ? SV_L(p.grade, null) : '', d].filter(Boolean).join(' · ');
+  }
+  function renderListup(lv) {
+    const panel = $('#svListup'), normal = $('#priceNormal');
+    if (normal) normal.classList.toggle('svl-listup', !!lv);
+    if (!panel) return;
+    if (!lv) { panel.hidden = true; panel.innerHTML = ''; return; }
+    const items = listupSorted(lv);
+    const rows = items.map(p => {
+      const m = SV_LISTUP[p.id] || {};
+      const subParts = [];
+      if (m.sub) subParts.push(SVL_L3(m.sub[0], m.sub[1], m.sub[2]));
+      if (m.note && p.note) subParts.push(svDataText(p.note));
+      const sub = subParts.filter(Boolean).join(' · ');
+      const desc = m.desc ? SVL_L3(m.desc[0], m.desc[1], m.desc[2]) : '';
+      const pros = (m.pros || []).map(x => SVL_L3(x[0], x[1], x[2])).filter(Boolean);
+      const on = p.id === state.productId;
+      return '<article class="svl-row is-' + p.tier + (on ? ' on' : '') + '" data-svlrow="' + p.id + '">' +
+        '<div class="svl-left">' +
+          '<div class="svl-badges"><span class="svl-tier ' + p.tier + '">' + String(p.tier).toUpperCase() + '</span><span class="svl-tag">' + listupTag(p) + '</span></div>' +
+          '<button class="svl-pick" type="button" data-svlpick="' + p.id + '" data-svlgroup="' + lv + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+            '<span class="svl-name">' + p.name + '</span>' +
+            '<span class="svl-price">' + priceHTML(p) + '</span>' +
+          '</button>' +
+          (sub ? '<div class="svl-sub">' + sub + '</div>' : '') +
+        '</div>' +
+        '<div class="svl-desc">' + desc + '</div>' +
+        '<div class="svl-pros">' + pros.map(x => '<div class="svl-pro"><span class="chk" aria-hidden="true">✓</span><span>' + x + '</span></div>').join('') + '</div>' +
+      '</article>';
+    }).join('');
+    const cur = svActiveCur();
+    const note = (cur !== 'KRW'
+      ? SVL_L3('※ 표시 가격은 가격표의 원화 렌즈 가격을 현재 환율로 환산한 참고 금액이며 안경테 · 가공비는 포함되지 않습니다.', '※ Prices are the KRW lens prices on the price sheet converted at the current exchange rate; frame and fitting are not included.', '※ 所示价格为按当前汇率换算的韩元镜片价格参考金额，不含镜框 · 加工费。')
+      : SVL_L3('※ 표시 가격은 가격표의 렌즈 가격(원)이며 안경테 · 가공비는 포함되지 않습니다.', '※ Prices are the lens prices on the price sheet (KRW); frame and fitting are not included.', '※ 所示价格为价格表中的镜片价格（韩元），不含镜框 · 加工费。'))
+      + ' ' + SVL_L3('제품명 · 가격을 누르면 위 선택 배너에 반영됩니다.', 'Tap a product name or price to select it in the banner above.', '点击产品名称或价格即可在上方选择栏中选中。');
+    panel.hidden = false;
+    panel.innerHTML =
+      '<div class="svl-head">' +
+        '<h3><span class="svl-idxpill">' + lv + '</span>' + SVL_L3('기성 단초점 라인업 상세 비교', 'Stock single-vision lineup — detail', '现片单光镜片系列 — 详细对比') + '</h3>' +
+        '<div class="svl-meta">' + SVL_L3('총 ' + items.length + '종 · 등급순 정렬 · 가격을 누르면 선택됩니다', items.length + ' lenses · sorted by tier · tap a price to select', '共 ' + items.length + ' 种 · 按等级排序 · 点击价格即可选择') + '</div>' +
+      '</div>' +
+      '<div class="svl-cols"><div>' + SVL_L3('등급 · 제품명 · 가격', 'Tier · Product · Price', '等级 · 产品 · 价格') + '</div><div>' + SVL_L3('렌즈 설명', 'Lens description', '镜片说明') + '</div><div>' + SVL_L3('장점 3줄 요약', 'Top 3 benefits', '三大优点') + '</div></div>' +
+      '<div class="svl-rows">' + rows + '</div>' +
+      '<p class="svl-note">' + note + '</p>';
+  }
+  function setListupView(v) {
+    const nv = (v === '1.60' || v === '1.67' || v === '1.74') ? v : null;
+    state.listup = nv;
+    state.priceIdx = nv || 'all';
+    saveState();
+    renderPriceTable();
+  }
+
   function renderPriceTable() {
     renderPriceMatrix();
     const body = $('#priceBody');
@@ -7092,6 +7298,10 @@ const SV_I18N = (function () {
     const f = state.priceFilter;
     const pi = (state.priceIdx === 'all' || PRICE_COLS.indexOf(state.priceIdx) >= 0) ? state.priceIdx : 'all';
     state.priceIdx = pi;
+    const lv = (state.listup === '1.60' || state.listup === '1.67' || state.listup === '1.74') ? state.listup : null;
+    state.listup = lv;
+    renderListupIdxBar();
+    renderListup(lv);
 
     /* 굴절률별 카드 그룹 — 고른 굴절률만 남기고 나머지는 접어 둔다 */
     body.innerHTML = PRICE_COLS.map(g => priceBlockHTML(g, f)).join('');
@@ -11459,9 +11669,21 @@ const SV_I18N = (function () {
     }));
     $$('#priceIdxSeg .seg-btn').forEach(b => b.addEventListener('click', () => {
       const v = b.dataset.pidx;
-      state.priceIdx = (v === 'all' || PRICE_COLS.indexOf(v) >= 0) ? v : 'all';
-      renderPriceTable();
+      const nv = (v === 'all' || PRICE_COLS.indexOf(v) >= 0) ? v : 'all';
+      state.priceIdx = nv;
+      state.listup = nv === 'all' ? null : nv;
+      saveState(); renderPriceTable();
     }));
+    /* 굴절률 열 헤더 · 상단 굴절률 바 · 리스트업 행 선택 */
+    const priceNormalEl = $('#priceNormal');
+    if (priceNormalEl) priceNormalEl.addEventListener('click', e => {
+      const colTh = e.target.closest('#priceMatrix thead th[data-pcol]');
+      if (colTh) { setListupView(colTh.dataset.pcol); return; }
+      const barB = e.target.closest('#svlIdxBar .seg-btn');
+      if (barB) { setListupView(barB.dataset.svidx === 'all' ? null : barB.dataset.svidx); return; }
+      const pick = e.target.closest('[data-svlpick]');
+      if (pick) { pickFromPriceTable(pick.dataset.svlpick, pick.dataset.svlgroup); return; }
+    });
     $('#priceBody').addEventListener('click', e => {
       const pick = e.target.closest('[data-prpick]');
       if (pick) { pickFromPriceTable(pick.dataset.prpick, pick.dataset.prgroup); return; }
